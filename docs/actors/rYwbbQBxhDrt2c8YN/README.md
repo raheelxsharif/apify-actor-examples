@@ -15,17 +15,21 @@ Runs without a Reddit account, login cookie, API key, or proxy setup.
 | **Posts** (`submitted`) | The user's submitted posts, with optional recent comments. |
 | **Overview** (`overview`) | Posts **and** comments in one record. |
 | **Comments** (`comments`) | The user's recent comments only. |
+| **Profile only** (`profile`) | One compact account row per user: karma, age, badges, bio, banner, followers, social links, pinned posts and trophies. No post history, so bulk lists are fast and cheap. |
+| **Validate usernames** (`validate`) | One row per input with `valid_format`, `exists` and `state` (`exists`, `not_found`, `private`, `suspended`, `blocked`, `invalid_format`). No post history. |
 | **Gilded** (legacy) | Reddit no longer exposes a gilded feed; accepted for saved tasks and treated as Posts with a warning. |
 
-Every mode supports Hot, New, Top and Controversial. Top and Controversial use the `timeFilter` window.
+Setting **Max posts** and **Max comments** to `0` also produces a profile-only run. Validation never fetches post history.
+
+Feed modes (Posts, Overview, Comments) support Hot, New, Top and Controversial. Top and Controversial use the `timeFilter` window.
 
 ## Where the data comes from
 
 The actor is source-first and cookieless:
 
-1. **Arctic Shift archive API (primary).** Public, no-key endpoints provide the user aggregate (split karma, archived post/comment totals, first/last activity), the user's posts and comments, and batch ID lookups for crossposts and fallback hydration. Requests retry network timeouts and HTTP 5xx, honour `X-RateLimit-Reset` on HTTP 429, and halve the page size when the API answers HTTP 422 with a query timeout.
+1. **Arctic Shift archive API (primary).** Public, no-key endpoints provide the user aggregate (split karma, archived post/comment totals, first/last activity), the profile-as-subreddit record (profile title, bio, banner/avatar, follower setting, NSFW flag), the user's posts and comments, and batch ID lookups for crossposts and fallback hydration. Requests retry network timeouts and HTTP 5xx, honour `X-RateLimit-Reset` on HTTP 429, and halve the page size when the API answers HTTP 422 with a query timeout.
 2. **Reddit Atom feed (fallback).** When the archive search is unavailable, the actor reads `/user/<u>/.rss`, `/submitted/.rss` or `/comments/.rss` and keeps the same record shape. Feed rows carry no score or comment count; the actor then hydrates them through the archive ID endpoints when those respond.
-3. **Rendered profile page (best effort).** Only used for profile-only details (bio, avatar, staff/verification badges, exact cake day, trophies, moderated communities) and as the last listing fallback. If Reddit challenges the page, the archive fields still return.
+3. **Rendered profile page (best effort).** Used for followers, social links, pinned posts, avatar, staff/verification badges, the exact cake day, trophies, moderated communities and the active-community count. If Reddit challenges the page, the archive fields (including title, bio, banner and karma) still return.
 
 Anonymous Reddit `.json` endpoints return HTTP 403 and are **never** used. No login, cookie input, API key, or user proxy configuration is involved.
 
@@ -47,7 +51,13 @@ Every archived post and comment carries `score_updated_at`, the UTC timestamp of
 - `archived_post_count`, `archived_comment_count` — totals in the archive, not the profile's fetched count
 - `activity_first_seen`, `activity_last_seen` — first/last archived post or comment
 - `karma_updated_at` — archive snapshot time for karma and totals
-- `description`, `icon_img`, `contributions` — when the live profile page is reachable
+- `description`, `profile_description` — public bio; archive-backed when available
+- `profile_title`, `banner_img`, `icon_img`, `profile_subreddit_created_at`, `profile_flair` — profile-as-subreddit fields from the archive
+- `followers_count`, `active_community_count` — live profile widgets when reachable
+- `social_links[]` — label, absolute URL and platform (`twitter`, `instagram`, `tiktok`, …)
+- `pinned_posts[]` — pinned/stickied post summaries from the live profile feed
+- `accept_followers`, `profile_over_18`, `hide_from_robots` — public profile settings, only when the source exposes them
+- `contributions` — when the live profile page is reachable
 - `is_admin`, `is_employee`, `is_moderator`, `is_gold`, `verified`, `has_verified_email` — only present when the source shows the badge
 - `data_source` — `arctic_shift`, `atom_rss`, `reddit_html`, or a `+` combination
 - `posts[]`, `post_count`
@@ -69,18 +79,24 @@ Every archived post and comment carries `score_updated_at`, the UTC timestamp of
 - `content` (self-text, up to 1,000 characters), `content_html`
 - `thumbnail_url`, `link_flair`
 - `created_utc`, `created_at`, `post_age_seconds`, `title_word_count`
+- `author_flair`, `subreddit_id`, `subreddit_subscribers`, `distinguished`
 - `is_self`, `is_gallery`, `is_video`, `is_crosspost`, `is_stickied`, `is_locked`, `is_archived`, `is_nsfw`, `is_spoiler`, `is_original_content`, `is_promoted`
+- `is_meta`, `is_media_only`, `is_quarantined`, `is_robot_indexable`, `author_premium`, `removed_by_category`, `removal_reason`, `view_count`
+- `is_edited`, `edited_at` — when Reddit records an edit time
 - `awards[]`, `total_awards_received`, `gilded_count`
 - `media_metadata` — type, thumbnail, gallery images, MP4/HLS/DASH video URL, duration and dimensions
 - `crosspost_parent` — original post id, title, author, subreddit, link and engagement
 
 ### Comment fields
 
-- `comment_id`, `comment_name`, `post_id`, `post_title`, `post_permalink`
-- `author`, `author_fullname`, `text`, `body_html`
-- `score`, `score_updated_at`, `subreddit`, `subreddit_prefixed`
+- `comment_id`, `comment_name`, `post_id`, `post_title`, `post_permalink`, `post_author`, `post_url`
+- `parent_id`, `depth` — thread position when the archive carries it
+- `author`, `author_fullname`, `author_flair`, `author_premium`, `text`, `body_html`
+- `score`, `score_updated_at`, `subreddit`, `subreddit_prefixed`, `subreddit_id`
 - `permalink`, `created_utc`, `created_at`
-- `is_edited`, `distinguished`, `controversiality`, `is_op`
+- `is_edited`, `edited_at`, `distinguished`, `controversiality`, `is_op`
+- `is_stickied`, `is_locked`, `is_archived`, `is_score_hidden`, `is_nsfw`
+- `awards[]`, `total_awards_received`, `gilded_count`
 
 A field the source genuinely lacks is omitted, never emitted as `null`.
 
@@ -88,19 +104,22 @@ A field the source genuinely lacks is omitted, never emitted as `null`.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `usernames` | array | – | Usernames, `u/name` handles, or full profile URLs. Legacy `username` is also accepted. |
-| `section` | select | `submitted` | Posts, Overview, Comments, or legacy Gilded. |
+| `usernames` | array | – | Usernames, `@name`, `u/name` handles, or full profile URLs. Legacy `username` is also accepted. |
+| `startUrls` | array | – | Profile URLs only, for tasks built around a URL list. |
+| `usernamesFile` | string | – | Public TXT/CSV URL, or a pasted list. Combines with the fields above. |
+| `section` | select | `submitted` | Posts, Overview, Comments, Profile only, Validate usernames, or legacy Gilded. |
 | `sort` | select | `new` | New, Hot, Top, or Controversial. |
 | `timeFilter` | select | `all` | All time, year, month, week, day, or hour. Bounds the window ranked for Top/Controversial. |
-| `maxPosts` | integer | `50` | Posts to collect per user (1–1000). |
-| `maxComments` | integer | `25` | Comments to collect per user (1–1000). |
+| `maxPosts` | integer | `50` | Posts to collect per user (0–1000). `0` skips posts. |
+| `maxComments` | integer | `25` | Comments to collect per user (0–1000). `0` skips comments. |
 | `includeComments` | boolean | `false` | Also collect comments when the section is Posts. |
-| `includeProfileDetails` | boolean | `false` | Try the live profile page for bio, avatar, badges and the exact cake day. Implied by the trophy/moderated toggles. |
+| `includeProfileDetails` | boolean | `false` | Fetch the live profile page for followers, social links, pinned posts, avatar, badges and the exact cake day. Implied by the trophy/moderated toggles. |
 | `includeTrophies` | boolean | `false` | Add the trophy case. |
 | `includeModeratedSubreddits` | boolean | `false` | Add the public moderated-community list. |
 | `minPostScore` | integer | – | Drop posts below this score. |
 | `maxPostAgeDays` | integer | – | Drop posts older than this many days. |
 | `excludeNsfwPosts` | boolean | `false` | Drop NSFW posts. |
+| `excludeNsfwComments` | boolean | `false` | Drop comments from NSFW threads. |
 | `minPostComments` | integer | – | Drop posts with fewer comments. |
 | `maxPostComments` | integer | – | Drop posts with more comments. |
 | `postType` | select | `all` | Keep one type: text, link, image, video, gallery, crosspost, GIF, multi-media, or poll. |
@@ -167,6 +186,38 @@ The archive returns rows in chronological order. `New` keeps that order. `Hot`, 
 }
 ```
 
+
+### Example: bulk profile lookup
+
+```json
+{
+  "usernames": ["spez", "GallowBoob", "Poem_for_your_sprog"],
+  "section": "profile",
+  "includeProfileDetails": true
+}
+```
+
+### Example: validate a lead list
+
+```json
+{
+  "startUrls": ["https://www.reddit.com/user/spez"],
+  "usernamesFile": "https://example.com/reddit-usernames.csv",
+  "section": "validate"
+}
+```
+
+### Example: skip posts and comments
+
+```json
+{
+  "usernames": ["spez"],
+  "section": "overview",
+  "maxPosts": 0,
+  "maxComments": 0
+}
+```
+
 ## Error records
 
 Each unusable username emits one record with `recordType: "error"` and `type: "reddit_profile_crawler_pro_error"`. The run continues with the remaining users.
@@ -217,9 +268,17 @@ The source ran out of rows before the limit, or the client-side filters removed 
 
 The account may have no public comments, or the comments feed may be empty for that profile. `section_empty` flags the empty feed.
 
-### Why are bio, avatar, badges or trophies sometimes missing?
+### Why are followers, social links, pinned posts, avatar, badges or trophies sometimes missing?
 
-Those fields exist only on the live profile page. Enable `includeProfileDetails` (or the trophy/moderated toggles) to try it. When Reddit challenges the page, the archive still returns karma, counts, activity dates, posts and comments; the page-only fields are omitted rather than fabricated.
+Followers, social links, pinned posts, badges and trophies exist only on the live profile page. Enable `includeProfileDetails` (or the trophy/moderated toggles) to try it. When Reddit challenges the page, the archive still returns karma, counts, title, bio, banner and activity dates; the page-only fields are omitted rather than fabricated.
+
+### What does `exists: false` from Validate usernames mean?
+
+It means neither the archive user index nor the profile-as-subreddit index knows the name. Reddit does not publish an availability API, so do not treat it as proof that the name is free to register; a deleted or fully suspended account can look the same. Invalid characters or lengths are reported as `valid_format: false` without a network lookup.
+
+### Why is `followers_count` sometimes absent or zero?
+
+Reddit shows the follower count only when the profile exposes it. Some accounts hide it or genuinely have none. The field is omitted when the page has no follower widget; it is never guessed.
 
 ### Why is `account_created` marked estimated?
 
@@ -238,7 +297,9 @@ No. They emit an error record explaining the reason; no personal data is collect
 - Archived totals and karma can lag the live site; `karma_updated_at` and `score_updated_at` expose the snapshot.
 - The live profile feed can pin, hide or cache items; archive rows stay chronological, so `New` can differ from the first items the live page shows.
 - Atom fallback returns at most 100 entries per feed; scores appear only when hydration succeeds.
-- Bio, avatar, badges, exact cake day, trophies and moderated communities depend on the live profile page and are best effort.
+- Followers, social links, pinned posts, avatar, badges, exact cake day, trophies, moderated communities and the active-community count depend on the live profile page and are best effort.
+- Profile title, bio, banner, follower setting and NSFW flag come from the archive and are omitted when that profile is not indexed.
+- Validate usernames reports what public sources know; it cannot prove a name is available for registration.
 - Anonymous Reddit JSON is blocked and is not a supported path.
 
 ## Data source

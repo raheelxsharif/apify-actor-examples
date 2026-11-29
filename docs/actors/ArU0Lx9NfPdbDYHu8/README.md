@@ -4,16 +4,18 @@
 
 # Reddit Community, Posts & Comments Scraper
 
-Scrape **Reddit communities** without an account: profile details, weekly activity, posting rules, moderators when public, wiki pages, filtered post feeds and capped comment trees. Find communities by name, popularity or age, collect a community's recent posts, follow post URLs into their comment threads, or export every rule and wiki page as its own record. No API key, login or proxy setup.
+Scrape **Reddit communities** without an account: profile details, weekly activity, posting rules, moderators when public, wiki pages, growth history, top contributors, filtered post feeds and capped comment trees. Find communities by name, popularity, age or subscriber range, collect a community's recent posts, follow post URLs into their comment threads, search recent comments for a keyword, or export every rule and wiki page as its own record. No API key, login or proxy setup.
 
 ## What this actor does
 
-- **Six modes:** `communities` (default), `discover`, `posts`, `comments`, `rules` and `wiki`
-- **Community intelligence:** name, description, creation date, community type, subscriber count, weekly activity, rules, moderators and wiki pages
+- **Nine modes:** `communities` (default), `discover`, `posts`, `comments`, `rules`, `wiki`, `activity`, `contributors` and `commentSearch`
+- **Community intelligence:** name, description, creation date, community type, subscriber count, archive post/comment counts, weekly activity, rules, moderators and wiki pages
+- **Growth and activity history:** subscriber, post, comment and score series at daily to yearly buckets for trend charts and community due diligence
+- **Top contributors:** rank a community's most active posters and commenters in a recent, size-controlled sample, with first/last activity dates
 - **Filtered feeds:** sort, time window, date range, score/comment/award thresholds, post type, flair/title/body keywords, author allowlist, domain, and exclusion flags
-- **Comment trees:** depth-aware comments with five sort orders, per-post and global caps, and optional keyword/score filters
-- **Name discovery:** find communities by name prefix, or browse the most popular and newest communities
-- **Standalone rule and wiki exports:** one record per rule or wiki page for moderation research and documentation pipelines
+- **Comment trees and keyword search:** depth-aware comments with five sort orders, per-post and global caps, keyword/score filters, plus a comment search mode that scans recent comments across communities
+- **Discovery with filters:** find communities by name prefix, popularity, age, name or subscriber range, and browse the most popular and newest communities
+- **Standalone rule and wiki exports:** one record per rule or wiki page for moderation research and documentation pipelines; wiki export reads the complete page index
 - **Empty fields are omitted** — records only contain values the source actually returned
 
 ## Data source and freshness
@@ -23,8 +25,11 @@ The actor reads the public **Arctic Shift** Reddit archive, which needs no key a
 Freshness limits you should know:
 
 - **Scores, upvotes, comment counts and awards lag.** The archive captures a post when it is created and updates engagement later. A post younger than roughly 36 hours can show a score of 1 and zero comments even though the live thread is busy.
-- **Subreddit metadata is refreshed infrequently.** Subscriber counts and community settings can trail the live page by days or weeks. The archive's post/comment counts under `_meta` update more often than the profile row.
-- **Wiki pages and rules are snapshots.** Edits made after the archive's last pass appear only in a later run.
+- **Subreddit metadata is refreshed infrequently.** Subscriber counts and community settings can trail the live page by days or weeks. The archive's post/comment counts under `_meta` update more often than the profile row; those counts are included as `num_posts` and `num_comments`.
+- **Activity history is archived aggregate data.** Subscriber, post, comment and score series are estimates from the archive's time-series snapshots. Gaps and fractional subscriber averages can appear in older periods; the actor returns the source values rather than inventing points.
+- **Contributor counts are sampled.** Contributors mode scans the most recent `maxScannedRecords` posts and comments (or the date window you set) and ranks authors inside that sample. It is a fast recent-activity ranking, not an all-time census.
+- **Comment search scans a window.** Comment search reads recent comments in the date window and filters them locally, so set `postedAfter`/`postedBefore` and `maxScannedRecords` to cover the period you need.
+- **Wiki pages and rules are snapshots.** Edits made after the archive's last pass appear only in a later run. Wiki export reads the complete page index and then fetches pages in batches.
 - **Ranking sorts are computed over a candidate window.** The archive serves date-ordered rows, so Hot, Top, Rising, Controversial and Best are ranked by the actor over the fetched candidates. `timeFilter` limits that window for Top and Controversial. For very large communities, the result is "best of the recent window", not a full all-time ranking.
 - **Discovery is name-prefix based.** The archive's directory supports prefix matching rather than full-text search. Multi-word discovery queries use the first word for the prefix and then filter the returned names.
 - **Fallback feeds are shallow.** Reddit Atom feeds expose only the newest 25-100 entries and carry fewer fields (no reliable score, awards or flags). They keep a run working when the archive is unavailable, but archive runs are the complete ones.
@@ -39,6 +44,7 @@ One record per community in `communities` and `discover` modes.
 - `title`, `description`, `public_description`, `community_icon`, `icon_img`, `banner_img` — presentation
 - `created_utc`, `created_at`, `subreddit_type`, `wiki_enabled`, `lang` — metadata
 - `subscribers`, `active_user_count`, `weekly_active_users`, `weekly_contributions` — audience size and activity
+- `num_posts`, `num_comments`, `earliest_post_at`, `earliest_comment_at`, `archive_posts_updated_at`, `archive_comments_updated_at` — archive coverage and freshness
 - `rules[]` — `short_name`, `description`, `kind`, `violation_reason`, `priority`, `created_utc`
 - `moderators[]` — `name`, `profile_url` when the public list is reachable
 - `wiki_pages[]` — `name`, `path`, `content_md`, `url`
@@ -92,20 +98,48 @@ One record per page in `wiki` mode.
 - `name`, `path`, `content_md` — page identity and Markdown source
 - `url`, `crawled_at`, `source`
 
+## Output: activity records (`dataType: "activity"`)
+
+One record per community, metric and time bucket in `activity` mode.
+
+- `subreddit`, `subreddit_prefixed` — community
+- `metric` — `subscribers`, `posts`, `comments`, `post_score` or `comment_score`
+- `precision` — `day`, `week`, `month`, `quarter` or `year`
+- `date`, `timestamp`, `value`, `unit` — bucket start and measured value
+- `crawled_at`, `source`
+
+## Output: contributor records (`dataType: "contributor"`)
+
+One record per ranked author in `contributors` mode.
+
+- `subreddit`, `subreddit_prefixed`, `author` — identity
+- `rank`, `total_count` — position and combined count inside the sample
+- `post_count`, `comment_count` — counts when that activity type is enabled
+- `first_activity_utc`, `first_activity_at`, `last_activity_utc`, `last_activity_at` — activity span
+- `sample_size` — how many recent posts/comments were scanned
+- `crawled_at`, `source`
+
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `communities` | `communities`, `discover`, `posts`, `comments`, `rules` or `wiki` |
+| `mode` | string | `communities` | `communities`, `discover`, `posts`, `comments`, `rules`, `wiki`, `activity`, `contributors` or `commentSearch` |
 | `subreddits` | array | – | Names, `r/` names or full URLs (prefill: `Python`) |
 | `postUrls` | array | – | Post/comment URLs or bare IDs for `comments` mode |
 | `discoverMode` | string | `search` | `search`, `popular` or `new` |
 | `discoverQuery` | string | – | Name keyword for community discovery |
-| `discoverSort` | string | `relevance` | `relevance` or `activity` |
+| `discoverSort` | string | `relevance` | `relevance`, `activity`, `newest`, `oldest` or `name` |
 | `maxDiscoverResults` | int | `10` | Discovered communities cap (1-100) |
+| `minSubscribers` / `maxSubscribers` | int | – | Discovery subscriber range |
+| `discoverCreatedAfter` / `discoverCreatedBefore` | date | – | Discovery creation-date window |
+| `activityMetric` | string | `subscribers` | `all`, `subscribers`, `posts`, `comments`, `post_score` or `comment_score` |
+| `activityPrecision` | string | `month` | `day`, `week`, `month`, `quarter` or `year` |
+| `maxContributors` | int | `25` | Contributors per community (1-1,000) |
+| `contributorType` | string | `all` | `all`, `posts` or `comments` |
+| `maxScannedRecords` | int | `500` | Recent posts/comments scanned for contributors or comment search (100-10,000) |
 | `includeRules` | bool | `true` | Add community rules |
 | `includeWiki` | bool | `false` | Add wiki pages and Markdown |
-| `maxWikiPages` | int | `20` | Wiki pages per community (0-200) |
+| `maxWikiPages` | int | `20` | Wiki pages per community (0-1,000) |
 | `wikiPages` | array | – | Specific page names or paths |
 | `includeWeeklyStats` | bool | `true` | Weekly active users and contributions |
 | `includeModerators` | bool | `false` | Public moderator list when reachable |
@@ -113,7 +147,7 @@ One record per page in `wiki` mode.
 | `maxPosts` | int | `25` | Posts per subreddit (1-1,000) |
 | `sort` | string | `hot` | `hot`, `new`, `top`, `rising`, `controversial`, `best`, `old` |
 | `timeFilter` | string | `day` | `hour`/`day`/`week`/`month`/`year`/`all` |
-| `searchQuery` | string | – | Keyword in post title, body or flair |
+| `searchQuery` | string | – | Keyword in post title, body or flair; in `commentSearch` mode it filters comment bodies |
 | `includeNSFW` | bool | `false` | Keep NSFW posts |
 | `onlyWithFlair` | bool | `false` | Keep only posts with a flair |
 | `postType` | string | – | `self`/`link`/`image`/`video`/`gallery`/`poll` |
@@ -135,7 +169,7 @@ One record per page in `wiki` mode.
 | `authors` | array | – | Author allowlist |
 | `domain` | string | – | Link-domain substring |
 | `distinguished` | string | – | `moderator`/`admin`/`special`/`none` |
-| `postedAfter` / `postedBefore` | date | – | Creation-date window (UTC) |
+| `postedAfter` / `postedBefore` | date | – | Creation-date window for posts, comments, activity and sampled scans (UTC) |
 | `includePostDetails` | bool | `false` | Add rendered post HTML and save the parent post in comments mode |
 | `includeComments` | bool | `false` | Comments for collected posts |
 | `maxCommentsPerPost` | int | `25` | Comments per post (1-10,000) |
@@ -223,6 +257,47 @@ One record per page in `wiki` mode.
 }
 ```
 
+### Example: chart community growth and activity
+
+```json
+{
+  "mode": "activity",
+  "subreddits": ["Python", "learnpython"],
+  "activityMetric": "all",
+  "activityPrecision": "month",
+  "postedAfter": "2025-01-01",
+  "maxItems": 120
+}
+```
+
+### Example: rank a community's top contributors
+
+```json
+{
+  "mode": "contributors",
+  "subreddits": ["learnpython"],
+  "contributorType": "all",
+  "maxScannedRecords": 1000,
+  "maxContributors": 25,
+  "postedAfter": "2026-09-01",
+  "maxItems": 25
+}
+```
+
+### Example: search recent comments for a keyword
+
+```json
+{
+  "mode": "commentSearch",
+  "subreddits": ["learnpython", "webdev"],
+  "searchQuery": "web scraping",
+  "commentSort": "top",
+  "maxScannedRecords": 500,
+  "minCommentScore": 1,
+  "maxItems": 50
+}
+```
+
 ## Use cases
 
 - **Community due diligence** — profile a subreddit's rules, activity and culture before posting or advertising
@@ -230,7 +305,10 @@ One record per page in `wiki` mode.
 - **Moderation research** — compare posting rules and pinned guidance across many communities
 - **Content strategy** — find high-performing post types, flairs and domains in a target community
 - **Audience research** — follow a thread's comment tree to understand sentiment and objections
-- **Community discovery** — search by name and get profiles for every relevant subreddit
+- **Community growth tracking** — chart subscriber, post and comment history for one or many communities
+- **Contributor analysis** — rank the most active posters and commenters in a recent window
+- **Brand and topic monitoring** — scan recent comments across communities for a product, keyword or complaint
+- **Community discovery** — search by name, size or age and get profiles for every relevant subreddit
 
 ## FAQ
 
@@ -253,6 +331,14 @@ One record per page in `wiki` mode.
 **How are Hot, Top and Rising calculated?** The archive serves date-ordered rows, so the actor ranks the fetched candidate window: Top by score, Best by score and upvote ratio, Hot by engagement weighted by recency, Rising by comments per hour, and Controversial by how evenly split the votes are. `timeFilter` limits the window for Top and Controversial.
 
 **How do comment caps work?** `maxCommentsPerPost` stops a thread after N comments, `maxCommentDepth` drops deeper replies, and `maxItems` caps the whole run. Setting depth to 0 keeps top-level comments only. `postUrls` can also point at a comment permalink.
+
+**What does activity mode return?** One record per metric and time bucket: subscribers, post count, comment count, post score or comment score. Choose daily to yearly buckets and a date window with `postedAfter`/`postedBefore`. Older periods can include gaps or fractional subscriber averages from the archive snapshots.
+
+**Are contributor counts exact?** Contributors mode ranks authors inside the most recent `maxScannedRecords` posts and comments (or your date window). It is a fast recent-activity ranking, not an all-time count. Raise the scan size or narrow the date window for deeper coverage.
+
+**How does comment search work?** It scans recent comments in the date window and filters bodies locally for `searchQuery`/`commentContains`, then applies the score, deleted and sort options. If a busy community has no match in the scanned window, the status message names it instead of returning an unexplained empty run.
+
+**Can discovery filter by size or age?** Yes — `minSubscribers`, `maxSubscribers`, `discoverCreatedAfter`, `discoverCreatedBefore` and `discoverSort` (`relevance`, `activity`, `newest`, `oldest`, `name`) work with name search and popular/new browsing.
 
 **Can I export the data?** Yes — JSON, CSV, Excel, XML or HTML, plus REST API and integrations with n8n, Zapier, Make and AI agents via the Apify MCP server.
 

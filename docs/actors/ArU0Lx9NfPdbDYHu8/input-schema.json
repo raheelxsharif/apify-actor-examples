@@ -1,6 +1,53 @@
 {
   "description": "Choose a mode, then list subreddits or post URLs. Community profiles, rules, wiki pages, posts and capped comment trees all work without an API key, login or proxy.",
   "properties": {
+    "activityMetric": {
+      "default": "subscribers",
+      "description": "Which growth or volume series to return in activity mode. 'All metrics' returns subscribers, post count, comment count, post score and comment score.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "subscribers",
+        "posts",
+        "comments",
+        "post_score",
+        "comment_score"
+      ],
+      "enumTitles": [
+        "All metrics",
+        "Subscribers",
+        "Post count",
+        "Comment count",
+        "Post score (sum of upvotes)",
+        "Comment score (sum of upvotes)"
+      ],
+      "prefill": "subscribers",
+      "sectionCaption": "Activity, contributors and comment search",
+      "title": "Activity metric",
+      "type": "string"
+    },
+    "activityPrecision": {
+      "default": "month",
+      "description": "Time bucket for activity mode: daily, weekly, monthly, quarterly or yearly. Monthly keeps runs small; use weekly or daily for recent windows.",
+      "editor": "select",
+      "enum": [
+        "day",
+        "week",
+        "month",
+        "quarter",
+        "year"
+      ],
+      "enumTitles": [
+        "Daily",
+        "Weekly",
+        "Monthly",
+        "Quarterly",
+        "Yearly"
+      ],
+      "prefill": "month",
+      "title": "Activity bucket size",
+      "type": "string"
+    },
     "authorFlairContains": {
       "description": "Keep posts whose author flair text contains this text (case-insensitive).",
       "editor": "textfield",
@@ -57,6 +104,40 @@
       "title": "Post text contains",
       "type": "string"
     },
+    "contributorType": {
+      "default": "all",
+      "description": "Count posts, comments or both when ranking contributors. Counts come from the most recent sampled records, not the community's full history.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "posts",
+        "comments"
+      ],
+      "enumTitles": [
+        "Posts and comments",
+        "Posts only",
+        "Comments only"
+      ],
+      "prefill": "all",
+      "title": "Contributor activity to count",
+      "type": "string"
+    },
+    "discoverCreatedAfter": {
+      "description": "Only discover communities created on or after this date (UTC). Leave empty for no start date.",
+      "editor": "datepicker",
+      "example": "2015-01-01",
+      "nullable": true,
+      "title": "Discovered on or after",
+      "type": "string"
+    },
+    "discoverCreatedBefore": {
+      "description": "Only discover communities created on or before this date (end of day, UTC). Leave empty for no end date.",
+      "editor": "datepicker",
+      "example": "2025-12-31",
+      "nullable": true,
+      "title": "Discovered on or before",
+      "type": "string"
+    },
     "discoverMode": {
       "default": "search",
       "description": "How to find extra communities. 'Name search' matches community names beginning with the keyword. 'Most popular' and 'Newest' browse the community directory.",
@@ -85,15 +166,21 @@
     },
     "discoverSort": {
       "default": "relevance",
-      "description": "How to rank discovered communities: name relevance keeps the directory order, activity sorts by subscriber count.",
+      "description": "How to rank discovered communities: relevance keeps the directory order, activity puts the most subscribers first, newest/oldest use the creation date and name sorts alphabetically.",
       "editor": "select",
       "enum": [
         "relevance",
-        "activity"
+        "activity",
+        "newest",
+        "oldest",
+        "name"
       ],
       "enumTitles": [
         "Name relevance",
-        "Activity (most subscribers first)"
+        "Activity (most subscribers first)",
+        "Newest communities first",
+        "Oldest communities first",
+        "Name (A to Z)"
       ],
       "prefill": "relevance",
       "title": "Discovery ranking",
@@ -269,6 +356,15 @@
       "title": "Maximum comments per post",
       "type": "integer"
     },
+    "maxContributors": {
+      "default": 25,
+      "description": "How many top posters/commenters to return per community in contributors mode (1-1,000).",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 25,
+      "title": "Maximum contributors per community",
+      "type": "integer"
+    },
     "maxDiscoverResults": {
       "default": 10,
       "description": "Maximum number of communities to add from name search or browse (1-100).",
@@ -280,7 +376,7 @@
     },
     "maxItems": {
       "default": 1000,
-      "description": "Hard cap on all records pushed by the run (communities, posts, comments, rules and wiki pages together). The run stops cleanly when it is reached.",
+      "description": "Hard cap on all records pushed by the run (communities, posts, comments, rules, wiki pages, activity buckets and contributors together). The run stops cleanly when it is reached.",
       "maximum": 100000,
       "minimum": 1,
       "prefill": 1,
@@ -297,6 +393,15 @@
       "title": "Maximum posts per subreddit",
       "type": "integer"
     },
+    "maxScannedRecords": {
+      "default": 500,
+      "description": "How many recent posts (and separately comments) to scan for contributors mode, or recent comments for comment search (100-10,000). Higher values give better coverage but take longer.",
+      "maximum": 10000,
+      "minimum": 100,
+      "prefill": 500,
+      "title": "Records to scan",
+      "type": "integer"
+    },
     "maxScore": {
       "description": "Keep posts with a score at or below this value. Useful for finding overlooked posts. Leave unset to keep all scores.",
       "example": 1000,
@@ -306,10 +411,19 @@
       "title": "Maximum score",
       "type": "integer"
     },
+    "maxSubscribers": {
+      "description": "Only discover communities with at most this many subscribers. Useful for finding niche communities. Leave unset for no upper bound.",
+      "example": 100000,
+      "maximum": 100000000,
+      "minimum": 0,
+      "nullable": true,
+      "title": "Maximum subscribers",
+      "type": "integer"
+    },
     "maxWikiPages": {
       "default": 20,
-      "description": "Maximum number of wiki pages to fetch per community (0-200).",
-      "maximum": 200,
+      "description": "Maximum number of wiki pages to fetch per community (0-1,000). The actor reads the complete wiki index first, so pages beyond the old 100-page listing are reachable.",
+      "maximum": 1000,
       "minimum": 0,
       "prefill": 20,
       "title": "Maximum wiki pages",
@@ -351,6 +465,15 @@
       "title": "Minimum score",
       "type": "integer"
     },
+    "minSubscribers": {
+      "description": "Only discover communities with at least this many subscribers. Leave unset for no lower bound. Applies to discovery in every mode.",
+      "example": 1000,
+      "maximum": 100000000,
+      "minimum": 0,
+      "nullable": true,
+      "title": "Minimum subscribers",
+      "type": "integer"
+    },
     "minUpvoteRatio": {
       "description": "Keep posts whose upvote ratio (0-1) is at or above this value. Leave unset to keep all ratios.",
       "example": 0.8,
@@ -362,7 +485,7 @@
     },
     "mode": {
       "default": "communities",
-      "description": "Pick the result you want. 'Communities' returns one profile per subreddit (plus optional posts and comments). 'Discover' finds communities by name, popularity or age. 'Posts' returns post records only. 'Comments' returns capped comment trees for post URLs or a community's posts. 'Rules' and 'Wiki' return one record per rule or wiki page.",
+      "description": "Pick the result you want. 'Communities' returns one profile per subreddit (plus optional posts and comments). 'Discover' finds communities by name, popularity, age or subscriber range. 'Posts' returns post records only. 'Comments' returns capped comment trees for post URLs or a community's posts. 'Rules' and 'Wiki' return one record per rule or wiki page. 'Activity' returns growth and volume history. 'Contributors' ranks the community's most active posters and commenters in a recent sample. 'Comment search' scans recent comments for a keyword.",
       "editor": "select",
       "enum": [
         "communities",
@@ -370,15 +493,21 @@
         "posts",
         "comments",
         "rules",
-        "wiki"
+        "wiki",
+        "activity",
+        "contributors",
+        "commentSearch"
       ],
       "enumTitles": [
         "Community profiles (plus optional posts/comments)",
-        "Discover communities by name, popularity or age",
+        "Discover communities by name, popularity, age or size",
         "Posts from subreddits",
         "Comments from post URLs or top posts",
         "Posting rules (one record per rule)",
-        "Wiki pages (one record per page)"
+        "Wiki pages (one record per page)",
+        "Activity and growth history",
+        "Top contributors (recent sample)",
+        "Search comments by keyword"
       ],
       "prefill": "communities",
       "sectionCaption": "Mode and sources",
@@ -433,27 +562,27 @@
       "type": "array"
     },
     "postedAfter": {
-      "description": "Keep posts created on or after this date (UTC). When set, the archive walk starts at this date.",
+      "description": "Keep posts and comments created on or after this date (UTC). It also bounds activity history and the recent records scanned in contributors and comment search modes.",
       "editor": "datepicker",
       "example": "2025-01-01",
       "nullable": true,
-      "title": "Created on or after",
+      "title": "Date window: on or after",
       "type": "string"
     },
     "postedBefore": {
-      "description": "Keep posts created on or before this date (end of day, UTC).",
+      "description": "Keep posts and comments created on or before this date (end of day, UTC). It also bounds activity history and the recent records scanned in contributors and comment search modes.",
       "editor": "datepicker",
       "example": "2025-12-31",
       "nullable": true,
-      "title": "Created on or before",
+      "title": "Date window: on or before",
       "type": "string"
     },
     "searchQuery": {
-      "description": "Keep posts whose title, body or flair contains this text (case-insensitive). The actor tries the archive's keyword search first and falls back to filtering the fetched post window.",
+      "description": "Keep posts whose title, body or flair contains this text (case-insensitive). In comment search mode it filters comment bodies instead. Comment search needs this or 'Comment text contains'.",
       "editor": "textfield",
       "example": "web scraping",
       "nullable": true,
-      "title": "Search posts by keyword",
+      "title": "Keyword",
       "type": "string"
     },
     "sort": {
