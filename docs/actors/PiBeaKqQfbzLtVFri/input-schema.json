@@ -1,0 +1,215 @@
+{
+  "description": "Choose one of four ways to name job sources, then optionally filter and shape the index output.",
+  "properties": {
+    "companies": {
+      "default": [],
+      "description": "Company names or website domains. The actor looks for the careers page and ATS, then falls back to known ATS board patterns.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Companies",
+      "type": "array"
+    },
+    "companyFilter": {
+      "description": "Keep jobs whose company name or company domain contains this text.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Company filter",
+      "type": "string"
+    },
+    "department": {
+      "description": "Keep jobs whose department contains this text.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Department / team",
+      "type": "string"
+    },
+    "employmentType": {
+      "default": "any",
+      "description": "Filter by the employment type published by the source.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "full-time",
+        "part-time",
+        "contract",
+        "internship",
+        "temporary"
+      ],
+      "enumTitles": [
+        "Any",
+        "Full-time",
+        "Part-time",
+        "Contract",
+        "Internship",
+        "Temporary"
+      ],
+      "prefill": "any",
+      "title": "Employment type",
+      "type": "string"
+    },
+    "indexName": {
+      "default": "default",
+      "description": "Persistent index name. Reuse it on scheduled runs to keep firstSeenAt / changed / closed history in the named key-value store and dataset.",
+      "editor": "textfield",
+      "prefill": "default",
+      "sectionCaption": "Index",
+      "title": "Index name",
+      "type": "string"
+    },
+    "indexView": {
+      "default": "all",
+      "description": "All current open jobs, only jobs new in this run, only changed jobs, or only jobs closed in this run.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "new",
+        "changed",
+        "closed"
+      ],
+      "enumTitles": [
+        "All current jobs",
+        "New since last run",
+        "Changed since last run",
+        "Closed in this run"
+      ],
+      "prefill": "all",
+      "title": "Output view",
+      "type": "string"
+    },
+    "jobBoardUrls": {
+      "default": [],
+      "description": "Public job-board URLs. Niceboard and WP Job Manager get native feeds; other boards are read through JobPosting JSON-LD or embedded JSON.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Job-board site URLs",
+      "type": "array"
+    },
+    "keyword": {
+      "description": "Case-insensitive text match in the title, or in the title and description.",
+      "editor": "textfield",
+      "prefill": "",
+      "sectionCaption": "Filters",
+      "title": "Keyword",
+      "type": "string"
+    },
+    "location": {
+      "description": "Keep jobs whose city, region or country contains this text (e.g. `Berlin`, `United States`, `remote`).",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Location filter",
+      "type": "string"
+    },
+    "matchTitleOnly": {
+      "default": false,
+      "description": "When enabled, the keyword is not searched in descriptions.",
+      "prefill": false,
+      "title": "Match keyword in title only",
+      "type": "boolean"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Hard cap on emitted job records in the default dataset (source summaries are always included).",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 1,
+      "title": "Max jobs total",
+      "type": "integer"
+    },
+    "maxJobsPerSource": {
+      "default": 100,
+      "description": "Cap emitted jobs per source after filtering. The full feed is still read for change tracking.",
+      "maximum": 5000,
+      "minimum": 1,
+      "prefill": 1,
+      "sectionCaption": "Limits",
+      "title": "Max jobs per source",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "platforms",
+      "description": "How the sources are supplied.",
+      "editor": "select",
+      "enum": [
+        "platforms",
+        "urls",
+        "companies",
+        "jobBoards"
+      ],
+      "enumTitles": [
+        "Platform + board ID (e.g. greenhouse:stripe)",
+        "Career page / ATS / job URLs",
+        "Company names or website domains",
+        "Job-board site URLs"
+      ],
+      "prefill": "platforms",
+      "title": "Input mode",
+      "type": "string"
+    },
+    "platforms": {
+      "default": [],
+      "description": "Entries like `greenhouse:stripe`, `lever:spotify`, `ashby:ramp`, `workday:salesforce/External_Career_Site`, `niceboard:unitedwayjobbank`, or `wp-job-manager:https://example.com`.",
+      "editor": "stringList",
+      "prefill": [
+        "greenhouse:airbnb"
+      ],
+      "sectionCaption": "Sources",
+      "title": "Platform sources",
+      "type": "array"
+    },
+    "postedWithinDays": {
+      "description": "Drop dated jobs older than this many days. Undated jobs are kept because their age cannot be proven.",
+      "maximum": 3650,
+      "minimum": 1,
+      "title": "Posted within (days)",
+      "type": "integer"
+    },
+    "remoteOnly": {
+      "default": false,
+      "description": "Keep only jobs whose feed marks them remote.",
+      "prefill": false,
+      "title": "Remote only",
+      "type": "boolean"
+    },
+    "salaryOnly": {
+      "default": false,
+      "description": "Keep only jobs that publish a salary minimum or maximum.",
+      "prefill": false,
+      "title": "Only jobs with salary",
+      "type": "boolean"
+    },
+    "urls": {
+      "default": [],
+      "description": "Paste any public careers page, ATS board URL or individual job URL. The platform is auto-detected.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Career page, ATS or job URLs",
+      "type": "array"
+    },
+    "workplaceType": {
+      "default": "any",
+      "description": "Filter by the workplace type published by the source.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "remote",
+        "hybrid",
+        "on-site"
+      ],
+      "enumTitles": [
+        "Any",
+        "Remote",
+        "Hybrid",
+        "On-site"
+      ],
+      "prefill": "any",
+      "title": "Workplace type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Universal Job Index Input",
+  "type": "object"
+}

@@ -1,0 +1,148 @@
+{
+  "description": "Search Oregon's official active-business registry by business name, registry number, entity type, or city.",
+  "properties": {
+    "businessName": {
+      "default": "nike",
+      "description": "Business/entity name to search for.",
+      "editor": "textfield",
+      "prefill": "nike",
+      "title": "Business name (mode=search)",
+      "type": "string"
+    },
+    "city": {
+      "description": "Business's principal-office city (e.g. `PORTLAND`, `BEND`, `SALEM`). Case-insensitive exact match.",
+      "editor": "textfield",
+      "title": "City (mode=byCity, or filter on other modes)",
+      "type": "string"
+    },
+    "entityType": {
+      "description": "Filter to a specific Oregon entity type.",
+      "editor": "select",
+      "enum": [
+        "DOMESTIC LIMITED LIABILITY COMPANY",
+        "ASSUMED BUSINESS NAME",
+        "DOMESTIC BUSINESS CORPORATION",
+        "DOMESTIC NONPROFIT CORPORATION",
+        "FOREIGN LIMITED LIABILITY COMPANY",
+        "FOREIGN BUSINESS CORPORATION",
+        "DOMESTIC PROFESSIONAL CORPORATION",
+        "FOREIGN NONPROFIT CORPORATION",
+        "DOMESTIC LIMITED PARTNERSHIP",
+        "FOREIGN PROFESSIONAL CORPORATION",
+        "FOREIGN LIMITED PARTNERSHIP",
+        "COOPERATIVE",
+        "DOMESTIC REGISTERED LIMITED LIABILITY PARTNERSHIP",
+        "FOREIGN REGISTERED LIMITED LIABILITY PARTNERSHIP",
+        "DISTRICT IMPROVEMENT NONPROFIT",
+        "FOREIGN BUSINESS TRUST",
+        "DOMESTIC BUSINESS TRUST",
+        "RESERVED NAME",
+        "ACT OF GOVERNMENT",
+        "DISTRICT IMPROVEMENT PROFIT",
+        "REGISTERED NAME"
+      ],
+      "enumTitles": [
+        "Domestic Limited Liability Company",
+        "Assumed Business Name",
+        "Domestic Business Corporation",
+        "Domestic Nonprofit Corporation",
+        "Foreign Limited Liability Company",
+        "Foreign Business Corporation",
+        "Domestic Professional Corporation",
+        "Foreign Nonprofit Corporation",
+        "Domestic Limited Partnership",
+        "Foreign Professional Corporation",
+        "Foreign Limited Partnership",
+        "Cooperative",
+        "Domestic Registered Limited Liability Partnership",
+        "Foreign Registered Limited Liability Partnership",
+        "District Improvement Nonprofit",
+        "Foreign Business Trust",
+        "Domestic Business Trust",
+        "Reserved Name",
+        "Act of Government",
+        "District Improvement Profit",
+        "Registered Name"
+      ],
+      "title": "Entity type (mode=byEntityType, or filter on other modes)",
+      "type": "string"
+    },
+    "jurisdiction": {
+      "description": "Filter by the entity's state/country of formation (e.g. `OR` for domestic entities, `CA`, `DE`, `WA` for foreign entities registered from elsewhere). Case-insensitive exact match against Oregon's own jurisdiction code.",
+      "editor": "textfield",
+      "title": "Jurisdiction of formation (filter)",
+      "type": "string"
+    },
+    "matchMode": {
+      "default": "contains",
+      "description": "How `businessName` is matched against the registry.",
+      "editor": "select",
+      "enum": [
+        "contains",
+        "beginsWith",
+        "exact"
+      ],
+      "enumTitles": [
+        "Contains",
+        "Begins with",
+        "Exact match"
+      ],
+      "prefill": "contains",
+      "title": "Name match mode (mode=search)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 25,
+      "description": "Hard cap on emitted business records.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 25,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "Which axis of Oregon's business registry to search.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byRegistryNumber",
+        "byEntityType",
+        "byCity"
+      ],
+      "enumTitles": [
+        "Search by business name",
+        "Lookup by registry number",
+        "Browse by entity type",
+        "Browse by city"
+      ],
+      "prefill": "search",
+      "title": "Search mode",
+      "type": "string"
+    },
+    "registryDateFrom": {
+      "description": "Only include businesses first registered on or after this date (`YYYY-MM-DD`).",
+      "editor": "datepicker",
+      "title": "Registered on/after (filter)",
+      "type": "string"
+    },
+    "registryDateTo": {
+      "description": "Only include businesses first registered on or before this date (`YYYY-MM-DD`).",
+      "editor": "datepicker",
+      "title": "Registered on/before (filter)",
+      "type": "string"
+    },
+    "registryNumber": {
+      "description": "The business's Oregon registry number (numeric, e.g. `8739914`).",
+      "editor": "textfield",
+      "title": "Registry number (mode=byRegistryNumber)",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Oregon SOS Business Search Scraper Input",
+  "type": "object"
+}

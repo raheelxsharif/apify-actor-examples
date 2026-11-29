@@ -1,0 +1,128 @@
+{
+  "description": "Search Newegg, browse a category, or enrich specific product URLs. Supports price filters, sort order, and max-items cap.",
+  "properties": {
+    "category": {
+      "default": "laptops",
+      "description": "Newegg top-level category to browse.",
+      "editor": "select",
+      "enum": [
+        "computers",
+        "laptops",
+        "components",
+        "peripherals",
+        "networking",
+        "gaming",
+        "monitors",
+        "storage",
+        "power-supplies",
+        "software",
+        "smart-home",
+        "cameras"
+      ],
+      "enumTitles": [
+        "Desktop Computers",
+        "Laptops & Notebooks",
+        "Computer Components",
+        "Peripherals & Input Devices",
+        "Networking",
+        "PC Gaming",
+        "Monitors",
+        "Storage Devices",
+        "Power Supplies",
+        "Software",
+        "Smart Home",
+        "Cameras & Surveillance"
+      ],
+      "prefill": "laptops",
+      "title": "Category (mode=byCategory)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on the number of products to emit (1–5000).",
+      "maximum": 5000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Only include products priced at or below this value.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Max price ($)",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Only include products priced at or above this value.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Min price ($)",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to scrape.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byCategory",
+        "byProductUrls"
+      ],
+      "enumTitles": [
+        "Search by keyword",
+        "Browse a category",
+        "Enrich specific product URLs"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "laptop",
+      "description": "Keyword(s) to search on Newegg, e.g. `laptop`, `RTX 4090`, `mechanical keyboard`.",
+      "editor": "textfield",
+      "prefill": "laptop",
+      "title": "Search query (mode=search)",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "best-match",
+      "description": "Sort order for search and category results.",
+      "editor": "select",
+      "enum": [
+        "best-match",
+        "price-asc",
+        "price-desc",
+        "featured",
+        "newest",
+        "best-rating"
+      ],
+      "enumTitles": [
+        "Best Match",
+        "Price: Low to High",
+        "Price: High to Low",
+        "Featured Items",
+        "Newest Arrivals",
+        "Best Rating"
+      ],
+      "prefill": "best-match",
+      "title": "Sort by",
+      "type": "string"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "List of Newegg product page URLs to enrich, e.g. `https://www.newegg.com/p/N82E16813169185`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product URLs (mode=byProductUrls)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Newegg Product Scraper Input",
+  "type": "object"
+}

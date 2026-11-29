@@ -1,0 +1,67 @@
+{
+  "description": "Scrape Otta.com for tech job listings.",
+  "properties": {
+    "company": {
+      "description": "Company slug for companyProfile mode (e.g. 'stripe', 'monzo').",
+      "editor": "textfield",
+      "title": "Company slug",
+      "type": "string"
+    },
+    "keyword": {
+      "default": "software engineer",
+      "description": "Job title, skill, or keyword.",
+      "editor": "textfield",
+      "prefill": "software engineer",
+      "title": "Keyword",
+      "type": "string"
+    },
+    "location": {
+      "default": "London",
+      "description": "City or country.",
+      "editor": "textfield",
+      "prefill": "London",
+      "title": "Location",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of jobs to return.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchJobs",
+      "description": "What to fetch from Otta.",
+      "editor": "select",
+      "enum": [
+        "searchJobs",
+        "remoteJobs",
+        "companyProfile"
+      ],
+      "enumTitles": [
+        "Search Jobs by keyword",
+        "Remote Jobs only",
+        "Browse by Company"
+      ],
+      "prefill": "searchJobs",
+      "title": "Mode",
+      "type": "string"
+    },
+    "remote": {
+      "default": false,
+      "description": "Filter to remote-only positions.",
+      "prefill": false,
+      "title": "Remote only",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Otta Scraper Input",
+  "type": "object"
+}

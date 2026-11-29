@@ -1,0 +1,242 @@
+{
+  "description": "Find companies hiring now, watch company domains or export the matching job postings.",
+  "properties": {
+    "companyDomains": {
+      "default": [],
+      "description": "Domains, websites, careers pages or ATS board URLs, for example openai.com or https://jobs.lever.co/spotify. Used by companyDomains mode and to widen the jobs feed.",
+      "editor": "stringList",
+      "prefill": [
+        "openai.com"
+      ],
+      "title": "Company domains or URLs",
+      "type": "array"
+    },
+    "companySize": {
+      "default": [],
+      "description": "Keep companies in these employee bands. Applied when the company size is published publicly; companies with an unknown size are kept.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1-10",
+          "11-50",
+          "51-200",
+          "201-500",
+          "501-1000",
+          "1001-5000",
+          "5001-10000",
+          "10001+"
+        ],
+        "enumTitles": [
+          "1-10 employees",
+          "11-50 employees",
+          "51-200 employees",
+          "201-500 employees",
+          "501-1,000 employees",
+          "1,001-5,000 employees",
+          "5,001-10,000 employees",
+          "10,001+ employees"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Company size",
+      "type": "array"
+    },
+    "employmentTypes": {
+      "default": [],
+      "description": "Keep roles of any of these types. Leave empty for all types.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "full-time",
+          "part-time",
+          "contract",
+          "temporary",
+          "internship",
+          "volunteer",
+          "other"
+        ],
+        "enumTitles": [
+          "Full-time",
+          "Part-time",
+          "Contract",
+          "Temporary",
+          "Internship",
+          "Volunteer",
+          "Other"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Employment types",
+      "type": "array"
+    },
+    "excludeCompanies": {
+      "default": [],
+      "description": "Company names or domains to drop.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Exclude companies",
+      "type": "array"
+    },
+    "excludeKeywords": {
+      "default": [],
+      "description": "Drop roles whose title contains any of these words.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Exclude title keywords",
+      "type": "array"
+    },
+    "includeDecisionMakers": {
+      "default": false,
+      "description": "Read public leadership and team pages for likely hiring managers and decision makers. Only published names, titles, links and emails are returned.",
+      "prefill": false,
+      "title": "Include decision makers",
+      "type": "boolean"
+    },
+    "includeJobDescriptions": {
+      "default": true,
+      "description": "Fetch the full description for each LinkedIn job in jobs mode. Adds one request per job.",
+      "prefill": false,
+      "title": "Include job descriptions",
+      "type": "boolean"
+    },
+    "includeLinkedIn": {
+      "default": true,
+      "description": "Search LinkedIn's public guest job pages and read public company pages. No login or cookies.",
+      "prefill": false,
+      "sectionCaption": "Enrichment",
+      "title": "Use LinkedIn public search",
+      "type": "boolean"
+    },
+    "indexName": {
+      "default": "default",
+      "description": "Name of the saved index used for first-seen dates, closed roles and hiring velocity. Use the same name on scheduled runs.",
+      "editor": "textfield",
+      "prefill": "default",
+      "title": "Index name",
+      "type": "string"
+    },
+    "industries": {
+      "default": [],
+      "description": "Keep companies whose industry, name or description contains any of these words. Leave empty for all industries.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Industries",
+      "type": "array"
+    },
+    "locations": {
+      "default": [],
+      "description": "Cities, regions or countries. Leave empty for anywhere.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Locations",
+      "type": "array"
+    },
+    "maxDecisionMakers": {
+      "default": 10,
+      "description": "Cap on people returned per company when decision makers are enabled.",
+      "maximum": 50,
+      "minimum": 1,
+      "prefill": 5,
+      "title": "Max decision makers per company",
+      "type": "integer"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 5000,
+      "minimum": 1,
+      "prefill": 2,
+      "sectionCaption": "Output",
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxJobsPerCompany": {
+      "default": 200,
+      "description": "Cap on job rows read per company in the jobs feed. The whole board is still counted for company summaries.",
+      "maximum": 2000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max jobs per company",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "companyDomains",
+      "description": "What to find.",
+      "editor": "select",
+      "enum": [
+        "companies",
+        "companyDomains",
+        "jobs"
+      ],
+      "enumTitles": [
+        "Companies hiring for a role",
+        "Watch company domains",
+        "Jobs feed"
+      ],
+      "prefill": "companyDomains",
+      "sectionCaption": "Mode and targets",
+      "title": "Mode",
+      "type": "string"
+    },
+    "postedWithinDays": {
+      "default": 0,
+      "description": "Keep roles first published in the last N days. 0 means no age filter.",
+      "maximum": 90,
+      "minimum": 0,
+      "prefill": 0,
+      "sectionCaption": "Filters",
+      "title": "Posted within (days)",
+      "type": "integer"
+    },
+    "remoteOnly": {
+      "default": false,
+      "description": "Keep only roles marked remote or with a remote location.",
+      "prefill": false,
+      "title": "Remote roles only",
+      "type": "boolean"
+    },
+    "searchTerms": {
+      "default": [],
+      "description": "Roles to search for, for example software engineer, data analyst or account executive. Used by companies and jobs modes.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Job titles or keywords",
+      "type": "array"
+    },
+    "seniority": {
+      "default": [],
+      "description": "Keep roles at any of these levels. Leave empty for all levels. Roles whose level is unknown are dropped when this filter is set.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "internship",
+          "entry",
+          "associate",
+          "mid-senior",
+          "director",
+          "executive"
+        ],
+        "enumTitles": [
+          "Internship",
+          "Entry level",
+          "Associate",
+          "Mid-senior level",
+          "Director",
+          "Executive"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Seniority",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Hiring Signals Finder Input",
+  "type": "object"
+}

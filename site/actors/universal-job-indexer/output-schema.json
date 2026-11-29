@@ -1,0 +1,25 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "description": "One unified job record per position, a source summary per fetched source, and an append-only change log in the named index dataset.",
+  "properties": {
+    "changeLog": {
+      "description": "Append-only new / changed / closed events in the named dataset `job-index-<indexName>`.",
+      "template": "https://api.apify.com/v2/datasets/{{resource.defaultDatasetId}}/items",
+      "title": "Index change log",
+      "type": "string"
+    },
+    "dataset": {
+      "description": "The requested index view (all / new / changed / closed) plus one summary record per source. Read it through the Apify dataset API.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items",
+      "title": "Jobs and source summaries",
+      "type": "string"
+    },
+    "indexState": {
+      "description": "Persistent firstSeenAt / lastCheckedAt / status state in the named key-value store `job-index-<indexName>`.",
+      "template": "https://api.apify.com/v2/key-value-stores/{{resource.defaultKeyValueStoreId}}/records/state",
+      "title": "Index state",
+      "type": "string"
+    }
+  },
+  "title": "Universal Job Index Output"
+}
