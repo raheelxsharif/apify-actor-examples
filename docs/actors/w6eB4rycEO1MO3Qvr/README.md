@@ -4,139 +4,223 @@
 
 # Oregon Secretary of State Business Search Scraper
 
-Search **Oregon's official business registry** — every active business entity registered with the Oregon Secretary of State Corporation Division. Look up a business by name, exact registry number, entity type, or city, and get entity type, formation date, registered agent, and business/mailing addresses. HTTP-only via Oregon's own public Open Data JSON API. No auth, no proxy, no cookies.
+Search **Oregon's official active-business register** — every business entity on file with the Secretary of State Corporation Division. Search by business name, registry number, entity type, city, county, registered agent, authorized representative, nonprofit type or registration date, and get the addresses, agent, representative, county and optional enrichment in one row per business.
+
+The data comes from Oregon's own Open Data Portal (`data.oregon.gov`), the public distribution channel linked from the Secretary of State's active-business search page. No account, cookie or API key is needed.
 
 ## What this actor does
 
-- **Four modes:** `search` (by business name), `byRegistryNumber` (exact lookup), `byEntityType` (browse by legal structure), `byCity` (browse by principal-office city)
-- **21 entity types covered:** LLCs, corporations, nonprofits, partnerships, cooperatives, assumed business names, and more
-- **Filters:** entity type, city, jurisdiction of formation, registration-date range — combinable across every mode
-- **Registered agent details:** name and full mailing address for every entity
-- **Empty fields are omitted** — every record only contains fields Oregon actually published for that business
+- **Eleven ways in:** business-name search, exact registry-number batches, entity-type browse, city browse, county browse, registered-agent search, authorized-representative search, nonprofit-type browse, the active benefit-company list, a new-registration feed, and group counts.
+- **Full party detail:** principal place of business, mailing address, registered agent (name, type and address) and authorized representative (name, type, address and linked registry number).
+- **Optional enrichment:** Oregon county and annual-anniversary date, nonprofit type with president/secretary, and benefit-company designation date.
+- **Composable filters:** entity type, city, ZIP, jurisdiction of formation and a registration-date window.
+- **Large exports:** pull up to 10,000 businesses per run by combining a broad mode with filters.
+- **Nothing invented:** Oregon's register is an active-only file, so `status` is always `ACTIVE`; a field Oregon does not publish for a business is omitted rather than filled with a placeholder.
 
 ## Output per business entity
 
-- `registryNumber` — the business's unique Oregon registry number
-- `businessName` — registered legal/assumed name
-- `entityType` — legal structure (e.g. `DOMESTIC LIMITED LIABILITY COMPANY`)
-- `status` — always `ACTIVE` (only active businesses are indexed by this source)
-- `jurisdiction` — state/country of formation (`OR` for domestic entities, the home state for foreign entities)
-- `formationDate` — date the business was first registered (`YYYY-MM-DD`)
-- `businessAddress`, `businessCity`, `businessState`, `businessZip` — principal place of business
-- `mailingAddress` — mailing address on file (when different from the business address)
-- `registeredAgentName`, `registeredAgentAddress` — the entity's registered agent
-- `registeredAgentRegistryNumber` — the agent's own Oregon registry number, when the agent is itself a registered business (e.g. a commercial registered-agent service)
-- `authorizedRepresentativeName` — for foreign (out-of-state) entities that list one
-- `officialLookupUrl` — Oregon's own canonical per-business deep link into the SOS's interactive registry lookup application, keyed to this exact registry number
-- `recordType`: `"entity"`, `sourceUrl`, `scrapedAt`
+| Field | Description |
+|---|---|
+| `registryNumber` | Oregon registry number |
+| `businessName` | Registered legal, assumed or reserved name |
+| `entityType` | Oregon entity type, e.g. `DOMESTIC LIMITED LIABILITY COMPANY` |
+| `status` | Always `ACTIVE` — the source publishes active registrations only |
+| `jurisdiction` | State or country of formation (`OR` for domestic entities) |
+| `formationDate` | Date the business was first registered (`YYYY-MM-DD`) |
+| `businessAddress`, `businessAddress2` | Principal place of business, street line and second line |
+| `businessCity`, `businessState`, `businessZip` | Principal place of business, city/state/ZIP |
+| `businessCounty` | Oregon county of the principal address (when the county file matches) |
+| `anniversaryDate` | Annual-anniversary date from the county file (when available) |
+| `mailingAddress`, `mailingAddress2` | Mailing address on file |
+| `mailingCity`, `mailingState`, `mailingZip` | Mailing address, city/state/ZIP |
+| `registeredAgentName` | Registered agent organization or person |
+| `registeredAgentType` | `business` or `individual` |
+| `registeredAgentRegistryNumber` | The agent's own Oregon registry number, when the agent is a registered business |
+| `registeredAgentAddress`, `registeredAgentAddress2` | Registered agent's street address |
+| `registeredAgentCity`, `registeredAgentState`, `registeredAgentZip` | Registered agent's city/state/ZIP |
+| `authorizedRepresentativeName` | Authorized representative, assumed-name owner or foreign-entity representative |
+| `authorizedRepresentativeType` | `business` or `individual` |
+| `authorizedRepresentativeRegistryNumber` | The representative's own Oregon registry number, when it is a registered business |
+| `authorizedRepresentativeAddress`, `authorizedRepresentativeAddress2` | Representative's street address |
+| `authorizedRepresentativeCity`, `authorizedRepresentativeState`, `authorizedRepresentativeZip` | Representative's city/state/ZIP |
+| `notOfRecordEntity` | Organization named on the rare row where the party is not the record entity itself |
+| `nonprofitType` | Oregon nonprofit category, for active nonprofits |
+| `officers[]` | Nonprofit president and secretary, each with `role` and `name` |
+| `isBenefitCompany` | `true` for active Oregon benefit companies |
+| `benefitDesignationDate` | Date the benefit-company designation took effect |
+| `officialLookupUrl` | Oregon's own deep link for the registry record |
+| `sourceUrl` | The public open-data record for the registry number |
+| `recordType` | `entity` |
+| `scrapedAt` | Collection timestamp (ISO 8601) |
+
+## Output in aggregate mode
+
+`mode: "aggregate"` returns one row per group instead of one row per business:
+
+- `recordType` — `aggregate`
+- `groupBy` — the requested dimension (`entityType`, `jurisdiction`, `city`, `county` or `nonprofitType`)
+- `value` — the group value, e.g. `COOPERATIVE` or `Multnomah`
+- `count` — number of active businesses in the group
+- `scrapedAt` — collection timestamp
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search` / `byRegistryNumber` / `byEntityType` / `byCity` |
-| `businessName` | string | `nike` | Business name to search for (mode=search) |
-| `matchMode` | string | `contains` | `contains` / `beginsWith` / `exact` name matching (mode=search) |
-| `registryNumber` | string | – | Exact Oregon registry number (mode=byRegistryNumber) |
-| `entityType` | string | – | Filter/browse by legal structure (mode=byEntityType or filter) |
-| `city` | string | – | Filter/browse by principal-office city (mode=byCity or filter) |
-| `jurisdiction` | string | – | Filter by state/country of formation (e.g. `OR`, `CA`, `DE`) |
-| `registryDateFrom` | string | – | Only businesses registered on/after this date (`YYYY-MM-DD`) |
-| `registryDateTo` | string | – | Only businesses registered on/before this date (`YYYY-MM-DD`) |
-| `maxItems` | int | `25` | Hard cap on emitted records (1–500) |
+| `mode` | string | `search` | `search` / `byRegistryNumber` / `byEntityType` / `byCity` / `byCounty` / `byRegisteredAgent` / `byAuthorizedRepresentative` / `byNonprofitType` / `benefitCompanies` / `newBusinesses` / `aggregate` |
+| `businessNames` | array | `["nike"]` | Names or fragments for `search`; case-insensitive |
+| `matchMode` | string | `contains` | `contains` / `beginsWith` / `exact` for name and agent searches |
+| `registryNumbers` | array | – | Exact Oregon registry numbers for `byRegistryNumber` |
+| `entityType` | string | – | Filter to one of Oregon's 21 entity types |
+| `city` | string | – | City for `byCity` or a filter on other modes |
+| `county` | string | – | Oregon county for `byCounty` |
+| `zip` | string | – | Principal-address ZIP filter |
+| `jurisdiction` | string | – | Formation state/country filter, e.g. `OR`, `DE`, `CA` |
+| `registeredAgentNames` | array | – | Agent/representative names for the two agent-search modes |
+| `nonprofitType` | string | – | One of Oregon's six nonprofit types for `byNonprofitType` |
+| `groupBy` | string | – | Dimension for `aggregate` mode |
+| `registryDateFrom` | string | – | Registration date lower bound (`YYYY-MM-DD`); overrides `daysBack` in `newBusinesses` |
+| `registryDateTo` | string | – | Registration date upper bound (`YYYY-MM-DD`) |
+| `daysBack` | int | `30` | Lookback window for `newBusinesses` when `registryDateFrom` is empty (1–365) |
+| `includeCountyDetails` | boolean | `true` | Add county and anniversary date when matched |
+| `includeNonprofitDetails` | boolean | `true` | Add nonprofit type and officers |
+| `includeBenefitCompanyDetails` | boolean | `true` | Add benefit-company details |
+| `maxItems` | int | `25` | Hard cap on records or groups (1–10,000) |
 
 ### Example: search by business name
 
 ```json
 {
   "mode": "search",
-  "businessName": "nike",
+  "businessNames": ["nike", "adidas"],
   "matchMode": "contains",
-  "maxItems": 25
+  "entityType": "FOREIGN BUSINESS CORPORATION",
+  "includeCountyDetails": true,
+  "maxItems": 50
 }
 ```
 
-### Example: exact lookup by registry number
+### Example: batch registry-number lookup
 
 ```json
 {
   "mode": "byRegistryNumber",
-  "registryNumber": "8739914"
+  "registryNumbers": ["8739914", "299818", "574418"],
+  "maxItems": 3
 }
 ```
 
-### Example: browse all cooperatives registered since 2024
+### Example: new LLCs in one county
 
 ```json
 {
-  "mode": "byEntityType",
-  "entityType": "COOPERATIVE",
-  "registryDateFrom": "2024-01-01",
+  "mode": "byCounty",
+  "county": "Deschutes",
+  "entityType": "DOMESTIC LIMITED LIABILITY COMPANY",
+  "registryDateFrom": "2026-01-01",
+  "maxItems": 200
+}
+```
+
+### Example: which businesses use a registered agent?
+
+```json
+{
+  "mode": "byRegisteredAgent",
+  "registeredAgentNames": ["CORPORATION SERVICE COMPANY"],
+  "matchMode": "contains",
   "maxItems": 100
 }
 ```
 
-### Example: find Delaware-formed corporations registered as foreign entities in Oregon
+### Example: active public-benefit nonprofits with officers
 
 ```json
 {
-  "mode": "byEntityType",
-  "entityType": "FOREIGN BUSINESS CORPORATION",
-  "jurisdiction": "DE",
-  "maxItems": 50
+  "mode": "byNonprofitType",
+  "nonprofitType": "PUBLIC BENEFIT",
+  "includeNonprofitDetails": true,
+  "maxItems": 100
 }
 ```
 
-### Example: browse businesses in a specific city
+### Example: new registrations in the last week
 
 ```json
 {
-  "mode": "byCity",
-  "city": "Bend",
-  "entityType": "DOMESTIC LIMITED LIABILITY COMPANY",
-  "maxItems": 50
+  "mode": "newBusinesses",
+  "daysBack": 7,
+  "maxItems": 500
+}
+```
+
+### Example: count businesses by entity type
+
+```json
+{
+  "mode": "aggregate",
+  "groupBy": "entityType",
+  "maxItems": 25
 }
 ```
 
 ## Use cases
 
-- **Sales & lead generation** — build prospect lists of newly registered Oregon businesses by city or entity type
-- **Compliance & due diligence** — verify a counterparty's Oregon registry status, registered agent, and formation date
-- **Registered-agent research** — find which businesses share a given registered agent
-- **Market research** — track new business formation trends by city, entity type, or date range
-- **Legal & filing services** — cross-reference client entity data against the official registry
+- **New-business lead lists** — pull recent Oregon registrations by county, city, entity type or date and export the addresses and agent details.
+- **KYC and due diligence** — confirm an Oregon entity's registry number, formation date, jurisdiction and current addresses before onboarding.
+- **Registered-agent research** — find every active business using a particular agent or service company.
+- **Owner and DBA research** — search assumed business names and see the underlying owner or authorized representative, including their own registry number.
+- **Nonprofit research** — filter by nonprofit type and collect the president and secretary on record.
+- **Market analysis** — count active businesses by entity type, city, county, jurisdiction or nonprofit type.
 
 ## FAQ
 
-**What is the data source?**
-This actor reads Oregon's official Open Data Portal (`data.oregon.gov`), specifically the Secretary of State Corporation Division's "Active Businesses - ALL" dataset. This is the same data the SOS's own business-search page links to for bulk/programmatic lookups, published and maintained directly by the State of Oregon.
+**Where does the data come from?**
+Oregon's Open Data Portal (`data.oregon.gov`), published by the Secretary of State Corporation Division. The main file is "Active Businesses - ALL"; county, nonprofit and benefit-company details come from the Corporation Division's companion files on the same portal.
 
-**Why does every record show `status: "ACTIVE"`?**
-The upstream dataset only publishes currently active businesses. Dissolved, revoked, or withdrawn entities are not included, so every record returned is, by definition, active as of the last data refresh.
+**How fresh is it?**
+The main active-business file is published weekly. The county and nonprofit companion files are monthly, and the benefit-company file is weekly, so enrichment fields can lag the main register by a few weeks.
 
-**How fresh is the data?**
-Oregon's Open Data Portal refreshes this dataset on an ongoing basis as filings are processed — typically within days of a new registration.
+**Why does every record say `ACTIVE`?**
+Oregon's public file contains active registrations only. Dissolved, revoked and withdrawn entities are not included in this dataset, so the actor cannot return them.
 
-**Why do some entities have no `mailingAddress` or `authorizedRepresentativeName`?**
-Not every business files every address type. Domestic entities rarely have an `authorizedRepresentativeName` (that field applies mainly to foreign/out-of-state entities), and a mailing address is only shown when the business filed one separately from its principal address.
+**Why are some addresses, agents or representatives missing?**
+Oregon only publishes a role when the business filed it. A missing mailing address, agent name or representative is absent from the source, not a collection failure. The actor omits empty fields instead of emitting nulls.
 
-**What does `jurisdiction` filter on?**
-The entity's state/country of formation, as published in Oregon's own registry (e.g. `OR` for domestic entities, `CA`/`DE`/`WA` etc. for foreign entities formed elsewhere and registered to do business in Oregon). It's a case-insensitive exact match against Oregon's own jurisdiction code and combines with `mode`, `entityType`, `city`, and the date-range filters.
+**Why is a registered agent's name sometimes missing but the address present?**
+Some filings record only the agent's address. The actor preserves what Oregon published, including that partial case.
 
-**What counts as a match for `matchMode`?**
-`contains` matches the business name anywhere in the string, `beginsWith` matches only from the start, and `exact` requires the full name to match exactly (case-insensitive in all three cases).
+**What is `businessCounty`, and why is it missing for some businesses?**
+The county companion file covers businesses whose principal place of business is in Oregon. Foreign entities with an out-of-state principal address usually have no county row. The county file is refreshed monthly, so a brand-new registration may not have county or anniversary data until the next refresh.
 
-**What is `officialLookupUrl`?**
-It's the exact per-business deep link Oregon's own dataset publishes for the record, pointing at the SOS's interactive `egov.sos.state.or.us` lookup application. Note that host has been intermittently unreachable (see "Data Source" below) — the URL is still included as the authoritative reference/citation for the record even when the page itself can't be loaded directly.
+**What is `anniversaryDate`?**
+The annual-anniversary date in Oregon's county file. It is a reference date, not a guarantee that a filing is due on that exact day.
 
-**Is this affiliated with the Oregon Secretary of State?**
-No. This is an independent, third-party actor that reads Oregon's public Open Data API. It is not operated by or affiliated with the State of Oregon.
+**Why do only some records have officers?**
+Oregon publishes president and secretary for active nonprofits in its nonprofit companion file. For-profit entities have no officer roster in the open data.
 
-**Can I look up historical/inactive businesses?**
-Not with this actor — the upstream open-data source only publishes active registrations.
+**Can I get EINs, phone numbers, emails, NAICS codes or filing history?**
+No. Those fields are not in Oregon's public active-business files. The actor does not invent them.
 
-## Data Source
+**How many records can I export?**
+`maxItems` supports up to 10,000 per run. Use a narrower mode or filters to slice the register; the active file contains roughly 570,000 businesses.
 
-**Decision: Oregon's official Open Data Portal, not the interactive `egov.sos.state.or.us` search form.**
+**Does this actor need cookies, a login or a proxy?**
+No. It reads Oregon's public open-data API, so it runs without credentials or proxy setup.
 
-At build time, the interactive business-search application at `egov.sos.state.or.us` was found to be unreachable — connection attempts on port 443 timed out consistently across multiple independent networks and multiple retries, while the host's own domain (`sos.oregon.gov`) and its official Open Data Portal (`data.oregon.gov`) responded normally. Rather than replace Oregon with a different state, this actor uses Oregon's own official redistribution channel for the exact same registry data: the Secretary of State Corporation Division's "Active Businesses - ALL" dataset on `data.oregon.gov`, which is linked directly from `sos.oregon.gov`'s own "Search Active Business Registration Records" page as the recommended way to search/export active-business records. This is Oregon's own government data, not a third-party mirror, and it returns the identical underlying records (name, registry number, entity type, formation date, registered agent, addresses) that the interactive form would show.
+**Is this affiliated with the State of Oregon?**
+No. It is an independent tool that reads Oregon's public open data.
+
+## Data Source and honest limits
+
+The actor reads the Secretary of State Corporation Division's public files on `data.oregon.gov`: **Active Businesses - ALL** for the register, **Active Businesses - County Data** for county and anniversary fields, **Active Nonprofit Corporations** for nonprofit type and officers, and **Active Benefit Companies** for benefit-company details. These are the state's own published files, not a third-party mirror.
+
+Known limits, stated plainly:
+
+- **Active registrations only.** Inactive and dissolved entities are not in the public active-business file.
+- **No officer roster for for-profit entities.** Nonprofit officers come from the nonprofit companion file; other entities have no officers in the source.
+- **County and anniversary lag.** The county file is monthly and covers Oregon principal addresses only, so those fields are absent for many foreign entities, can trail the main register, and may be missing for brand-new registrations until the next monthly refresh.
+- **Jurisdiction is on file for most, not all, legacy records.** When Oregon has no jurisdiction value on any role row, the field is omitted.
+- **Partial party data is normal.** Oregon publishes an agent or representative address more consistently than the person or organization name; the actor returns exactly what is on file.
+- **`officialLookupUrl` may not load.** It is the state's own deep link into its interactive lookup application; the open-data record itself is always available through `sourceUrl`.
+- **Large exports are capped.** A single run stops at `maxItems` (10,000). Split a broad query by city, county, entity type or date range to cover the full register.

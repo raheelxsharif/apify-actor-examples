@@ -4,101 +4,150 @@
 
 # Newegg Electronics Price & Spec Tracker
 
-Pull product data from [Newegg.com](https://www.newegg.com), a major US electronics and computer-components marketplace. Search by keyword, browse a top-level category, or hand it exact product URLs to pull full specs, pricing, and images for parts like SSDs, GPUs, monitors and laptops. No login or proxy required.
+Track live Newegg prices, list prices and savings across electronics and PC components,
+and capture the key specifications and feature bullets buyers use to compare parts. Search
+by keyword or paste Newegg search URLs, resolve specific item numbers and product links,
+and price against 11 Newegg storefronts. Every run is cookieless: no login, no cookies,
+no proxy setup.
 
 ## What this actor does
 
-- **Three modes:** `search` (keyword), `byCategory` (12 top-level categories), `byProductUrls` (exact product pages)
-- **Full pricing picture:** current price, original/MSRP price, and dollar savings
-- **Rich detail on direct product fetches:** specifications table, feature bullets, and the full image gallery
-- **Built-in filters:** price range (`minPrice`/`maxPrice`) and six sort orders
-- **Empty fields are omitted** — a field only shows up on a record when Newegg actually published that data
+- **Keyword and search-URL mode:** one or many queries, paginated through Newegg's own
+  result pages, with price filters and 11 native sort orders.
+- **Item mode:** look up Newegg item numbers or product links. The actor tries the product
+  page slug, the item number and Newegg's exact-match product service, then reports any
+  item Newegg's public search service does not expose.
+- **Price picture:** current price, list/pre-rebate price, instant rebate, savings and
+  discount percent in the selected storefront's currency.
+- **Comparison data:** brand, model or part number when the listing publishes it, the
+  key-specification table, feature bullets, all product images, rating and review count.
+- **Clean rows:** empty values are omitted. A record never contains `null`, `""`, `[]` or
+  `{}` values.
 
 ## Output per product
 
-- `productId` — Newegg item number (e.g. `N82E16820147674`)
-- `name`, `url`, `brand`, `model`, `partNumber`
-- `price`, `originalPrice`, `savings`
-- `rating` (0–5), `reviewCount`
-- `inStock`, `shipping`, `soldBy`
-- `imageUrl`, `images[]`
-- `specifications` — key/value spec table (available on direct product fetches)
-- `features` — bullet list of marketed features (available on direct product fetches)
-- `category`
+- `productId` — `N82E168...` for standard Newegg items, otherwise the marketplace item number
+- `itemNumber`, `name`, `url`
+- `price`, `originalPrice`, `savings`, `instantRebate`, `discountPercent`, `currency`, `country`
+- `rating`, `reviewCount`
+- `brand`, `model`, `partNumber`, `specifications`, `features`
+- `imageUrl`, `images`
+- `isRefurbished`, `condition`, `limitPerOrder`
+- `searchQuery`, `rank`, `totalResults`
+- `shipsByNewegg`, `itemGroupId` (item lookups)
 - `recordType` — always `"neweggProduct"`
-- `scrapedAt`
+- `scrapedAt` — ISO 8601 UTC timestamp
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search` / `byCategory` / `byProductUrls` |
-| `searchQuery` | string | `laptop` | Keyword(s) to search (mode=search) |
-| `category` | string | `laptops` | Top-level category to browse (mode=byCategory) |
-| `startUrls` | array | – | Product page URLs to enrich (mode=byProductUrls) |
-| `sortBy` | string | `best-match` | `best-match` / `price-asc` / `price-desc` / `featured` / `newest` / `best-rating` |
-| `minPrice` | integer | – | Only include products priced at or above this ($) |
-| `maxPrice` | integer | – | Only include products priced at or below this ($) |
-| `maxItems` | integer | `50` | Hard cap on emitted records (1–5000) |
+| `mode` | select | `search` | `search` or `byItemNumbers` |
+| `country` | select | `USA` | US, Canada, UK, Australia, New Zealand, Japan, Philippines, Singapore, South Korea, Thailand or Mexico |
+| `searchQueries` | array | – | Keywords to search (form prefill: `laptop`) |
+| `searchUrls` | array | – | Newegg `/p/pl?d=...` URLs; keyword and price range are parsed |
+| `itemNumbers` | array | – | Item numbers or product links (mode `byItemNumbers`) |
+| `sortBy` | select | `best-match` | Best match, featured, rating, price, reviews, name, newest, best selling, seller rating, sales volume |
+| `minPrice` / `maxPrice` | integer | – | Price range in the storefront currency |
+| `minRating` | number | `0` | Minimum star rating (0 = no filter) |
+| `excludeRefurbished` | boolean | `false` | Skip refurbished items |
+| `maxItems` | integer | `50` | Product cap (1–5000) |
+| `maxPagesPerQuery` | integer | `100` | Result pages per keyword (1–100) |
 
-### Example: keyword search, best rated first
+### Example: keyword search
 
 ```json
 {
   "mode": "search",
-  "searchQuery": "RTX 4090",
-  "sortBy": "best-rating",
-  "maxItems": 50
-}
-```
-
-### Example: browse a category within a price band
-
-```json
-{
-  "mode": "byCategory",
-  "category": "monitors",
+  "country": "USA",
+  "searchQueries": ["rtx 5070", "2tb nvme ssd"],
   "sortBy": "price-asc",
-  "minPrice": 200,
-  "maxPrice": 800,
+  "minPrice": 75,
+  "maxPrice": 1200,
   "maxItems": 100
 }
 ```
 
-### Example: enrich specific product pages
+### Example: Canadian storefront
 
 ```json
 {
-  "mode": "byProductUrls",
-  "startUrls": [
-    "https://www.newegg.com/p/N82E16820147674",
-    "https://www.newegg.com/p/N82E16814137101"
-  ]
+  "mode": "search",
+  "country": "CAN",
+  "searchQueries": ["gaming laptop"],
+  "maxItems": 50
+}
+```
+
+### Example: paste a Newegg search URL
+
+```json
+{
+  "mode": "search",
+  "searchUrls": ["https://www.newegg.com/p/pl?d=mechanical+keyboard&minPrice=50&maxPrice=150"],
+  "maxItems": 50
+}
+```
+
+### Example: resolve item numbers
+
+```json
+{
+  "mode": "byItemNumbers",
+  "itemNumbers": ["14-126-761", "https://www.newegg.com/p/N82E16814126761"]
 }
 ```
 
 ## Use cases
 
-- **Price monitoring** — watch price and discount changes on specific SKUs over time
-- **Competitor pricing analysis** — compare price positioning across categories like GPUs, SSDs or monitors
-- **Inventory checks** — see which SKUs in a category are in stock vs sold out
-- **Spec-comparison tools** — pull a structured specification table for side-by-side comparisons
-- **Market research** — study ratings, review counts and pricing patterns across a product category
+- **Price monitoring:** watch price, list price and discount movement across a component
+  category or a saved list of item numbers.
+- **Spec comparison:** pull key specifications and feature bullets into a spreadsheet for
+  side-by-side product research.
+- **Assortment research:** page through a keyword or category-related query and compare
+  brands, ratings and review volumes.
+- **Catalog refresh:** enrich a parts list with current prices, images and key specs.
+
+## Data source and limits
+
+The actor reads Newegg's public product-search service, not the product page. Newegg's
+product pages are protected by a bot challenge, so some page-only details are not
+available in a cookieless run:
+
+- Stock status, stock quantity, seller/marketplace offers and shipping cost
+- The full specification table (key specifications are included)
+- Customer review text, seller leads, warranty and return terms
+- UPC/GTIN, weight, dimensions, 30-day low price and category breadcrumbs
+- Product-page-only review, seller and inventory detail (not a storefront limit)
+
+Item numbers that Newegg's search service does not index are reported in the run status
+instead of being fabricated. Category browsing is supported through keyword queries; for
+exact shelf browsing, paste a Newegg result URL with a keyword (`?d=`).
 
 ## FAQ
 
-**Which Newegg categories can I browse?** `computers`, `laptops`, `components`, `peripherals`, `networking`, `gaming`, `monitors`, `storage`, `power-supplies`, `software`, `smart-home`, `cameras`.
+**Do I need a Newegg account or cookies?** No.
 
-**Does this need a Newegg account or cookies?** No — all data comes from Newegg's public search, category and product pages.
+**Do I need a proxy?** No. The actor uses Newegg's public search service directly.
 
-**Is a proxy required?** No, the actor runs without one.
+**How many products can one run return?** Up to `maxItems`, capped at 5,000. Newegg returns
+about 30 products per page; the actor follows pagination until the cap or the last page.
 
-**How many products can one run return?** Up to `maxItems`, capped at 5000; Newegg's own listing pages are paginated automatically to reach that count.
+**Why is a field missing on some rows?** Newegg does not publish that value for every
+listing. Missing values are omitted, never filled with a guess.
 
-**Can I filter by price?** Yes, with `minPrice`/`maxPrice` — these apply to `search` and `byCategory` modes.
+**Why are stock and seller missing?** They are only on Newegg's bot-protected product pages,
+which a cookieless run cannot read. Price, list price, rebate, rating, images, key specs
+and features come from Newegg's public search service.
 
-**Why are `specifications` and `features` sometimes missing from search/category results?** Those two fields require the full product page, which is only fetched directly in `byProductUrls` mode. Search and category results give you the listing-card fields (price, rating, stock, etc.).
+**Which storefronts are supported?** US, Canada, UK, Australia, New Zealand, Japan, the
+Philippines, Singapore, South Korea, Thailand and Mexico. Prices, currency and product
+links follow the selected storefront; a Newegg.ca or `/global/...` URL in `searchUrls`
+selects that storefront automatically.
 
-**Which fields are always present?** `name`, `url`, `recordType` and `scrapedAt`. Everything else is included only when Newegg actually publishes that value for the item.
+**Can I paste a product URL?** Yes, in `itemNumbers`. Both the `N82E...` form and the
+dashed item-number form are accepted. Saved tasks that still send `startUrls`, `searchQuery`
+or `category` keep working through the legacy aliases.
 
-**What format is a Newegg item number in?** Product IDs look like `N82E16820147674` — they come straight from the product URL and are stored as `productId`.
+**Can I run this on a schedule?** Yes. Use an Apify schedule with a small `maxItems` and
+one page for daily price checks.

@@ -1,22 +1,119 @@
 {
-  "description": "Search Oregon's official active-business registry by business name, registry number, entity type, or city.",
+  "description": "Search Oregon's official active-business registry by business name, registry number, entity type, city, county, registered agent, nonprofit type or registration date. Optional enrichment adds county, nonprofit officers and benefit-company details.",
   "properties": {
-    "businessName": {
-      "default": "nike",
-      "description": "Business/entity name to search for.",
-      "editor": "textfield",
-      "prefill": "nike",
-      "title": "Business name (mode=search)",
-      "type": "string"
+    "businessNames": {
+      "default": [
+        "nike"
+      ],
+      "description": "One or more business names or name fragments. Matching is case-insensitive. Old saved tasks that send a single `businessName` still work.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "nike"
+      ],
+      "title": "Business names (mode=search)",
+      "type": "array"
     },
     "city": {
-      "description": "Business's principal-office city (e.g. `PORTLAND`, `BEND`, `SALEM`). Case-insensitive exact match.",
+      "description": "Principal-office city, e.g. `PORTLAND`, `BEND`, `SALEM`. Case-insensitive exact match.",
       "editor": "textfield",
-      "title": "City (mode=byCity, or filter on other modes)",
+      "title": "City (mode=byCity, or filter)",
       "type": "string"
     },
+    "county": {
+      "description": "Browse businesses whose principal place of business is in one Oregon county.",
+      "editor": "select",
+      "enum": [
+        "Baker",
+        "Benton",
+        "Clackamas",
+        "Clatsop",
+        "Columbia",
+        "Coos",
+        "Crook",
+        "Curry",
+        "Deschutes",
+        "Douglas",
+        "Gilliam",
+        "Grant",
+        "Harney",
+        "Hood River",
+        "Jackson",
+        "Jefferson",
+        "Josephine",
+        "Klamath",
+        "Lake",
+        "Lane",
+        "Lincoln",
+        "Linn",
+        "Malheur",
+        "Marion",
+        "Morrow",
+        "Multnomah",
+        "Polk",
+        "Sherman",
+        "Tillamook",
+        "Umatilla",
+        "Union",
+        "Wallowa",
+        "Wasco",
+        "Washington",
+        "Wheeler",
+        "Yamhill"
+      ],
+      "enumTitles": [
+        "Baker",
+        "Benton",
+        "Clackamas",
+        "Clatsop",
+        "Columbia",
+        "Coos",
+        "Crook",
+        "Curry",
+        "Deschutes",
+        "Douglas",
+        "Gilliam",
+        "Grant",
+        "Harney",
+        "Hood River",
+        "Jackson",
+        "Jefferson",
+        "Josephine",
+        "Klamath",
+        "Lake",
+        "Lane",
+        "Lincoln",
+        "Linn",
+        "Malheur",
+        "Marion",
+        "Morrow",
+        "Multnomah",
+        "Polk",
+        "Sherman",
+        "Tillamook",
+        "Umatilla",
+        "Union",
+        "Wallowa",
+        "Wasco",
+        "Washington",
+        "Wheeler",
+        "Yamhill"
+      ],
+      "title": "County (mode=byCounty)",
+      "type": "string"
+    },
+    "daysBack": {
+      "default": 30,
+      "description": "How many days back `newBusinesses` should look when `registryDateFrom` is empty.",
+      "maximum": 365,
+      "minimum": 1,
+      "title": "Lookback days (mode=newBusinesses)",
+      "type": "integer"
+    },
     "entityType": {
-      "description": "Filter to a specific Oregon entity type.",
+      "description": "Limit results to one Oregon entity type. Applies to every business mode.",
       "editor": "select",
       "enum": [
         "DOMESTIC LIMITED LIABILITY COMPANY",
@@ -64,18 +161,59 @@
         "District Improvement Profit",
         "Registered Name"
       ],
-      "title": "Entity type (mode=byEntityType, or filter on other modes)",
+      "title": "Entity type (filter)",
       "type": "string"
     },
+    "groupBy": {
+      "description": "Dimension to count businesses by in `aggregate` mode.",
+      "editor": "select",
+      "enum": [
+        "entityType",
+        "jurisdiction",
+        "city",
+        "county",
+        "nonprofitType"
+      ],
+      "enumTitles": [
+        "Entity type",
+        "Jurisdiction of formation",
+        "City",
+        "County",
+        "Nonprofit type"
+      ],
+      "title": "Group by (mode=aggregate)",
+      "type": "string"
+    },
+    "includeBenefitCompanyDetails": {
+      "default": true,
+      "description": "Add `isBenefitCompany` and `benefitDesignationDate` for Oregon benefit companies.",
+      "prefill": false,
+      "title": "Include benefit-company details",
+      "type": "boolean"
+    },
+    "includeCountyDetails": {
+      "default": true,
+      "description": "Add `businessCounty` and `anniversaryDate` when the business's Oregon principal address matches the county file.",
+      "prefill": false,
+      "title": "Include county and anniversary date",
+      "type": "boolean"
+    },
+    "includeNonprofitDetails": {
+      "default": true,
+      "description": "Add `nonprofitType`, `officers` (president and secretary) for active nonprofits.",
+      "prefill": false,
+      "title": "Include nonprofit type and officers",
+      "type": "boolean"
+    },
     "jurisdiction": {
-      "description": "Filter by the entity's state/country of formation (e.g. `OR` for domestic entities, `CA`, `DE`, `WA` for foreign entities registered from elsewhere). Case-insensitive exact match against Oregon's own jurisdiction code.",
+      "description": "State or country of formation, e.g. `OR` for domestic entities, `CA`, `DE`, `WA` for foreign entities. Case-insensitive exact match.",
       "editor": "textfield",
       "title": "Jurisdiction of formation (filter)",
       "type": "string"
     },
     "matchMode": {
       "default": "contains",
-      "description": "How `businessName` is matched against the registry.",
+      "description": "How names are matched against the registry.",
       "editor": "select",
       "enum": [
         "contains",
@@ -88,15 +226,15 @@
         "Exact match"
       ],
       "prefill": "contains",
-      "title": "Name match mode (mode=search)",
+      "title": "Name match mode (mode=search / agent searches)",
       "type": "string"
     },
     "maxItems": {
       "default": 25,
-      "description": "Hard cap on emitted business records.",
-      "maximum": 500,
+      "description": "Hard cap on emitted records. In `aggregate` mode this caps the number of groups.",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 25,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
@@ -108,20 +246,65 @@
         "search",
         "byRegistryNumber",
         "byEntityType",
-        "byCity"
+        "byCity",
+        "byCounty",
+        "byRegisteredAgent",
+        "byAuthorizedRepresentative",
+        "byNonprofitType",
+        "benefitCompanies",
+        "newBusinesses",
+        "aggregate"
       ],
       "enumTitles": [
         "Search by business name",
-        "Lookup by registry number",
+        "Look up by registry number",
         "Browse by entity type",
-        "Browse by city"
+        "Browse by city",
+        "Browse by county",
+        "Search by registered agent",
+        "Search by authorized representative",
+        "Browse by nonprofit type",
+        "List active benefit companies",
+        "Browse new registrations",
+        "Count groups of businesses"
       ],
       "prefill": "search",
       "title": "Search mode",
       "type": "string"
     },
+    "nonprofitType": {
+      "description": "Browse active nonprofits of one Oregon nonprofit type.",
+      "editor": "select",
+      "enum": [
+        "PUBLIC BENEFIT",
+        "MUTUAL BENEFIT WITH MEMBERS",
+        "PUBLIC BENEFIT WITH MEMBERS",
+        "RELIGIOUS WITH MEMBERS",
+        "RELIGIOUS",
+        "MUTUAL BENEFIT"
+      ],
+      "enumTitles": [
+        "Public Benefit",
+        "Mutual Benefit with Members",
+        "Public Benefit with Members",
+        "Religious with Members",
+        "Religious",
+        "Mutual Benefit"
+      ],
+      "title": "Nonprofit type (mode=byNonprofitType)",
+      "type": "string"
+    },
+    "registeredAgentNames": {
+      "description": "One or more agent/representative names for `byRegisteredAgent` and `byAuthorizedRepresentative`. Matches the organization name or any person name part.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Registered agent or representative names",
+      "type": "array"
+    },
     "registryDateFrom": {
-      "description": "Only include businesses first registered on or after this date (`YYYY-MM-DD`).",
+      "description": "Only include businesses first registered on or after this date (`YYYY-MM-DD`). In `newBusinesses` mode this overrides `daysBack`.",
       "editor": "datepicker",
       "title": "Registered on/after (filter)",
       "type": "string"
@@ -132,10 +315,19 @@
       "title": "Registered on/before (filter)",
       "type": "string"
     },
-    "registryNumber": {
-      "description": "The business's Oregon registry number (numeric, e.g. `8739914`).",
+    "registryNumbers": {
+      "description": "One or more Oregon registry numbers (digits only, e.g. `8739914`). Old saved tasks that send a single `registryNumber` still work.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Registry numbers (mode=byRegistryNumber)",
+      "type": "array"
+    },
+    "zip": {
+      "description": "Principal-office ZIP code filter, e.g. `97205`. Case-sensitive exact digits.",
       "editor": "textfield",
-      "title": "Registry number (mode=byRegistryNumber)",
+      "title": "ZIP code (filter)",
       "type": "string"
     }
   },

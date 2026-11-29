@@ -1,121 +1,185 @@
 {
-  "description": "Search Newegg, browse a category, or enrich specific product URLs. Supports price filters, sort order, and max-items cap.",
+  "description": "Search Newegg by keyword or search URL, or resolve specific item numbers and product links. Filter by price and rating, choose a Newegg sort order, and cap the number of products.",
   "properties": {
     "category": {
-      "default": "laptops",
-      "description": "Newegg top-level category to browse.",
+      "description": "Legacy category selector for mode=byCategory. Accepted from saved tasks; use searchQueries instead.",
+      "editor": "hidden",
+      "title": "Legacy category",
+      "type": "string"
+    },
+    "country": {
+      "default": "USA",
+      "description": "Which Newegg storefront to price against. Prices and currency follow the selected country.",
       "editor": "select",
       "enum": [
-        "computers",
-        "laptops",
-        "components",
-        "peripherals",
-        "networking",
-        "gaming",
-        "monitors",
-        "storage",
-        "power-supplies",
-        "software",
-        "smart-home",
-        "cameras"
+        "USA",
+        "CAN",
+        "GBR",
+        "AUS",
+        "NZL",
+        "JPN",
+        "PHL",
+        "SGP",
+        "KOR",
+        "THA",
+        "MEX"
       ],
       "enumTitles": [
-        "Desktop Computers",
-        "Laptops & Notebooks",
-        "Computer Components",
-        "Peripherals & Input Devices",
-        "Networking",
-        "PC Gaming",
-        "Monitors",
-        "Storage Devices",
-        "Power Supplies",
-        "Software",
-        "Smart Home",
-        "Cameras & Surveillance"
+        "United States (USD)",
+        "Canada (CAD)",
+        "United Kingdom (GBP)",
+        "Australia (AUD)",
+        "New Zealand (NZD)",
+        "Japan (JPY)",
+        "Philippines (PHP)",
+        "Singapore (SGD)",
+        "South Korea (KRW)",
+        "Thailand (THB)",
+        "Mexico (MXN)"
       ],
-      "prefill": "laptops",
-      "title": "Category (mode=byCategory)",
+      "prefill": "USA",
+      "title": "Storefront",
       "type": "string"
+    },
+    "excludeRefurbished": {
+      "default": false,
+      "description": "Skip items Newegg marks as refurbished.",
+      "prefill": false,
+      "title": "Exclude refurbished products",
+      "type": "boolean"
+    },
+    "itemNumbers": {
+      "default": [],
+      "description": "Newegg item numbers such as `14-126-761` or product links such as `https://www.newegg.com/p/N82E16814126761`. Used when mode is byItemNumbers.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Item numbers or product links",
+      "type": "array"
     },
     "maxItems": {
       "default": 50,
-      "description": "Hard cap on the number of products to emit (1–5000).",
+      "description": "Hard cap on the number of product records to save.",
       "maximum": 5000,
       "minimum": 1,
-      "prefill": 50,
-      "title": "Max items",
+      "prefill": 3,
+      "title": "Maximum products",
+      "type": "integer"
+    },
+    "maxPagesPerQuery": {
+      "default": 100,
+      "description": "How many result pages to read for each keyword. Newegg returns about 30 products per page.",
+      "maximum": 100,
+      "minimum": 1,
+      "prefill": 1,
+      "title": "Maximum pages per query",
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Only include products priced at or below this value.",
+      "description": "Only include products at or below this price.",
       "maximum": 100000,
       "minimum": 0,
-      "title": "Max price ($)",
+      "title": "Maximum price ($)",
       "type": "integer"
     },
     "minPrice": {
-      "description": "Only include products priced at or above this value.",
+      "description": "Only include products at or above this price.",
       "maximum": 100000,
       "minimum": 0,
-      "title": "Min price ($)",
+      "title": "Minimum price ($)",
       "type": "integer"
+    },
+    "minRating": {
+      "default": 0,
+      "description": "Only include products rated at least this many stars (0 to 5). Leave at 0 for no rating filter.",
+      "maximum": 5,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum rating",
+      "type": "number"
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape.",
+      "description": "What to collect. Use search for keywords or search-result URLs; use byItemNumbers for specific Newegg item numbers or product links. Legacy byProductUrls and byCategory inputs are mapped to the new modes.",
       "editor": "select",
       "enum": [
         "search",
-        "byCategory",
-        "byProductUrls"
+        "byItemNumbers",
+        "byProductUrls",
+        "byCategory"
       ],
       "enumTitles": [
-        "Search by keyword",
-        "Browse a category",
-        "Enrich specific product URLs"
+        "Search by keyword or search URL",
+        "Look up item numbers or product links",
+        "Look up product URLs (legacy)",
+        "Browse a category (legacy keyword)"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "searchQueries": {
+      "description": "One or more keywords to search on Newegg, e.g. `rtx 5070`, `2tb nvme ssd`, `gaming laptop`. Each query is paged until the item cap is reached.",
+      "editor": "stringList",
+      "prefill": [
+        "laptop"
+      ],
+      "title": "Search queries",
+      "type": "array"
+    },
     "searchQuery": {
-      "default": "laptop",
-      "description": "Keyword(s) to search on Newegg, e.g. `laptop`, `RTX 4090`, `mechanical keyboard`.",
-      "editor": "textfield",
-      "prefill": "laptop",
-      "title": "Search query (mode=search)",
+      "description": "Legacy alias for searchQueries. Accepted from saved tasks; use searchQueries instead.",
+      "editor": "hidden",
+      "title": "Legacy search query",
       "type": "string"
+    },
+    "searchUrls": {
+      "default": [],
+      "description": "Optional Newegg result-page URLs such as `https://www.newegg.com/p/pl?d=rtx+5070`. The keyword and price range in each URL are used in addition to the queries above.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Newegg search URLs",
+      "type": "array"
     },
     "sortBy": {
       "default": "best-match",
-      "description": "Sort order for search and category results.",
+      "description": "The sort order Newegg applies to keyword results.",
       "editor": "select",
       "enum": [
         "best-match",
+        "featured",
+        "best-rating",
         "price-asc",
         "price-desc",
-        "featured",
+        "most-reviews",
+        "name-asc",
+        "name-desc",
         "newest",
-        "best-rating"
+        "best-selling",
+        "seller-rating",
+        "sales-volume"
       ],
       "enumTitles": [
         "Best Match",
+        "Featured Items",
+        "Best Rating",
         "Price: Low to High",
         "Price: High to Low",
-        "Featured Items",
+        "Most Reviews",
+        "Name A to Z",
+        "Name Z to A",
         "Newest Arrivals",
-        "Best Rating"
+        "Best Selling",
+        "Seller Rating",
+        "Sales Volume"
       ],
       "prefill": "best-match",
-      "title": "Sort by",
+      "title": "Sort results by",
       "type": "string"
     },
     "startUrls": {
-      "default": [],
-      "description": "List of Newegg product page URLs to enrich, e.g. `https://www.newegg.com/p/N82E16813169185`.",
-      "editor": "stringList",
-      "prefill": [],
-      "title": "Product URLs (mode=byProductUrls)",
+      "description": "Legacy alias for itemNumbers. Accepted from saved tasks; use itemNumbers instead.",
+      "editor": "hidden",
+      "title": "Legacy product URLs",
       "type": "array"
     }
   },
