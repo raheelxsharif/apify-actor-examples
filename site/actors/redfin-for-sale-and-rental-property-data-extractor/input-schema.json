@@ -1,48 +1,242 @@
 {
   "properties": {
-    "maxItems": {
-      "default": 50,
-      "description": "Maximum number of properties to return.",
-      "maximum": 500,
-      "minimum": 1,
-      "prefill": 3,
-      "title": "Max Items",
+    "hasGarage": {
+      "default": false,
+      "description": "Keep only listings with at least one garage space.",
+      "prefill": false,
+      "title": "Must Have Garage",
+      "type": "boolean"
+    },
+    "hasPool": {
+      "default": false,
+      "description": "Keep only listings with a pool.",
+      "prefill": false,
+      "title": "Must Have Pool",
+      "type": "boolean"
+    },
+    "includeAgentInfo": {
+      "default": false,
+      "description": "Add the listing agent, broker, phone, email, license, and data source from the Redfin listing page. This downloads the full listing page per property and is slower.",
+      "prefill": false,
+      "title": "Include Agent Details",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": false,
+      "description": "Add tax records, price history, schools, walk/transit/bike scores, and amenities. This makes extra requests per listing and is slower.",
+      "prefill": false,
+      "title": "Include Property Details",
+      "type": "boolean"
+    },
+    "maxBaths": {
+      "description": "Largest bathroom count to include.",
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Maximum Bathrooms",
+      "type": "number"
+    },
+    "maxBeds": {
+      "description": "Largest bedroom count to include.",
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Maximum Bedrooms",
       "type": "integer"
     },
+    "maxDaysOnMarket": {
+      "description": "Keep only listings that have been on the market no longer than this many days.",
+      "maximum": 3650,
+      "minimum": 0,
+      "title": "Maximum Days on Market",
+      "type": "integer"
+    },
+    "maxHoa": {
+      "description": "Largest monthly HOA fee to include. Use 0 for no-HOA homes.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum HOA Fee",
+      "type": "integer"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of property records to save. The actor pages through Redfin results until it reaches this number or the source runs out.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Maximum Results",
+      "type": "integer"
+    },
+    "maxLotSize": {
+      "description": "Largest lot size to include. Applies to for-sale and sold searches.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Maximum Lot Size (sq ft)",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Highest price to include. For rentals this is monthly rent; for sold listings it is the sale price.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Maximum Price",
+      "type": "integer"
+    },
+    "maxSqft": {
+      "description": "Largest interior square footage to include.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum Living Area (sq ft)",
+      "type": "integer"
+    },
+    "maxYearBuilt": {
+      "description": "Newest construction year to include.",
+      "maximum": 2100,
+      "minimum": 1800,
+      "title": "Built Before (year)",
+      "type": "integer"
+    },
+    "minBaths": {
+      "description": "Smallest bathroom count to include. Half baths are allowed, for example 2.5.",
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Minimum Bathrooms",
+      "type": "number"
+    },
+    "minBeds": {
+      "description": "Smallest bedroom count to include.",
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Minimum Bedrooms",
+      "type": "integer"
+    },
+    "minLotSize": {
+      "description": "Smallest lot size to include. Applies to for-sale and sold searches.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Minimum Lot Size (sq ft)",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Lowest price to include. For rentals this is monthly rent; for sold listings it is the sale price.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Minimum Price",
+      "type": "integer"
+    },
+    "minSqft": {
+      "description": "Smallest interior square footage to include.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum Living Area (sq ft)",
+      "type": "integer"
+    },
+    "minYearBuilt": {
+      "description": "Oldest construction year to include.",
+      "maximum": 2100,
+      "minimum": 1800,
+      "title": "Built After (year)",
+      "type": "integer"
+    },
+    "propertyType": {
+      "default": "all",
+      "description": "Limit results to one Redfin property type.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "house",
+        "condo",
+        "townhouse",
+        "multiFamily",
+        "land",
+        "other",
+        "ranch",
+        "manufactured",
+        "coOp"
+      ],
+      "enumTitles": [
+        "All types",
+        "House",
+        "Condo",
+        "Townhouse",
+        "Multi-family",
+        "Land",
+        "Other",
+        "Ranch",
+        "Manufactured",
+        "Co-op"
+      ],
+      "title": "Property Type",
+      "type": "string"
+    },
     "search": {
-      "description": "Alternative to startUrls — a city/ZIP query (e.g., 'Los Angeles, CA'). Note: may fail if Redfin autocomplete is rate-limited; startUrls is more reliable.",
+      "description": "Alternative to region URLs: a US ZIP code, a state name, or a city and state such as 'Austin, TX'. Region URLs are the most reliable input.",
       "editor": "textfield",
-      "title": "Search Query (optional)",
+      "title": "Location Search",
       "type": "string"
     },
     "searchMode": {
       "default": "SALE",
-      "description": "For sale or for rent listings. SOLD is not supported — Redfin loads sold data via client-side JS that requires a browser.",
+      "description": "Choose active for-sale listings, active rentals, or recently sold homes.",
       "editor": "select",
       "enum": [
         "SALE",
-        "RENT"
+        "RENT",
+        "SOLD"
       ],
       "enumTitles": [
         "For Sale",
-        "For Rent"
+        "For Rent",
+        "Recently Sold"
       ],
       "prefill": "SALE",
-      "title": "Search Mode",
+      "title": "Listing Type",
+      "type": "string"
+    },
+    "soldWithinDays": {
+      "default": 180,
+      "description": "When Listing Type is Recently Sold, look back this many days.",
+      "maximum": 3650,
+      "minimum": 1,
+      "title": "Sold Within (days)",
+      "type": "integer"
+    },
+    "sort": {
+      "default": "recommended",
+      "description": "How Redfin should order the matching listings.",
+      "editor": "select",
+      "enum": [
+        "recommended",
+        "newest",
+        "oldest",
+        "priceLowToHigh",
+        "priceHighToLow"
+      ],
+      "enumTitles": [
+        "Recommended",
+        "Newest listings",
+        "Oldest listings",
+        "Price: low to high",
+        "Price: high to low"
+      ],
+      "title": "Sort Order",
       "type": "string"
     },
     "startUrls": {
-      "description": "Redfin city/region URLs (e.g., https://www.redfin.com/city/11203/CA/Los-Angeles, https://www.redfin.com/zipcode/90210).",
+      "description": "Redfin city, ZIP code, county, or neighborhood pages. Example: https://www.redfin.com/city/11203/CA/Los-Angeles or https://www.redfin.com/zipcode/90210.",
       "editor": "stringList",
       "prefill": [
         "https://www.redfin.com/city/11203/CA/Los-Angeles"
       ],
-      "title": "Start URLs",
+      "title": "Redfin Region URLs",
       "type": "array"
+    },
+    "waterfront": {
+      "default": false,
+      "description": "Keep only listings Redfin marks as waterfront.",
+      "prefill": false,
+      "title": "Waterfront Only",
+      "type": "boolean"
     }
   },
-  "required": [],
   "schemaVersion": 1,
-  "title": "Redfin Scraper Input",
+  "title": "Redfin Property Scraper Input",
   "type": "object"
 }

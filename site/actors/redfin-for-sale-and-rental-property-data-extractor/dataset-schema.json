@@ -1,6 +1,6 @@
 {
   "actorSpecification": 1,
-  "title": "Redfin Properties",
+  "title": "Redfin Property Listings",
   "views": {
     "detailed": {
       "display": {
@@ -18,6 +18,18 @@
             "format": "number",
             "label": "Beds"
           },
+          "bikeScore": {
+            "format": "number",
+            "label": "Bike"
+          },
+          "buyerAgent": {
+            "format": "text",
+            "label": "Buyer Agent"
+          },
+          "buyerBroker": {
+            "format": "text",
+            "label": "Buyer Broker"
+          },
           "city": {
             "format": "text",
             "label": "City"
@@ -26,25 +38,57 @@
             "format": "link",
             "label": "Photo"
           },
+          "dataSource": {
+            "format": "text",
+            "label": "Data Source"
+          },
           "daysOnRedfin": {
             "format": "number",
             "label": "DOM"
           },
-          "latitude": {
+          "hoaFee": {
             "format": "number",
-            "label": "Lat"
+            "label": "HOA"
+          },
+          "listingAgent": {
+            "format": "text",
+            "label": "Listing Agent"
+          },
+          "listingAgentBroker": {
+            "format": "text",
+            "label": "Listing Broker"
+          },
+          "listingAgentEmail": {
+            "format": "text",
+            "label": "Agent Email"
+          },
+          "listingAgentLicense": {
+            "format": "text",
+            "label": "Agent License"
+          },
+          "listingAgentPhone": {
+            "format": "text",
+            "label": "Agent Phone"
+          },
+          "listingId": {
+            "format": "number",
+            "label": "Listing ID"
           },
           "listingRemarks": {
             "format": "text",
             "label": "Description"
           },
+          "listingStatus": {
+            "format": "text",
+            "label": "Status"
+          },
+          "listingType": {
+            "format": "text",
+            "label": "Listing"
+          },
           "location": {
             "format": "text",
             "label": "Location"
-          },
-          "longitude": {
-            "format": "number",
-            "label": "Lng"
           },
           "lotSize": {
             "format": "number",
@@ -53,6 +97,10 @@
           "mlsId": {
             "format": "text",
             "label": "MLS"
+          },
+          "mlsStatus": {
+            "format": "text",
+            "label": "MLS Status"
           },
           "numPictures": {
             "format": "number",
@@ -70,13 +118,37 @@
             "format": "number",
             "label": "Property ID"
           },
+          "propertySubType": {
+            "format": "text",
+            "label": "Subtype"
+          },
           "propertyType": {
             "format": "text",
             "label": "Type"
           },
+          "rentMax": {
+            "format": "number",
+            "label": "Rent Max"
+          },
+          "rentMin": {
+            "format": "number",
+            "label": "Rent Min"
+          },
+          "rentalId": {
+            "format": "text",
+            "label": "Rental ID"
+          },
           "scrapedAt": {
             "format": "text",
             "label": "Scraped At"
+          },
+          "soldDate": {
+            "format": "text",
+            "label": "Sold Date"
+          },
+          "soldPrice": {
+            "format": "number",
+            "label": "Sold Price"
           },
           "sqFt": {
             "format": "number",
@@ -86,6 +158,18 @@
             "format": "text",
             "label": "State"
           },
+          "taxAnnualAmount": {
+            "format": "number",
+            "label": "Tax / Year"
+          },
+          "taxYear": {
+            "format": "number",
+            "label": "Tax Year"
+          },
+          "transitScore": {
+            "format": "number",
+            "label": "Transit"
+          },
           "unitNumber": {
             "format": "text",
             "label": "Unit"
@@ -93,6 +177,10 @@
           "url": {
             "format": "link",
             "label": "URL"
+          },
+          "walkScore": {
+            "format": "number",
+            "label": "Walk"
           },
           "yearBuilt": {
             "format": "number",
@@ -108,29 +196,73 @@
       "transformation": {
         "fields": [
           "propertyId",
+          "listingId",
+          "rentalId",
           "mlsId",
+          "mlsStatus",
+          "listingType",
+          "listingStatus",
+          "url",
           "address",
           "unitNumber",
           "city",
           "state",
           "zip",
+          "countryCode",
           "latitude",
           "longitude",
           "price",
+          "soldPrice",
+          "soldDate",
+          "rentMin",
+          "rentMax",
           "pricePerSqFt",
           "beds",
           "baths",
+          "fullBaths",
+          "partialBaths",
           "sqFt",
           "lotSize",
+          "lotSizeAcres",
+          "stories",
           "yearBuilt",
+          "yearRenovated",
           "propertyType",
+          "propertySubType",
           "daysOnRedfin",
+          "timeOnRedfinDays",
           "location",
           "listingRemarks",
+          "hoaFee",
+          "hoaFrequency",
+          "garageSpaces",
+          "parkingSpaces",
+          "poolType",
           "numPictures",
           "coverPhoto",
-          "url",
-          "scrapedAt"
+          "openHouses",
+          "listingTags",
+          "keyFacts",
+          "taxAnnualAmount",
+          "taxYear",
+          "taxAssessedValue",
+          "apn",
+          "zoning",
+          "walkScore",
+          "transitScore",
+          "bikeScore",
+          "schools",
+          "priceHistory",
+          "taxHistory",
+          "scrapedAt",
+          "listingAgent",
+          "listingAgentBroker",
+          "listingAgentPhone",
+          "listingAgentEmail",
+          "listingAgentLicense",
+          "buyerAgent",
+          "buyerBroker",
+          "dataSource"
         ]
       }
     },
@@ -153,6 +285,14 @@
           "city": {
             "format": "text",
             "label": "City"
+          },
+          "listingStatus": {
+            "format": "text",
+            "label": "Status"
+          },
+          "listingType": {
+            "format": "text",
+            "label": "Listing"
           },
           "price": {
             "format": "number",
@@ -192,6 +332,8 @@
           "baths",
           "sqFt",
           "propertyType",
+          "listingType",
+          "listingStatus",
           "url"
         ]
       }

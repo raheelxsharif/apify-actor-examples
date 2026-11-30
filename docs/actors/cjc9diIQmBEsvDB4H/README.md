@@ -4,109 +4,132 @@
 
 # Redfin For-Sale & Rental Property Data Extractor
 
-Redfin lists millions of US homes for sale and for rent with pricing, specs, and listing details sourced straight from MLS feeds. This actor pulls that data by city, ZIP code, or Redfin region URL, returning one structured record per property with price, size, address, coordinates, and listing remarks.
+Pull live Redfin property records for a US city, ZIP code, county, or neighborhood. The actor reads Redfin's own listing feeds and returns one clean JSON row per property, covering active for-sale homes, active rentals, and recently sold homes.
 
-## What this actor does
+## What you can collect
 
-- Accepts Redfin city, ZIP, or neighborhood URLs directly, or resolves a plain-text search query (city, state, or ZIP) to the matching Redfin region automatically
-- Covers two listing types: for-sale homes (`SALE`) and active rentals (`RENT`), each pulled from its own Redfin data feed
-- Returns pricing, bed/bath counts, square footage, lot size, year built, HOA fee, and parking/garage details for sale listings
-- Includes MLS ID and status, days on market, listing remarks, and tour-availability flags (3D, video, virtual) where Redfin publishes them
-- Omits any text or list field Redfin didn't publish for that listing rather than sending it as an empty string
+- **Active for-sale listings** — asking price, beds, baths, interior size, lot size, year built, HOA, parking, pool code, MLS number and status, days on market, remarks, tags, photos, and open-house times.
+- **Active rentals** — monthly rent range, bed/bath/size ranges, available unit count, property name, leasing phone, source feed, restrictions, photos, and description.
+- **Recently sold homes** — sale price and sale date alongside the same property specs, so you can build comparable-sales sets.
+- **Optional property details** — county tax records and assessment history, dated price/sale events, assigned schools with GreatSchools ratings, and walk/transit/bike/car scores. Turn this on with `includeDetails` when you need deeper underwriting data; it adds requests per listing.
 
-## Output per property
-
-- `propertyId`, `listingId` — Redfin's internal property and listing identifiers
-- `mlsId`, `mlsStatus` — the MLS listing number and its status as shown on Redfin
-- `url` — the full Redfin listing URL
-- `address`, `unitNumber`, `city`, `state`, `zip`, `countryCode` — the listing's address
-- `latitude`, `longitude` — property coordinates
-- `location` — the neighborhood or subdivision name
-- `price` — list price (sale) or starting monthly rent (rental)
-- `pricePerSqFt` — price per square foot (sale listings)
-- `beds`, `baths`, `fullBaths` — bedroom and bathroom counts
-- `sqFt` — interior square footage
-- `lotSize` — lot size in square feet (sale listings)
-- `stories`, `yearBuilt` — building details (sale listings)
-- `propertyType` — property type, e.g. `Single Family`, `Condo`, or `Rental`
-- `listingStatus` — e.g. `Active`, `Pending`, `Sold`, or `For Rent`
-- `daysOnRedfin` — days the listing has been active
-- `listingRemarks` — the listing description text
-- `hoaFee` — monthly HOA fee (sale listings)
-- `garageSpaces`, `parkingSpaces` — parking details (sale listings)
-- `poolType` — Redfin's own pool-type code for the listing, when published (sale listings)
-- `numPictures` — number of photos on the listing
-- `coverPhoto` — the primary listing photo URL
-- `isNewConstruction` — whether the listing is marked new construction
-- `has3DTour`, `hasVideoTour`, `hasVirtualTour` — tour media flags
-- `scrapedAt` — ISO 8601 timestamp of when the record was collected
-
-## Input
+## Inputs
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `startUrls` | array | – | Redfin city, ZIP, or neighborhood URLs to scrape |
-| `searchMode` | string | `SALE` | `SALE` for active for-sale listings or `RENT` for active rentals |
-| `search` | string | – | A city/state or ZIP text query (e.g. `"Los Angeles, CA"`) used instead of `startUrls` |
-| `maxItems` | integer | `50` | Maximum number of properties to return (1-500) |
+| `startUrls` | array | – (prefill only) | Redfin city, ZIP, county, or neighborhood page URLs. |
+| `search` | string | – | ZIP code, state, or city and state such as `Austin, TX`. |
+| `searchMode` | string | `SALE` | `SALE`, `RENT`, or `SOLD`. |
+| `maxItems` | integer | `50` | Stop after this many saved properties (1–10,000). |
+| `propertyType` | string | `all` | House, condo, townhouse, multi-family, land, other, ranch, manufactured, co-op, or all. |
+| `sort` | string | `recommended` | Recommended, newest, oldest, price low-to-high, or price high-to-low. |
+| `minPrice` / `maxPrice` | integer | – | Price band; monthly rent for rentals, sale price for sold. |
+| `minBeds` / `maxBeds` | integer | – | Bedroom band. |
+| `minBaths` / `maxBaths` | number | – | Bathroom band, including half baths. |
+| `minSqft` / `maxSqft` | integer | – | Interior living-area band. |
+| `minLotSize` / `maxLotSize` | integer | – | Lot-size band for sale and sold searches. |
+| `minYearBuilt` / `maxYearBuilt` | integer | – | Construction-year band. |
+| `maxHoa` | integer | – | Cap monthly HOA dues; `0` means no HOA. |
+| `hasGarage` | boolean | `false` | Keep only properties with at least one garage space. |
+| `hasPool` | boolean | `false` | Keep only properties with a pool. |
+| `waterfront` | boolean | `false` | Keep only properties Redfin marks as waterfront. |
+| `maxDaysOnMarket` | integer | – | Limit how long a listing has been active. |
+| `soldWithinDays` | integer | `180` | Look-back window for `SOLD` searches. |
+| `includeDetails` | boolean | `false` | Add tax, price history, schools, scores, and amenity lists. |
+| `includeAgentInfo` | boolean | `false` | Add listing agent, broker, phone, email, license, and data source from the listing page. Slower. |
 
-### Example: scrape for-sale listings by URL
+### Examples
+
+Collect 100 for-sale homes in Los Angeles:
 
 ```json
 {
     "startUrls": ["https://www.redfin.com/city/11203/CA/Los-Angeles"],
     "searchMode": "SALE",
-    "maxItems": 50
+    "maxItems": 100
 }
 ```
 
-### Example: scrape rentals by ZIP code URL
+Find three-bedroom rentals under $4,000 in Beverly Hills:
 
 ```json
 {
     "startUrls": ["https://www.redfin.com/zipcode/90210"],
     "searchMode": "RENT",
-    "maxItems": 100
+    "minBeds": 3,
+    "maxPrice": 4000,
+    "maxItems": 50
 }
 ```
 
-### Example: resolve a plain-text search query
+Pull sold comparables from the last 90 days:
 
 ```json
 {
-    "search": "Los Angeles, CA",
-    "searchMode": "SALE",
-    "maxItems": 30
+    "search": "Austin, TX",
+    "searchMode": "SOLD",
+    "soldWithinDays": 90,
+    "maxItems": 200
 }
 ```
 
+## Output fields
+
+Every row is omit-empty: a field appears only when Redfin published a real value for that property. Core fields include:
+
+- `propertyId`, `listingId`, `rentalId`, `mlsId`, `mlsStatus`
+- `listingType` (`sale`, `rent`, `sold`), `listingStatus`
+- `url`, `address`, `unitNumber`, `city`, `state`, `zip`, `countryCode`, `latitude`, `longitude`
+- `price`, `soldPrice`, `soldDate`, `rentMin`, `rentMax`, `pricePerSqFt`
+- `beds`, `baths`, `fullBaths`, `partialBaths`, `sqFt`, `lotSize`, `lotSizeAcres`, `stories`, `yearBuilt`, `yearRenovated`
+- `propertyType`, `propertySubType`, `daysOnRedfin`, `timeOnRedfinDays`, `location`
+- `listingRemarks`, `hoaFee`, `hoaFrequency`, `garageSpaces`, `parkingSpaces`, `poolType`
+- `numPictures`, `coverPhoto`, `photos`, `openHouses`, `listingTags`, `keyFacts`
+- `taxAnnualAmount`, `taxYear`, `taxAssessedValue`, `apn`, `zoning`
+- `listingAgent`, `listingAgentBroker`, `listingAgentPhone`, `listingAgentEmail`, `listingAgentLicense`, `dataSource` (with `includeAgentInfo`)
+- `priceHistory`, `taxHistory`, `schools`
+- `walkScore`, `transitScore`, `bikeScore`, `carScore`
+- `isNewConstruction`, `has3DTour`, `hasVideoTour`, `hasVirtualTour`, `hasInteractiveFloorplan`, `isHot`, `isEarlyAccess`, `isRedfin`
+- `scrapedAt`
+
+Rental rows also carry `propertyName`, `availableUnits`, `rentalStatus`, `rentalLastUpdated`, `rentalExternalUrl`, `rentalPhone`, `rentalSource`, and restriction flags.
+
+## How it works
+
+The actor resolves the area you provide, pages through Redfin's public listing endpoints, and stops when it reaches `maxItems` or the source runs out. Filters are sent to Redfin where it supports them and checked again before saving, so the dataset only contains rows that match your input. For `SOLD`, the actor looks up the local Redfin market code first, then requests the sold window.
+
+Redfin blocks plain datacenter requests, so the actor selects its own working connection automatically. You do not need to supply a proxy, cookie, login, or API key.
+
+## Good to know
+
+- **Large areas need filters or paging.** A dense city can return thousands of listings. Set `maxItems`, add a price/bed band, or target a ZIP/neighborhood to keep runs focused.
+- **Some detail fields are conditional.** County tax records, sale history, and school assignments exist only for properties Redfin has public data for. Missing values are omitted, never sent as `null`.
+- **Sold listings come from Redfin's sold search.** The look-back window is controlled by `soldWithinDays`.
+- **Rental attributes are smaller than sale attributes.** Rental feeds rarely include MLS numbers, HOA dues, or tax records, so rental rows are naturally shorter.
+- **Agent details are opt-in.** `includeAgentInfo` downloads the full listing page for each property, so it is slower and uses more bandwidth than the listing feed alone.
+- **Data is live.** Each run reads the current Redfin feed; prices, statuses, and availability can change between runs.
+
 ## Use cases
 
-- **Market research** — pull current for-sale inventory for a city or ZIP to track pricing and price-per-square-foot trends
-- **Rental comps** — gather active rental listings in a neighborhood to benchmark asking rents
-- **Investment screening** — filter a feed of fresh listings by days on market, HOA fee, or lot size before deeper due diligence
-- **Lead generation** — build a list of active listings with MLS IDs and listing remarks for outreach or CRM import
-- **Portfolio monitoring** — re-run against the same region periodically to catch new listings or price changes
+- Build a fresh for-sale inventory feed for a city or ZIP.
+- Compare asking rents across neighborhoods before signing a lease.
+- Pull recent sold comparables for appraisals or investment models.
+- Track price cuts and days on market over repeated runs.
+- Enrich CRM records with property specs, tax data, schools, and walkability.
 
 ## FAQ
 
-**Can I scrape sold listings?**
-No. Redfin only exposes sold-listing history through a client-rendered page, so this actor supports the two live modes it can reliably reach: `SALE` (active for-sale listings) and `RENT` (active rentals).
+**Do I need a Redfin account?**
+No. The actor reads publicly accessible listing data without cookies or login.
 
-**What should I put in `startUrls`?**
-Any Redfin city, ZIP code, or neighborhood page URL, for example `https://www.redfin.com/city/11203/CA/Los-Angeles` or `https://www.redfin.com/zipcode/90210`. Copy it straight from your browser after searching on redfin.com.
+**Can I use a Redfin search URL from my browser?**
+Yes. Copy a city, ZIP, county, or neighborhood URL into `startUrls`. Listing-detail URLs are not used as search targets.
 
-**Do I need `startUrls` if I use `search`?**
-No, they're alternatives. `search` accepts a plain city/state or ZIP text query and resolves it to a Redfin region automatically, but `startUrls` is more reliable if the automatic lookup can't match your query.
+**Why did my run stop before `maxItems`?**
+The source ran out of matching properties, the area is small, or the filters are narrow. Widen the filters or use a larger area.
 
-**Why are some fields missing from a listing?**
-Text fields Redfin doesn't publish for that specific property — for example a listing description or MLS ID — are left out of the record entirely. Numeric fields (like HOA fee or lot size) fall back to `0` when Redfin's feed doesn't report a value for that property, so a `0` on those fields can mean either a genuine zero or "not reported."
-
-**Why do rentals have fewer fields than for-sale listings?**
-Redfin's rental feed carries a smaller set of attributes than its for-sale feed (no MLS ID, HOA fee, or tour flags), so rental records are naturally shorter.
-
-**How current is the data?**
-Each run reads Redfin's live listing feed directly, so results reflect whatever is currently posted at the time the actor runs.
+**Why are some fields absent on a row?**
+Redfin did not publish that value for that property. The actor omits it rather than inventing a zero or empty string.
 
 **Is this affiliated with Redfin?**
-No. This is an independent tool that reads Redfin's publicly accessible listing data; it is not affiliated with, endorsed by, or sponsored by Redfin.
+No. This is an independent data tool and is not endorsed by or affiliated with Redfin.
