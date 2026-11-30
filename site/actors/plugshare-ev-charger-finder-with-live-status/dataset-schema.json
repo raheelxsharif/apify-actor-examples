@@ -1,0 +1,458 @@
+{
+  "actorSpecification": 1,
+  "title": "PlugShare charging stations",
+  "views": {
+    "availability": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "address": {
+            "format": "text",
+            "label": "Address"
+          },
+          "availableStationCount": {
+            "format": "number",
+            "label": "Available now"
+          },
+          "connectorTypes": {
+            "format": "array",
+            "label": "Connectors"
+          },
+          "hours": {
+            "format": "text",
+            "label": "Hours"
+          },
+          "inUseStationCount": {
+            "format": "number",
+            "label": "In use"
+          },
+          "isFastCharger": {
+            "format": "boolean",
+            "label": "DC fast"
+          },
+          "maxPowerKw": {
+            "format": "number",
+            "label": "Max kW"
+          },
+          "name": {
+            "format": "text",
+            "label": "Station"
+          },
+          "open247": {
+            "format": "boolean",
+            "label": "Open 24/7"
+          },
+          "outletStatusCounts": {
+            "format": "object",
+            "label": "Outlet status"
+          },
+          "sourceUrl": {
+            "format": "link",
+            "label": "PlugShare page"
+          },
+          "stationCount": {
+            "format": "number",
+            "label": "Chargers"
+          },
+          "status": {
+            "format": "text",
+            "label": "Site status"
+          }
+        }
+      },
+      "title": "Live availability",
+      "transformation": {
+        "fields": [
+          "name",
+          "address",
+          "status",
+          "stationCount",
+          "availableStationCount",
+          "inUseStationCount",
+          "outletStatusCounts",
+          "connectorTypes",
+          "maxPowerKw",
+          "isFastCharger",
+          "open247",
+          "hours",
+          "sourceUrl"
+        ]
+      }
+    },
+    "locations": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "accessType": {
+            "format": "text",
+            "label": "Access"
+          },
+          "city": {
+            "format": "text",
+            "label": "City"
+          },
+          "countryCode": {
+            "format": "text",
+            "label": "Country"
+          },
+          "county": {
+            "format": "text",
+            "label": "County"
+          },
+          "distanceKm": {
+            "format": "number",
+            "label": "Distance (km)"
+          },
+          "entranceLatitude": {
+            "format": "number",
+            "label": "Entrance lat"
+          },
+          "entranceLongitude": {
+            "format": "number",
+            "label": "Entrance lng"
+          },
+          "latitude": {
+            "format": "number",
+            "label": "Latitude"
+          },
+          "longitude": {
+            "format": "number",
+            "label": "Longitude"
+          },
+          "name": {
+            "format": "text",
+            "label": "Station"
+          },
+          "parkingType": {
+            "format": "text",
+            "label": "Parking"
+          },
+          "poiType": {
+            "format": "text",
+            "label": "Venue type"
+          },
+          "postalCode": {
+            "format": "text",
+            "label": "Postal code"
+          },
+          "sourceUrl": {
+            "format": "link",
+            "label": "PlugShare page"
+          },
+          "state": {
+            "format": "text",
+            "label": "State/region"
+          },
+          "street": {
+            "format": "text",
+            "label": "Street"
+          }
+        }
+      },
+      "title": "Locations",
+      "transformation": {
+        "fields": [
+          "name",
+          "street",
+          "city",
+          "county",
+          "state",
+          "postalCode",
+          "countryCode",
+          "latitude",
+          "longitude",
+          "entranceLatitude",
+          "entranceLongitude",
+          "distanceKm",
+          "poiType",
+          "accessType",
+          "parkingType",
+          "sourceUrl"
+        ]
+      }
+    },
+    "overview": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "address": {
+            "format": "text",
+            "label": "Address"
+          },
+          "connectorTypes": {
+            "format": "array",
+            "label": "Connectors"
+          },
+          "distanceKm": {
+            "format": "number",
+            "label": "Distance (km)"
+          },
+          "hasCost": {
+            "format": "boolean",
+            "label": "Paid"
+          },
+          "latitude": {
+            "format": "number",
+            "label": "Latitude"
+          },
+          "longitude": {
+            "format": "number",
+            "label": "Longitude"
+          },
+          "maxPowerKw": {
+            "format": "number",
+            "label": "Max kW"
+          },
+          "minEnergyPricePerKwh": {
+            "format": "number",
+            "label": "From (per kWh)"
+          },
+          "name": {
+            "format": "text",
+            "label": "Station"
+          },
+          "outletStatusCounts": {
+            "format": "object",
+            "label": "Live outlet status"
+          },
+          "plugscore": {
+            "format": "number",
+            "label": "PlugScore"
+          },
+          "priceCurrency": {
+            "format": "text",
+            "label": "Currency"
+          },
+          "primaryNetwork": {
+            "format": "text",
+            "label": "Network"
+          },
+          "sourceUrl": {
+            "format": "link",
+            "label": "PlugShare page"
+          },
+          "totalReviews": {
+            "format": "number",
+            "label": "Reviews"
+          }
+        }
+      },
+      "title": "Charging stations",
+      "transformation": {
+        "fields": [
+          "name",
+          "address",
+          "latitude",
+          "longitude",
+          "distanceKm",
+          "connectorTypes",
+          "maxPowerKw",
+          "primaryNetwork",
+          "outletStatusCounts",
+          "hasCost",
+          "minEnergyPricePerKwh",
+          "priceCurrency",
+          "plugscore",
+          "totalReviews",
+          "sourceUrl"
+        ]
+      }
+    },
+    "photos": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "caption": {
+            "format": "text",
+            "label": "Caption"
+          },
+          "createdAt": {
+            "format": "date",
+            "label": "Date"
+          },
+          "locationName": {
+            "format": "text",
+            "label": "Station"
+          },
+          "photoUrl": {
+            "format": "link",
+            "label": "Full size"
+          },
+          "sourceUrl": {
+            "format": "link",
+            "label": "PlugShare page"
+          },
+          "thumbnailUrl": {
+            "format": "image",
+            "label": "Photo"
+          }
+        }
+      },
+      "title": "Photos (photos mode)",
+      "transformation": {
+        "fields": [
+          "thumbnailUrl",
+          "locationName",
+          "caption",
+          "createdAt",
+          "photoUrl",
+          "sourceUrl"
+        ]
+      }
+    },
+    "prices": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "city": {
+            "format": "text",
+            "label": "City"
+          },
+          "connectorTypes": {
+            "format": "array",
+            "label": "Connectors"
+          },
+          "costDescription": {
+            "format": "text",
+            "label": "Host price note"
+          },
+          "hasCost": {
+            "format": "boolean",
+            "label": "Paid"
+          },
+          "hasDynamicPricing": {
+            "format": "boolean",
+            "label": "Dynamic pricing"
+          },
+          "maxEnergyPricePerKwh": {
+            "format": "number",
+            "label": "Max per kWh"
+          },
+          "maxPowerKw": {
+            "format": "number",
+            "label": "Max kW"
+          },
+          "maxSessionFee": {
+            "format": "number",
+            "label": "Max session fee"
+          },
+          "minEnergyPricePerKwh": {
+            "format": "number",
+            "label": "Min per kWh"
+          },
+          "minSessionFee": {
+            "format": "number",
+            "label": "Min session fee"
+          },
+          "name": {
+            "format": "text",
+            "label": "Station"
+          },
+          "priceCurrency": {
+            "format": "text",
+            "label": "Currency"
+          },
+          "primaryNetwork": {
+            "format": "text",
+            "label": "Network"
+          },
+          "sourceUrl": {
+            "format": "link",
+            "label": "PlugShare page"
+          },
+          "stationPricing": {
+            "format": "array",
+            "label": "Published prices"
+          }
+        }
+      },
+      "title": "Prices",
+      "transformation": {
+        "fields": [
+          "name",
+          "city",
+          "primaryNetwork",
+          "connectorTypes",
+          "maxPowerKw",
+          "hasCost",
+          "priceCurrency",
+          "minEnergyPricePerKwh",
+          "maxEnergyPricePerKwh",
+          "minSessionFee",
+          "maxSessionFee",
+          "hasDynamicPricing",
+          "costDescription",
+          "stationPricing",
+          "sourceUrl"
+        ]
+      }
+    },
+    "reviews": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "comment": {
+            "format": "text",
+            "label": "Comment"
+          },
+          "connectorType": {
+            "format": "text",
+            "label": "Connector"
+          },
+          "createdAt": {
+            "format": "date",
+            "label": "Date"
+          },
+          "helpfulVotes": {
+            "format": "number",
+            "label": "Helpful"
+          },
+          "kilowatts": {
+            "format": "number",
+            "label": "kW"
+          },
+          "locationName": {
+            "format": "text",
+            "label": "Station"
+          },
+          "problemType": {
+            "format": "text",
+            "label": "Problem"
+          },
+          "ratingLabel": {
+            "format": "text",
+            "label": "Check-in"
+          },
+          "reviewerDisplayName": {
+            "format": "text",
+            "label": "Driver"
+          },
+          "sourceUrl": {
+            "format": "link",
+            "label": "PlugShare page"
+          },
+          "vehicleName": {
+            "format": "text",
+            "label": "Vehicle"
+          }
+        }
+      },
+      "title": "Reviews (reviews mode)",
+      "transformation": {
+        "fields": [
+          "locationName",
+          "createdAt",
+          "ratingLabel",
+          "problemType",
+          "comment",
+          "connectorType",
+          "kilowatts",
+          "vehicleName",
+          "reviewerDisplayName",
+          "helpfulVotes",
+          "sourceUrl"
+        ]
+      }
+    }
+  }
+}

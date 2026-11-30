@@ -1,0 +1,80 @@
+{
+  "description": "Scrape esports tournaments, teams, and players from Liquipedia.",
+  "properties": {
+    "game": {
+      "default": "dota2",
+      "description": "Esports game to scrape.",
+      "editor": "select",
+      "enum": [
+        "dota2",
+        "cs2",
+        "lol",
+        "valorant",
+        "sc2",
+        "overwatch",
+        "rl",
+        "pubg",
+        "hearthstone",
+        "smash",
+        "fortnite",
+        "rainbowsix"
+      ],
+      "enumTitles": [
+        "Dota 2",
+        "Counter-Strike 2",
+        "League of Legends",
+        "Valorant",
+        "StarCraft 2",
+        "Overwatch",
+        "Rocket League",
+        "PUBG",
+        "Hearthstone",
+        "Super Smash Bros",
+        "Fortnite",
+        "Rainbow Six"
+      ],
+      "prefill": "dota2",
+      "title": "Game",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum records to return.",
+      "maximum": 200,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "tournaments",
+      "description": "Tournaments, teams, or players portal.",
+      "editor": "select",
+      "enum": [
+        "tournaments",
+        "teams",
+        "players"
+      ],
+      "enumTitles": [
+        "Tournaments",
+        "Teams",
+        "Players"
+      ],
+      "prefill": "tournaments",
+      "title": "Mode",
+      "type": "string"
+    },
+    "searchQuery": {
+      "description": "Filter results by name.",
+      "editor": "textfield",
+      "title": "Search query",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Liquipedia Esports Scraper Input",
+  "type": "object"
+}

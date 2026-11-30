@@ -1,0 +1,48 @@
+{
+  "properties": {
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of properties to return.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max Items",
+      "type": "integer"
+    },
+    "search": {
+      "description": "Alternative to startUrls — a city/ZIP query (e.g., 'Los Angeles, CA'). Note: may fail if Redfin autocomplete is rate-limited; startUrls is more reliable.",
+      "editor": "textfield",
+      "title": "Search Query (optional)",
+      "type": "string"
+    },
+    "searchMode": {
+      "default": "SALE",
+      "description": "For sale or for rent listings. SOLD is not supported — Redfin loads sold data via client-side JS that requires a browser.",
+      "editor": "select",
+      "enum": [
+        "SALE",
+        "RENT"
+      ],
+      "enumTitles": [
+        "For Sale",
+        "For Rent"
+      ],
+      "prefill": "SALE",
+      "title": "Search Mode",
+      "type": "string"
+    },
+    "startUrls": {
+      "description": "Redfin city/region URLs (e.g., https://www.redfin.com/city/11203/CA/Los-Angeles, https://www.redfin.com/zipcode/90210).",
+      "editor": "stringList",
+      "prefill": [
+        "https://www.redfin.com/city/11203/CA/Los-Angeles"
+      ],
+      "title": "Start URLs",
+      "type": "array"
+    }
+  },
+  "required": [],
+  "schemaVersion": 1,
+  "title": "Redfin Scraper Input",
+  "type": "object"
+}

@@ -1,0 +1,44 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "description": "PlugShare EV charging stations: coordinates, address, connectors and power, live outlet availability, structured charging prices, networks, PlugScore, driver reviews and photos.",
+  "properties": {
+    "availability": {
+      "description": "Live charger status per station: available and in-use counts, outlet status, connectors and power.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=availability",
+      "title": "Live availability",
+      "type": "string"
+    },
+    "chargingStations": {
+      "description": "All scraped records (charging stations, or reviews/photos in those modes).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items",
+      "title": "Charging stations",
+      "type": "string"
+    },
+    "locations": {
+      "description": "Coordinates, entrance coordinates and address parts of each station.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=locations",
+      "title": "Locations",
+      "type": "string"
+    },
+    "photos": {
+      "description": "User photos of stations (photos mode).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=photos",
+      "title": "Photos",
+      "type": "string"
+    },
+    "prices": {
+      "description": "Charging cost per station: free/paid, price per kWh range, session fees and published tariffs.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=prices",
+      "title": "Prices",
+      "type": "string"
+    },
+    "reviews": {
+      "description": "Driver reviews and check-ins (reviews mode).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=reviews",
+      "title": "Reviews",
+      "type": "string"
+    }
+  },
+  "title": "PlugShare EV Charger Finder with Live Status & Pricing Output",
+  "type": "object"
+}
