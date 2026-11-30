@@ -4,96 +4,209 @@
 
 # MLS & North American Soccer Teams, Players & Results
 
-Pull current team rosters, player bios, and season match results for Major League Soccer and nine other soccer competitions — USL Championship, NWSL, Liga MX, the CONCACAF Champions League, and the top five European leagues — from a public sports database. Choose a league and get its active teams, search for a player by name, or list a full season's results.
+Collect soccer clubs, squads, player profiles, season fixtures, final scores, league tables and match details across Major League Soccer, USL Championship, NWSL, Liga MX, the CONCACAF Champions Cup and the top five European leagues.
+
+Everything comes from TheSportsDB's public sports database. No cookies, no login, no API key from you and no proxy setup.
 
 ## What this actor does
 
-- Lists the current season's active teams for a chosen league, derived from that season's actual fixtures rather than a historical roster that could include clubs no longer in the competition
-- Searches for a player by name and returns their team, nationality, position, and a short bio, regardless of league
-- Lists a league's season results with final scores, venue, and status
-- Covers 10 leagues: MLS, USL Championship, NWSL, Liga MX, the CONCACAF Champions League, and the English Premier League, Bundesliga, Serie A, La Liga, and Ligue 1
-- Omits any field the source doesn't have for a given team, player, or match rather than sending it empty
+- **League teams** — every club in a chosen competition, with venue, city, colours, competitions, badge and social links
+- **Team profiles** — one club in depth: venue capacity and location, current squad, next fixture and last result
+- **Player search** — search by name, player ID or profile URL and get the full biography, birth details, position, shirt number, team, honours, former clubs and season stat lines
+- **Season matches** — fixtures and results with scores, dates, rounds, venues and badges; filter by round, team or upcoming/recent (large seasons are best-effort because the shared free key is rate-limited)
+- **League tables** — the source's official top rows, plus a calculated full table for European seasons when the shared key allows the full round walk
+- **Match details** — one match with lineups, statistics and goal/card timeline
+- **League directory** — the ten covered competitions with current season, country, badge, banner and description
 
 ## Output per record
 
-**Team** (mode=teams, `recordType` is `<league>_team`, e.g. `mls_team`)
-- `teamId`, `teamName`, `shortName`
-- `city`, `stadium`, `country`, `formedYear`
-- `website`, `logoUrl`, `teamUrl`
+Every record includes `recordType`, `scrapedAt` (ISO 8601 UTC) and source IDs where available. Empty fields are omitted, never sent as `null`.
 
-**Player** (mode=players, `recordType` is `<league>_player`)
-- `playerId`, `playerName`, `team`, `nationality`, `position`
-- `height`, `weight`, `birthDate`
-- `description` — a short biography excerpt (up to 300 characters)
-- `imageUrl`, `profileUrl`
+**Team** (`recordType` = `<league>_team` in league mode, `team` in profile mode)
+- `teamId`, `teamName`, `shortName`, `alternateName`
+- `city`, `stadium`, `stadiumId`, `country`, `formedYear`
+- `sport`, `league`, `leagueId`, `division`, `gender`, `keywords`
+- `colours`, `competitions`
+- `website`, `facebook`, `twitter`, `instagram`, `youtube`, `rss`
+- `description`, `logoUrl`, `bannerUrl`, `equipmentUrl`, `teamUrl`
+- Profile mode adds `venue` (capacity, location, timezone, architect, cost, map, images), `squad` (up to 10 players), `squadReturned`, `nextEvent`, `lastEvent`
 
-**Game** (mode=games, `recordType` is `<league>_game`)
-- `eventId`, `eventName`, `homeTeam`, `awayTeam`, `homeScore`, `awayScore`
-- `season`, `matchDate`, `venue`, `status`, `league`, `eventUrl`
+**Player** (`recordType` = `<league>_player`)
+- `playerId`, `playerName`, `alternateName`, `lastName`
+- `team`, `teamId`, `nationalTeam`, `nationality`, `position`, `status`
+- `gender`, `ethnicity`, `sport`, `height`, `weight`
+- `birthDate`, `birthLocation`, `deathDate`, `deathLocation`
+- `teamNumber`, `side`, `kit`, `outfitter`, `wage`, `signing`, `dateSigned`, `agent`, `college`
+- `creativeCommons`, `description`
+- `imageUrl`, `thumbUrl`, `cutoutUrl`, `renderUrl`, `posterUrl`, `bannerUrl`, `profileUrl`
+- `website`, `facebook`, `twitter`, `instagram`
+- `honours` (up to 5), `formerTeams` (up to 5), `stats` (up to 10)
 
-Every record also includes `scrapedAt`, an ISO 8601 timestamp of when it was collected.
+**Match** (`recordType` = `<league>_game` in season mode, `event` in match mode)
+- `eventId`, `eventName`, `alternateName`, `filename`
+- `homeTeam`, `awayTeam`, `homeTeamId`, `awayTeamId`, `homeTeamBadge`, `awayTeamBadge`
+- `homeScore`, `awayScore`, `homeScoreExtra`, `awayScoreExtra`
+- `season`, `matchDate`, `localDate`, `matchTime`, `localTime`, `timestamp`
+- `round`, `group`, `venue`, `venueId`, `city`, `country`, `status`, `postponed`, `result`
+- `sport`, `league`, `leagueName`, `leagueId`, `leagueBadge`
+- `spectators`, `officials`, `weather`, `description`
+- `videoUrl`, `thumbUrl`, `posterUrl`, `bannerUrl`, `squareUrl`, `fanartUrl`, `eventUrl`
+- Match mode adds `lineup` (up to 5 players), `statistics` (up to 5 rows) and `timeline` (up to 5 events)
+
+**Standing** (`recordType` = `standing`)
+- `rank`, `teamId`, `teamName`, `group`, `form`, `description`
+- `played`, `wins`, `draws`, `losses`, `goalsFor`, `goalsAgainst`, `goalDifference`, `points`
+- `badgeUrl`, `league`, `leagueName`, `season`, `tableSource`, `updatedAt`
+
+**League** (`recordType` = `league`)
+- `leagueId`, `leagueName`, `alternateName`, `sport`, `country`, `currentSeason`
+- `formedYear`, `firstEventDate`, `gender`, `division`, `cup`
+- `badgeUrl`, `bannerUrl`, `logoUrl`, `posterUrl`, `trophyUrl`, `fanart`
+- `description`, `website`, `facebook`, `twitter`, `instagram`, `youtube`, `rss`
+- `tvRights`, `leagueUrl`
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `teams` | `teams`, `players`, or `games` |
-| `league` | string | `mls` | One of ten leagues: `mls`, `usl`, `nwsl`, `liga_mx`, `concacaf`, `epl`, `bundesliga`, `serie_a`, `la_liga`, `ligue_1` |
-| `searchQuery` | string | `Lorenzo Insigne` | Player name to search for (mode=players) |
-| `season` | string | `2024` | Season year, e.g. `2024` or `2025` (mode=games); MLS-style leagues use a calendar year, European leagues span two years internally |
-| `maxItems` | integer | `20` | Maximum number of records to return (1-200) |
+| `mode` | select | `teams` | `teams`, `team`, `players`, `games`, `standings`, `event` or `leagues` |
+| `league` | select | `mls` | MLS, USL Championship, NWSL, Liga MX, CONCACAF Champions Cup, Premier League, Bundesliga, Serie A, La Liga, Ligue 1 |
+| `searchQueries` | string list | `["Lorenzo Insigne"]` | Player names, IDs or profile URLs for `players` |
+| `teamQueries` | string list | `["Inter Miami"]` | Team names, IDs or team URLs for `team` |
+| `eventQueries` | string list | `["2627210"]` | Event IDs or match URLs for `event` |
+| `season` | text | `2026` | Single year for MLS/USL/NWSL/Liga MX/CONCACAF; start year or range for European leagues |
+| `round` | text | — | Optional round filter for `games`, e.g. `10` or `r10` |
+| `teamFilter` | text | — | Optional club name or team ID for `games` |
+| `eventWindow` | select | `all` | `all`, `upcoming` or `recent` for `games` |
+| `includeSquad` | boolean | `true` | Add the squad to team profiles |
+| `includeEventDetails` | boolean | `false` | Add lineups, statistics and timeline to every returned match |
+| `maxItems` | integer | `20` | Records to return, 1-5,000 |
 
-### Example: current MLS teams
+Saved tasks that still send the old single `searchQuery` field keep working: the actor reads it and maps it onto `searchQueries`.
+
+### Examples
+
+Current MLS clubs:
 
 ```json
 {
-    "mode": "teams",
-    "league": "mls",
-    "maxItems": 30
+  "mode": "teams",
+  "league": "mls",
+  "season": "2026",
+  "maxItems": 30
 }
 ```
 
-### Example: search for a player across any league
+Inter Miami with its venue and squad:
 
 ```json
 {
-    "mode": "players",
-    "searchQuery": "Lorenzo Insigne",
-    "maxItems": 5
+  "mode": "team",
+  "league": "mls",
+  "teamQueries": ["Inter Miami"],
+  "includeSquad": true
 }
 ```
 
-### Example: a season's Liga MX results
+A player profile:
 
 ```json
 {
-    "mode": "games",
-    "league": "liga_mx",
-    "season": "2024",
-    "maxItems": 100
+  "mode": "players",
+  "searchQueries": ["Lionel Messi"]
+}
+```
+
+One European round:
+
+```json
+{
+  "mode": "games",
+  "league": "epl",
+  "season": "2024-2025",
+  "round": "10",
+  "maxItems": 12
+}
+```
+
+A full European season (walked round by round; best-effort under the shared rate limit):
+
+```json
+{
+  "mode": "games",
+  "league": "epl",
+  "season": "2024-2025",
+  "maxItems": 500
+}
+```
+
+A calculated table (best-effort; falls back to the official top five):
+
+```json
+{
+  "mode": "standings",
+  "league": "epl",
+  "season": "2024-2025",
+  "maxItems": 25
+}
+```
+
+One match with lineups and stats:
+
+```json
+{
+  "mode": "event",
+  "eventQueries": ["https://www.thesportsdb.com/event/2627210-columbus-crew-vs-inter-miami"]
+}
+```
+
+The league directory:
+
+```json
+{
+  "mode": "leagues",
+  "maxItems": 10
 }
 ```
 
 ## Use cases
 
-- **League directory building** — pull every currently active club in a league with stadium and founding details
-- **Player bio lookups** — grab nationality, position, and a short bio for a player you're writing about
-- **Season results archives** — collect a full season's match results for any of the ten covered competitions
-- **Cross-league rosters** — compare active team counts and details between MLS and its regional rivals (USL, Liga MX, CONCACAF)
-- **Fan content** — combine team and player lookups to build trivia, profile cards, or season recaps
+- **Club directories** — build a current league roster with stadiums, badges and social links
+- **Squad research** — pull a club's players, positions and shirt numbers
+- **Player cards** — biography, birth details, honours, former clubs and stat lines for apps or editorial
+- **Season archives** — collect a competition's fixtures and final scores, filtered by round or club
+- **Table dashboards** — use the official top rows, or the complete calculated table for a European season
+- **Match pages** — lineups, statistics and goal timelines for individual fixtures
+- **Metadata and artwork** — badges, banners, player images and league artwork come attached to the same records
 
 ## FAQ
 
-**Why does `teams` mode return "active" teams instead of every club that's ever played in the league?** It derives the roster from the current season's actual fixtures rather than a historical team list, so clubs that are no longer in the competition (e.g. relegated or defunct teams) don't show up as if they were still active.
+**Where does the data come from?** TheSportsDB's public sports database, through its official free API. The actor is not affiliated with or endorsed by TheSportsDB, MLS, USL, NWSL, Liga MX, CONCACAF, UEFA or any league or club named here.
 
-**Does `players` search restrict to one league, or even to soccer?** No — it searches the source's full player-name index across every sport it covers and returns whatever matches your `searchQuery`, regardless of the `league` you set. If the name you search for also matches athletes in other sports, those can appear too.
+**Do I need an API key, cookies or a proxy?** No. The actor uses the public free key, sends requests at a polite pace and needs no user credentials. A proxy is never configured or required.
 
-**How should I format `season`?** Use a single year like `2024`. MLS-style leagues (MLS, USL, NWSL, Liga MX, CONCACAF) run on a calendar-year season, while the European leagues internally span two years (e.g. a `2024` input becomes the 2024-2025 season); the actor handles that conversion for you.
+**Why is a calendar-year season sometimes partial?** The free API returns at most 10 matches per round. European leagues have 9-10 matches per round, so walking rounds can reconstruct the whole season. MLS, USL, NWSL, Liga MX and CONCACAF can have 12-17 matches per round, so those seasons can be incomplete. The shared free key is also throttled globally: a long round walk may stop early, and the run status message then says the result is partial.
 
-**Why might `games` mode return nothing for a season?** The source may not have recorded any events for that league/season combination, or the season may be too far in the past or future for that competition.
+**Why does the league table sometimes have only five rows?** The free API caps its official table at five rows. For European leagues the actor reads the season's matches round by round, calculates the full table and checks its top five against the official top five; only a match unlocks the complete table. For calendar-year leagues the official five rows are returned. If the shared key throttles the round walk before validation, the official five rows are returned with a partial-run note.
 
-**Does this include live scores?** No — `games` mode returns whatever season results the source has on record; it's not a live-score feed for in-progress matches.
+**Why are there only 10 players in a squad, or 5 actors in a lineup?** The free API caps those endpoints at 10 and 5 records. The actor reports the returned count rather than inventing data.
 
-**Why are fields like `height` or `weight` sometimes missing from a player record?** Those fields are only populated when the source has published them for that specific player; coverage varies.
+**Why did my large run take a while?** The free API allows 30 requests per minute. Full-season and calculated-table requests walk many rounds, so the actor spaces requests and may take a minute or two. If the shared key is throttled, the actor stops, returns what it already collected and tells you to re-run later. A large full-season request can therefore be partial; run a single round at a time if you need every match.
 
-**Is this affiliated with MLS or any of the covered leagues?** No. This actor reads data from a public sports database and is not affiliated with, endorsed by, or sponsored by MLS, USL, NWSL, Liga MX, CONCACAF, or any of the European leagues or clubs named above.
+**Are live scores included?** No. Livescores and video highlights are premium-only in the source. Season results are whatever the source has recorded at run time.
+
+**Can I use IDs or URLs instead of names?** Yes. Team, player and event inputs accept a numeric ID or a `thesportsdb.com/...` URL, as well as a name where search is supported.
+
+**Why is the season field a text box?** Seasons are a single year for some leagues and a two-year range for others, and the archive goes back more than a decade. The actor accepts either form and converts a European start year automatically.
+
+## Data source and attribution
+
+Data and artwork are provided by TheSportsDB (TheDataDB Ltd). Please credit TheSportsDB as the source when you publish the data. Artwork licences are set by the individual image, not by the dataset; check the `creativeCommons` flag on player records before republishing images.
+
+## Limitations
+
+- The free API returns at most 15 events from a season endpoint and 10 events per round.
+- Calendar-year league seasons can be partial; European seasons are complete only when the shared key allows the full round walk, otherwise the run states it is partial.
+- Official league tables are capped at 5 rows; calculated full tables are best-effort and available for European leagues when validation succeeds.
+- Squads, lineups, event stats, timelines, honours and former-team lists are capped at 5-10 records by the free tier.
+- Live scores, video highlights and the v2 API require a paid source subscription and are not used.

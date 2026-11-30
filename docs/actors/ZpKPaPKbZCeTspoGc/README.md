@@ -4,109 +4,163 @@
 
 # MachineryTrader Heavy Equipment Listings Extractor
 
-MachineryTrader is a major US marketplace for construction, agriculture, and forestry equipment. This actor browses its for-sale listings by category, manufacturer, state, condition, price, or year, or fetches full detail for specific listings by ID — including specs that only appear on a listing's own page.
+MachineryTrader.com is one of the largest US marketplaces for new and used construction, aggregate,
+lifting, truck and trailer equipment. This actor turns its public listings into structured records —
+either by filtering the marketplace yourself, by replaying any MachineryTrader search URL, or by
+looking up specific listing IDs/URLs for the full spec sheet and seller contact.
 
-## What this actor does
+No account, cookie or API key is required. The actor selects its proxy automatically.
 
-- Browses listings by equipment category (excavators, dozers, cranes, skid steers, and 14 more), with keyword, manufacturer, US state, and condition filters
-- Sorts browse results by featured order, price, or model year
-- Filters browse results to a price range and/or model-year range
-- Fetches full detail for exact listings by ID, including serial number, seller contact info, and every spec the listing page publishes
-- Omits any field a listing doesn't publish rather than sending it empty
+## Three ways to scrape
 
-## Output per listing
+| Mode | Use it for |
+|---|---|
+| `browse` | Filter the marketplace by category, keyword, brand, state/province, condition, price, model year, hours, horsepower, serial or stock number |
+| `bySearchUrls` | Paste any MachineryTrader search or category URL (filters and sort included) and let the actor paginate it |
+| `byListingIds` | Fetch complete detail records for specific listing IDs or listing URLs |
 
-**From browsing (`recordType: "equipmentListing"`):**
-- `listingId`, `title`, `year`, `manufacturer`, `model`, `category`, `description`
-- `price`, `currency`, `condition`, `inStock`
-- `imageUrl`, `listingUrl`
-- `locationCity`, `locationState`, `locationPostalCode`, `locationCountry`
+Browse records already include the seller name, contact name and phone, machine location, spec map
+and photo gallery that the site publishes on its listing cards. Turn on `includeDetails` to open
+each listing page and add the full grouped spec sheet, street address, complete gallery and direct
+video URLs — useful when you need maximum depth per record.
 
-**From a direct listing fetch (`recordType: "equipmentListingDetail"`):**
-- `listingId`, `listingUrl`, `title`, `category`, `manufacturer`, `model`, `description`, `serialNumber`
-- `price`, `currency`, `condition`, `year`
-- `imageUrl`, `imageUrls` (up to 15), `videoUrl`
-- `hoursMeter` — hours on the machine's meter, when the listing discloses it
-- `stockNumber`, `hoursMeterStatus` — additional spec fields when published
-- `sellerName`, `sellerPhone`, `areaServed`, `machineLocation`
-- `additionalSpecs` — any other labeled spec the listing page shows that doesn't map to a named field above
+## What you get
 
-Every record also includes `scrapedAt`, an ISO 8601 timestamp of when it was collected.
+Every record is omit-empty: a field the listing does not publish is absent, never `null` or `""`.
 
-## Input
+**Common fields**
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mode` | string | `browse` | `browse` or `byListingIds` |
-| `category` | string | – | One of 18 equipment categories, or `any` for all categories (mode=browse) |
-| `keywords` | string | – | Free-text keyword search, e.g. `caterpillar 320` (mode=browse) |
-| `manufacturer` | string | – | Manufacturer/brand name, e.g. `CATERPILLAR`, `JOHN DEERE`, `KUBOTA` (mode=browse) |
-| `state` | string | `any` | Restrict to listings located in a specific US state (mode=browse) |
-| `condition` | string | `any` | `any`, `New`, or `Used` (mode=browse) |
-| `sortBy` | string | `featured` | `featured`, `priceLowHigh`, `priceHighLow`, `yearOldest`, or `yearNewest` (mode=browse) |
-| `minPrice` | integer | – | Drop listings priced below this amount in USD (mode=browse) |
-| `maxPrice` | integer | – | Drop listings priced above this amount in USD (mode=browse) |
-| `minYear` | integer | – | Drop listings older than this model year (mode=browse) |
-| `maxYear` | integer | – | Drop listings newer than this model year (mode=browse) |
-| `listingIds` | array | `[]` | Numeric MachineryTrader listing IDs, e.g. `240187737` (mode=byListingIds) |
-| `maxItems` | integer | `50` | Maximum number of records to return (1-1000) |
-| `proxyConfiguration` | object | Apify proxy on | Used to reach machinerytrader.com |
+`listingId`, `listingUrl`, `recordType`, `title`, `year`, `manufacturer`, `model`, `category`,
+`subcategory`, `categoryId`, `description`, `condition`, `serialNumber`, `stockNumber`,
+`price`, `currency`, `priceFormatted`, `priceLabel`, `hoursMeter`, `hoursMeterStatus`,
+`horsepower`, `operatingWeight`, `rops`, `drive`, `engineMake`, `engineModel`,
+`specs` (every labelled spec as key → value), `additionalSpecs`,
+`sellerName`, `sellerContactName`, `sellerPhone`, `sellerWebsite`, `sellerLocation`,
+`machineLocation`, `areaServed`, `locationStreet`, `locationCity`, `locationState`,
+`locationPostalCode`, `locationCountry`, `latitude`, `longitude`,
+`imageUrl`, `imageUrls`, `imageCount`, `image360Count`, `hasVideo`, `videoCount`,
+`listingTypes`, `isPremium`, `isFeatured`, `inStock`, `updatedAt`, `scrapedAt`.
+Records enriched with `includeDetails` also carry `detailsEnriched: true`, `specGroups`,
+`videoUrl`, `videoUrls` and the full address.
 
-### Example: browse excavators by manufacturer and price
+**Detail records** (`recordType: "equipmentListingDetail"`) add `specGroups` and direct
+MP4/WebM `videoUrl`/`videoUrls` when the seller uploaded a video.
+
+## Input highlights
+
+- **75 equipment categories** — excavators (including crawler/wheel/mini), dozers, skid steers,
+  wheel loaders, cranes, lifts, telehandlers, aggregate, asphalt, forestry, drills, motor graders,
+  pipelayers, pumps, scrapers, dump/service/water trucks, trailers, tractors, generators and more.
+- **Location filter** — every US state plus DC and every Canadian province.
+- **Numeric ranges** — price, model year, hours and horsepower, applied by the site and re-checked
+  on every record.
+- **Serial / stock search** — partial matches; stock-number searches automatically scan all
+  categories because the site scopes that filter by category.
+- **13 sort orders** — best match, price, year, hours, recently added/updated, manufacturer, model,
+  serial number, stock number. Browse results are re-sorted client-side so promoted cards cannot
+  break the chosen order.
+- **Certified-only** and **detail enrichment** toggles.
+- **Custom category ID** for advanced users who have a category URL not in the dropdown.
+- `maxItems` 1–10,000. The daily test uses one category and three records.
+
+## Examples
+
+Newest used Caterpillar excavators in Texas under 5,000 hours:
 
 ```json
 {
-    "mode": "browse",
-    "category": "1031",
-    "manufacturer": "CATERPILLAR",
-    "maxPrice": 150000,
-    "sortBy": "priceLowHigh",
-    "maxItems": 50
+  "mode": "browse",
+  "category": "1031",
+  "manufacturer": "CATERPILLAR",
+  "state": "Texas",
+  "condition": "Used",
+  "maxHours": 5000,
+  "sortBy": "yearNewest",
+  "maxItems": 100
 }
 ```
 
-### Example: newest dozers in a specific state
+Replay a filtered search URL and enrich it with full detail:
 
 ```json
 {
-    "mode": "browse",
-    "category": "1025",
-    "state": "Texas",
-    "condition": "Used",
-    "sortBy": "yearNewest",
-    "maxItems": 30
+  "mode": "bySearchUrls",
+  "searchUrls": ["https://www.machinerytrader.com/listings/search?Category=1055&Condition=Used&Price=20000*60000"],
+  "includeDetails": true,
+  "maxItems": 25
 }
 ```
 
-### Example: fetch exact listings by ID
+Fetch exact listings by ID or URL:
 
 ```json
 {
-    "mode": "byListingIds",
-    "listingIds": ["240187737"]
+  "mode": "byListingIds",
+  "listingIds": [
+    "241595655",
+    "https://www.machinerytrader.com/listing/for-sale/262541075/2013-deere-190dw-wheel-excavators"
+  ]
 }
 ```
 
 ## Use cases
 
-- **Equipment valuation** — pull current asking prices for a model and year range to estimate fair market value
-- **Dealer and seller research** — collect seller names, phone numbers, and service areas for a category of equipment
-- **Inventory monitoring** — track new or price-changed listings for specific manufacturers over time
-- **Fleet sourcing** — filter by state, condition, and price to shortlist machines for a purchase decision
-- **Market trend tracking** — compare listing counts and price distributions across categories or manufacturers
+- **Equipment valuation** — current asking prices by model, year, hours and region.
+- **Dealer and seller research** — seller names, contacts, locations and inventory mix.
+- **Inventory monitoring** — new or recently updated listings for a brand or category.
+- **Fleet sourcing** — filter by state/province, condition, hours, horsepower and budget.
+- **Market analysis** — counts and price/hours distributions across categories and regions.
 
-## FAQ
+## FAQ and honest limits
 
-**What's the difference between browse results and a direct listing fetch?** Browsing returns a lighter record per listing without seller contact details or the full spec sheet; fetching by `listingIds` opens the listing's own page and adds serial number, seller name/phone, hours meter, and every published spec.
+**How many rows can one query return?** MachineryTrader caps a single search at roughly 10,000
+results (357 pages × 28 listings). The actor tells you in its status message when a query hits that
+ceiling; add manufacturer/state/price filters to partition a larger market.
 
-**Why is `hoursMeter` only on detail fetches?** The hours-on-meter figure is only published on a listing's own detail page, not on the browse/category listing cards.
+**Why is a price missing?** Some sellers post "Call for price". Those records keep `priceLabel` and
+`priceFormatted` but omit the numeric `price`, rather than inventing a zero.
 
-**What goes into `additionalSpecs`?** Any labeled spec MachineryTrader shows on the listing page that isn't one of the standard named fields (like manufacturer, model, or hours) — equipment-specific details such as attachment type or engine model land here.
+**Why are year, serial or hours missing on some records?** The seller did not publish them. Omit-empty
+is deliberate.
 
-**Why would `price` be missing?** Some listings are posted as "Call for price" rather than a disclosed figure; those records omit `price` and `currency` rather than showing a zero.
+**Can I get dealer email addresses?** No. MachineryTrader exposes an email-seller form, not an email
+address. The actor returns the published phone number and website instead.
 
-**Does `state` restrict by where the equipment is physically located?** Yes — it filters on the equipment's listed location, not the seller's business address, which can occasionally differ.
+**Are videos downloadable?** Direct MP4/WebM URLs are returned when the seller uploaded one. Vimeo
+player links are not returned because they are not fetchable outside a browser.
 
-**Can I combine `keywords` with category, manufacturer, and state filters?** Yes — all browse filters apply together, so you can narrow to a keyword within a specific category, manufacturer, and state at once.
+**Does browsing include seller contact details?** Yes — name, contact person, phone, website and
+seller location come from the listing card. `includeDetails` adds the complete spec sheet, full
+gallery, street address and video URLs.
 
-**Is this affiliated with MachineryTrader?** No. This actor reads MachineryTrader's publicly accessible listings and is not affiliated with, endorsed by, or sponsored by MachineryTrader.com.
+**Is this affiliated with MachineryTrader?** No. This actor reads publicly accessible listings and
+is not affiliated with, endorsed by or sponsored by MachineryTrader.com or Sandhills Global.
+
+## Inputs
+
+| Input | Default | Description |
+|---|---|---|
+| `mode` | `"browse"` | What to scrape. |
+| `searchUrls` | `[]` | Full MachineryTrader search or category URLs to paginate, e.g. https://www.machinerytrader.com/listings/search?Category=1031&Manufacturer=CATERPILLAR . Any filters already in the U |
+| `category` | – | Restrict browse results to one category. Leave as Any to search every category. |
+| `categoryId` | – | Advanced: an exact MachineryTrader category ID from a category URL. Overrides the category dropdown. |
+| `keywords` | – | Free-text search across listing titles and descriptions, e.g. caterpillar 320 (mode=browse). |
+| `manufacturer` | – | One or more brands separated by commas or /, e.g. CATERPILLAR, JOHN DEERE, KOMATSU (mode=browse). |
+| `state` | `"any"` | Only listings whose machine is located in this US state or Canadian province (mode=browse). |
+| `condition` | `"any"` | Filter by new or used condition (mode=browse). |
+| `certifiedOnly` | `false` | Only return listings the seller marks as certified (mode=browse). |
+| `sortBy` | `"featured"` | How to order browse results. |
+| `minPrice` | – | Drop listings priced below this amount (mode=browse). |
+| `maxPrice` | – | Drop listings priced above this amount (mode=browse). |
+| `minYear` | – | Drop listings older than this model year (mode=browse). |
+| `maxYear` | – | Drop listings newer than this model year (mode=browse). |
+| `minHours` | – | Drop listings with fewer machine hours than this (mode=browse). |
+| `maxHours` | – | Drop listings with more machine hours than this (mode=browse). |
+| `minHorsepower` | – | Drop listings with less horsepower than this (mode=browse). |
+| `maxHorsepower` | – | Drop listings with more horsepower than this (mode=browse). |
+| `serialNumber` | – | Only listings whose serial/VIN contains this value (mode=browse). |
+| `stockNumber` | – | Only listings whose stock number contains this value (mode=browse). |
+| `includeDetails` | `false` | Open each listing page to add the full spec sheet, seller contact details, complete photo gallery and video. Slower and more request-heavy. |
+| `proxyConfiguration` | `{"useApifyProxy": true}` | Apify proxy used to reach machinerytrader.com. The actor picks a working proxy automatically. |
+| `listingIds` | `[]` | MachineryTrader listing IDs or full listing URLs, e.g. 240187737 or https://www.machinerytrader.com/listing/for-sale/240187737/... |
+| `maxItems` | `50` | Hard cap on emitted records. |

@@ -1,9 +1,53 @@
 {
-  "description": "Scrape MLS teams, players, and match results from TheSportsDB free API.",
+  "description": "Collect teams, squads, players, fixtures, results, tables and match details from TheSportsDB's public soccer database.",
   "properties": {
+    "eventQueries": {
+      "default": [
+        "2627210"
+      ],
+      "description": "One or more matches for the match details mode. Use a numeric event ID or a thesportsdb.com/event/... URL.",
+      "editor": "stringList",
+      "prefill": [
+        "2627210"
+      ],
+      "title": "Event IDs or match URLs",
+      "type": "array"
+    },
+    "eventWindow": {
+      "default": "all",
+      "description": "Return the whole season, only future fixtures, or only completed matches.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "upcoming",
+        "recent"
+      ],
+      "enumTitles": [
+        "Whole season",
+        "Upcoming fixtures",
+        "Recent results"
+      ],
+      "prefill": "all",
+      "title": "Match window",
+      "type": "string"
+    },
+    "includeEventDetails": {
+      "default": false,
+      "description": "For season matches, also return lineups, statistics and timeline for each returned match. This costs extra requests.",
+      "prefill": false,
+      "title": "Include match lineups & stats",
+      "type": "boolean"
+    },
+    "includeSquad": {
+      "default": true,
+      "description": "For team profiles, also return the club's player list.",
+      "prefill": true,
+      "title": "Include squad",
+      "type": "boolean"
+    },
     "league": {
       "default": "mls",
-      "description": "Soccer league to fetch data from.",
+      "description": "Competition used by the teams, games, standings and team-name lookup modes.",
       "editor": "select",
       "enum": [
         "mls",
@@ -22,7 +66,7 @@
         "USL Championship",
         "NWSL (Women's Soccer)",
         "Liga MX (Mexico)",
-        "CONCACAF Champions League",
+        "CONCACAF Champions Cup",
         "English Premier League",
         "German Bundesliga",
         "Italian Serie A",
@@ -35,64 +79,88 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum records to return.",
-      "maximum": 200,
+      "description": "Hard cap on returned records. A high value requests a full season (about 380 matches in a European league); the shared free key can stop a long round walk early, in which case the run returns what it collected.",
+      "maximum": 5000,
       "minimum": 1,
-      "prefill": 20,
-      "title": "Max items",
+      "prefill": 3,
+      "title": "Max records",
       "type": "integer"
     },
     "mode": {
       "default": "teams",
-      "description": "What data to fetch.",
+      "description": "Choose a league roster, a club profile, player profiles, season matches, a league table, one match, or the league directory.",
       "editor": "select",
       "enum": [
         "teams",
+        "team",
         "players",
-        "games"
+        "games",
+        "standings",
+        "event",
+        "leagues"
       ],
       "enumTitles": [
-        "League Teams",
-        "Player Search",
-        "Season Games"
+        "League teams",
+        "Team profile & squad",
+        "Player search",
+        "Season matches",
+        "League table",
+        "Match details",
+        "League directory"
       ],
       "prefill": "teams",
-      "title": "Mode",
+      "title": "What to collect",
       "type": "string"
     },
-    "searchQuery": {
-      "default": "Lorenzo Insigne",
-      "description": "Player name for players mode.",
+    "round": {
+      "description": "Optional round number for season matches, for example 10 or r10. Leave empty for the whole season.",
       "editor": "textfield",
-      "prefill": "Lorenzo Insigne",
-      "title": "Search query",
+      "title": "Round filter",
       "type": "string"
+    },
+    "searchQueries": {
+      "default": [
+        "Lorenzo Insigne"
+      ],
+      "description": "One or more players for the player search mode. A name, a numeric player ID, or a thesportsdb.com/player/... URL all work.",
+      "editor": "stringList",
+      "prefill": [
+        "Lorenzo Insigne"
+      ],
+      "title": "Player names, IDs or profile URLs",
+      "type": "array"
     },
     "season": {
-      "default": "2024",
-      "description": "Season year for games mode.",
-      "editor": "select",
-      "enum": [
-        "2022",
-        "2023",
-        "2024",
-        "2025"
-      ],
-      "enumTitles": [
-        "2022",
-        "2023",
-        "2024",
-        "2025"
-      ],
-      "prefill": "2024",
+      "default": "2026",
+      "description": "Season year or range, for example 2025. MLS, USL, NWSL, Liga MX and CONCACAF use a single year; the five European leagues accept a start year (2025 becomes 2025-2026) or a full range.",
+      "editor": "textfield",
+      "prefill": "2026",
       "title": "Season",
       "type": "string"
+    },
+    "teamFilter": {
+      "description": "Optional club name or team ID. Only matches involving that club are returned.",
+      "editor": "textfield",
+      "title": "Team filter for matches",
+      "type": "string"
+    },
+    "teamQueries": {
+      "default": [
+        "Inter Miami"
+      ],
+      "description": "One or more clubs for the team profile mode. A name, a numeric team ID, or a thesportsdb.com/team/... URL all work.",
+      "editor": "stringList",
+      "prefill": [
+        "Inter Miami"
+      ],
+      "title": "Team names, IDs or team URLs",
+      "type": "array"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "MLS & Soccer Scraper Input",
+  "title": "MLS & North American Soccer Input",
   "type": "object"
 }
