@@ -12,10 +12,10 @@ This actor extracts electric-vehicle charging stations from [PlugShare](https://
 |---|---|
 | **What you get** | Station name, full address and address parts, latitude/longitude, entrance coordinates, connector types, kW/volts/amps per outlet, AC/DC, live outlet status with timestamps, available/in-use counts, structured prices with currency and time windows, free/paid, network and operator, charger hardware, hours, parking, amenities, access rules, PlugScore, reviews and photos |
 | **Coverage** | Worldwide: North America, Europe, Asia-Pacific, Latin America, the Middle East and more |
-| **Input** | A place name (city, address, landmark) or latitude/longitude plus a radius, or PlugShare station IDs/URLs |
+| **Input** | A place name (city, address, landmark) or latitude/longitude plus a radius, one or more extra map areas, station-name/keyword searches, or PlugShare station IDs/URLs |
 | **Filters** | Connector type, network, min/max power, free only, available now, number of chargers, PlugScore, review count, access type, venue type, amenities, parking features, Tesla-/Rivian-only exclusion |
 | **Output** | JSON, CSV, Excel, XML, HTML; *Charging stations*, *Prices*, *Live availability*, *Locations*, *Reviews* and *Photos* views |
-| **Scale** | Up to 500 stations per search, nearest first, within a radius of up to 500 km |
+| **Scale** | Up to 5,000 stations per run with map-area tiling (list-only mode); full details up to the source's paced limits. Keyword searches return up to 500 per query |
 | **Requirements** | No PlugShare account, no API key, no cookies, no proxy setup |
 
 ## What is PlugShare?
@@ -26,8 +26,9 @@ PlugShare is a community EV charging map and app for electric-vehicle drivers. I
 
 - **The four things that matter for EV charging data, in one record**: where the charger is (coordinates), what it can charge (connectors and kW), whether it is free right now (live status), and what it costs (prices).
 - **Real prices, not just text**: price per kWh, per-session fees and per-hour fees as numbers, with currency and peak/off-peak time windows, plus each location's price range.
-- **Full radius coverage**: every station within your radius, nearest first, from 1 km in a city center to 500 km across a region.
-- **Precise filters**: every station returned matches your connector, network, power, free, availability and quality filters.
+- **Full radius coverage**: every station within your radius, nearest first, from 1 km in a city center to 500 km across a region, with automatic map tiling past PlugShare's per-request caps.
+- **Search the way you think**: search around a place, stack multiple map areas, or use `keyword` mode for station names, networks and places such as `Tesla Supercharger` or `Ionity Berlin`.
+- **Precise filters**: every station returned matches your connector, network (all 1,394 PlugShare networks by name), power, free, availability, status and quality filters.
 - **Clean data**: no duplicates, and fields with no data are left out instead of being `null` or "Unknown". Placeholder texts and impossible electrical readings are removed.
 - **Global**: any country PlugShare covers, with ISO country codes and local currencies.
 
@@ -43,27 +44,33 @@ PlugShare is a community EV charging map and app for electric-vehicle drivers. I
 ## How to scrape PlugShare charging stations
 
 1. Enter a **location** (`Los Angeles, CA`, `Berlin`, `Tokyo`, an address or landmark), or exact **latitude and longitude**, and a **search radius** in km.
-2. Optionally add **filters**: connector type (CCS1, CCS2, NACS/Tesla, CHAdeMO, J-1772, Type 2…), network, minimum power for fast charging, free only, available now and more.
-3. Set **Max items** and click **Start**.
-4. Download the results as JSON, CSV or Excel, or open the *Prices*, *Live availability* or *Locations* view.
+2. Optionally add more **search areas**, or switch **Mode** to `keyword` and enter station names, networks or places (`Tesla Supercharger`, `Ionity Berlin`, `EVgo`).
+3. Add **filters**: connector type (CCS1, CCS2, NACS/Tesla, CHAdeMO, J-1772, Type 2…), network (including any of PlugShare's 1,394 networks by name), minimum power, free only, available now, skip under-repair/coming-soon and more.
+4. Set **Max items** and click **Start**.
+5. Download the results as JSON, CSV or Excel, or open the *Prices*, *Live availability*, *Locations* or *Community summaries* view.
 
-To scrape specific stations, switch **Mode** to `byId` and paste PlugShare station URLs (`https://www.plugshare.com/location/7057`) or IDs. Use `reviews` or `photos` mode to get one row per driver review or per photo.
+To scrape specific stations, switch **Mode** to `byId` and paste PlugShare station URLs (`https://www.plugshare.com/location/7057`) or IDs. Use `reviews` or `photos` mode to get one row per driver review or per photo. Turn on **Monitor name** to make scheduled runs return only new or changed stations.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | select | `search` | `search`, `byId`, `reviews` or `photos` |
-| `locationQuery` | text | `Los Angeles, CA` | City, address or landmark to search around (mode `search`) |
-| `latitude` / `longitude` | number | – | Exact search center; overrides `locationQuery` (mode `search`) |
+| `mode` | select | `search` | `search`, `keyword`, `byId`, `reviews` or `photos` |
+| `searchQueries` | list | – | Station names, networks or places to search (mode `keyword`), e.g. `Tesla Supercharger`, `Ionity Berlin` |
+| `locationQuery` | text | `Los Angeles, CA` | City, address or landmark to search around (mode `search`), or optional distance center for `keyword` |
+| `latitude` / `longitude` | number | – | Exact search center; overrides `locationQuery` (modes `search`, `keyword`) |
 | `radiusKm` | integer | `25` | Search radius in km (1-500) |
+| `searchAreas` | list | – | Extra map areas as `latitude,longitude,radiusKm,label` (mode `search`) |
 | `stationIds` | list | – | PlugShare IDs (`7057`) or station URLs (modes `byId`, `reviews`, `photos`) |
 | `connectorTypes` | multi-select | – | J-1772, CCS1, CCS2, CHAdeMO, NACS (Tesla), Type 2, GB/T, NEMA 14-50 and more |
 | `networks` | multi-select | – | Tesla Supercharger, ChargePoint, Electrify America, EVgo, Blink, FLO, Shell Recharge, bp pulse, IONNA and 40+ more |
+| `networkNames` | list | – | Any other PlugShare network by exact name, e.g. `Ionity`, `Fastned`, `Allego`, `PPC blue` |
+| `excludeNetworkNames` | list | – | Drop stations on these named networks |
 | `minPowerKW` / `maxPowerKW` | integer | – | Power range of the station's fastest outlet |
 | `accessType` | select | `publicAndRestricted` | Public only, public + restricted, or all including shared home chargers |
 | `freeOnly` | boolean | `false` | Only stations that are free to use |
 | `availableNowOnly` | boolean | `false` | Only stations with a charger available right now |
+| `excludeUnderRepair` / `excludeComingSoon` | boolean | `false` | Skip stations PlugShare marks under repair / coming soon |
 | `minStationCount` | integer | – | Minimum number of chargers at the location |
 | `minPlugscore` | number | – | Minimum PlugScore (0-10) |
 | `minReviewCount` | integer | – | Minimum number of driver reviews/check-ins |
@@ -71,9 +78,12 @@ To scrape specific stations, switch **Mode** to `byId` and paste PlugShare stati
 | `poiTypes` | multi-select | – | Venue type: shopping center, lodging, gas station, workplace, parking garage and 39 more |
 | `parkingAttributes` | multi-select | – | Covered, garage, pull-through, trailer friendly, wheelchair accessible and more |
 | `excludeAccessRestrictions` | multi-select | – | Skip Tesla-only or Rivian-only sites |
+| `includeDetails` | boolean | `true` | Fetch prices, reviews, photos, PlugScore and hours; turn off for fast list-only runs up to 5,000 stations |
+| `updatedSince` | date | – | Keep stations updated on/after this date (YYYY-MM-DD) |
+| `monitorName` | text | – | Scheduled-run watch list: return only new/changed stations with `changeType` |
 | `includeReviews` / `includePhotos` | boolean | `true` | Embed driver reviews / photos in each station record |
-| `maxReviewsPerStation` / `maxPhotosPerStation` | integer | `10` / `5` | Reviews / photos kept per station |
-| `maxItems` | integer | `20` | Maximum records to return (1-500) |
+| `maxReviewsPerStation` / `maxPhotosPerStation` | integer | `10` / `5` | Reviews / photos kept per station (reviews up to 1,000) |
+| `maxItems` | integer | `20` | Maximum records to return (1-5,000) |
 
 ### Input examples
 
@@ -132,6 +142,38 @@ To scrape specific stations, switch **Mode** to `byId` and paste PlugShare stati
 
 ```json
 { "mode": "reviews", "stationIds": ["7057"], "maxReviewsPerStation": 50, "maxItems": 50 }
+```
+
+**Search by station name or network, ranked around a city**
+
+```json
+{
+  "mode": "keyword",
+  "searchQueries": ["Tesla Supercharger", "Ionity"],
+  "locationQuery": "Berlin",
+  "radiusKm": 50,
+  "maxItems": 100
+}
+```
+
+**Three map areas in one run, skipping stations under repair**
+
+```json
+{
+  "searchAreas": ["34.05,-118.24,25,Downtown LA", "34.10,-118.34,25,Hollywood", "33.77,-118.19,20,Long Beach"],
+  "excludeUnderRepair": true,
+  "maxItems": 300
+}
+```
+
+**Fast list-only run (no detail requests) and a scheduled watch list**
+
+```json
+{ "locationQuery": "London, UK", "radiusKm": 100, "includeDetails": false, "maxItems": 2000 }
+```
+
+```json
+{ "locationQuery": "London, UK", "radiusKm": 50, "monitorName": "London chargers", "maxItems": 500 }
 ```
 
 ## Output
@@ -271,10 +313,11 @@ Fields with no data for a station are omitted, never `null`, so every value you 
 | `street`, `city`, `county`, `state`, `postalCode`, `countryCode` | Address parts (ISO 3166-1 alpha-2 country code) |
 | `latitude`, `longitude` | Station coordinates |
 | `entranceLatitude`, `entranceLongitude` | Parking-entrance coordinates, when published |
-| `distanceKm` | Distance from your search center (mode `search`) |
+| `distanceKm` | Distance from your search center (mode `search`/`keyword` when a center is set) |
+| `searchArea` | Which `searchAreas` entry produced the record |
 | `poiType`, `parkingType`, `parkingLevel`, `parkingAttributes`, `amenities` | Venue type, free/pay parking, garage level, parking features, nearby amenities |
 | `accessType`, `accessRestrictions` | Public / Restricted / Private Home, and rules such as "Customers Only" or "Tesla Only" |
-| `open247`, `hours`, `regularHours`, `phone`, `overheadClearanceMeters` | Opening hours, phone number, height clearance |
+| `open247`, `hours`, `regularHours`, `openingHours`, `phone`, `overheadClearanceMeters` | Opening hours (raw and readable summary), phone number, height clearance |
 
 **Connectors, power and availability**
 
@@ -307,6 +350,9 @@ Fields with no data for a station are omitted, never `null`, so every value you 
 | `stations[].networkName`, `networkUrl`, `networkPhone`, `cpoName` | Network and charge-point operator of each charger |
 | `stations[].manufacturer`, `stations[].model`, `stations[].latitude`, `stations[].longitude` | Charger hardware and the charger's own position |
 | `plugscore`, `confidenceLevel`, `totalReviews`, `totalPhotos` | PlugScore (0-10) and community activity |
+| `reviewSummary` | PlugShare's community review summary: `summary`, `keyPoints`, `sentiment` and processing dates (only when PlugShare has one) |
+| `changeType` | `new` or `changed` on monitoring runs |
+| `stations[].paymentEnabled`, `requiresAccessCard`, `qrEnabled`, `preChargeInstructions` | Payment/access requirements and host instructions per charger |
 | `reviews[]` | `createdAt`, `rating`, `ratingLabel`, `problemType`, `comment`, `connectorType`, `kilowatts`, `reportedWaiting`, `vehicleName`, `vehicleMake`, `reviewerDisplayName`, `operatorResponse`, `helpfulVotes` |
 | `photos[]` | `photoUrl`, `thumbnailUrl`, `thumbnailUrl2x`, `caption`, `createdAt` |
 | `createdAt`, `updatedAt`, `recordType`, `scrapedAt` | When the station was added/updated on PlugShare, record type and scrape time |
@@ -325,7 +371,8 @@ In `reviews` and `photos` modes each row is one review or photo with the fields 
 - **Fast chargers only**: set *Min power of fastest outlet* to `50` (DC fast) or `150` (high-power).
 - **Only chargers your car can use**: pick your plug in *Connector types*, e.g. `CCS1` + `NACS (Tesla)` in North America, `CCS2` + `Type 2` in Europe.
 - **Lighter, faster runs**: turn off *Include community reviews* and *Include user photos* when you only need locations, connectors, prices and availability.
-- **More than 500 stations**: split a large area into several searches with different centers.
+- **Large areas**: raise *Max items* (up to 5,000). Map searches tile the area past PlugShare's per-request caps; `includeDetails: false` skips per-station detail calls and is the cheapest way to collect thousands of rows.
+- **Only new chargers on a schedule**: set a *Monitor name*, use the same name on every run, and each run returns only `new`/`changed` stations.
 
 ## FAQ
 
@@ -348,10 +395,29 @@ J-1772, CCS1 (Combo 1), CCS2 (Combo 2), CHAdeMO, NACS (Tesla), Type 2 (Mennekes)
 All countries on PlugShare, including the United States, Canada, Mexico, the United Kingdom, Germany, France, the Netherlands, Norway, Japan, South Korea, Australia, Brazil and the United Arab Emirates. `countryCode` gives each station's country.
 
 ### How many stations can I get?
-Up to 500 per run, nearest first, within a radius of up to 500 km. For a whole country, run several searches with different centers.
+Up to 5,000 per run with map-area tiling (list-only mode; details up to the paced source limits), nearest first, within a radius of up to 500 km. Keyword search returns up to 500 results per query — add more queries or use map areas for more. For a whole country, stack `searchAreas` or run several searches with different centers.
 
 ### How do I find a PlugShare station ID?
 Open the station on plugshare.com: the URL ends with its ID, e.g. `https://www.plugshare.com/location/7057`. You can paste the full URL into `stationIds`.
+
+### Can I search by station name or network?
+Yes. Switch **Mode** to `keyword` and enter one or more queries in **Search queries**, e.g. `Tesla Supercharger`, `Ionity`, `EVgo` or a station name. Add a city as the search center to rank by distance and apply the radius; duplicate stations across queries are returned once. PlugShare returns at most 500 matches per query.
+
+### Can I filter by a network that is not in the list?
+Yes. Add its exact name under **Other networks by name** (e.g. `Ionity`, `Fastned`, `PPC blue`). The actor resolves it against PlugShare's full public network directory of 1,394 networks. **Exclude networks by name** drops stations on named networks.
+
+### How do reviews work now?
+`reviews` mode returns every check-in PlugShare publishes for each station (up to `maxReviewsPerStation`, max 1,000), not just the 50 embedded in the detail page. Station records embed reviews too; raising *Max reviews per station* above 50 makes the actor fetch the complete review stream for that station.
+
+### Can I run it on a schedule and get only new chargers?
+Yes. Set **Monitor name** to a name for your watch list and use the same name on every scheduled run. Each run then returns only stations that are new or changed since the previous run, with `changeType` set to `new` or `changed`. The state is stored in the actor's key-value store.
+
+### What are the hard limits?
+- Keyword search: 500 matches per query (PlugShare's search endpoint has no paging); add more queries or use map areas.
+- Map search: 5,000 records per run by design; above 500, the actor tiles the map area past PlugShare's 250-per-region cap. Turning details off is the cheapest way to reach 5,000.
+- Reviews: up to 1,000 per station per run (source may hold fewer).
+- `updatedSince` and network exclusions need `includeDetails: true`.
+- Review summaries are only present when PlugShare has produced one for that station.
 
 ### What is PlugScore?
 PlugShare's 0-10 rating of how reliably a station works, based on driver check-ins. Use `minPlugscore` to keep only dependable chargers.

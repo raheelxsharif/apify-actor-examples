@@ -1,5 +1,5 @@
 {
-  "description": "Scrape PlugShare EV charging stations near any place worldwide (coordinates, connectors and kW, live availability, structured prices, networks, PlugScore, reviews, photos), or fetch specific stations, their reviews or photos by ID/URL.",
+  "description": "Scrape PlugShare EV charging stations by place, map area or station/network keyword (coordinates, connectors and kW, live availability, structured prices, all networks, PlugScore, review summaries, reviews, photos), or fetch specific stations, their reviews or photos by ID/URL. Monitor new or changed stations on a schedule.",
   "properties": {
     "accessType": {
       "default": "publicAndRestricted",
@@ -145,11 +145,42 @@
       "title": "Exclude brand-restricted stations",
       "type": "array"
     },
+    "excludeComingSoon": {
+      "default": false,
+      "description": "Leave out stations PlugShare marks as coming soon / not yet open.",
+      "prefill": false,
+      "title": "Skip coming-soon stations",
+      "type": "boolean"
+    },
+    "excludeNetworkNames": {
+      "default": [],
+      "description": "Drop stations whose charging network matches one of these exact names (case-insensitive). Requires `includeDetails`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Exclude networks by name",
+      "type": "array"
+    },
+    "excludeUnderRepair": {
+      "default": false,
+      "description": "Leave out stations PlugShare marks as under repair.",
+      "prefill": false,
+      "title": "Skip stations under repair",
+      "type": "boolean"
+    },
     "freeOnly": {
       "default": false,
       "description": "Only stations that are free to use.",
       "prefill": false,
       "title": "Free charging only",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Fetch each station's full detail record (prices, reviews, photos, PlugScore, hours, networks). Turn off for fast list-only runs up to 5,000 stations: you still get coordinates, connectors, max kW, live counts and status flags, but not prices, reviews or PlugScore.",
+      "prefill": true,
+      "sectionCaption": "Detail, monitoring and limits",
+      "sectionDescription": "Detail requests fill prices, networks, PlugScore, hours, reviews and photos. Turn them off for very large list runs.",
+      "title": "Fetch full station details",
       "type": "boolean"
     },
     "includePhotos": {
@@ -177,12 +208,12 @@
     },
     "locationQuery": {
       "default": "Los Angeles, CA",
-      "description": "City, address or landmark to search around, e.g. `Los Angeles, CA`, `Berlin`, `Tokyo`. Ignored when `latitude` and `longitude` are both set.",
+      "description": "City, address or landmark to search around, e.g. `Los Angeles, CA`, `Berlin`, `Tokyo`. In `keyword` mode it is optional and only ranks/filters results by distance. Ignored when `latitude` and `longitude` are both set.",
       "editor": "textfield",
       "prefill": "Los Angeles, CA",
       "sectionCaption": "Search area",
-      "sectionDescription": "Where to look for charging stations (mode `search`). Type a place, or give exact coordinates.",
-      "title": "Location",
+      "sectionDescription": "Where to look for charging stations (mode `search`), or an optional center to rank keyword results by distance (mode `keyword`). Type a place, or give exact coordinates.",
+      "title": "Location (search center)",
       "type": "string"
     },
     "longitude": {
@@ -194,8 +225,8 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of records to return (1-500).",
-      "maximum": 500,
+      "description": "Maximum number of records to return (1-5000). Area searches tile the map past PlugShare's per-request caps; keyword searches return at most 500 per query.",
+      "maximum": 5000,
       "minimum": 1,
       "prefill": 20,
       "sectionCaption": "Limits",
@@ -221,7 +252,7 @@
     "maxReviewsPerStation": {
       "default": 10,
       "description": "Reviews kept per station: embedded in station records, or emitted per station in `reviews` mode.",
-      "maximum": 100,
+      "maximum": 1000,
       "minimum": 1,
       "prefill": 10,
       "title": "Max reviews per station",
@@ -259,16 +290,18 @@
     },
     "mode": {
       "default": "search",
-      "description": "`search`: stations around a place. `byId`: specific stations. `reviews`: one row per driver review/check-in. `photos`: one row per user photo.",
+      "description": "`search`: stations around one or more places. `keyword`: stations by name, network or place text. `byId`: specific stations. `reviews`: one row per driver review/check-in. `photos`: one row per user photo.",
       "editor": "select",
       "enum": [
         "search",
+        "keyword",
         "byId",
         "reviews",
         "photos"
       ],
       "enumTitles": [
         "Search by location",
+        "Search by name, network or keyword",
         "Lookup stations by ID",
         "Community reviews / check-ins by station ID",
         "User photos by station ID"
@@ -276,6 +309,20 @@
       "prefill": "search",
       "title": "Mode",
       "type": "string"
+    },
+    "monitorName": {
+      "description": "Optional. On scheduled runs, return only stations that are new or changed since the last run with the same monitor name, each marked with `changeType` (`new` or `changed`). Use a different name per watch list. Requires `includeDetails`.",
+      "editor": "textfield",
+      "title": "Monitor name (only new or changed)",
+      "type": "string"
+    },
+    "networkNames": {
+      "default": [],
+      "description": "Filter by any of PlugShare's 1,394 networks using its exact name (case-insensitive), e.g. `Ionity`, `Fastned`, `Allego`, `PPC blue`. Add names here when the network is not in the list above; both lists are combined.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Other networks by name",
+      "type": "array"
     },
     "networks": {
       "default": [],
@@ -534,12 +581,30 @@
     },
     "radiusKm": {
       "default": 25,
-      "description": "Return stations within this many km of the search center (1-500), nearest first.",
+      "description": "Return stations within this many km of the search center (1-500), nearest first. In `keyword` mode, applied only when a center is set.",
       "maximum": 500,
       "minimum": 1,
       "prefill": 25,
       "title": "Search radius (km)",
       "type": "integer"
+    },
+    "searchAreas": {
+      "default": [],
+      "description": "More map areas for mode `search`, one per entry: `latitude,longitude,radiusKm,label` (e.g. `34.05,-118.24,25,Downtown LA`). Radius defaults to 25 km; label defaults to `Area N`. Duplicate stations are returned once.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Additional search areas",
+      "type": "array"
+    },
+    "searchQueries": {
+      "default": [],
+      "description": "One or more searches such as `Tesla Supercharger`, `EVgo`, `Ionity`, `ChargePoint Los Angeles` or a station name. Used by mode `keyword`.",
+      "editor": "stringList",
+      "prefill": [],
+      "sectionCaption": "Keyword search",
+      "sectionDescription": "Station names, charging networks or places to search (mode `keyword`). Each query is looked up separately and duplicates are removed.",
+      "title": "Search queries",
+      "type": "array"
     },
     "stationIds": {
       "default": [],
@@ -550,6 +615,13 @@
       "sectionDescription": "For modes `byId`, `reviews` and `photos`: which PlugShare stations to fetch.",
       "title": "Station IDs or URLs",
       "type": "array"
+    },
+    "updatedSince": {
+      "description": "Keep only stations PlugShare updated on or after this date, in YYYY-MM-DD format (e.g. `2026-01-01`). Requires `includeDetails`.",
+      "editor": "datepicker",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "title": "Updated since",
+      "type": "string"
     }
   },
   "required": [

@@ -1,0 +1,299 @@
+{
+  "description": "Browse machinerytrader.com equipment-for-sale listings by category/manufacturer/state/condition/price/year, or fetch full listing detail by ID.",
+  "properties": {
+    "category": {
+      "description": "Restrict to an equipment category (mode=browse). Leave as Any to search all categories.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "1001",
+        "1007",
+        "1015",
+        "1025",
+        "1028",
+        "1031",
+        "1033",
+        "1035",
+        "1036",
+        "1038",
+        "1040",
+        "1046",
+        "1048",
+        "1049",
+        "1055",
+        "1057",
+        "1058",
+        "1060"
+      ],
+      "enumTitles": [
+        "Any category",
+        "Aggregate Equipment",
+        "Asphalt / Pavers / Concrete Equipment",
+        "Cranes",
+        "Dozers",
+        "Drills",
+        "Excavators",
+        "Mini Excavators",
+        "Forestry Equipment",
+        "Forklifts / Lifts",
+        "Telehandlers / Lifts",
+        "Lifts",
+        "Loader Backhoes",
+        "Motor Graders",
+        "Off-Highway Trucks",
+        "Skid Steers",
+        "Sweepers / Broom Equipment",
+        "Trenchers / Cable Plows",
+        "Wheel Loaders"
+      ],
+      "prefill": "1031",
+      "title": "Equipment category",
+      "type": "string"
+    },
+    "condition": {
+      "default": "any",
+      "description": "Filter by equipment condition (mode=browse).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "New",
+        "Used"
+      ],
+      "enumTitles": [
+        "Any condition",
+        "New",
+        "Used"
+      ],
+      "prefill": "any",
+      "title": "Condition",
+      "type": "string"
+    },
+    "keywords": {
+      "description": "Free-text keyword search across all listings, e.g. `caterpillar 320` (mode=browse). Combine with category/manufacturer/state for a narrower search.",
+      "editor": "textfield",
+      "title": "Keyword search",
+      "type": "string"
+    },
+    "listingIds": {
+      "default": [],
+      "description": "Numeric MachineryTrader listing IDs, e.g. `240187737` (from a listing URL `/listing/for-sale/240187737/...`).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Listing IDs (mode=byListingIds)",
+      "type": "array"
+    },
+    "manufacturer": {
+      "description": "Filter by manufacturer/brand name, e.g. `CATERPILLAR`, `JOHN DEERE`, `KOMATSU`, `KUBOTA`, `BOBCAT`, `VOLVO`, `HITACHI`, `CASE`, `JCB` (mode=browse).",
+      "editor": "textfield",
+      "title": "Manufacturer",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Drop listings priced above this amount (mode=browse).",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Max price (USD)",
+      "type": "integer"
+    },
+    "maxYear": {
+      "description": "Drop listings newer than this model year (mode=browse).",
+      "maximum": 2030,
+      "minimum": 1900,
+      "title": "Max model year",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Drop listings priced below this amount (mode=browse).",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Min price (USD)",
+      "type": "integer"
+    },
+    "minYear": {
+      "description": "Drop listings older than this model year (mode=browse).",
+      "maximum": 2030,
+      "minimum": 1900,
+      "title": "Min model year",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "browse",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "browse",
+        "byListingIds"
+      ],
+      "enumTitles": [
+        "Browse / search listings",
+        "Fetch listings by ID"
+      ],
+      "prefill": "browse",
+      "title": "Mode",
+      "type": "string"
+    },
+    "proxyConfiguration": {
+      "default": {
+        "useApifyProxy": true
+      },
+      "description": "Apify proxy used to reach machinerytrader.com (free AUTO datacenter group).",
+      "editor": "proxy",
+      "prefill": {
+        "useApifyProxy": true
+      },
+      "title": "Proxy configuration",
+      "type": "object"
+    },
+    "sortBy": {
+      "default": "featured",
+      "description": "How to order results (mode=browse).",
+      "editor": "select",
+      "enum": [
+        "featured",
+        "priceLowHigh",
+        "priceHighLow",
+        "yearOldest",
+        "yearNewest"
+      ],
+      "enumTitles": [
+        "Featured (default)",
+        "Price: low to high",
+        "Price: high to low",
+        "Year: oldest first",
+        "Year: newest first"
+      ],
+      "prefill": "featured",
+      "title": "Sort order",
+      "type": "string"
+    },
+    "state": {
+      "default": "any",
+      "description": "Filter listings by the US state the equipment is located in (mode=browse).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "Alabama",
+        "Alaska",
+        "Arizona",
+        "Arkansas",
+        "California",
+        "Colorado",
+        "Connecticut",
+        "Delaware",
+        "Florida",
+        "Georgia",
+        "Hawaii",
+        "Idaho",
+        "Illinois",
+        "Indiana",
+        "Iowa",
+        "Kansas",
+        "Kentucky",
+        "Louisiana",
+        "Maine",
+        "Maryland",
+        "Massachusetts",
+        "Michigan",
+        "Minnesota",
+        "Mississippi",
+        "Missouri",
+        "Montana",
+        "Nebraska",
+        "Nevada",
+        "New Hampshire",
+        "New Jersey",
+        "New Mexico",
+        "New York",
+        "North Carolina",
+        "North Dakota",
+        "Ohio",
+        "Oklahoma",
+        "Oregon",
+        "Pennsylvania",
+        "Rhode Island",
+        "South Carolina",
+        "South Dakota",
+        "Tennessee",
+        "Texas",
+        "Utah",
+        "Vermont",
+        "Virginia",
+        "Washington",
+        "West Virginia",
+        "Wisconsin",
+        "Wyoming"
+      ],
+      "enumTitles": [
+        "Any state",
+        "Alabama",
+        "Alaska",
+        "Arizona",
+        "Arkansas",
+        "California",
+        "Colorado",
+        "Connecticut",
+        "Delaware",
+        "Florida",
+        "Georgia",
+        "Hawaii",
+        "Idaho",
+        "Illinois",
+        "Indiana",
+        "Iowa",
+        "Kansas",
+        "Kentucky",
+        "Louisiana",
+        "Maine",
+        "Maryland",
+        "Massachusetts",
+        "Michigan",
+        "Minnesota",
+        "Mississippi",
+        "Missouri",
+        "Montana",
+        "Nebraska",
+        "Nevada",
+        "New Hampshire",
+        "New Jersey",
+        "New Mexico",
+        "New York",
+        "North Carolina",
+        "North Dakota",
+        "Ohio",
+        "Oklahoma",
+        "Oregon",
+        "Pennsylvania",
+        "Rhode Island",
+        "South Carolina",
+        "South Dakota",
+        "Tennessee",
+        "Texas",
+        "Utah",
+        "Vermont",
+        "Virginia",
+        "Washington",
+        "West Virginia",
+        "Wisconsin",
+        "Wyoming"
+      ],
+      "prefill": "any",
+      "title": "US state",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "MachineryTrader Scraper Input",
+  "type": "object"
+}
