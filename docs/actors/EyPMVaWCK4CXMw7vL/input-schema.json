@@ -1,0 +1,331 @@
+{
+  "description": "Search Norway's official Brønnøysund Register Centre (data.brreg.no) for registered companies and organisations by name or exact organisation number. No login required.",
+  "properties": {
+    "fraAntallAnsatte": {
+      "description": "Only include units with at least this many registered employees.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum employees",
+      "type": "integer"
+    },
+    "fraRegistreringsdatoEnhetsregisteret": {
+      "default": "",
+      "description": "Only include units registered in the Central Coordinating Register for Legal Entities (Enhetsregisteret) on or after this date, format `YYYY-MM-DD`. Applies to mode=search and mode=subUnits.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Registered from date (Enhetsregisteret)",
+      "type": "string"
+    },
+    "fraStiftelsesdato": {
+      "default": "",
+      "description": "Only include main units founded (stiftelsesdato) on or after this date, format `YYYY-MM-DD`, e.g. `2015-01-01`. Not applicable to sub-unit search.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Founded from date (mode=search)",
+      "type": "string"
+    },
+    "includeRoles": {
+      "default": true,
+      "description": "When true, the actor fetches each matched unit's registered roles (CEO, board chair, board members, deputy members) from the source's separate roles endpoint. When false, only the base unit record is returned (faster).",
+      "prefill": true,
+      "title": "Include board members / CEO (roller)",
+      "type": "boolean"
+    },
+    "institusjonellSektorkode": {
+      "default": [],
+      "description": "Only include main units with these institutional sector codes (SSB/Statistics Norway classification). Leave empty to include all. Not applicable to sub-unit search.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1110",
+          "1120",
+          "1510",
+          "1520",
+          "2100",
+          "2300",
+          "2500",
+          "3100",
+          "3200",
+          "3500",
+          "3600",
+          "3900",
+          "4100",
+          "4300",
+          "4500",
+          "4900",
+          "5500",
+          "5700",
+          "6100",
+          "6500",
+          "7000",
+          "8200",
+          "8300",
+          "8500",
+          "9000"
+        ],
+        "enumTitles": [
+          "1110 - Statens forretningsdrift",
+          "1120 - Statlig eide aksjeselskaper mv.",
+          "1510 - Kommunale foretak med ubegrenset ansvar",
+          "1520 - Kommunalt eide aksjeselskaper mv.",
+          "2100 - Private aksjeselskaper mv.",
+          "2300 - Personlige foretak",
+          "2500 - Private produsentorienterte organisasjoner uten profittformål",
+          "3100 - Norges Bank",
+          "3200 - Banker",
+          "3500 - Kredittforetak",
+          "3600 - Finansieringsforetak",
+          "3900 - Statlige låneinstitutter mv.",
+          "4100 - Holdingforetak i finanskonsern",
+          "4300 - Verdipapirfond",
+          "4500 - Alternative investeringsfond (AIF) utenom verdipapirfond",
+          "4900 - Øvrige finansielle foretak unntatt forsikring",
+          "5500 - Livsforsikringsselskaper og pensjonskasser",
+          "5700 - Skadeforsikringsselskaper",
+          "6100 - Statsforvaltningen",
+          "6500 - Kommuneforvaltningen",
+          "7000 - Ideelle organisasjoner",
+          "8200 - Personlig næringsdrivende",
+          "8300 - Borettslag o.l.",
+          "8500 - Lønnstakere, pensjonister, trygdede, studenter o.a.",
+          "9000 - Utlandet"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Institutional sector code (mode=search)",
+      "type": "array"
+    },
+    "kommunenummer": {
+      "default": "",
+      "description": "Only include units whose business address is in this municipality, e.g. `0301` (Oslo).",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Municipality number (kommunenummer)",
+      "type": "string"
+    },
+    "konkurs": {
+      "description": "When set, only include units matching this bankruptcy (konkurs) status. Leave unset to include both.",
+      "title": "Bankruptcy status filter",
+      "type": "boolean"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byOrgNumber",
+        "subUnits"
+      ],
+      "enumTitles": [
+        "Search main units by name/filters",
+        "Lookup by exact organisation number",
+        "Search sub-units (business locations)"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "naeringskode": {
+      "default": "",
+      "description": "Only include units with this exact industry code, e.g. `62.010` (Computer programming).",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Industry code (NACE / næringskode)",
+      "type": "string"
+    },
+    "navn": {
+      "default": "",
+      "description": "Organisation name (or partial name) to search for, e.g. `Equinor`. For mode=search and mode=subUnits, leave blank to browse purely by the filters below (organisation form, municipality, employee count, etc.) instead of by name -- at least one of `navn`, the filters, or (for subUnits) `overordnetEnhet` must be set.",
+      "editor": "textfield",
+      "prefill": "Equinor",
+      "title": "Name (mode=search / subUnits)",
+      "type": "string"
+    },
+    "organisasjonsform": {
+      "default": [],
+      "description": "Only include units with these organisation forms. Leave empty to include all.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "AAFY",
+          "ADOS",
+          "ANNA",
+          "ANS",
+          "AS",
+          "ASA",
+          "BA",
+          "BBL",
+          "BEDR",
+          "BO",
+          "BRL",
+          "DA",
+          "ENK",
+          "EOFG",
+          "ESEK",
+          "FKF",
+          "FLI",
+          "FYLK",
+          "GFS",
+          "IKJP",
+          "IKS",
+          "KBO",
+          "KF",
+          "KIRK",
+          "KOMM",
+          "KS",
+          "KTRF",
+          "NUF",
+          "OPMV",
+          "ORGL",
+          "PERS",
+          "PK",
+          "PRE",
+          "SA",
+          "SAM",
+          "SE",
+          "SF",
+          "SPA",
+          "STAT",
+          "STI",
+          "SÆR",
+          "TVAM",
+          "UTLA",
+          "VPFO"
+        ],
+        "enumTitles": [
+          "AAFY - Underenhet til ikke-næringsdrivende",
+          "ADOS - Administrativ enhet - offentlig sektor",
+          "ANNA - Annen juridisk person",
+          "ANS - Ansvarlig selskap med solidarisk ansvar",
+          "AS - Aksjeselskap",
+          "ASA - Allmennaksjeselskap",
+          "BA - Selskap med begrenset ansvar",
+          "BBL - Boligbyggelag",
+          "BEDR - Underenhet til næringsdrivende og offentlig forvaltning",
+          "BO - Andre bo",
+          "BRL - Borettslag",
+          "DA - Ansvarlig selskap med delt ansvar",
+          "ENK - Enkeltpersonforetak",
+          "EOFG - Europeisk økonomisk foretaksgruppe",
+          "ESEK - Eierseksjonssameie",
+          "FKF - Fylkeskommunalt foretak",
+          "FLI - Forening/lag/innretning",
+          "FYLK - Fylkeskommune",
+          "GFS - Gjensidig forsikringsselskap",
+          "IKJP - Andre ikke-juridiske personer",
+          "IKS - Interkommunalt selskap",
+          "KBO - Konkursbo",
+          "KF - Kommunalt foretak",
+          "KIRK - Den norske kirke",
+          "KOMM - Kommune",
+          "KS - Kommandittselskap",
+          "KTRF - Kontorfellesskap",
+          "NUF - Norskregistrert utenlandsk foretak",
+          "OPMV - Særskilt oppdelt enhet, jf. mval. § 2-2",
+          "ORGL - Organisasjonsledd",
+          "PERS - Andre enkeltpersoner som registreres i tilknyttet register",
+          "PK - Pensjonskasse",
+          "PRE - Partrederi",
+          "SA - Samvirkeforetak",
+          "SAM - Tingsrettslig sameie",
+          "SE - Europeisk selskap",
+          "SF - Statsforetak",
+          "SPA - Sparebank",
+          "STAT - Staten",
+          "STI - Stiftelse",
+          "SÆR - Annet foretak iflg. særskilt lov",
+          "TVAM - Tvangsregistrert for MVA",
+          "UTLA - Utenlandsk enhet",
+          "VPFO - Verdipapirfond"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Organisation form",
+      "type": "array"
+    },
+    "organisasjonsnumre": {
+      "default": [],
+      "description": "Exact 9-digit Norwegian organisation number(s) to look up, e.g. `923609016`.",
+      "editor": "stringList",
+      "prefill": [
+        "923609016"
+      ],
+      "title": "Organisation numbers (mode=byOrgNumber)",
+      "type": "array"
+    },
+    "overordnetEnhet": {
+      "default": "",
+      "description": "Only include sub-units belonging to this parent organisation number.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Parent organisation number (mode=subUnits)",
+      "type": "string"
+    },
+    "postnummer": {
+      "default": "",
+      "description": "Only include units with this exact postal code.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Postal code (postnummer)",
+      "type": "string"
+    },
+    "registrertIMvaregisteret": {
+      "description": "When set, only include units matching this VAT-register (Merverdiavgiftsregisteret) registration status. Leave unset to include both.",
+      "title": "VAT registration filter",
+      "type": "boolean"
+    },
+    "sisteInnsendteAarsregnskap": {
+      "description": "Only include main units whose most recently filed annual accounts (regnskapsår) is exactly this year, e.g. `2023`. Not applicable to sub-unit search.",
+      "maximum": 2026,
+      "minimum": 1900,
+      "title": "Last filed annual accounts year (mode=search)",
+      "type": "integer"
+    },
+    "tilAntallAnsatte": {
+      "description": "Only include units with at most this many registered employees.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum employees",
+      "type": "integer"
+    },
+    "tilRegistreringsdatoEnhetsregisteret": {
+      "default": "",
+      "description": "Only include units registered in the Central Coordinating Register for Legal Entities (Enhetsregisteret) on or before this date, format `YYYY-MM-DD`. Applies to mode=search and mode=subUnits.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Registered until date (Enhetsregisteret)",
+      "type": "string"
+    },
+    "tilStiftelsesdato": {
+      "default": "",
+      "description": "Only include main units founded (stiftelsesdato) on or before this date, format `YYYY-MM-DD`, e.g. `2020-12-31`. Not applicable to sub-unit search.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Founded until date (mode=search)",
+      "type": "string"
+    },
+    "underAvvikling": {
+      "description": "When set, only include units matching this winding-up (under avvikling) status. Leave unset to include both.",
+      "title": "Winding-up status filter",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Norway Brønnøysund Company Registry Scraper Input",
+  "type": "object"
+}

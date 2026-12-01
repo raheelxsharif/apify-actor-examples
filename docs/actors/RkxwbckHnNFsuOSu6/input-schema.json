@@ -1,0 +1,142 @@
+{
+  "description": "Search New Balance, browse a category, or fetch products by URL.",
+  "properties": {
+    "category": {
+      "description": "New Balance category to browse.",
+      "editor": "select",
+      "enum": [
+        "mens-running",
+        "mens-lifestyle",
+        "mens-training",
+        "womens-running",
+        "womens-lifestyle",
+        "womens-training",
+        "mens-basketball",
+        "mens-golf",
+        "mens-tennis",
+        "womens-tennis",
+        "mens-soccer",
+        "mens-shirts",
+        "mens-hoodies",
+        "womens-hoodies",
+        "mens-hats-gloves",
+        "mens-socks"
+      ],
+      "enumTitles": [
+        "Men's Running Shoes",
+        "Men's Lifestyle Shoes",
+        "Men's Training Shoes",
+        "Women's Running Shoes",
+        "Women's Lifestyle Shoes",
+        "Women's Training Shoes",
+        "Men's Basketball Shoes",
+        "Men's Golf Shoes",
+        "Men's Tennis Shoes",
+        "Women's Tennis Shoes",
+        "Men's Soccer Shoes",
+        "Men's Clothing: Shirts",
+        "Men's Clothing: Hoodies & Sweatshirts",
+        "Women's Clothing: Hoodies & Sweatshirts",
+        "Men's Accessories: Hats & Gloves",
+        "Men's Accessories: Socks"
+      ],
+      "title": "Category (mode=browseByCategory)",
+      "type": "string"
+    },
+    "containsKeyword": {
+      "description": "Only emit products whose name or description contains this text.",
+      "editor": "textfield",
+      "title": "Keyword filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Drop products above this price.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Max price (USD)",
+      "type": "number"
+    },
+    "minPrice": {
+      "description": "Drop products below this price.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Min price (USD)",
+      "type": "number"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "browseByCategory",
+        "byUrl"
+      ],
+      "enumTitles": [
+        "Search products",
+        "Browse by category",
+        "Fetch by product URL"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "proxyConfiguration": {
+      "description": "Optional Apify proxy. Used automatically when the storefront rate-limits or blocks the default exit.",
+      "editor": "proxy",
+      "title": "Proxy configuration",
+      "type": "object"
+    },
+    "searchQuery": {
+      "default": "997",
+      "description": "Free-text query (mode=search), e.g. `997`, `fresh foam`, `530`.",
+      "editor": "textfield",
+      "prefill": "997",
+      "title": "Search query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Order of results.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "price-asc",
+        "price-desc",
+        "newest"
+      ],
+      "enumTitles": [
+        "Best matches",
+        "Price: low to high",
+        "Price: high to low",
+        "New arrivals"
+      ],
+      "prefill": "relevance",
+      "title": "Sort order",
+      "type": "string"
+    },
+    "urls": {
+      "default": [],
+      "description": "New Balance product page URLs (mode=byUrl).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product URLs (mode=byUrl)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "New Balance Scraper Input",
+  "type": "object"
+}
