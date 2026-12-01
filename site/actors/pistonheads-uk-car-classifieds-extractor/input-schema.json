@@ -1,0 +1,120 @@
+{
+  "description": "Search PistonHeads UK car classifieds by make, model, price, and more.",
+  "properties": {
+    "fuelType": {
+      "default": "",
+      "description": "Filter by fuel type.",
+      "editor": "select",
+      "enum": [
+        "",
+        "petrol",
+        "diesel",
+        "electric",
+        "hybrid",
+        "lpg"
+      ],
+      "enumTitles": [
+        "Any",
+        "Petrol",
+        "Diesel",
+        "Electric",
+        "Hybrid",
+        "LPG"
+      ],
+      "prefill": "",
+      "title": "Fuel type",
+      "type": "string"
+    },
+    "listingIds": {
+      "default": [],
+      "description": "PistonHeads listing IDs for detail lookup.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Listing IDs (mode=listingDetails)",
+      "type": "array"
+    },
+    "make": {
+      "description": "Vehicle make (e.g. BMW, Ford, Audi).",
+      "editor": "textfield",
+      "prefill": "BMW",
+      "title": "Make",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of listings to return.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxMileage": {
+      "description": "Maximum mileage.",
+      "maximum": 500000,
+      "minimum": 0,
+      "title": "Max mileage",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Maximum price in GBP.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Max price (GBP)",
+      "type": "integer"
+    },
+    "maxYear": {
+      "description": "Maximum model year.",
+      "maximum": 2030,
+      "minimum": 1950,
+      "title": "Max year",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Minimum price in GBP.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Min price (GBP)",
+      "type": "integer"
+    },
+    "minYear": {
+      "description": "Minimum model year.",
+      "maximum": 2030,
+      "minimum": 1950,
+      "title": "Min year",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchListings",
+      "description": "What to fetch from PistonHeads.",
+      "editor": "select",
+      "enum": [
+        "searchListings",
+        "searchByMake",
+        "listingDetails",
+        "newAndUsed"
+      ],
+      "enumTitles": [
+        "Search car listings (make + model)",
+        "Browse all listings by make",
+        "Listing details by ID",
+        "Browse all new and used listings"
+      ],
+      "prefill": "searchListings",
+      "title": "Mode",
+      "type": "string"
+    },
+    "model": {
+      "description": "Vehicle model (e.g. 3 Series, Focus).",
+      "editor": "textfield",
+      "title": "Model",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "PistonHeads Scraper Input",
+  "type": "object"
+}
