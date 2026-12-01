@@ -1,6 +1,40 @@
 {
   "description": "Search Norway's official Brønnøysund Register Centre (data.brreg.no) for registered companies and organisations by name or exact organisation number. No login required.",
   "properties": {
+    "changedSince": {
+      "default": "",
+      "description": "Only include register changes on or after this date, format `YYYY-MM-DD` (UTC midnight). Required for mode=updates unless `fromUpdateId` is set.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Changes since date (mode=updates)",
+      "type": "string"
+    },
+    "changedUntil": {
+      "default": "",
+      "description": "Optional inclusive end date `YYYY-MM-DD` for mode=updates. Leave blank to read forward from `changedSince`.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Changes until date (mode=updates)",
+      "type": "string"
+    },
+    "entityType": {
+      "default": "enheter",
+      "description": "Which register's change feed to read. `both` reads main units then sub-units.",
+      "editor": "select",
+      "enum": [
+        "enheter",
+        "underenheter",
+        "both"
+      ],
+      "enumTitles": [
+        "Main units (enheter)",
+        "Sub-units (underenheter)",
+        "Both registers"
+      ],
+      "prefill": "enheter",
+      "title": "Change-feed entity type (mode=updates)",
+      "type": "string"
+    },
     "fraAntallAnsatte": {
       "description": "Only include units with at least this many registered employees.",
       "maximum": 1000000,
@@ -24,10 +58,30 @@
       "title": "Founded from date (mode=search)",
       "type": "string"
     },
+    "fromUpdateId": {
+      "description": "Resume a change feed after this previous `updateId` (exclusive). Overrides `changedSince` when set; not available with entityType=both.",
+      "minimum": 0,
+      "title": "Resume after update ID (mode=updates)",
+      "type": "integer"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "When true, each change event is enriched with the entity's current full register record. When false, only the event (organisation number, change type, timestamp, update ID) is returned, which is much faster for monitoring feeds.",
+      "prefill": true,
+      "title": "Fetch current record for each change (mode=updates)",
+      "type": "boolean"
+    },
+    "includeFinancials": {
+      "default": false,
+      "description": "When true, fetch the latest annual-account key figures per statement type (company and consolidated) from the Regnskapsregisteret for each main unit. Adds one request per unit; entities that have not filed ordinary annual accounts simply omit the `financials` field.",
+      "prefill": false,
+      "title": "Include latest annual accounts (main units)",
+      "type": "boolean"
+    },
     "includeRoles": {
       "default": true,
-      "description": "When true, the actor fetches each matched unit's registered roles (CEO, board chair, board members, deputy members) from the source's separate roles endpoint. When false, only the base unit record is returned (faster).",
-      "prefill": true,
+      "description": "When true, fetch each main unit's registered roles (CEO, board chair, board members, auditor, etc.) from the source's separate roles endpoint. Sub-units have no roles of their own -- look up the parent unit instead. Group mode also fetches roles for each member.",
+      "prefill": false,
       "title": "Include board members / CEO (roller)",
       "type": "boolean"
     },
@@ -111,26 +165,30 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Hard cap on emitted records.",
-      "maximum": 1000,
+      "description": "Hard cap on emitted records. The upstream search/update APIs expose at most 10,000 rows per query window; use filters or shorter date ranges to go wider.",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch.",
+      "description": "What to fetch: search main units, look up exact organisation numbers (main or sub-units), search sub-units, walk a registered corporate group, or monitor register changes.",
       "editor": "select",
       "enum": [
         "search",
         "byOrgNumber",
-        "subUnits"
+        "subUnits",
+        "groupStructure",
+        "updates"
       ],
       "enumTitles": [
         "Search main units by name/filters",
-        "Lookup by exact organisation number",
-        "Search sub-units (business locations)"
+        "Look up exact organisation number(s) (main or sub-unit)",
+        "Search sub-units (business locations)",
+        "Corporate group structure (konsern)",
+        "Register change feed (oppdateringer)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -154,7 +212,7 @@
     },
     "organisasjonsform": {
       "default": [],
-      "description": "Only include units with these organisation forms. Leave empty to include all.",
+      "description": "Only include units with these organisation forms. AAFY and BEDR are sub-unit forms (use mode=subUnits); the others apply to main units. Leave empty to include all.",
       "editor": "select",
       "items": {
         "enum": [
@@ -257,17 +315,17 @@
     },
     "organisasjonsnumre": {
       "default": [],
-      "description": "Exact 9-digit Norwegian organisation number(s) to look up, e.g. `923609016`.",
+      "description": "Exact 9-digit Norwegian organisation number(s), e.g. `923609016`. Used by mode=byOrgNumber (main units and sub-units are both resolved) and as the root(s) for mode=groupStructure.",
       "editor": "stringList",
       "prefill": [
         "923609016"
       ],
-      "title": "Organisation numbers (mode=byOrgNumber)",
+      "title": "Organisation numbers (mode=byOrgNumber / groupStructure)",
       "type": "array"
     },
     "overordnetEnhet": {
       "default": "",
-      "description": "Only include sub-units belonging to this parent organisation number.",
+      "description": "Only include sub-units belonging to this parent organisation number (mode=subUnits).",
       "editor": "textfield",
       "prefill": "",
       "title": "Parent organisation number (mode=subUnits)",
@@ -281,9 +339,29 @@
       "title": "Postal code (postnummer)",
       "type": "string"
     },
+    "registrertIForetaksregisteret": {
+      "description": "When set, only include main units matching this Foretaksregisteret registration status. Leave unset to include both.",
+      "title": "Registered in the Foretaksregisteret filter",
+      "type": "boolean"
+    },
+    "registrertIFrivillighetsregisteret": {
+      "description": "When set, only include main units matching this Frivillighetsregisteret registration status. Leave unset to include both.",
+      "title": "Registered in the Frivillighetsregisteret filter",
+      "type": "boolean"
+    },
     "registrertIMvaregisteret": {
       "description": "When set, only include units matching this VAT-register (Merverdiavgiftsregisteret) registration status. Leave unset to include both.",
       "title": "VAT registration filter",
+      "type": "boolean"
+    },
+    "registrertIPartiregisteret": {
+      "description": "When set, only include main units matching this Partiregisteret registration status. Leave unset to include both.",
+      "title": "Registered in the Partiregisteret filter",
+      "type": "boolean"
+    },
+    "registrertIStiftelsesregisteret": {
+      "description": "When set, only include main units matching this Stiftelsesregisteret registration status. Leave unset to include both.",
+      "title": "Registered in the Stiftelsesregisteret filter",
       "type": "boolean"
     },
     "sisteInnsendteAarsregnskap": {
@@ -292,6 +370,44 @@
       "minimum": 1900,
       "title": "Last filed annual accounts year (mode=search)",
       "type": "integer"
+    },
+    "sortBy": {
+      "default": "navn",
+      "description": "Field to sort search/sub-unit results by. `stiftelsesdato` applies to main units, `oppstartsdato` to sub-units; the other fields work on both.",
+      "editor": "select",
+      "enum": [
+        "navn",
+        "organisasjonsnummer",
+        "registreringsdatoEnhetsregisteret",
+        "stiftelsesdato",
+        "oppstartsdato"
+      ],
+      "enumTitles": [
+        "Name",
+        "Organisation number",
+        "Registered date (Enhetsregisteret)",
+        "Founded date (main units)",
+        "Start date (sub-units)"
+      ],
+      "prefill": "navn",
+      "title": "Sort results by",
+      "type": "string"
+    },
+    "sortDirection": {
+      "default": "asc",
+      "description": "Ascending or descending order for the selected sort field.",
+      "editor": "select",
+      "enum": [
+        "asc",
+        "desc"
+      ],
+      "enumTitles": [
+        "Ascending",
+        "Descending"
+      ],
+      "prefill": "asc",
+      "title": "Sort direction",
+      "type": "string"
     },
     "tilAntallAnsatte": {
       "description": "Only include units with at most this many registered employees.",
@@ -319,6 +435,11 @@
     "underAvvikling": {
       "description": "When set, only include units matching this winding-up (under avvikling) status. Leave unset to include both.",
       "title": "Winding-up status filter",
+      "type": "boolean"
+    },
+    "underTvangsavviklingEllerTvangsopplosning": {
+      "description": "When set, only include main units matching this forced-dissolution (tvangsavvikling/tvangsoppløsning) status. Leave unset to include both.",
+      "title": "Forced dissolution status filter",
       "type": "boolean"
     }
   },

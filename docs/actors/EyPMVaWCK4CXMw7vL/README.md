@@ -4,132 +4,153 @@
 
 # Norway Brønnøysund Enhetsregisteret Company Lookup
 
-Enhetsregisteret, run by the Brønnøysund Register Centre, is Norway's authoritative register of every registered business entity and organisation. This actor searches it by name and a wide set of official filters, looks up exact organisation numbers, or searches business sub-units (individual locations under a parent company) — with each unit's registered roles (CEO, board) attached on request.
+Enhetsregisteret is Norway's authoritative register of businesses, public bodies, associations and organisations. This actor reads the Brønnøysund Register Centre's open API directly and returns structured JSON for:
 
-## What this actor does
+- main units (`enheter`) matching a name or official filters,
+- exact 9-digit organisation numbers, including sub-units,
+- physical business locations (`underenheter`) under a parent,
+- every member of a registered corporate group (`konsernstruktur`),
+- the register's change feed since a date or update ID.
 
-- Searches main registered units by name and/or filters: organisation form, industry code, institutional sector code, founding date, registration date, municipality, postal code, and employee count
-- Looks up exact entities by their 9-digit organisation number
-- Searches business sub-units (individual store/office locations under a parent entity), optionally restricted to one parent organisation number
-- Optionally fetches each matched unit's registered roles — CEO, board chair, board members, deputy members — from the register's separate roles data
-- Omits any field the register doesn't have for a given unit rather than sending it empty
+No login, API key or proxy is needed. Every request goes to the official `data.brreg.no` endpoints.
 
-## Output per unit
+## Modes
 
-Field names follow the register's own Norwegian terminology. Every record also includes `recordType` (`unit` or `subUnit`) and `scrapedAt`.
+| Mode | What it returns |
+|---|---|
+| `search` | Main units by name and/or filters: legal form, NACE industry, municipality, postal code, employee range, founding/registration dates, institutional sector, bankruptcy, winding-up, VAT and other register flags |
+| `byOrgNumber` | Exact lookups for a list of 9-digit numbers. Main units and sub-units are both resolved automatically |
+| `subUnits` | Business locations, optionally restricted to one parent organisation number |
+| `groupStructure` | A registered corporate group's hierarchy from one or more root organisation numbers, one row per member with level, ownership basis and parent |
+| `updates` | Register change events (new/changed entities) since a date, with an update-ID cursor for gap-free monitoring |
 
-- `organisasjonsnummer`, `navn` — organisation number and registered name
-- `organisasjonsformKode`, `organisasjonsformBeskrivelse` — legal form code and description
-- `historiskeNavn` — previous registered names with their date ranges
+## Output per record
+
+Field names follow the register's own Norwegian data model so they match Brønnøysund's documentation. Every record carries `recordType` (`unit` or `subUnit`) and `scrapedAt`.
+
+- `organisasjonsnummer`, `navn`, `organisasjonsformKode`, `organisasjonsformBeskrivelse`, `historiskeNavn`
+- `postadresse`, `forretningsadresse`, `beliggenhetsadresse` — each with street, postal code, city, municipality and country
 - `hjemmeside`, `epostadresse`, `telefon`, `mobil`
-- `postadresse`, `forretningsadresse`, `beliggenhetsadresse` — postal, business, and physical location addresses, each with street, postal code, city, municipality, and country
-- `registreringsdatoEnhetsregisteret`, `stiftelsesdato`, `oppstartsdato`, `nedleggelsesdato` — registration, founding, start-of-activity, and (if applicable) closure dates
-- `registrertIMvaregisteret` and its registration dates — VAT register status
-- `naeringskode1`, `naeringskode2`, `naeringskode3` — up to three industry (NACE) codes with description
-- `antallAnsatte`, `harRegistrertAntallAnsatte` — employee count and whether one is on record
-- `institusjonellSektorkodeKode`, `institusjonellSektorkodeBeskrivelse` — Statistics Norway's institutional sector classification
-- `registrertIForetaksregisteret`, `registrertIStiftelsesregisteret`, `registrertIFrivillighetsregisteret`, `registrertIPartiregisteret` — boolean flags for other registers the entity is recorded in
-- `konkurs`, `konkursdato` — bankruptcy status and date
-- `underAvvikling`, `underTvangsavviklingEllerTvangsopplosning` — winding-up and forced-dissolution status
-- `erIKonsern` — whether the entity is part of a corporate group
-- `maalform`, `sisteInnsendteAarsregnskap`, `vedtektsdato`, `vedtektsfestetFormaal`, `aktivitet`
-- `kapital` — registered share capital: amount, share count, type, currency, and the date it was recorded
-- `overordnetEnhet` — the parent organisation number, present on sub-unit records
-- `roller` — when `includeRoles` is on and the record is a main unit (not a sub-unit): a list of `{ roleType, personName, personBirthDate, companyName, companyOrgNumber, resigned }` entries for each registered office-holder
-- `sourceUrl` — the entity's page on the register's own lookup site
+- `registreringsdatoEnhetsregisteret`, `stiftelsesdato`, `oppstartsdato`, `nedleggelsesdato`, `datoEierskifte`
+- `naeringskode1`–`naeringskode3` and `hjelpeenhetskode`, each with code and description
+- `antallAnsatte`, `harRegistrertAntallAnsatte`, `institusjonellSektorkodeKode`, `institusjonellSektorkodeBeskrivelse`
+- `registrertIMvaregisteret`, `registrertIForetaksregisteret`, `registrertIFrivillighetsregisteret`, `registrertIStiftelsesregisteret`, `registrertIPartiregisteret`
+- `konkurs`, `konkursdato`, `underAvvikling`, `underAvviklingDato`, `underTvangsavviklingEllerTvangsopplosning`, `erIKonsern` and the force-dissolution date fields
+- `maalform`, `sisteInnsendteAarsregnskap`, `vedtektsdato`, `vedtektsfestetFormaal`, `aktivitet`, `kapital`
+- `overordnetEnhet` on sub-unit records
+- `roller` when roles are enabled: one entry per office-holder with role type/code, role group, person name and birth date, company name/organisation number, ordering, last-change date and resignation status
+- `financials` when annual accounts are enabled: up to two latest statements per unit (company and consolidated), with period, currency, auditor choice and the main P&L/balance-sheet totals
+- `nivaa`, `grunnlag`, `knytningsformKode`, `knytningsformBeskrivelse`, `parentOrganisasjonsnummer`, `parentNavn`, `groupRootOrganisasjonsnummer` on group-mode rows
+- `changeType`, `changedAt`, `updateId` on change-feed rows
+- `sourceUrl` linking to the entity's page on the public register lookup
+
+Empty values are omitted rather than emitted as `null`.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search`, `byOrgNumber`, or `subUnits` |
-| `navn` | string | – | Name or partial name to search for (modes=search, subUnits); leave blank to browse purely by filters |
-| `organisasjonsnumre` | array | – | Exact 9-digit organisation numbers to look up (mode=byOrgNumber) |
-| `overordnetEnhet` | string | – | Restrict sub-unit search to this parent organisation number (mode=subUnits) |
-| `organisasjonsform` | array | `[]` | One or more legal-form codes to include, e.g. `AS`, `ENK`; leave empty for all |
+| `mode` | string | `search` | `search`, `byOrgNumber`, `subUnits`, `groupStructure` or `updates` |
+| `navn` | string | – | Name or partial name (modes `search`, `subUnits`) |
+| `organisasjonsnumre` | array | – | Exact 9-digit numbers (mode `byOrgNumber`) or group roots (mode `groupStructure`) |
+| `overordnetEnhet` | string | – | Parent organisation number (mode `subUnits`) |
+| `organisasjonsform` | array | `[]` | One or more legal-form codes, e.g. `AS`, `ENK`; `AAFY`/`BEDR` are sub-unit forms |
 | `naeringskode` | string | – | Exact industry/NACE code, e.g. `62.010` |
-| `institusjonellSektorkode` | array | `[]` | One or more institutional sector codes (mode=search only) |
-| `sisteInnsendteAarsregnskap` | integer | – | Only units whose most recently filed annual accounts year matches exactly (mode=search only) |
-| `fraStiftelsesdato` | string | – | Only units founded on or after this date, `YYYY-MM-DD` (mode=search only) |
-| `tilStiftelsesdato` | string | – | Only units founded on or before this date, `YYYY-MM-DD` (mode=search only) |
-| `fraRegistreringsdatoEnhetsregisteret` | string | – | Only units registered on or after this date (modes=search, subUnits) |
-| `tilRegistreringsdatoEnhetsregisteret` | string | – | Only units registered on or before this date (modes=search, subUnits) |
-| `kommunenummer` | string | – | Restrict to this municipality number, e.g. `0301` for Oslo |
-| `postnummer` | string | – | Restrict to this exact postal code |
-| `fraAntallAnsatte` | integer | – | Minimum registered employee count |
-| `tilAntallAnsatte` | integer | – | Maximum registered employee count |
-| `konkurs` | boolean | – | Restrict to this exact bankruptcy status; leave unset for both (mode=search only) |
-| `underAvvikling` | boolean | – | Restrict to this exact winding-up status; leave unset for both (mode=search only) |
-| `registrertIMvaregisteret` | boolean | – | Restrict to this exact VAT-register status; leave unset for both (mode=search only) |
-| `includeRoles` | boolean | `true` | Also fetch each unit's registered roles (CEO, board); has no effect in `subUnits` mode, which never fetches roles |
-| `maxItems` | integer | `20` | Maximum number of units to return (1-1000) |
+| `institusjonellSektorkode` | array | `[]` | One or more institutional sector codes (mode `search`) |
+| `sisteInnsendteAarsregnskap` | integer | – | Exact last filed annual-accounts year (mode `search`) |
+| `fraStiftelsesdato`, `tilStiftelsesdato` | string | – | Founded-date range, `YYYY-MM-DD` (mode `search`) |
+| `fraRegistreringsdatoEnhetsregisteret`, `tilRegistreringsdatoEnhetsregisteret` | string | – | Registration-date range (modes `search`, `subUnits`) |
+| `kommunenummer`, `postnummer` | string | – | Municipality number or exact postal code |
+| `fraAntallAnsatte`, `tilAntallAnsatte` | integer | – | Employee-count range |
+| `konkurs`, `underAvvikling`, `registrertIMvaregisteret` | boolean | – | Exact status filters (mode `search`) |
+| `underTvangsavviklingEllerTvangsopplosning` | boolean | – | Forced-dissolution filter (mode `search`) |
+| `registrertIForetaksregisteret`, `registrertIFrivillighetsregisteret`, `registrertIStiftelsesregisteret`, `registrertIPartiregisteret` | boolean | – | Other register-membership filters (mode `search`) |
+| `sortBy` | string | `navn` | `navn`, `organisasjonsnummer`, `registreringsdatoEnhetsregisteret`, `stiftelsesdato`, `oppstartsdato` |
+| `sortDirection` | string | `asc` | `asc` or `desc` |
+| `includeRoles` | boolean | `true` | Fetch main-unit roles; sub-units have no roles of their own |
+| `includeFinancials` | boolean | `false` | Fetch latest annual-account key figures for main units |
+| `entityType` | string | `enheter` | Change feed: `enheter`, `underenheter` or `both` (mode `updates`) |
+| `changedSince`, `changedUntil` | string | – | Change-feed date window, `YYYY-MM-DD` |
+| `fromUpdateId` | integer | – | Resume after this previous `updateId` (exclusive; not with `both`) |
+| `includeDetails` | boolean | `true` | Enrich each change event with the current full record |
+| `maxItems` | integer | `20` | Maximum records (1–10,000) |
 
-### Example: search by name with roles
+### Examples
+
+Search by name with roles:
+
+```json
+{ "mode": "search", "navn": "Equinor", "includeRoles": true, "maxItems": 10 }
+```
+
+Active companies in Oslo by employee count, newest registrations first:
 
 ```json
 {
-    "mode": "search",
-    "navn": "Equinor",
-    "includeRoles": true,
-    "maxItems": 10
+  "mode": "search",
+  "kommunenummer": "0301",
+  "organisasjonsform": ["AS"],
+  "fraAntallAnsatte": 50,
+  "konkurs": false,
+  "sortBy": "registreringsdatoEnhetsregisteret",
+  "sortDirection": "desc",
+  "maxItems": 100
 }
 ```
 
-### Example: browse active companies in one municipality by employee count
+Look up a main unit and a sub-unit in one run:
 
 ```json
-{
-    "mode": "search",
-    "kommunenummer": "0301",
-    "organisasjonsform": ["AS"],
-    "fraAntallAnsatte": 50,
-    "konkurs": false,
-    "maxItems": 50
-}
+{ "mode": "byOrgNumber", "organisasjonsnumre": ["923609016", "934551524"], "includeFinancials": true }
 ```
 
-### Example: look up exact organisation numbers
+Walk Equinor's registered group:
 
 ```json
-{
-    "mode": "byOrgNumber",
-    "organisasjonsnumre": ["923609016"],
-    "includeRoles": true
-}
+{ "mode": "groupStructure", "organisasjonsnumre": ["923609016"], "includeRoles": false, "maxItems": 100 }
 ```
 
-### Example: a company's registered sub-units
+Monitor changes for a week:
 
 ```json
 {
-    "mode": "subUnits",
-    "overordnetEnhet": "923609016",
-    "maxItems": 50
+  "mode": "updates",
+  "entityType": "enheter",
+  "changedSince": "2026-11-24",
+  "changedUntil": "2026-12-01",
+  "includeDetails": true,
+  "maxItems": 200
 }
 ```
 
 ## Use cases
 
-- **Due diligence and KYC** — pull official registration details, bankruptcy status, and board membership before entering a business relationship
-- **Lead generation** — filter by municipality, legal form, and employee count to build a prospect list of Norwegian companies
-- **Corporate structure mapping** — list a parent company's sub-units, or trace board members across multiple entities
-- **Compliance monitoring** — periodically re-check a known set of organisation numbers for bankruptcy or winding-up status changes
-- **Market research** — count and segment companies by industry code (NACE) and region
+- **Due diligence and KYC** — registration details, status flags, board members and annual-account key figures before signing
+- **Lead generation** — filter by municipality, legal form, industry and employee count
+- **Corporate structure mapping** — walk a registered group tree or list a parent's business locations
+- **Compliance monitoring** — poll the change feed for bankruptcies, forced dissolution and status changes
+- **Market research** — count and segment companies by NACE code and region
+
+## Limits worth knowing
+
+- The search and change-feed APIs return at most **10,000 rows per query window** (`size × (page+1) ≤ 10,000`). Narrow the filters, split by municipality/NACE, or use shorter change windows to go wider.
+- A group structure exists only for entities registered as a corporate group. For a valid non-group organisation number the actor still returns that company's own record.
+- Annual accounts come from Regnskapsregisteret and cover the last three filed years in the ordinary presentation plan. Banks, insurers and entities that have not filed electronically may have no `financials`.
+- Roles are registered on main units only; sub-units have no roles endpoint. Use the parent's organisation number.
+- A field the register has not recorded is omitted from that record, never fabricated.
 
 ## FAQ
 
-**Why are field names in Norwegian?** They match the register's own official data model (`navn`, `organisasjonsnummer`, etc.) rather than a translated approximation, so they line up exactly with Brønnøysund's own documentation and other tools that reference the same register.
+**Why are field names in Norwegian?** They follow the register's official data model, so they line up with Brønnøysund's own documentation and exports.
 
-**What's the difference between `search` and `subUnits`?** `search` looks up main registered entities (`enheter`); `subUnits` looks up their individual business locations (`underenheter`) — a single company can have several sub-units, each with its own address and sometimes its own employee count.
+**What is the difference between `search` and `subUnits`?** `search` returns main legal entities; `subUnits` returns their physical locations (stores, offices, sites), each with its own address and sometimes its own employee count.
 
-**Do all the filter fields work for `subUnits`?** No — institutional sector code, founding date, last filed accounts year, bankruptcy status, winding-up status, and VAT-registration status only apply to `search`; sub-unit search supports name, organisation form, industry code, municipality/postal code, employee count, and registration date.
+**Do all filters work for `subUnits`?** No. Institutional sector, founding date, last annual-accounts year, bankruptcy, winding-up and the extra register flags apply to `search` only. Sub-unit search supports name, legal form, industry, municipality/postal code, employee count and registration date.
 
-**Why would `roller` be missing even with `includeRoles: true`?** `subUnits` mode never fetches roles, since sub-units don't carry their own office-holder records — use `search` or `byOrgNumber` on the parent entity instead. For main units, some entity types (e.g. certain sole proprietorships) simply have no registered roles on file.
+**Why is `roller` missing for a sub-unit?** The register publishes office-holder roles per main unit, not per location. Look up the parent organisation number instead.
 
-**What does `erIKonsern` mean?** It flags whether the entity is registered as part of a corporate group (konsern) under Norwegian company law.
+**How do I resume a change feed without gaps?** Read the last `updateId` in the dataset and pass it as `fromUpdateId` on the next run; the actor starts after that ID.
 
-**Why is `antallAnsatte` sometimes missing even though `harRegistrertAntallAnsatte` could be checked?** The employee count is only included when the register has an actual numeric figure on file; `harRegistrertAntallAnsatte` separately indicates whether a count has ever been registered at all.
+**Can I look up a bankrupt or dissolved company?** Yes. Historical entities remain searchable, and `konkurs`/`underAvvikling` are available as filters.
 
-**Can I look up a bankrupt or dissolved company?** Yes — in `search` mode, `konkurs` and `underAvvikling` are status flags you can filter on, and historical entities remain searchable by name or organisation number even after bankruptcy or dissolution.
-
-**Is this affiliated with the Brønnøysund Register Centre?** No. This actor reads publicly available data from Norway's official company register and is not affiliated with, endorsed by, or sponsored by Brønnøysundregistrene.
+**Is this affiliated with the Brønnøysund Register Centre?** No. This actor uses the public open-data API and is not affiliated with, endorsed by or sponsored by Brønnøysundregistrene.
