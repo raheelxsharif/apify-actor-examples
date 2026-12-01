@@ -2,25 +2,33 @@
   "actorSpecification": 1,
   "title": "PubMed articles",
   "views": {
-    "overview": {
+    "citation": {
       "display": {
         "component": "table",
         "properties": {
-          "articleUrl": {
-            "format": "link",
-            "label": "Article URL"
-          },
-          "authors": {
+          "authorsAbbreviated": {
             "format": "array",
             "label": "Authors"
+          },
+          "citation": {
+            "format": "text",
+            "label": "Citation"
           },
           "doi": {
             "format": "text",
             "label": "DOI"
           },
-          "journal": {
+          "issue": {
+            "format": "text",
+            "label": "Issue"
+          },
+          "journalAbbrev": {
             "format": "text",
             "label": "Journal"
+          },
+          "pages": {
+            "format": "text",
+            "label": "Pages"
           },
           "pmid": {
             "format": "text",
@@ -30,9 +38,71 @@
             "format": "date",
             "label": "Published"
           },
-          "tags": {
+          "title": {
+            "format": "text",
+            "label": "Title"
+          },
+          "volume": {
+            "format": "text",
+            "label": "Volume"
+          }
+        }
+      },
+      "title": "Citation details",
+      "transformation": {
+        "fields": [
+          "pmid",
+          "title",
+          "authorsAbbreviated",
+          "journalAbbrev",
+          "publicationDate",
+          "volume",
+          "issue",
+          "pages",
+          "doi",
+          "citation"
+        ]
+      }
+    },
+    "overview": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "articleTypes": {
             "format": "array",
-            "label": "Tags"
+            "label": "Article types"
+          },
+          "articleUrl": {
+            "format": "link",
+            "label": "Article URL"
+          },
+          "authors": {
+            "format": "array",
+            "label": "Authors"
+          },
+          "citedByCount": {
+            "format": "number",
+            "label": "Cited by"
+          },
+          "doi": {
+            "format": "text",
+            "label": "DOI"
+          },
+          "journal": {
+            "format": "text",
+            "label": "Journal"
+          },
+          "pmcId": {
+            "format": "text",
+            "label": "PMC ID"
+          },
+          "pmid": {
+            "format": "text",
+            "label": "PMID"
+          },
+          "publicationDate": {
+            "format": "date",
+            "label": "Published"
           },
           "title": {
             "format": "text",
@@ -49,8 +119,10 @@
           "journal",
           "publicationDate",
           "doi",
-          "articleUrl",
-          "tags"
+          "pmcId",
+          "articleTypes",
+          "citedByCount",
+          "articleUrl"
         ]
       }
     }

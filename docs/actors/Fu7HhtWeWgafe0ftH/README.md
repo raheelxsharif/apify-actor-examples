@@ -4,94 +4,197 @@
 
 # PistonHeads UK Car Classifieds Extractor
 
-PistonHeads is a UK classifieds marketplace covering everything from everyday used cars to performance and classic models. This actor searches its listings by make, model, price, year, mileage, and fuel type, or fetches exact listings by ID for their full published spec.
+PistonHeads is the UK's long-running enthusiast car marketplace, mixing everyday used cars with performance, classic and specialist stock. This actor turns its public listings into a structured dataset: search the classifieds by keyword or make/model, browse the whole catalogue with filters, include PistonHeads' own auctions, or pull complete details for a list of listing IDs.
 
-## What this actor does
+No PistonHeads account is needed. The actor uses the public search endpoint that the site's own front end calls, so there are no cookies, logins, API keys or proxy setup.
 
-- Searches listings filtered by make, model, price range, model-year range, maximum mileage, and fuel type, paginating automatically
-- Fetches exact listings by their PistonHeads listing ID
-- Falls back to the classifieds page itself if the listing feed doesn't return results for a given search, so a filtered search still has a second path to real listings
-- Omits any field a listing doesn't publish rather than sending it empty
+## What you can collect
 
-## Output per listing
+- **Keyword search** across advert headlines, such as `ford focus`, `bmw m3` or `gt3 touring`.
+- **Make and model search** that resolves the model phrase against PistonHeads' catalogue, including every generation of a model.
+- **Whole-catalogue browse** with server-side filters, real offset pagination and de-duplication.
+- **PistonHeads auctions** with live bid, bid count, reserve state, start/end time and, for finished lots, the price including fees.
+- **Listing details** for chosen IDs or URLs: complete spec sheet, MOT history, seller phone, full photo gallery, seller write-up, feature list and trim string.
 
-- `listingId`
-- `year`, `make`, `model`
-- `price` — GBP
-- `mileage`
-- `engineSize`, `transmission`, `fuelType`, `color`
-- `location`, `seller`
-- `imageUrl`
-- `listingUrl`
-- `scrapedAt` — ISO 8601 timestamp of when the record was collected
+Search requests return up to 100 adverts each. The actor walks the offset until it reaches `maxItems`, the end of the result set, or a short page — it never loops on page one.
 
-## Input
+## Modes
 
-| Field | Type | Default | Description |
+| Mode | What it does |
+|---|---|
+| `search` | Free-text keyword search. |
+| `byMakeModel` | Make plus optional model phrase; all matching generations are searched. |
+| `browse` | Entire catalogue, narrowed only by the filters. |
+| `listingDetails` | Full details for listing IDs or `https://www.pistonheads.com/buy/listing/<id>` URLs. |
+
+The legacy mode values `searchListings`, `searchByMake` and `newAndUsed` are still accepted and map onto `search`, `byMakeModel` and `browse`, so saved tasks keep working.
+
+## Filters
+
+Filters apply to `search`, `byMakeModel` and `browse`:
+
+- Price, registration year, mileage, engine size (cc), engine power (bhp) and previous owners.
+- Fuel, transmission, body style, exterior colour, driven wheels, doors and seats.
+- Trade or private seller.
+- UK postcode plus a radius in miles; seller distance is added to each record when available.
+- Listings added or refreshed in the last N hours (`listedWithinHours`), useful for scheduled monitoring.
+- Sort by listing date, relevance, price, mileage, year or distance.
+
+`listingType` selects `classifieds`, `auctions` or `both`. `includeEndedAuctions` adds completed auction lots, which carry the sold price where PistonHeads publishes it.
+
+## Output
+
+Each dataset row is one car advert. Fields the source does not publish for a row are omitted instead of being written as `null`.
+
+Identity and pricing:
+
+- `listingId`, `listingUrl`, `title`, `make`, `model`, `year`
+- `price`, `priceCurrency`, `priceOnApplication`, `priceOnAuction`, `vatOmitted`, `pricingModel`
+- `listedAt`, `description`, `brandType`, `badges`, `isFeatured`
+- `recordType`, `sourceUrl`, `scrapedAt`
+
+Specification on search rows:
+
+- `mileage`, `mileageUnit`
+- `fuelType`, `transmission`, `bodyType`, `color`
+- `engineSize` (cc as text), `engineSizeCc`, `engineLitres`, `enginePowerBhp`
+- `imageUrl`, `imageUrls`, `imageCount`
+
+Seller:
+
+- `sellerId`, `seller`, `sellerType`, `location`, `sellerPhone`, `sellerDistanceMiles`, `sellerOnlineRetailer`
+
+Auctions add:
+
+- `isAuction`, `auctionStatus`, `auctionStartDateTime`, `auctionEndDateTime`
+- `currentBid`, `bidCount`, `soldPrice`, `hasSold`, `reserveStatus`, `reserveMeterStatus`, `reserveLowered`, `commentCount`
+
+`listingDetails` adds:
+
+- `doors`, `seats`, `owners`, `gears`, `driveTrain`, `engineLayout`, `fuelAspiration`
+- `co2Gkm`, `fuelConsumptionMpg`, `topSpeedMph`, `acceleration0To62Seconds`, `torqueNm`
+- `vehicleHeightMm`, `vehicleWidthMm`
+- `descriptionFull` — the seller's complete write-up
+- `features` — the seller's feature list, when published
+- `variant` — the trim string shown on the listing, when published
+- `motHistory` — expiry, status and every MOT test with mileage, result and notices
+
+## Inputs
+
+| Input | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `searchListings` | `searchListings`, `searchByMake`, `newAndUsed`, or `listingDetails` — the first three currently run the same filtered search described below; `listingDetails` fetches specific listings |
-| `make` | string | – | Vehicle make, e.g. `BMW`, `Ford`, `Audi` |
-| `model` | string | – | Vehicle model, e.g. `3 Series`, `Focus` |
-| `minPrice` | integer | – | Minimum price in GBP |
-| `maxPrice` | integer | – | Maximum price in GBP |
-| `minYear` | integer | – | Minimum model year |
-| `maxYear` | integer | – | Maximum model year |
-| `maxMileage` | integer | – | Maximum mileage |
-| `fuelType` | string | – | `petrol`, `diesel`, `electric`, `hybrid`, or `lpg` |
-| `listingIds` | array | `[]` | PistonHeads listing IDs to fetch directly (mode=listingDetails) |
-| `maxItems` | integer | `20` | Maximum number of listings to return (1-1000) |
+| `mode` | select | `search` | `search`, `byMakeModel`, `browse` or `listingDetails`. Legacy mode names also work. |
+| `searchQuery` | string | – | Keywords for `search` (prefill: `ford focus`). |
+| `make` | string | – | Manufacturer for `byMakeModel`. |
+| `model` | string | – | Model or generation phrase for `byMakeModel`. |
+| `listingIds` | string list | `[]` | Listing IDs or listing/auction URLs for `listingDetails`. |
+| `listingType` | select | `classifieds` | `classifieds`, `auctions` or `both`. |
+| `includeEndedAuctions` | boolean | `false` | Include completed lots when scraping auctions. |
+| `minPrice` / `maxPrice` | integer | – | Price range in GBP. |
+| `minYear` / `maxYear` | integer | – | Registration year range. |
+| `minMileage` / `maxMileage` | integer | – | Mileage range. |
+| `minEngineSizeCc` / `maxEngineSizeCc` | integer | – | Engine capacity range in cc. |
+| `minEnginePowerBhp` / `maxEnginePowerBhp` | integer | – | Engine power range in bhp. |
+| `maxPreviousOwners` | integer | – | Maximum previous keepers. |
+| `fuelType` | select | Any | Petrol, diesel, electric, hybrid, LPG or other. |
+| `transmission` | select | Any | Manual, automatic, semi-automatic, CVT or other. |
+| `bodyType` | select | Any | Convertible, coupe, estate, hatchback, MPV, pickup, saloon, SUV or other. |
+| `colour` | select | Any | Exterior colour. |
+| `driveTrain` | select | Any | Front, rear or all-wheel drive. |
+| `doors` | select | Any | 2, 3, 4 or 5. |
+| `seats` | select | Any | 2 to 9. |
+| `sellerType` | select | Any | Trade or private. |
+| `postcode` | string | – | UK postcode for a distance search. |
+| `distanceMiles` | integer | – | Radius in miles; used with `postcode`. |
+| `listedWithinHours` | integer | – | Only classifieds added or refreshed in the last N hours. |
+| `sortOrder` | select | `date` | Date, relevance, price, mileage, year or distance. |
+| `includeImages` | boolean | `true` | Add photo URLs and image count. |
+| `includeDescription` | boolean | `true` | In `listingDetails`, fetch the full write-up, features and trim. |
+| `maxItems` | integer | `20` | Maximum records to collect (up to 100,000). |
 
-### Example: search by make and price range
+The daily-test prefill uses `search`, `ford focus`, `maxItems: 3`.
 
-```json
-{
-    "mode": "searchListings",
-    "make": "BMW",
-    "model": "3 Series",
-    "minPrice": 10000,
-    "maxPrice": 25000,
-    "maxItems": 50
-}
-```
+## Examples
 
-### Example: search by fuel type and year
-
-```json
-{
-    "mode": "searchListings",
-    "fuelType": "hybrid",
-    "minYear": 2020,
-    "maxItems": 30
-}
-```
-
-### Example: fetch specific listings by ID
+Keyword search with a price ceiling:
 
 ```json
 {
-    "mode": "listingDetails",
-    "listingIds": ["12345678"]
+  "mode": "search",
+  "searchQuery": "ford focus",
+  "maxPrice": 15000,
+  "sortOrder": "price_asc",
+  "maxItems": 50
 }
 ```
 
-## Use cases
+All BMW 3 Series generations with a manual gearbox:
 
-- **Price research** — pull current asking prices for a make/model/year combination to gauge market value
-- **Inventory monitoring** — track new listings matching a fuel type, price band, or mileage ceiling
-- **Dealer and seller research** — collect seller names and locations across a filtered search
-- **Shortlisting** — filter by price, year, and mileage to narrow down candidates before viewing in person
-- **Listing refresh** — re-fetch a known set of listing IDs to check for price changes or removals
+```json
+{
+  "mode": "byMakeModel",
+  "make": "bmw",
+  "model": "3 series",
+  "transmission": "manual",
+  "minYear": 2018,
+  "maxItems": 100
+}
+```
 
-## FAQ
+Private cars near a postcode:
 
-**What's the difference between `searchListings`, `searchByMake`, and `newAndUsed`?** They currently all run the identical filtered search described above; none of the three apply a distinct restriction beyond the `make`/`model`/price/year/mileage/fuel filters you set.
+```json
+{
+  "mode": "browse",
+  "postcode": "SW1A 1AA",
+  "distanceMiles": 50,
+  "sellerType": "private",
+  "maxItems": 30
+}
+```
 
-**Why would some fields be missing from a listing?** Not every listing publishes every attribute — a private-seller listing, for instance, may omit `engineSize` or `transmission` if PistonHeads doesn't have that data for it.
+Live auctions plus completed lots:
 
-**Can I search without any filters?** Yes — leaving `make`, `model`, and the other filters empty returns whatever PistonHeads' default listing feed currently surfaces.
+```json
+{
+  "mode": "browse",
+  "listingType": "auctions",
+  "includeEndedAuctions": true,
+  "maxItems": 100
+}
+```
 
-**How do I find a listing ID?** It appears in a listing's URL and is also returned as `listingId` on every record from a search, so you can reuse one from a previous run's output.
+Full details for two listings:
 
-**Is `price` always in GBP?** Yes — PistonHeads lists all UK classifieds in pounds sterling, and the actor doesn't convert it to another currency.
+```json
+{
+  "mode": "listingDetails",
+  "listingIds": ["21257836", "https://www.pistonheads.com/buy/listing/20160519"]
+}
+```
 
-**Is this affiliated with PistonHeads?** No. This actor reads PistonHeads' publicly accessible listings and is not affiliated with, endorsed by, or sponsored by PistonHeads.com or CarGurus.
+## Pagination and limits
+
+- Search returns up to 100 adverts per request; the actor advances the offset until `maxItems` or the source's own end signal.
+- Auction search uses the same 100-record page size with its own offset.
+- `maxItems` can be up to 100,000 per run. The classified catalogue currently holds more than 200,000 cars, so collecting everything means a large run or partitioning by make, price band or year.
+- Auction inventory is much smaller than the classified catalogue: it typically has a few dozen live lots and around 1,000 completed lots.
+- A listing detail lookup adds one HTML request per classified listing when `includeDescription` is on; turn it off for faster, spec-only detail runs.
+
+## Good to know
+
+**Why do other PistonHeads scrapers stop after one page?** PistonHeads ignores the `?page=` parameter on its search URL. This actor pages the site's JSON search endpoint by offset instead.
+
+**Are auctions the same as classifieds?** No. Auctions are PistonHeads' own timed sales. The actor keeps them separate through `listingType`, and auction rows carry bid and sold-price fields that classified rows do not have.
+
+**Why is a field missing on some rows?** Search rows only carry what PistonHeads' search API returns; `doors`, `seats`, `owners`, drivetrain, CO2, dimensions and MOT history arrive in `listingDetails`. Older and classic adverts often omit engine size, power or previous owners, and private sellers usually do not publish a feature list. Those values are omitted rather than guessed.
+
+**Does `listedAt` always fall inside `listedWithinHours`?** `listedAt` is the advert's original creation timestamp. PistonHeads' recency filter also includes re-listed or refreshed adverts whose original date can be older, so a row can be returned with an older `listedAt`.
+
+**Can I get a full photo gallery from search?** Search returns the photos the search API provides. Use `listingDetails` for the complete gallery PistonHeads publishes on the listing page.
+
+**Can I paste a PistonHeads search URL?** The input exposes the same filter axes directly, and listing URLs are accepted in `listingIds`. A pasted search URL is not parsed; use the filter fields instead.
+
+**Why is the input called `colour` but the output `color`?** The input follows PistonHeads\' British spelling; the output keeps `color` so existing integrations and saved column mappings continue to work.
+
+**Is this affiliated with PistonHeads?** No. This actor reads publicly accessible listing data and is not affiliated with, endorsed by, or sponsored by PistonHeads, CarGurus or their subsidiaries.

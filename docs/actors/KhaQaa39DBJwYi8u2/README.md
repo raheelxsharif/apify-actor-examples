@@ -4,130 +4,157 @@
 
 # PubMed MeSH & Citation Metadata Extractor
 
-Pull structured bibliographic records straight out of [PubMed](https://pubmed.ncbi.nlm.nih.gov), the NCBI index of 35M+ biomedical citations. This actor is built around the filters researchers actually need when assembling a corpus — MeSH descriptors, author affiliation substrings, journal name, and PMID lookups — and returns funding/grant data and a ready-to-cite reference string alongside the usual metadata.
+Read [PubMed](https://pubmed.ncbi.nlm.nih.gov) without fighting the website. This actor calls NCBI's public E-utilities API and turns a search, a list of PMIDs, or a set of filters into structured article records with abstracts, MeSH indexing, chemicals, funding, citation links and a ready-to-use reference string.
 
-## What this actor does
+No login, cookie, proxy or API key is required. The optional NCBI key only raises the request ceiling for very large runs.
 
-- Runs one or more free-text or PubMed-syntax queries (e.g. `cancer AND immunotherapy[MeSH]`) and merges the results into a single deduped dataset.
-- Narrows results with MeSH descriptors, author, journal, affiliation substring, language, publication-date range, and article type.
-- Supports a direct **PMID lookup mode** — skip searching entirely and fetch specific articles by ID.
-- Optionally resolves PubMed Central full-text links, grant/funding sources, and a live cited-by count.
-- Empty fields are omitted from records — an article with no grants or no DOI simply won't have those keys.
+## What it can do
 
-## Output per article
-
-- `pmid` — PubMed ID, the stable identifier for the article
-- `title` — article title
-- `authors` / `authorsAbbreviated` / `authorCount` — full-name list, abbreviated-name list, and count
-- `journal` / `journalAbbrev` — full journal name and its NLM abbreviation
-- `publicationDate` / `epubDate` — ISO `YYYY-MM-DD` print and electronic publication dates
-- `volume`, `issue`, `pages`, `issn`, `elocationId` — bibliographic locators when PubMed has them
-- `language` — ISO 639-2 language code (e.g. `eng`, `spa`)
-- `doi` — Digital Object Identifier, when registered
-- `pmcId` / `pmcUrl` — PubMed Central ID and direct free-full-text link, when the article is archived in PMC
-- `abstract` — full abstract text (multi-section abstracts keep their `BACKGROUND:` / `METHODS:` labels)
-- `meshTerms` — curated MeSH descriptor names attached to the article
-- `keywords` — author-supplied keywords
-- `authorAffiliations` — deduped institutional affiliations pulled from the author list
-- `conflictOfInterest` — the authors' conflict-of-interest statement, when published
-- `grants` — funding sources as `{grantId, agency, country}` objects
-- `referenceCount` — number of works this article cites
-- `citedByCount` — number of PubMed articles citing this one; only added when `includeCitedByCount` is enabled, and omitted even then if the count is zero
-- `articleTypes` — raw PubMed publication-type labels
-- `tags` — human-readable labels derived from `articleTypes` (`Review`, `Meta-Analysis`, `Clinical Trial`, etc.) plus `Free article` when open-access
-- `articleUrl` — canonical `pubmed.ncbi.nlm.nih.gov` link
-- `shareLinks` — `{twitter, facebook, permalink}` share URLs
-- `citation` — assembled citation string (authors, title, journal, year, volume/issue/pages, DOI)
-- `inputQuery` — the search term (or PMID batch) that produced this record
-- `scrapedAt` — ISO-8601 UTC timestamp of extraction
+- Search one or many PubMed queries, including full PubMed syntax: `cancer AND immunotherapy[MeSH]`, `Smith J[Author]`, `2024[dp]`.
+- Paste PubMed search URLs or article URLs. Search URLs contribute their `term=` query; article URLs become direct PMID lookups.
+- Fetch specific PMIDs without searching. Accepts `38123456`, `PMID: 38123456` or a PubMed article URL.
+- Run a filter-only search, for example a journal, author, MeSH term, affiliation or publication-date window with no keyword.
+- Narrow by publication type, language, species (human or animal), free full text, abstract availability and retraction status.
+- Sort by best match, most recent, publication date, first author or journal.
+- Enrich every record with structured abstract sections, MeSH headings and major topics, chemicals, grants, author ORCIDs and affiliations, clinical-trial IDs, publication history, linked notices and optional reference lists.
+- Add a cited-by count and a compact AMA-style citation string.
 
 ## Input
 
-| Field | Type | Default | Description |
+| Field | Type | Default | What it does |
 |---|---|---|---|
-| `searchTerms` | array of strings | – | PubMed queries. Full PubMed syntax supported — boolean operators, MeSH tags, field tags. |
-| `searchUrls` | array of strings | `[]` | Full PubMed search URLs; the actor pulls the `term=` parameter and merges it with `searchTerms`. |
-| `pmidList` | array of strings | `[]` | Direct-lookup mode — specific PubMed IDs to fetch without running a search. Combine with or use instead of `searchTerms`. |
-| `maxItemsPerTerm` | integer | `25` | Cap on articles per search term (1–500). Total dataset size is the sum across all terms. |
-| `dateFrom` | string | – | Earliest publication date, `YYYY/MM/DD`. |
-| `dateTo` | string | – | Latest publication date, `YYYY/MM/DD`. |
-| `articleType` | string | `any` | Restrict to one article type: `review`, `clinical_trial`, `meta_analysis`, `case_report`, `randomized_controlled_trial`, `systematic_review`, `editorial`, `letter`, `comment`, `practice_guideline`, `observational_study`, `comparative_study`, `multicenter_study`, or `any`. |
-| `freeFullTextOnly` | boolean | `false` | Restrict to articles with free full text available via PMC. |
-| `language` | string | `any` | Restrict by article language (`english`, `spanish`, `french`, `german`, `chinese`, `japanese`, `italian`, `portuguese`, `russian`, `korean`, or `any`). |
-| `journalFilter` | string | – | Restrict to one journal, exact name (e.g. `Nature`). |
-| `authorFilter` | string | – | Restrict to one author, PubMed format (e.g. `Smith J`). |
-| `meshFilter` | array of strings | `[]` | MeSH descriptor terms, AND-joined — an article must carry every listed term. |
-| `affiliationFilter` | string | – | Keep only articles where some author's affiliation contains this substring (e.g. `Mayo Clinic`). |
-| `includeCitedByCount` | boolean | `false` | Add a `citedByCount` field via an extra lookup per batch of PMIDs. |
-| `apiKey` | string | – | Free NCBI API key — raises the request rate from 3/s to 10/s for large runs. |
+| `searchTerms` | array | – | PubMed queries. Each term is searched separately and merged by PMID. |
+| `searchUrls` | array | `[]` | PubMed search or article URLs. |
+| `pmidList` | array | `[]` | Direct PMID lookups, with or without a search. |
+| `maxItemsPerTerm` | integer | `25` | Cap per query, 1–9,999. The dataset is the sum across terms. |
+| `sortBy` | select | `relevance` | Best match, most recent, publication date, first author or journal. |
+| `dateFrom` / `dateTo` | text | – | Publication dates as `YYYY`, `YYYY/MM` or `YYYY/MM/DD`. |
+| `articleType` | select | `any` | 46 PubMed publication types, from Review and RCT to Preprint and Retracted Publication. |
+| `freeFullTextOnly` | boolean | `false` | Keep only records with a free full-text version. |
+| `hasAbstractOnly` | boolean | `false` | Drop records without an abstract. |
+| `language` | select | `any` | 33 common PubMed publication languages. |
+| `species` | select | `any` | Human studies, animal studies or any. |
+| `excludeRetracted` | boolean | `false` | Drop retracted publications, retraction notices and expressions of concern. |
+| `journalFilter` | text | – | Journal name or NLM abbreviation. |
+| `authorFilter` | text | – | Author in PubMed format, e.g. `Smith J`. |
+| `meshFilter` | array | `[]` | MeSH descriptors; all listed terms must match. |
+| `affiliationFilter` | text | – | Affiliation substring, e.g. `Harvard`. |
+| `includeReferences` | boolean | `false` | Add each article's cited references. Records get much larger, so this is off by default. |
+| `includeCitedByCount` | boolean | `false` | Add the number of PubMed articles citing each record. |
+| `apiKey` | secret | – | Optional free NCBI key; raises the request rate from 3/s to 10/s. |
 
-### Example: systematic reviews on a MeSH term, last two years
+Every filter is optional. Fill `searchTerms`/`searchUrls`/`pmidList`, one or more filters, or both. An input with no criteria stops with a clear status message.
+
+### Examples
+
+Keyword search with a MeSH filter:
 
 ```json
 {
   "searchTerms": ["lung cancer screening"],
   "meshFilter": ["Early Detection of Cancer"],
   "articleType": "systematic_review",
-  "dateFrom": "2023/01/01",
-  "dateTo": "2024/12/31",
-  "maxItemsPerTerm": 100
+  "dateFrom": "2023",
+  "dateTo": "2025/12/31",
+  "maxItemsPerTerm": 200
 }
 ```
 
-### Example: direct PMID lookup with citation counts
+Journal-only sweep with reference lists:
 
 ```json
 {
-  "searchTerms": [],
-  "pmidList": ["38123456", "36438426"],
+  "journalFilter": "Nature",
+  "dateFrom": "2024/01",
+  "dateTo": "2024/12",
+  "maxItemsPerTerm": 100,
+  "sortBy": "publication_date",
+  "includeReferences": true
+}
+```
+
+Direct PMID lookup with citation counts:
+
+```json
+{
+  "pmidList": ["38123456", "33301246"],
   "includeCitedByCount": true
 }
 ```
 
-### Example: free full-text articles by affiliation
+Filter-only search for human RCTs:
 
 ```json
 {
-  "searchTerms": ["CRISPR gene editing"],
-  "affiliationFilter": "Harvard",
-  "freeFullTextOnly": true,
-  "language": "english"
+  "articleType": "randomized_controlled_trial",
+  "species": "humans",
+  "dateFrom": "2024",
+  "maxItemsPerTerm": 250
 }
 ```
 
-## Use cases
+## Output
 
-- **Systematic review teams** assembling a MeSH-filtered corpus with citations, abstracts, and grants ready for export.
-- **Grant and funding analysts** mining the `grants` field across a topic to see which agencies fund a research area.
-- **Institutional research offices** tracking every PubMed-indexed paper that lists their affiliation.
-- **Bibliometrics and citation-network researchers** pulling `citedByCount` and `referenceCount` at scale.
-- **Editorial and newsletter teams** generating a fresh reading list for a topic on a recurring schedule.
+One row per article. Empty fields are omitted at every depth — no nulls, empty strings, empty lists or placeholder values.
+
+Identity and links
+- `pmid`, `doi`, `doiUrl`, `pmcId`, `pmcUrl`, `articleUrl`, `shareLinks`
+
+Bibliographic metadata
+- `title`, `authors`, `authorsAbbreviated`, `authorsDetails` (first name, last name, initials, ORCID, affiliations), `authorCount`, `firstAuthor`, `lastAuthor`
+- `journal`, `journalAbbrev`, `issn`, `eissn`, `journalCountry`, `nlmUniqueId`
+- `publicationDate`, `epubDate`, `articleDate`, `volume`, `issue`, `pages`, `elocationId`
+- `language`, `articleTypes`, `recordStatus`, `publicationStatus`, `vernacularTitle`, `bookTitle`, `publisher`, `publisherLocation`
+- `publicationHistory` with `received`, `accepted`, `revised`, `pubmedEntry`, `medline`, `entrez`, `pmcRelease`, `created`, `completed`, `lastRevised` dates when PubMed has them
+- `copyright`
+
+Content and indexing
+- `abstract`, `abstractSections` (label + text per section), `otherAbstracts` (non-English abstracts)
+- `meshTerms`, `meshMajor`, `meshHeadings` (term, major-topic flag, qualifiers), `keywords`
+- `chemicals` (name and registry number), `clinicalTrialIds`, `dataBanks`
+- `authorAffiliations`, `conflictOfInterest`, `grants` (grant ID, agency, acronym, country)
+- `referenceCount`, `references` (optional; citation text, PMID and DOI)
+- `citedByCount` (optional)
+- `publicationNotices` (comments, errata, retractions and updates linked by PubMed)
+
+Assessment helpers
+- `tags` — compact labels such as Review, Meta-Analysis, Clinical Trial, Preprint, Retracted or Free article
+- `integrityStatus` — `retracted`, `retraction-notice`, `expression-of-concern` or `erratum` when applicable
+- `isRetracted` — present only for retracted publications
+- `humanStudy` — true/false from MeSH when the record has a human or animal signal
+- `citation` — AMA-style reference string built from the record
+
+Search context
+- `inputQuery`, `resultRank`, `queryTotalMatches`, `scrapedAt`
+
+## How it works
+
+The actor uses four public NCBI endpoints: `esearch` for PMIDs and the total match count, `esummary` for bibliographic metadata, `efetch` for abstracts and indexing details, and `elink` for optional cited-by counts. Requests are paced at NCBI's published limits (3/s without a key, 10/s with one), retried on transient 429/5xx responses, and processed in batches so even 9,999-record runs stream instead of loading everything into memory.
+
+The default test input asks for one article, so the daily check stays cheap.
+
+## Reliability and limits
+
+- **9,999 records per query.** PubMed's search API returns at most 9,999 records for one query. Split a larger topic into date windows or narrower filters and concatenate the datasets. The actor reports the true `queryTotalMatches` even when it returns the 9,999-record window.
+- **MeSH lags publication.** New articles can spend months without MeSH terms; `meshTerms` and `humanStudy` appear only after indexing. Filtering by MeSH can therefore miss very recent papers.
+- **Abstracts, DOIs, grants and reference lists are not universal.** Letters, editorials, older records and ahead-of-print papers often lack them. The field is omitted rather than invented.
+- **Reference lists are optional.** Turn on `includeReferences` when you need the citation graph; it materially increases record size and run time.
+- **The public website is not scraped.** PubMed serves a cookie wall to plain HTTP clients, while E-utilities is the API behind the same index. This actor uses the API, so it works without cookies or a browser.
+- **No full text.** PubMed Central full-text articles are not downloaded. `pmcId`/`pmcUrl` point to the free full-text version when one exists.
 
 ## FAQ
 
-**What's the data source?**
-NCBI's public PubMed E-utilities API (`esearch`, `esummary`, `efetch`) — the same backend that powers pubmed.ncbi.nlm.nih.gov.
-
 **Do I need an NCBI API key?**
-No. The default public rate limit (3 requests/second) is enough for normal-sized runs. An `apiKey` is optional and only useful to speed up very large batch runs.
+No. The keyless rate is enough for normal runs. A free key helps when you routinely request thousands of records.
 
-**Why would my `abstract` or `grants` field be missing?**
-Not every PubMed record carries these — older articles, letters, and editorials frequently ship without an abstract or funding statement. The field is simply omitted rather than returned empty.
+**Why is a field missing from one record but present in another?**
+PubMed itself does not publish every field for every article. The actor omits what the source does not have and never fills a placeholder.
 
-**What happens if a search term matches nothing?**
-The run still finishes and the dataset isn't left empty; a single diagnostic record explains that no articles matched, so you can tell a genuine zero-result search apart from a run that failed outright.
+**Can I use PubMed search tags?**
+Yes. `searchTerms` is passed through to PubMed, so `[tiab]`, `[au]`, `[mh]`, `[pt]`, `[dp]`, Boolean operators and nested parentheses all work.
 
-**How is deduplication handled across multiple search terms?**
-Articles are deduped by PMID within a run. If the same article matches two of your `searchTerms`, it's pushed once, tagged with the first term that found it.
+**What happens when nothing matches?**
+The run finishes with an empty dataset and a status message saying zero articles matched. Invalid input, such as no criteria at all, fails with an explanatory message.
 
-**What's the difference between `searchTerms` and `pmidList`?**
-`searchTerms` runs a PubMed query and returns whatever matches. `pmidList` skips searching entirely and fetches specific, already-known PubMed IDs directly — useful when you already have a list of articles to enrich.
-
-**Can MeSH filters and free-text search be combined?**
-Yes — `meshFilter` is applied on top of `searchTerms`/`searchUrls`, so you can run a free-text query and still require specific MeSH descriptors.
-
-**How current is the data?**
-Every run queries PubMed live, so results reflect PubMed's index at the moment the actor runs — typically within hours of a journal's own indexing.
-
-**Is this affiliated with PubMed or NCBI?**
-No. This is an independent, third-party actor that reads PubMed's public E-utilities API; it is not operated by the National Library of Medicine or NCBI.
+**Is this an official PubMed or NLM product?**
+No. It is an independent third-party actor that reads NCBI's public E-utilities API.

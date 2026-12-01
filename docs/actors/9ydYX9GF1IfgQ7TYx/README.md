@@ -4,69 +4,69 @@
 
 # Pappers.fr French Company Registry Lookup
 
-Pappers.fr republishes France's official SIRENE/RCS/RNE company data in a searchable form. This actor searches it by name and a wide set of filters — location, activity code, legal form, workforce, turnover, share capital, creation date — or looks up exact companies by SIREN/SIRET, pulling richer detail (executives, registered establishments) straight from each company's own page.
+Pappers.fr republishes France's official SIRENE, RCS and RNE company data in a searchable form. This actor searches it by keyword, director, legal announcement, filed document or Pappers URL — with the full public filter surface — and looks up exact companies by SIREN, SIRET or Pappers URL. Search records come from Pappers' own search index; lookup records are enriched from the company page's embedded data with officers, every filed financial ratio, establishments, contacts and much more.
 
-## What this actor does
+## Modes
 
-- Searches companies by name or keyword, filtered by department, region, postal code, city, NAF activity code, legal form, collective bargaining agreement, workforce range, turnover range, share capital range, and creation date range
-- Looks up exact companies by their 9-digit SIREN (or a 14-digit SIRET, which is truncated to its SIREN) and parses each company's own detail page for executives and every registered establishment
-- Optionally includes recently closed/dissolved companies alongside active ones
-- Attaches recent BODACC legal announcements and filed RCS/RNE documents when the search includes them
-- Omits any field that's genuinely missing or that Pappers itself renders as a placeholder ("Non disponible", etc.) rather than sending it as if it were real data
+| Mode | Use it for |
+|---|---|
+| `search` | Keyword + filters. Choose whether the keyword matches company names, directors, BODACC legal announcements or filed RCS/RNE documents. |
+| `searchUrls` | Paste `pappers.fr/recherche?...` URLs built with the site's advanced search, or `pappers.fr/entreprise/...` company URLs. Every filter is forwarded to Pappers; paging/sort parameters are dropped. |
+| `companyLookup` | Exact companies by 9-digit SIREN, 14-digit SIRET (truncated to SIREN) or Pappers company URL. Returns the richest record. |
 
-## Output per company
+## What you get
 
-**From `search` mode:**
-- `siren`, `name`, `entityType`, `legalFormCode`, `legalFormName`
-- `status`, `dateOfCreation`, `cessationDate`, `purpose`
-- `activityCode`, `activityName`
-- `shareCapital`, `shareCapitalCurrency`
-- `workforceMin`, `workforceMax`, `workforceDate` — omitted entirely when Pappers has no determined bracket for the company
-- `addressLine1`, `addressLine2`, `postalCode`, `city`, `country`
-- `registrationStatus`, `registrationLocation`, `registrationDate`
-- `turnover`, `netIncome`, `netMarginPercent` — from the most recent filed financial results
-- `recentPublications` — up to 5 BODACC legal announcements, each with `date`, `category`, and `content`
-- `recentDocuments` — up to 5 filed RCS/RNE documents, each with `date`, `type` (`Acte` or `Comptes annuels`), and `description` when classified
-- `regionCode`, `region` — derived from the postal code
-- `pappersUrl`
+**Search modes** (`search`, `searchUrls`) — one row per company:
 
-**From `companyLookup` mode:**
-- `siren`, `name`, `siretHeadOffice`, `legalFormName`, `vatNumber`
-- `activityCode`, `activityName`, `activityDescription`, `activityDomain`
-- `address`, `workforceText`, `dateOfCreation`, `rcsNumber`
-- `rcsInscriptionStatus`, `rneInscriptionStatus`, `fiscalYearEndDate`
-- `shareCapital`, `shareCapitalCurrency`
-- `executives` — names listed on the company's own page
-- `status`
-- `establishments` — every registered location (head office and secondary establishments), each with `siret`, `type` (`headquarters` or `secondary`), `status`, `address`, and `dateOfCreation`
-- `pappersUrl`
+- Identity: `siren`, `name`, `entityType`, `legalFormCode`, `legalFormName`, `status`, `dateOfCreation`, `cessationDate`
+- Activity: `activityCode`, `activityName`, `activityDomain`, `purpose`
+- Size and capital: `shareCapital`, `shareCapitalCurrency`, `workforceMin`, `workforceMax`, `workforceDate`, `workforceCode`
+- Address: `addressLine1`, `addressLine2`, `postalCode`, `city`, `region`, `regionCode`, `country`
+- Registry: `registrationStatus`, `registrationLocation`, `registrationDate`, `pappersUrl`
+- Finances: `turnover`, `netIncome`, `netMarginPercent` from the latest filed accounts, plus a `financials` array
+- Directors: `officers` with names, roles, appointment/departure dates, nationality and month/year of birth, plus `officersCount`
+- `publications` and `documents` with dates, categories/types, descriptions and BODACC notice URLs; `recentPublications` / `recentDocuments` keep the compact legacy view
+- `matchedIn` — which index matched the keyword (`companies`, `officers`, `publications`, `documents` or `url`)
+
+**Lookup mode** (`companyLookup`) — everything above plus:
+
+- `acronym`, `secondaryNames`, `vatNumber`, `euid`, `entityCategory`, `microEnterprise`, `currentShareCapital`, `fiscalYearEndDate`, `businessActivityType`, `artisanStatus`
+- `officers`, `legalRepresentatives`, `executives`, `shareholders` (+ `shareholdersCount`), `auditors`
+- `financials` — every filed year (up to 10) with the complete Pappers ratio set: turnover, gross profit, EBITDA, operating profit, net income, growth, margins, working capital, cash flow, debt, equity, liquidity, value added, wages, exports, workforce and more
+- `establishments` — every registered location with SIRET, type, status, address, activity and workforce
+- `contacts` — website, email, phone, LinkedIn and Facebook entries when Pappers publishes them
+- `labels`, `sanctions`, `legalCases`, `wonTenders`, `publishedTenders`, `publicAids`, `patents`, `designs`, `brands`, `sectoralCollectiveAgreements`, `companyCollectiveAgreements`, `linkedEntities`, `realEstateProperties`, `dataProtectionOfficer`, `lastStatutes`, `registers` and `scoringReports` when the company has them
+- Counts such as `publicationsCount`, `documentsCount`, `establishmentsCount`, `legalCasesCount`, `patentsCount`, `brandsCount`
+
+Every record is omit-empty: missing data is left out, never sent as `null`, `""` or a Pappers placeholder such as "Non disponible".
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search` or `companyLookup` |
-| `searchQuery` | string | `boulangerie` | Company name or keyword (mode=search) |
-| `sirens` | array | `[]` | SIREN (or SIRET) numbers to look up, e.g. `322120916` (mode=companyLookup) |
-| `postalCode` | string | – | Restrict to a French postal code, e.g. `75001` |
-| `departement` | string | – | Restrict to a French administrative department, including overseas departments |
-| `city` | string | – | Restrict to a city name, e.g. `Lyon` |
-| `region` | string | – | Restrict to a French administrative region |
-| `nafCode` | string | – | Restrict to a specific NAF/APE activity code |
-| `legalForm` | string | – | Restrict to a specific legal form (INSEE category code) |
-| `conventionCollective` | string | – | Restrict to companies covered by a collective bargaining agreement, by IDCC code |
-| `workforceMin` | integer | – | Drop companies with fewer employees than this |
-| `workforceMax` | integer | – | Drop companies with more employees than this |
-| `turnoverMin` | integer | – | Only companies whose latest filed turnover is at least this amount in EUR |
-| `turnoverMax` | integer | – | Only companies whose latest filed turnover is at most this amount in EUR |
-| `shareCapitalMin` | integer | – | Only companies with declared share capital at least this amount in EUR |
-| `shareCapitalMax` | integer | – | Only companies with declared share capital at most this amount in EUR |
-| `dateCreationMin` | string | – | Only companies created on or after this date, `YYYY-MM-DD` |
-| `dateCreationMax` | string | – | Only companies created on or before this date, `YYYY-MM-DD` |
-| `includeCeased` | boolean | `false` | Also include closed/dissolved companies, not just active ones |
-| `maxItems` | integer | `50` | Maximum number of companies to return |
+| `mode` | select | `search` | `search`, `searchUrls` or `companyLookup` |
+| `searchQuery` | string | `boulangerie` | Keyword for `search` |
+| `searchUrls` | array | `[]` | Pappers search or company URLs for `searchUrls` |
+| `sirens` | array | `[]` | SIREN/SIRET/Pappers URLs for `companyLookup` |
+| `searchIn` | select | `companies` | `companies`, `officers`, `publications` or `documents` |
+| `postalCode` | string | – | French postal code |
+| `departement` | select | – | All 101 departments, including overseas and Corsica 2A/2B |
+| `city` | string | – | City name; accents are handled |
+| `region` | select | – | All 18 French regions |
+| `nafCode` | select | – | Full NAF/APE activity-code list |
+| `legalForm` | select | – | All 262 INSEE legal-form codes |
+| `rcsStatus` | select | – | `inscrit`, `radie` or `non inscrit` |
+| `conventionCollective` | string | – | Collective-bargaining IDCC code |
+| `workforceMin` / `workforceMax` | integer | – | Employee-count range |
+| `turnoverMin` / `turnoverMax` | integer | – | Latest filed turnover range (EUR) |
+| `netIncomeMin` / `netIncomeMax` | integer | – | Latest filed net-income range (EUR, negatives allowed) |
+| `shareCapitalMin` / `shareCapitalMax` | integer | – | Share-capital range (EUR) |
+| `dateCreationMin` / `dateCreationMax` | string | – | Creation date range, `YYYY-MM-DD` |
+| `includeCeased` | boolean | `false` | Also include closed/dissolved companies |
+| `maxItems` | integer | `50` | 1–1000 company records |
+| `includeDetails` | boolean | `false` | Enrich each search result from its own company page (adds officers, full financials, establishments, contacts, labels, sanctions, tenders, IP and legal cases) at one extra request per company |
 
-### Example: search by name with a workforce filter
+### Examples
 
 ```json
 {
@@ -78,47 +78,53 @@ Pappers.fr republishes France's official SIRENE/RCS/RNE company data in a search
 }
 ```
 
-### Example: search by activity and turnover range
-
 ```json
 {
     "mode": "search",
-    "nafCode": "62.01Z",
-    "turnoverMin": 500000,
-    "turnoverMax": 5000000,
-    "maxItems": 50
+    "searchQuery": "Sophie Martin",
+    "searchIn": "officers",
+    "maxItems": 20
 }
 ```
 
-### Example: look up exact companies by SIREN
+```json
+{
+    "mode": "searchUrls",
+    "searchUrls": [
+        "https://www.pappers.fr/recherche?code_naf=62.01Z&departement=69&entreprise_cessee=false"
+    ],
+    "maxItems": 100
+}
+```
 
 ```json
 {
     "mode": "companyLookup",
-    "sirens": ["322120916"]
+    "sirens": ["322120916", "https://www.pappers.fr/entreprise/carrefour-france-672050085"]
 }
 ```
 
 ## Use cases
 
-- **B2B lead generation** — filter by activity code, region, and workforce size to build a prospect list
-- **Due diligence and KYB** — look up a company's registration status, executives, and establishments by SIREN before onboarding
-- **Market sizing** — count and filter companies in an activity code or region by turnover and headcount brackets
-- **Compliance monitoring** — re-run a known list of SIRENs periodically to catch status or executive changes
-- **Financial screening** — filter by turnover and share capital range to shortlist companies of a certain size
+- **B2B lead generation** — filter by activity, region, workforce, turnover and published phone/email to build a prospect list
+- **Director research** — find every company a person runs or has run (`searchIn=officers`)
+- **Due diligence and KYB** — pull registration status, officers, shareholders, auditors, establishments and litigation by SIREN
+- **Financial screening** — filter by turnover or net income, then read every filed ratio for shortlisted companies
+- **Legal monitoring** — track BODACC announcements, filed documents, collective proceedings, sanctions and legal cases
+- **Public-money and IP research** — public aids, awarded tenders, patents, brands and designs
 
-## FAQ
+## FAQ and limitations
 
-**What's the difference between `search` and `companyLookup`?** `search` queries by name/keyword and filters, returning one record per matching company from the search index. `companyLookup` fetches each company's own detail page by SIREN, which adds executives and a full establishment list that the search index doesn't carry.
+**Why does a broad search stop at 400 companies?** Pappers' free search API exposes at most 400 results per query (20 per page, 20 pages) and caps `per_page` at 20. Split wide searches by department, region, NAF code or creation-date range to reach more; the actor tells you when the cap is hit.
 
-**Can I pass a SIRET instead of a SIREN?** Yes — a 14-digit SIRET is automatically truncated to its 9-digit SIREN before the lookup.
+**Are beneficial owners included?** No. Pappers restricts beneficial-owner data (names, shares, voting rights) to authorised users, so the cookieless actor never receives it. Shareholders that Pappers publishes publicly are included, with `shareholdersCount`; the full shareholder list is a Pappers Pro feature.
 
-**Why is `workforceMin`/`workforceMax` sometimes missing?** Pappers represents "workforce not determined" as a full-range placeholder rather than a real bracket; this actor detects that placeholder and omits the fields instead of reporting a meaningless 1-to-500,000 range.
+**Why are financials present for some companies and missing for others?** Only companies that filed accounts at the greffe have financial data. Filter with `turnoverMin` or `netIncomeMin` to keep companies with published accounts.
 
-**Why would a field show up on `companyLookup` but not `search`, or vice versa?** The two modes read different Pappers data sources — the search index and the company's own rendered page — which don't expose exactly the same fields. `executives` and `establishments`, for example, only come from the page itself.
+**Why are contacts missing for many companies?** Pappers publishes website, email, phone and social links only when it has them; small or non-diffusible companies often have none.
 
-**Does `includeCeased` change what's returned by default?** By default only active companies are returned; turning it on also includes companies that have since closed or been dissolved.
+**Why does `includeDetails` cost extra requests?** It opens each company's own page to read the data the search index does not carry. The search modes alone return directors, notices, documents and the latest financial summary from the search index.
 
-**Why are `recentPublications` or `recentDocuments` sometimes absent?** They're only included when the company has actual BODACC announcements or filed RCS/RNE documents with real, classifiable content — entries with no usable text or an unresolved document type are left out rather than shown as empty placeholders.
+**Do I need a Pappers account, API key, cookie or proxy?** No. The actor reads public pages only and starts a proxy automatically only if a request is blocked.
 
 **Is this affiliated with Pappers?** No. This actor reads Pappers.fr's publicly accessible data and is not affiliated with, endorsed by, or sponsored by Pappers.

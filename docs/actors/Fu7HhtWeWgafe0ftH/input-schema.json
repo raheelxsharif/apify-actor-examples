@@ -1,9 +1,147 @@
 {
-  "description": "Search PistonHeads UK car classifieds by make, model, price, and more.",
+  "description": "Search PistonHeads UK classifieds and auctions by keyword, make/model, or the whole catalogue, with price, year, mileage, engine, body, seller and postcode filters. No login, cookies or proxy setup needed.",
   "properties": {
+    "bodyType": {
+      "default": "",
+      "description": "Keep only cars with this body style.",
+      "editor": "select",
+      "enum": [
+        "",
+        "convertible",
+        "coupe",
+        "estate",
+        "hatchback",
+        "mpv",
+        "pickup",
+        "saloon",
+        "suv",
+        "other"
+      ],
+      "enumTitles": [
+        "Any",
+        "Convertible",
+        "Coupe",
+        "Estate",
+        "Hatchback",
+        "MPV",
+        "Pickup",
+        "Saloon",
+        "SUV",
+        "Other"
+      ],
+      "prefill": "",
+      "title": "Body type",
+      "type": "string"
+    },
+    "colour": {
+      "default": "",
+      "description": "Keep only cars in this exterior colour.",
+      "editor": "select",
+      "enum": [
+        "",
+        "beige",
+        "black",
+        "blue",
+        "bronze",
+        "brown",
+        "cream",
+        "gold",
+        "green",
+        "grey",
+        "maroon",
+        "multi",
+        "orange",
+        "pink",
+        "purple",
+        "red",
+        "silver",
+        "turquoise",
+        "white",
+        "yellow",
+        "other"
+      ],
+      "enumTitles": [
+        "Any",
+        "Beige",
+        "Black",
+        "Blue",
+        "Bronze",
+        "Brown",
+        "Cream",
+        "Gold",
+        "Green",
+        "Grey",
+        "Maroon",
+        "Multi",
+        "Orange",
+        "Pink",
+        "Purple",
+        "Red",
+        "Silver",
+        "Turquoise",
+        "White",
+        "Yellow",
+        "Other"
+      ],
+      "prefill": "",
+      "title": "Colour",
+      "type": "string"
+    },
+    "distanceMiles": {
+      "description": "Search radius in miles. Only used when a postcode is set.",
+      "editor": "number",
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Distance (miles)",
+      "type": "integer"
+    },
+    "doors": {
+      "default": "",
+      "description": "Keep only cars with this number of doors.",
+      "editor": "select",
+      "enum": [
+        "",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "enumTitles": [
+        "Any",
+        "2 doors",
+        "3 doors",
+        "4 doors",
+        "5 doors"
+      ],
+      "prefill": "",
+      "title": "Doors",
+      "type": "string"
+    },
+    "driveTrain": {
+      "default": "",
+      "description": "Keep only cars with this driven-wheel layout.",
+      "editor": "select",
+      "enum": [
+        "",
+        "front",
+        "rear",
+        "all-wheel",
+        "other"
+      ],
+      "enumTitles": [
+        "Any",
+        "Front-wheel drive",
+        "Rear-wheel drive",
+        "All-wheel drive",
+        "Other"
+      ],
+      "prefill": "",
+      "title": "Drive train",
+      "type": "string"
+    },
     "fuelType": {
       "default": "",
-      "description": "Filter by fuel type.",
+      "description": "Keep only cars using this fuel.",
       "editor": "select",
       "enum": [
         "",
@@ -11,7 +149,8 @@
         "diesel",
         "electric",
         "hybrid",
-        "lpg"
+        "lpg",
+        "other"
       ],
       "enumTitles": [
         "Any",
@@ -19,95 +158,318 @@
         "Diesel",
         "Electric",
         "Hybrid",
-        "LPG"
+        "LPG",
+        "Other"
       ],
       "prefill": "",
       "title": "Fuel type",
       "type": "string"
     },
+    "includeDescription": {
+      "default": true,
+      "description": "In listingDetails mode, fetch each classified listing page for the seller's full write-up, feature list and trim string. Adds one request per listing.",
+      "prefill": true,
+      "title": "Include full description",
+      "type": "boolean"
+    },
+    "includeEndedAuctions": {
+      "default": false,
+      "description": "When scraping auctions, also include completed lots. Ended lots that sold carry their sold price including fees.",
+      "prefill": false,
+      "title": "Include ended auctions",
+      "type": "boolean"
+    },
+    "includeImages": {
+      "default": true,
+      "description": "Add photo URLs and an image count. Detail lookups receive the full gallery; search rows receive the photos the search API returns.",
+      "prefill": true,
+      "title": "Include photos",
+      "type": "boolean"
+    },
+    "listedWithinHours": {
+      "description": "Only classifieds added or refreshed in the last N hours, e.g. 24 for today's listings. Not supported for auctions.",
+      "editor": "number",
+      "maximum": 8760,
+      "minimum": 1,
+      "title": "Listed within (hours)",
+      "type": "integer"
+    },
     "listingIds": {
       "default": [],
-      "description": "PistonHeads listing IDs for detail lookup.",
+      "description": "PistonHeads listing IDs (e.g. 21257836) or full listing/auction URLs. Used with mode=listingDetails.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Listing IDs (mode=listingDetails)",
+      "title": "Listing IDs or URLs",
       "type": "array"
     },
+    "listingType": {
+      "default": "classifieds",
+      "description": "Scrape ordinary classified adverts, PistonHeads' own auctions, or both. Auction records add bid, reserve and sold-price fields where the source publishes them.",
+      "editor": "select",
+      "enum": [
+        "classifieds",
+        "auctions",
+        "both"
+      ],
+      "enumTitles": [
+        "Classified adverts",
+        "Auctions",
+        "Both"
+      ],
+      "prefill": "classifieds",
+      "sectionCaption": "Filters and scope",
+      "sectionDescription": "Narrow the search by price, age, mileage, engine, body, seller and more. Leave a field empty to skip that filter.",
+      "title": "Listing type",
+      "type": "string"
+    },
     "make": {
-      "description": "Vehicle make (e.g. BMW, Ford, Audi).",
+      "description": "Vehicle manufacturer, e.g. ford, bmw, porsche. Used with mode=byMakeModel.",
       "editor": "textfield",
-      "prefill": "BMW",
       "title": "Make",
       "type": "string"
     },
+    "maxEnginePowerBhp": {
+      "description": "Maximum engine power in brake horsepower.",
+      "editor": "number",
+      "maximum": 2000,
+      "minimum": 0,
+      "title": "Maximum power (bhp)",
+      "type": "integer"
+    },
+    "maxEngineSizeCc": {
+      "description": "Largest engine capacity in cubic centimetres.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Maximum engine size (cc)",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of listings to return.",
-      "maximum": 1000,
+      "description": "Maximum number of listings to return across all selected listing types.",
+      "maximum": 100000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
     "maxMileage": {
-      "description": "Maximum mileage.",
-      "maximum": 500000,
+      "description": "Highest recorded mileage to include.",
+      "editor": "number",
+      "maximum": 1000000,
       "minimum": 0,
-      "title": "Max mileage",
+      "title": "Maximum mileage",
+      "type": "integer"
+    },
+    "maxPreviousOwners": {
+      "description": "Keep cars with at most this many previous keepers.",
+      "editor": "number",
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Maximum previous owners",
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Maximum price in GBP.",
-      "maximum": 1000000,
+      "description": "Highest asking price or current bid to include.",
+      "editor": "number",
+      "maximum": 10000000,
       "minimum": 0,
-      "title": "Max price (GBP)",
+      "title": "Maximum price (GBP)",
       "type": "integer"
     },
     "maxYear": {
-      "description": "Maximum model year.",
+      "description": "Latest registration year to include.",
+      "editor": "number",
       "maximum": 2030,
-      "minimum": 1950,
-      "title": "Max year",
+      "minimum": 1886,
+      "title": "Latest year",
+      "type": "integer"
+    },
+    "minEnginePowerBhp": {
+      "description": "Minimum engine power in brake horsepower.",
+      "editor": "number",
+      "maximum": 2000,
+      "minimum": 0,
+      "title": "Minimum power (bhp)",
+      "type": "integer"
+    },
+    "minEngineSizeCc": {
+      "description": "Smallest engine capacity in cubic centimetres, e.g. 2000 for 2.0 litres.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Minimum engine size (cc)",
+      "type": "integer"
+    },
+    "minMileage": {
+      "description": "Lowest recorded mileage to include.",
+      "editor": "number",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum mileage",
       "type": "integer"
     },
     "minPrice": {
-      "description": "Minimum price in GBP.",
-      "maximum": 1000000,
+      "description": "Lowest asking price or current bid to include.",
+      "editor": "number",
+      "maximum": 10000000,
       "minimum": 0,
-      "title": "Min price (GBP)",
+      "title": "Minimum price (GBP)",
       "type": "integer"
     },
     "minYear": {
-      "description": "Minimum model year.",
+      "description": "Earliest registration year to include.",
+      "editor": "number",
       "maximum": 2030,
-      "minimum": 1950,
-      "title": "Min year",
+      "minimum": 1886,
+      "title": "Earliest year",
       "type": "integer"
     },
     "mode": {
-      "default": "searchListings",
-      "description": "What to fetch from PistonHeads.",
+      "default": "search",
+      "description": "Search by keyword, search a make/model, browse every listing, or fetch full details for specific listing IDs.",
       "editor": "select",
       "enum": [
+        "search",
+        "byMakeModel",
+        "browse",
+        "listingDetails",
         "searchListings",
         "searchByMake",
-        "listingDetails",
         "newAndUsed"
       ],
       "enumTitles": [
-        "Search car listings (make + model)",
-        "Browse all listings by make",
-        "Listing details by ID",
-        "Browse all new and used listings"
+        "Search by keyword (e.g. 'ford focus')",
+        "Search by make and model",
+        "Browse all listings",
+        "Listing details by ID or URL",
+        "Legacy: search listings",
+        "Legacy: search by make",
+        "Legacy: new and used"
       ],
-      "prefill": "searchListings",
-      "title": "Mode",
+      "prefill": "search",
+      "sectionCaption": "What to scrape",
+      "sectionDescription": "Pick a mode, then fill the fields it uses. Search filters apply to search, byMakeModel and browse.",
+      "title": "What to scrape",
       "type": "string"
     },
     "model": {
-      "description": "Vehicle model (e.g. 3 Series, Focus).",
+      "description": "Model name or generation phrase, e.g. focus, 3 series, 911, m3. Every matching PistonHeads generation is searched. Used with mode=byMakeModel.",
       "editor": "textfield",
       "title": "Model",
+      "type": "string"
+    },
+    "postcode": {
+      "description": "Search around this postcode, e.g. SW1A 1AA. Adds each seller's distance from the postcode when PistonHeads publishes it.",
+      "editor": "textfield",
+      "title": "UK postcode",
+      "type": "string"
+    },
+    "searchQuery": {
+      "description": "Free-text search across PistonHeads advert headlines, e.g. 'ford focus', 'bmw m3' or 'gt3 touring'. Used with mode=search.",
+      "editor": "textfield",
+      "prefill": "ford focus",
+      "title": "Search keywords",
+      "type": "string"
+    },
+    "seats": {
+      "default": "",
+      "description": "Keep only cars with this number of seats.",
+      "editor": "select",
+      "enum": [
+        "",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "enumTitles": [
+        "Any",
+        "2 seats",
+        "3 seats",
+        "4 seats",
+        "5 seats",
+        "6 seats",
+        "7 seats",
+        "8 seats",
+        "9 seats"
+      ],
+      "prefill": "",
+      "title": "Seats",
+      "type": "string"
+    },
+    "sellerType": {
+      "default": "",
+      "description": "Restrict results to dealers or private sellers.",
+      "editor": "select",
+      "enum": [
+        "",
+        "trade",
+        "private"
+      ],
+      "enumTitles": [
+        "Any",
+        "Trade",
+        "Private"
+      ],
+      "prefill": "",
+      "title": "Seller type",
+      "type": "string"
+    },
+    "sortOrder": {
+      "default": "date",
+      "description": "How to order the results. Date sorts by listing time; auctions use PistonHeads' own auction priority.",
+      "editor": "select",
+      "enum": [
+        "date",
+        "relevance",
+        "price_asc",
+        "price_desc",
+        "mileage_asc",
+        "year_desc",
+        "year_asc",
+        "distance"
+      ],
+      "enumTitles": [
+        "Most recent first",
+        "Relevance",
+        "Price low to high",
+        "Price high to low",
+        "Mileage low to high",
+        "Year new to old",
+        "Year old to new",
+        "Distance from postcode"
+      ],
+      "prefill": "date",
+      "title": "Sort order",
+      "type": "string"
+    },
+    "transmission": {
+      "default": "",
+      "description": "Keep only cars with this gearbox.",
+      "editor": "select",
+      "enum": [
+        "",
+        "manual",
+        "automatic",
+        "semi-automatic",
+        "cvt",
+        "other"
+      ],
+      "enumTitles": [
+        "Any",
+        "Manual",
+        "Automatic",
+        "Semi-automatic",
+        "CVT",
+        "Other"
+      ],
+      "prefill": "",
+      "title": "Transmission",
       "type": "string"
     }
   },
@@ -115,6 +477,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "PistonHeads Scraper Input",
+  "title": "PistonHeads UK Car Classifieds Input",
   "type": "object"
 }
