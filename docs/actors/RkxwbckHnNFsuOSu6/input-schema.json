@@ -1,8 +1,42 @@
 {
-  "description": "Search New Balance, browse a category, or fetch products by URL.",
+  "description": "Search New Balance, browse a category or the full catalog, and fetch products by URL. Optionally enrich each product with per-size stock availability.",
   "properties": {
+    "activity": {
+      "default": "any",
+      "description": "Only include products in this activity or collection group.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "lifestyle",
+        "running",
+        "sports",
+        "training",
+        "football",
+        "softball",
+        "walking",
+        "soccer",
+        "pickleball",
+        "volleyball"
+      ],
+      "enumTitles": [
+        "Any activity",
+        "Lifestyle",
+        "Running",
+        "Sports",
+        "Training",
+        "Football",
+        "Softball",
+        "Walking",
+        "Soccer",
+        "Pickleball",
+        "Volleyball"
+      ],
+      "prefill": "any",
+      "title": "Activity / collection",
+      "type": "string"
+    },
     "category": {
-      "description": "New Balance category to browse.",
+      "description": "Storefront category to browse (mode=browseCategory). Use Category ID / URL for a category not listed.",
       "editor": "select",
       "enum": [
         "mens-running",
@@ -20,7 +54,47 @@
         "mens-hoodies",
         "womens-hoodies",
         "mens-hats-gloves",
-        "mens-socks"
+        "mens-socks",
+        "mens",
+        "womens",
+        "kids",
+        "new",
+        "mens-shoes",
+        "womens-shoes",
+        "kids-shoes",
+        "mens-clothing",
+        "womens-clothing",
+        "kids-clothing",
+        "mens-accessories",
+        "womens-accessories",
+        "kids-accessories",
+        "mens-shoes-running",
+        "mens-shoes-lifestyle",
+        "mens-shoes-training",
+        "mens-shoes-basketball",
+        "mens-shoes-tennis",
+        "mens-shoes-walking",
+        "mens-shoes-hiking-trail",
+        "mens-shoes-skateboarding",
+        "mens-shoes-cleats",
+        "mens-shoes-sandals",
+        "womens-shoes-running",
+        "womens-shoes-lifestyle",
+        "womens-shoes-training",
+        "womens-shoes-basketball",
+        "womens-shoes-tennis",
+        "womens-shoes-walking",
+        "womens-shoes-hiking-trail",
+        "womens-shoes-skateboarding",
+        "womens-shoes-cleats",
+        "womens-shoes-sandals",
+        "womens-clothing-leggings",
+        "womens-clothing-sports-bras",
+        "kids-featured",
+        "kids-new-arrivals",
+        "kids-wide-shoes",
+        "mens-new-arrivals",
+        "womens-new-arrivals"
       ],
       "enumTitles": [
         "Men's Running Shoes",
@@ -34,39 +108,135 @@
         "Men's Tennis Shoes",
         "Women's Tennis Shoes",
         "Men's Soccer Shoes",
-        "Men's Clothing: Shirts",
-        "Men's Clothing: Hoodies & Sweatshirts",
-        "Women's Clothing: Hoodies & Sweatshirts",
-        "Men's Accessories: Hats & Gloves",
-        "Men's Accessories: Socks"
+        "Men's Shirts",
+        "Men's Hoodies & Sweatshirts",
+        "Women's Hoodies & Sweatshirts",
+        "Men's Hats & Gloves",
+        "Men's Socks",
+        "Men — all products",
+        "Women — all products",
+        "Kids — all products",
+        "New arrivals & launches",
+        "Men's Shoes",
+        "Women's Shoes",
+        "Kids' Shoes",
+        "Men's Clothing",
+        "Women's Clothing",
+        "Kids' Clothing",
+        "Men's Accessories",
+        "Women's Accessories",
+        "Kids' Accessories",
+        "Men's Running",
+        "Men's Lifestyle",
+        "Men's Training",
+        "Men's Basketball",
+        "Men's Tennis",
+        "Men's Walking",
+        "Men's Hiking & Trail",
+        "Men's Skateboarding",
+        "Men's Cleats",
+        "Men's Sandals",
+        "Women's Running",
+        "Women's Lifestyle",
+        "Women's Training",
+        "Women's Basketball",
+        "Women's Tennis",
+        "Women's Walking",
+        "Women's Hiking & Trail",
+        "Women's Skateboarding",
+        "Women's Cleats",
+        "Women's Sandals",
+        "Women's Leggings",
+        "Women's Sports Bras",
+        "Kids' Featured",
+        "Kids' New Arrivals",
+        "Kids' Wide Shoes",
+        "Men's New Arrivals",
+        "Women's New Arrivals"
       ],
-      "title": "Category (mode=browseByCategory)",
+      "title": "Category",
+      "type": "string"
+    },
+    "categoryId": {
+      "description": "Numeric categoryPageId or full New Balance category URL (mode=browseCategory). Overrides Category when set.",
+      "editor": "textfield",
+      "title": "Category ID or URL",
       "type": "string"
     },
     "containsKeyword": {
-      "description": "Only emit products whose name or description contains this text.",
+      "description": "Only include products whose name, description, category, colour, or features contain this text.",
       "editor": "textfield",
       "title": "Keyword filter",
       "type": "string"
     },
+    "gender": {
+      "default": "any",
+      "description": "Only include products for this audience.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "men",
+        "women",
+        "kids",
+        "unisex"
+      ],
+      "enumTitles": [
+        "Any gender",
+        "Men",
+        "Women",
+        "Kids",
+        "Unisex"
+      ],
+      "prefill": "any",
+      "title": "Gender",
+      "type": "string"
+    },
+    "inStockOnly": {
+      "default": false,
+      "description": "Only include products with at least one size currently in stock.",
+      "prefill": false,
+      "title": "In stock only",
+      "type": "boolean"
+    },
+    "includeAllColors": {
+      "default": false,
+      "description": "Emit a separate record for every colourway instead of one record per product model.",
+      "prefill": false,
+      "title": "One row per colourway",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Fetch each product's public QuickView page to add per-size stock, widths, and colour names. Turn off for faster full-catalog runs.",
+      "prefill": false,
+      "title": "Include size availability",
+      "type": "boolean"
+    },
     "maxItems": {
       "default": 50,
       "description": "Hard cap on emitted records.",
-      "maximum": 1000,
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 50,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Drop products above this price.",
+      "description": "Drop products priced above this value.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Max price (USD)",
       "type": "number"
     },
+    "minDiscountPercent": {
+      "description": "Only include products discounted by at least this percentage.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum discount (%)",
+      "type": "number"
+    },
     "minPrice": {
-      "description": "Drop products below this price.",
+      "description": "Drop products priced below this value.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Min price (USD)",
@@ -78,47 +248,95 @@
       "editor": "select",
       "enum": [
         "search",
+        "browseCategory",
         "browseByCategory",
+        "browseAll",
         "byUrl"
       ],
       "enumTitles": [
         "Search products",
-        "Browse by category",
-        "Fetch by product URL"
+        "Browse a category",
+        "Browse a category (saved tasks)",
+        "Browse the full catalog",
+        "Fetch by product URL or style code"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "newWithinDays": {
+      "default": 0,
+      "description": "Only include products released online within this many days. 0 disables the filter.",
+      "maximum": 3650,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "New within (days)",
+      "type": "integer"
+    },
+    "productClass": {
+      "default": "any",
+      "description": "Only include shoes, clothing, or accessories.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "shoes",
+        "clothing",
+        "accessories"
+      ],
+      "enumTitles": [
+        "Any product type",
+        "Shoes",
+        "Clothing",
+        "Accessories"
+      ],
+      "prefill": "any",
+      "title": "Product type",
+      "type": "string"
+    },
     "proxyConfiguration": {
-      "description": "Optional Apify proxy. Used automatically when the storefront rate-limits or blocks the default exit.",
+      "description": "Optional Apify proxy. The actor also switches to an Apify datacenter proxy automatically if New Balance blocks the default connection.",
       "editor": "proxy",
       "title": "Proxy configuration",
       "type": "object"
     },
-    "searchQuery": {
-      "default": "997",
-      "description": "Free-text query (mode=search), e.g. `997`, `fresh foam`, `530`.",
-      "editor": "textfield",
-      "prefill": "997",
-      "title": "Search query",
-      "type": "string"
+    "saleOnly": {
+      "default": false,
+      "description": "Only include products with a current markdown price.",
+      "prefill": false,
+      "title": "On sale only",
+      "type": "boolean"
+    },
+    "searchQueries": {
+      "default": [
+        "997"
+      ],
+      "description": "One or more keywords, style names, or style numbers (mode=search). Each query is fully paginated.",
+      "editor": "stringList",
+      "prefill": [
+        "997"
+      ],
+      "title": "Search queries",
+      "type": "array"
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Order of results.",
+      "description": "How to order the matched products.",
       "editor": "select",
       "enum": [
         "relevance",
         "price-asc",
         "price-desc",
-        "newest"
+        "newest",
+        "name-asc",
+        "discount-desc"
       ],
       "enumTitles": [
         "Best matches",
         "Price: low to high",
         "Price: high to low",
-        "New arrivals"
+        "Newest releases",
+        "Name: A to Z",
+        "Biggest discount"
       ],
       "prefill": "relevance",
       "title": "Sort order",
@@ -126,10 +344,10 @@
     },
     "urls": {
       "default": [],
-      "description": "New Balance product page URLs (mode=byUrl).",
+      "description": "New Balance product page URLs, master IDs, or style codes (mode=byUrl).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Product URLs (mode=byUrl)",
+      "title": "Product URLs or style codes",
       "type": "array"
     }
   },

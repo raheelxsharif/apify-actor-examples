@@ -4,111 +4,163 @@
 
 # New Balance Footwear & Apparel Catalog Extractor
 
-Pull structured product data straight from New Balance's own storefront — search by keyword, browse one of sixteen footwear and apparel categories, or fetch exact products by URL. Each record includes pricing, available colors and sizes, and every image New Balance publishes for that style.
+Pull structured product data from New Balance's own US storefront. Search by keyword or style number, browse one of 56 departments or the entire catalog, or fetch exact products by URL, master ID, or style code. Every row can include current and list prices, markdown percentage, colourways, images, category breadcrumbs, and size-by-size stock availability.
 
 ## What this actor does
 
-- Searches New Balance's catalog by free-text query, e.g. a style name or number
-- Browses one of sixteen categories spanning men's and women's running, lifestyle, training, and sport-specific shoes, plus apparel and accessories
-- Fetches exact products directly by their New Balance product page URL
-- Sorts `search` results by relevance, price, or newest arrivals, and filters by price range or a keyword that must appear in the name or description
-- Omits any field New Balance doesn't publish for that product rather than sending it empty
+- Searches one or many keywords, e.g. `990`, `fresh foam`, or an exact style number
+- Browses a department (men's, women's, kids', shoes, clothing, accessories, running, lifestyle, and more) or the full catalog
+- Resolves product URLs, master IDs, and style codes directly
+- Filters by gender, product type, activity, price range, markdown percentage, sale status, stock status, and release date
+- Adds per-size stock availability, live markdown pricing, and width options from New Balance's public QuickView page
+- Reads the storefront's own markdown and retail pricebooks, so `price`, `listPrice`, `salePrice`, and `discountPercent` are separate values
+- Omits any field New Balance does not publish for that product; it never emits nulls or placeholder values
 
-## Output per product
+## Data source
 
-- `productId`, `masterId` — the style's identifiers on New Balance's storefront
-- `name`, `shortDescription`, `brand`
-- `sourceUrl` — the product page URL
-- `category`, `categoryLvl0`-`categoryLvl3` — the category breadcrumb at each level New Balance assigns
-- `productClass`, `silhouette`, `primaryMaterial`, `series`, `gender`
-- `inStock` — present and `true` only when the product currently has stock
-- `price`, `currency`
-- `onlineFrom` — the date this style became available online, when published
-- `badges` — merchandising labels New Balance shows on the product, e.g. a "New" tag
-- `color`, `onSale`, `width` — attributes of the specific variant matched
-- `images` (up to 8), `imageUrl` — the first image
-- `sizes` — available footwear sizes for this style
-- `colors` — other color variants of the same product, each with a `code` and `imageUrl`
+The actor reads New Balance's public storefront search index and the public QuickView fragment used by the product page. Both are cookieless and need no login. Product pages themselves often return a bot-check page, so the actor never relies on them. No proxy is required; if the direct connection is rate-limited, the actor retries and can fall back to an Apify datacenter proxy automatically.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search`, `browseByCategory`, or `byUrl` |
-| `searchQuery` | string | `997` | Free-text query, e.g. a style name or number (mode=search) |
-| `category` | string | – | One of sixteen categories to browse (mode=browseByCategory) |
-| `urls` | array | `[]` | New Balance product page URLs to fetch directly (mode=byUrl) |
-| `sortBy` | string | `relevance` | `relevance`, `price-asc`, `price-desc`, or `newest` (mode=search only; ignored for `browseByCategory` and `byUrl`) |
-| `minPrice` | number | – | Drop products priced below this value in USD |
-| `maxPrice` | number | – | Drop products priced above this value in USD |
-| `containsKeyword` | string | – | Only emit products whose name or description contains this text |
-| `maxItems` | integer | `50` | Maximum number of products to return (1-1000) |
-| `proxyConfiguration` | object | – | Optional Apify proxy, used automatically if the storefront rate-limits the default connection |
+| `mode` | string | `search` | `search`, `browseCategory`, `browseAll`, or `byUrl` |
+| `searchQueries` | array | `["997"]` | Keywords, style names, or style numbers (mode=search) |
+| `urls` | array | `[]` | Product page URLs, master IDs, or style codes (mode=byUrl) |
+| `category` | string | – | One of 56 storefront departments (mode=browseCategory) |
+| `categoryId` | string | – | Numeric category ID or full category URL; overrides `category` |
+| `gender` | string | `any` | `any`, `men`, `women`, `kids`, or `unisex` |
+| `productClass` | string | `any` | `any`, `shoes`, `clothing`, or `accessories` |
+| `activity` | string | `any` | `any`, `lifestyle`, `running`, `sports`, `training`, `football`, `softball`, `walking`, `soccer`, `pickleball`, or `volleyball` |
+| `sortBy` | string | `relevance` | `relevance`, `price-asc`, `price-desc`, `newest`, `name-asc`, or `discount-desc` |
+| `minPrice` / `maxPrice` | number | – | Keep products inside this USD price range |
+| `minDiscountPercent` | number | – | Keep products marked down by at least this percentage |
+| `saleOnly` | boolean | `false` | Keep only products with a current markdown |
+| `inStockOnly` | boolean | `false` | Keep only products with at least one size in stock |
+| `newWithinDays` | integer | `0` | Keep only products released online within this many days; `0` disables it |
+| `containsKeyword` | string | – | Keep products whose name, description, category, colour, or features contain this text |
+| `maxItems` | integer | `50` | Hard cap on emitted records (1-10,000) |
+| `includeDetails` | boolean | `true` | Add per-size availability, widths, and colour names from QuickView. Turn off for faster full-catalog runs |
+| `includeAllColors` | boolean | `false` | Emit one row per colourway instead of one row per product model |
+| `proxyConfiguration` | object | – | Optional Apify proxy override; the actor also uses a datacenter fallback automatically |
 
-### Example: search with a price ceiling
-
-```json
-{
-    "mode": "search",
-    "searchQuery": "fresh foam",
-    "maxPrice": 150,
-    "sortBy": "price-asc",
-    "maxItems": 30
-}
-```
-
-### Example: browse a category
-
-```json
-{
-    "mode": "browseByCategory",
-    "category": "womens-running",
-    "maxItems": 40
-}
-```
-
-### Example: search sorted by newest arrivals
+### Example: search several models
 
 ```json
 {
     "mode": "search",
-    "searchQuery": "530",
+    "searchQueries": ["990", "2002R", "fresh foam"],
+    "gender": "men",
+    "productClass": "shoes",
     "sortBy": "newest",
-    "maxItems": 30
+    "includeDetails": true,
+    "maxItems": 25
 }
 ```
 
-### Example: fetch exact product pages
+### Example: discounted running shoes
+
+```json
+{
+    "mode": "search",
+    "searchQueries": ["running"],
+    "activity": "running",
+    "saleOnly": true,
+    "minDiscountPercent": 25,
+    "sortBy": "discount-desc",
+    "maxItems": 50
+}
+```
+
+### Example: browse the full catalog
+
+```json
+{
+    "mode": "browseAll",
+    "includeAllColors": true,
+    "includeDetails": false,
+    "maxItems": 5000
+}
+```
+
+### Example: fetch exact products
 
 ```json
 {
     "mode": "byUrl",
-    "urls": ["https://www.newbalance.com/pd/fresh-foam-x-1080v13/M1080N13-45245.html"]
+    "urls": [
+        "https://www.newbalance.com/pd/fresh-foam-x-1080v13/M1080N13-45245.html",
+        "MG997WK",
+        "U9060V1-49464-PMG-NA"
+    ],
+    "includeDetails": true
 }
 ```
 
+### Example: browse a department by URL
+
+```json
+{
+    "mode": "browseCategory",
+    "categoryId": "https://www.newbalance.com/men/shoes/running/",
+    "inStockOnly": true,
+    "maxItems": 40
+}
+```
+
+## Output per product
+
+- `productId`, `masterId` — colourway and model identifiers
+- `name`, `shortDescription`, `brand`, `sourceUrl`
+- `category`, `categoryLvl0`-`categoryLvl3` — New Balance category breadcrumb
+- `searchCategory`, `productClass`, `productType`, `activity`, `collection`, `subCategory`
+- `gender`, `silhouette`, `detailedSilhouette`, `series`, `primaryMaterial`, `closureType`, `gbu`
+- `bestFor`, `surfaceType`, `supportType`, `cushioning`, `heelToToeDrop`, `shoeHeight`, `cleatType`
+- `features` — the merchandising bullets New Balance publishes for the style
+- `price`, `listPrice`, `salePrice`, `discountPercent`, `currency`, `onSale`
+- `onlineFrom`, `onlineFromTimestamp`, `newArrival`
+- `inStock`, `availability`, `sizes`, `sizeAvailability`, `availableSizes`, `outOfStockSizes`
+- `widths`, `width` — the width options shown by the storefront and the selected default width
+- `color`, `colorHex`, `colorNames`, `colors` — every colourway with code, name, image, URL, and price
+- `badges`, `badge`
+- `images`, `imageUrl`, `imageCount`, `colorwayCount`
+- `recordType`, `source`, `searchQuery`, `scrapedAt`
+
+`source` records where the row came from: `search:<query>`, `category:<key>`, `catalog`, or `url:<input>`.
+
 ## Use cases
 
-- **Price tracking** — monitor price and sale status for specific styles over time
-- **Catalog syncing** — pull a full category with images, sizes, and colors to populate your own product listing
-- **Assortment research** — compare silhouettes, materials, and available widths across a category
-- **New-arrival monitoring** — sort by newest to catch styles as they're added to the catalog
-- **Stock checks** — re-fetch known product URLs to see which styles currently show as in stock
+- **Price and promo monitoring** — diff `price`, `listPrice`, `discountPercent`, and `onSale` on a schedule to catch markdowns and MAP changes
+- **Size-restock alerts** — watch `availableSizes` and `outOfStockSizes` for specific styles and sizes
+- **Catalog feeds** — browse the full catalog in one run with stable IDs, categories, images, and prices
+- **Assortment research** — compare colourway counts, widths, materials, and activities across departments
+- **New-release tracking** — use `newWithinDays` or sort by `newest` to catch fresh styles
+- **Store checks** — fetch a list of product URLs and see which sizes are still buyable
 
 ## FAQ
 
-**Does `byUrl` return the same fields as search or browsing?** Yes — all three modes resolve to the same underlying product data, so a direct URL fetch returns the identical field set as a search or category browse hit for that style.
+**How many rows is the full catalog?** Around 1,100-1,300 product models (about 2,700-2,900 colourways) in the live US catalog. `browseAll` covers all of them; `includeAllColors` switches from one row per model to one row per colourway. The exact count moves as the storefront adds and retires products.
 
-**Why is `inStock` sometimes missing?** It's only included when the product currently has stock; if a style is out of stock, the field is left out rather than set to `false`.
+**Why is `availableSizes` sometimes missing?** It is derived from the public QuickView page. Some products have no size selector at all (for example, a one-size accessory), and a few legacy listings do not expose availability. `sizes` still lists every size the catalog advertises.
 
-**What's the difference between `color` and `colors`?** `color` is the specific variant matched by your search or category browse; `colors` lists every other color this same product is available in, each with its own image.
+**What is the difference between `sizes` and `availableSizes`?** `sizes` is every size the product is offered in. `availableSizes` is the subset that is currently in stock, from QuickView. `outOfStockSizes` is the rest.
 
-**Why might `price` be missing for a product?** It only appears when New Balance's data for that style includes a resolvable USD price; a small number of listings don't expose one through the catalog feed.
+**Does the actor show stock separately for each width?** No. New Balance's public QuickView page lists width options but only returns size availability for the selected default width; the per-width variation endpoint is blocked to cookieless requests. `widths` lists the options and `sizeAvailability` covers the default width. The README limitations section states this plainly.
 
-**What do the `categoryLvl0`-`categoryLvl3` fields mean?** They represent New Balance's own category breadcrumb at each depth (e.g. Level 0 could be "Men's", deeper levels narrow to "Running" or a specific shoe type); `category` is set to the most specific commonly-populated level.
+**Why does `includeDetails` cost more time?** It fetches one QuickView page per emitted product. For a 50-product run that is usually under a minute. Full-catalog users should set it to `false`.
 
-**Does `sortBy` work in `browseByCategory` mode?** No — it only takes effect in `search` mode. Category browsing is always returned in the storefront's own default order.
+**Why can `price` differ from the search index?** With `includeDetails` on, the actor uses the live QuickView price for the selected colourway, which can be newer than the search index pricebooks. The dump-style output therefore shows the current markdown rather than a stale index value.
 
-**Can I filter to on-sale items only?** Not directly as an input, but every record includes `onSale` when the matched variant is discounted, so you can filter the output after the run.
+**What is the difference between `price` and `listPrice`?** `price` is what the product costs now. `listPrice` is the retail pricebook value. When New Balance has a markdown active, `salePrice` and `discountPercent` are also present and `onSale` is `true`.
 
-**Is this affiliated with New Balance?** No. This actor reads New Balance's publicly accessible storefront data and is not affiliated with, endorsed by, or sponsored by New Balance Athletics, Inc.
+**Does `includeAllColors` change availability?** Yes. With it on, each row is a specific colourway and its `availableSizes` belongs to that colour. With it off, the row is the model's selected/default colourway and `colors` lists the other colourways.
+
+**Is this affiliated with New Balance?** No. This actor reads publicly accessible storefront data and is not affiliated with, endorsed by, or sponsored by New Balance Athletics, Inc.
+
+## Limitations
+
+- The storefront search index caps a single query at 1,000 retrievable hits. The actor partitions large result sets (gender × product type, then price buckets) so `browseAll` and wide searches still cover the whole catalog.
+- Colourway-level availability is available through `includeAllColors`; the `colors` array on a model row does not claim per-colour stock for the other colourways.
+- A product page URL that contains only an old master ID and no slug or style parameter may not resolve if the search index no longer indexes that master ID. Pasting the full product URL or the style code resolves it. The actor reports unresolved URLs in the run log instead of emitting a wrong product.
+- Per-width size availability is a hard limit: the public QuickView page returns one size/availability list for the default width, and the storefront's `Product-Variation` endpoint that switches width is blocked to cookieless requests (HTTP 403). The actor lists width options but does not claim stock for each width.
+- QuickView cannot select every colourway on every master. When it returns a different colour than the one requested, the actor omits that record's size availability and live-price override instead of attaching the wrong colour's data. The Algolia price and colour remain available.
