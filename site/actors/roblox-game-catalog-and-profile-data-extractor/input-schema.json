@@ -1,0 +1,123 @@
+{
+  "description": "Search Roblox games, fetch by universe ID, search catalog items, get user profiles, or browse trending games.",
+  "properties": {
+    "genre": {
+      "default": "",
+      "description": "Only include games of this genre (modes: searchGames, trending).",
+      "editor": "select",
+      "enum": [
+        "",
+        "All",
+        "Tutorial",
+        "Funny",
+        "Scary",
+        "War",
+        "Pirate",
+        "RPG",
+        "SciFi",
+        "Building",
+        "Sports",
+        "TownAndCity",
+        "Fantasy",
+        "Adventure",
+        "Horror"
+      ],
+      "enumTitles": [
+        "Any genre",
+        "All",
+        "Tutorial",
+        "Funny",
+        "Scary",
+        "War",
+        "Pirate",
+        "RPG",
+        "Sci-Fi",
+        "Building",
+        "Sports",
+        "Town and City",
+        "Fantasy",
+        "Adventure",
+        "Horror"
+      ],
+      "prefill": "",
+      "title": "Genre filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 5,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 5,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minPlaying": {
+      "default": 0,
+      "description": "Only include games with at least this many players currently online.",
+      "maximum": 9999999,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Min concurrent players",
+      "type": "integer"
+    },
+    "minVisits": {
+      "default": 0,
+      "description": "Only include games with at least this many total visits.",
+      "maximum": 999999999999,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Min visits",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchGames",
+      "description": "What to scrape.",
+      "editor": "select",
+      "enum": [
+        "searchGames",
+        "byGameId",
+        "searchItems",
+        "byUserId",
+        "trending"
+      ],
+      "enumTitles": [
+        "Search games by keyword",
+        "Fetch games by universe ID(s)",
+        "Search catalog UGC items",
+        "User profile + published games",
+        "Trending / popular games"
+      ],
+      "prefill": "searchGames",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "default": "Adopt Me",
+      "description": "Keyword to search (modes: searchGames, searchItems).",
+      "editor": "textfield",
+      "prefill": "Adopt Me",
+      "title": "Search query",
+      "type": "string"
+    },
+    "universeIds": {
+      "description": "Comma-separated Roblox universe IDs (e.g. `189707, 920587236`). Up to 50.",
+      "editor": "textfield",
+      "title": "Universe IDs (mode=byGameId)",
+      "type": "string"
+    },
+    "userId": {
+      "description": "Numeric Roblox user ID.",
+      "maximum": 9999999999,
+      "minimum": 1,
+      "title": "User ID (mode=byUserId)",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Roblox Scraper Input",
+  "type": "object"
+}

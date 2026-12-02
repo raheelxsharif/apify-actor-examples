@@ -1,0 +1,151 @@
+{
+  "description": "Search See Tickets (UK) for events, browse by category, or fetch specific event pages.",
+  "properties": {
+    "category": {
+      "default": "14",
+      "description": "See Tickets top-level event category.",
+      "editor": "select",
+      "enum": [
+        "2",
+        "3",
+        "5",
+        "92",
+        "40",
+        "69",
+        "14",
+        "27",
+        "76",
+        "18",
+        "246",
+        "455"
+      ],
+      "enumTitles": [
+        "Dance & Clubs",
+        "Rock",
+        "Pop",
+        "Other Music",
+        "Theatre",
+        "Cinema",
+        "Festival",
+        "Special Events",
+        "Comedy",
+        "Sport",
+        "Attractions",
+        "Winter"
+      ],
+      "prefill": "14",
+      "title": "Category (mode=browseByCategory)",
+      "type": "string"
+    },
+    "containsKeyword": {
+      "description": "Only include events whose title contains this text (case-insensitive).",
+      "editor": "textfield",
+      "title": "Contains keyword",
+      "type": "string"
+    },
+    "dateFrom": {
+      "description": "Only include events on or after this date (`YYYY-MM-DD`).",
+      "editor": "textfield",
+      "title": "Date from",
+      "type": "string"
+    },
+    "dateTo": {
+      "description": "Only include events on or before this date (`YYYY-MM-DD`).",
+      "editor": "textfield",
+      "title": "Date to",
+      "type": "string"
+    },
+    "location": {
+      "description": "Town, city, or postcode to filter events by, e.g. `London`, `Manchester`.",
+      "editor": "textfield",
+      "title": "Location",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Hard cap on emitted event records.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to scrape.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "browseByCategory",
+        "byUrl"
+      ],
+      "enumTitles": [
+        "Search by artist or event name",
+        "Browse events by category",
+        "Fetch specific See Tickets event URLs"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "proxyConfiguration": {
+      "default": {
+        "useApifyProxy": true
+      },
+      "description": "Optional. See Tickets serves search pages without a proxy; the free Apify AUTO proxy group is used automatically as a fallback if a request is ever blocked.",
+      "editor": "proxy",
+      "prefill": {
+        "useApifyProxy": true
+      },
+      "title": "Proxy configuration",
+      "type": "object"
+    },
+    "searchQuery": {
+      "default": "Coldplay",
+      "description": "Artist or event name, e.g. `Coldplay`, `Edinburgh Oktoberfest`, `Hamilton`.",
+      "editor": "textfield",
+      "prefill": "Coldplay",
+      "title": "Search query (mode=search)",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "Relevance",
+      "description": "How to order the results.",
+      "editor": "select",
+      "enum": [
+        "Relevance",
+        "Date",
+        "Nearest",
+        "RecentlyAdded",
+        "Name"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Soonest",
+        "Nearest (uses location)",
+        "Recently added",
+        "Alphabetical"
+      ],
+      "prefill": "Relevance",
+      "title": "Sort by",
+      "type": "string"
+    },
+    "startUrls": {
+      "description": "Direct `seetickets.com/event/<slug>/<venue>/<id>` URLs to fetch.",
+      "editor": "requestListSources",
+      "prefill": [
+        {
+          "url": "https://www.seetickets.com/event/edinburgh-oktoberfest-2026/central-hall/3614627"
+        }
+      ],
+      "title": "See Tickets event URLs (mode=byUrl)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "See Tickets Scraper Input",
+  "type": "object"
+}
