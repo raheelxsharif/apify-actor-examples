@@ -1,0 +1,66 @@
+{
+  "description": "Scrape restaurants from swiggy.com.",
+  "properties": {
+    "city": {
+      "default": "mumbai",
+      "description": "Indian city to scrape restaurants from",
+      "editor": "select",
+      "enum": [
+        "mumbai",
+        "delhi",
+        "bangalore",
+        "hyderabad",
+        "pune",
+        "chennai",
+        "kolkata",
+        "ahmedabad"
+      ],
+      "enumTitles": [
+        "Mumbai",
+        "Delhi",
+        "Bangalore",
+        "Hyderabad",
+        "Pune",
+        "Chennai",
+        "Kolkata",
+        "Ahmedabad"
+      ],
+      "prefill": "mumbai",
+      "title": "City",
+      "type": "string"
+    },
+    "cuisine": {
+      "description": "Filter restaurants by cuisine type (e.g. 'pizza', 'biryani')",
+      "editor": "textfield",
+      "title": "Cuisine Filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of results to return",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max Items",
+      "type": "integer"
+    },
+    "minRating": {
+      "description": "Minimum rating filter (1.0 to 5.0)",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Min Rating",
+      "type": "number"
+    },
+    "vegOnly": {
+      "default": false,
+      "description": "Return only vegetarian restaurants",
+      "prefill": false,
+      "title": "Veg Only",
+      "type": "boolean"
+    }
+  },
+  "required": [],
+  "schemaVersion": 1,
+  "title": "Swiggy Restaurant Scraper Input",
+  "type": "object"
+}

@@ -1,0 +1,195 @@
+{
+  "description": "Search Sports Direct, browse by category, or fetch product pages by URL.",
+  "properties": {
+    "brandKeyword": {
+      "description": "Only emit products whose brand contains this text (case-insensitive), e.g. `nike`.",
+      "editor": "textfield",
+      "title": "Brand keyword",
+      "type": "string"
+    },
+    "category": {
+      "description": "Top-level department or curated category page to browse.",
+      "editor": "select",
+      "enum": [
+        "mens",
+        "ladies",
+        "kids",
+        "football",
+        "running",
+        "training",
+        "gym-fitness",
+        "sale",
+        "outdoor",
+        "golf",
+        "cycling",
+        "swimming",
+        "winter-sports",
+        "tennis",
+        "basketball",
+        "boxing",
+        "fishing",
+        "hiking-camping",
+        "running-shoes",
+        "mens-footwear",
+        "ladies-footwear",
+        "kids-footwear",
+        "mens-clothing",
+        "ladies-clothing",
+        "kids-clothing",
+        "football-boots",
+        "gym-equipment",
+        "accessories",
+        "homeware",
+        "brands"
+      ],
+      "enumTitles": [
+        "Men",
+        "Ladies",
+        "Kids",
+        "Football",
+        "Running",
+        "Training",
+        "Gym & Fitness",
+        "Sale",
+        "Outdoor",
+        "Golf",
+        "Cycling",
+        "Swimming",
+        "Winter Sports",
+        "Tennis",
+        "Basketball",
+        "Boxing",
+        "Fishing",
+        "Hiking & Camping",
+        "Running Shoes",
+        "Men's Footwear",
+        "Ladies' Footwear",
+        "Kids' Footwear",
+        "Men's Clothing",
+        "Ladies' Clothing",
+        "Kids' Clothing",
+        "Football Boots",
+        "Gym Equipment",
+        "Accessories",
+        "Homeware",
+        "Brands"
+      ],
+      "title": "Category (mode=browseByCategory)",
+      "type": "string"
+    },
+    "containsKeyword": {
+      "description": "Only emit products whose name contains this text (case-insensitive).",
+      "editor": "textfield",
+      "title": "Contains keyword",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minDiscountPercent": {
+      "description": "Only emit products discounted by at least this percentage.",
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Min discount %",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "browseByCategory",
+        "byUrl"
+      ],
+      "enumTitles": [
+        "Search products",
+        "Browse by category",
+        "Fetch products from URLs"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "pageNumber": {
+      "default": 1,
+      "description": "Which search-result page to fetch (mode=search; 96 products per page).",
+      "maximum": 100,
+      "minimum": 1,
+      "prefill": 1,
+      "title": "Search page number",
+      "type": "integer"
+    },
+    "priceMax": {
+      "description": "Drop products whose effective price is above this.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Max price (GBP)",
+      "type": "integer"
+    },
+    "priceMin": {
+      "description": "Drop products whose effective price is below this.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Min price (GBP)",
+      "type": "integer"
+    },
+    "proxyConfiguration": {
+      "description": "Optional Apify proxy. Only used lazily if Sports Direct blocks the direct request (403/429). Leave empty for the zero-cost default.",
+      "editor": "proxy",
+      "prefill": {
+        "useApifyProxy": false
+      },
+      "title": "Proxy configuration",
+      "type": "object"
+    },
+    "searchQuery": {
+      "default": "adidas",
+      "description": "Free-text query (mode=search), e.g. `adidas`, `running shoes`, `gym leggings`.",
+      "editor": "textfield",
+      "prefill": "adidas",
+      "title": "Search query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Applied to the fetched page in the output order.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "priceLowToHigh",
+        "priceHighToLow",
+        "discountDesc"
+      ],
+      "enumTitles": [
+        "Relevance (site order)",
+        "Price: low to high",
+        "Price: high to low",
+        "Biggest discount first"
+      ],
+      "prefill": "relevance",
+      "title": "Sort results",
+      "type": "string"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "sportsdirect.com product page URLs to fetch (mode=byUrl).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product URLs (mode=byUrl)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Sports Direct Scraper Input",
+  "type": "object"
+}

@@ -1,0 +1,135 @@
+{
+  "description": "Scrape Sherdog.com for MMA fighter profiles, career records, fight histories, and event listings.",
+  "properties": {
+    "eventUrl": {
+      "description": "Sherdog event page URL, e.g. `https://www.sherdog.com/events/UFC-309-Jones-vs-Miocic-103896`.",
+      "editor": "textfield",
+      "title": "Event URL (mode=fightDetails)",
+      "type": "string"
+    },
+    "fighterIds": {
+      "default": [],
+      "description": "Numeric Sherdog fighter IDs, e.g. `27944` for Jon Jones. Found in profile URLs: sherdog.com/fighter/Name-ID.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Fighter IDs (mode=byFighterIds)",
+      "type": "array"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of records to emit (1–1000).",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minWins": {
+      "description": "Only return fighters with at least this many wins.",
+      "maximum": 999,
+      "minimum": 0,
+      "title": "Minimum wins filter",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "fighters",
+      "description": "What to scrape. `fighters` searches fighters by name or weight class. `events` lists events for an organization. `fightDetails` gets all fights from a specific event. `byFighterIds` fetches profiles by numeric Sherdog fighter IDs.",
+      "editor": "select",
+      "enum": [
+        "fighters",
+        "events",
+        "fightDetails",
+        "byFighterIds"
+      ],
+      "enumTitles": [
+        "Search fighters by name / weight class",
+        "List events by organization",
+        "Fight details for a specific event",
+        "Fighter profiles by Sherdog ID(s)"
+      ],
+      "prefill": "fighters",
+      "title": "Mode",
+      "type": "string"
+    },
+    "nationality": {
+      "description": "Only return fighters from this country (e.g. `United States`, `Brazil`, `Russia`).",
+      "editor": "textfield",
+      "title": "Filter by nationality",
+      "type": "string"
+    },
+    "organization": {
+      "default": "UFC",
+      "description": "MMA organization to list events for.",
+      "editor": "select",
+      "enum": [
+        "UFC",
+        "Bellator",
+        "ONE",
+        "PFL",
+        "RIZIN",
+        "Strikeforce",
+        "Pride"
+      ],
+      "enumTitles": [
+        "UFC",
+        "Bellator MMA",
+        "ONE Championship",
+        "PFL",
+        "RIZIN FF",
+        "Strikeforce (historical)",
+        "Pride FC (historical)"
+      ],
+      "prefill": "UFC",
+      "title": "Organization (mode=events)",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "Jon Jones",
+      "description": "Fighter name to search for (e.g. `Jon Jones`, `Conor McGregor`).",
+      "editor": "textfield",
+      "prefill": "Jon Jones",
+      "title": "Fighter search query (mode=fighters)",
+      "type": "string"
+    },
+    "weightClass": {
+      "default": "",
+      "description": "Filter fighters or fights by weight class.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Strawweight",
+        "Flyweight",
+        "Bantamweight",
+        "Featherweight",
+        "Lightweight",
+        "Welterweight",
+        "Middleweight",
+        "LightHeavyweight",
+        "Heavyweight",
+        "Catchweight"
+      ],
+      "enumTitles": [
+        "Any weight class",
+        "Strawweight",
+        "Flyweight",
+        "Bantamweight",
+        "Featherweight",
+        "Lightweight",
+        "Welterweight",
+        "Middleweight",
+        "Light Heavyweight",
+        "Heavyweight",
+        "Catchweight"
+      ],
+      "prefill": "",
+      "title": "Weight class filter",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Sherdog MMA Scraper Input",
+  "type": "object"
+}
