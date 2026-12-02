@@ -1,14 +1,20 @@
 {
-  "description": "Search Sports Direct, browse by category, or fetch product pages by URL.",
+  "description": "Search Sports Direct UK, browse a department, or fetch products from any Sports Direct URL.",
   "properties": {
     "brandKeyword": {
       "description": "Only emit products whose brand contains this text (case-insensitive), e.g. `nike`.",
       "editor": "textfield",
-      "title": "Brand keyword",
+      "title": "Brand contains (legacy filter)",
       "type": "string"
     },
+    "brands": {
+      "description": "Only include these brands, written as the site shows them (e.g. `Nike`, `adidas`, `Under Armour`). Leave empty for all brands.",
+      "editor": "stringList",
+      "title": "Brands",
+      "type": "array"
+    },
     "category": {
-      "description": "Top-level department or curated category page to browse.",
+      "description": "Department or curated category to browse.",
       "editor": "select",
       "enum": [
         "mens",
@@ -74,34 +80,116 @@
         "Homeware",
         "Brands"
       ],
-      "title": "Category (mode=browseByCategory)",
+      "title": "Department or category (mode=browseByCategory)",
       "type": "string"
+    },
+    "changeTracking": {
+      "default": false,
+      "description": "Compare with the previous run of the same search/filter setup. Emits NEW, UPDATED and REAPPEARED products; optionally UNCHANGED and EXPIRED.",
+      "prefill": false,
+      "title": "Only new or changed products",
+      "type": "boolean"
+    },
+    "colours": {
+      "description": "Only include these colour groups (e.g. `Black`, `White`, `Navy`). Choose from the site's colour groups.",
+      "editor": "stringList",
+      "title": "Colours",
+      "type": "array"
     },
     "containsKeyword": {
       "description": "Only emit products whose name contains this text (case-insensitive).",
       "editor": "textfield",
-      "title": "Contains keyword",
+      "title": "Name contains",
       "type": "string"
+    },
+    "emitExpired": {
+      "default": false,
+      "description": "With change tracking on and a complete scan, emit products that were present before but are no longer found.",
+      "prefill": false,
+      "title": "Include expired products",
+      "type": "boolean"
+    },
+    "emitUnchanged": {
+      "default": false,
+      "description": "With change tracking on, also emit products whose price and stock did not change.",
+      "prefill": false,
+      "title": "Include unchanged products",
+      "type": "boolean"
+    },
+    "fetchDetails": {
+      "default": true,
+      "description": "Read each product's own record for per-size stock, quantities, prices and attributes. Turn off for a cheaper listing-only pull.",
+      "prefill": true,
+      "title": "Fetch per-size stock",
+      "type": "boolean"
+    },
+    "gender": {
+      "default": "any",
+      "description": "Only include products for this group.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "Mens",
+        "Womens",
+        "Unisex Adults",
+        "Unisex Kids",
+        "Boys",
+        "Girls"
+      ],
+      "enumTitles": [
+        "Any",
+        "Men",
+        "Women",
+        "Unisex adults",
+        "Unisex kids",
+        "Boys",
+        "Girls"
+      ],
+      "title": "Gender",
+      "type": "string"
+    },
+    "inStockOnly": {
+      "default": true,
+      "description": "Only emit colourways the catalogue marks as available. Turn off to include hidden or out-of-stock colourways.",
+      "prefill": true,
+      "title": "In stock only",
+      "type": "boolean"
     },
     "maxItems": {
       "default": 50,
-      "description": "Hard cap on emitted records.",
-      "maximum": 1000,
+      "description": "Hard cap on emitted records (colourways).",
+      "maximum": 5000,
       "minimum": 1,
-      "prefill": 50,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
+    "maxItemsPerSearch": {
+      "default": 0,
+      "description": "Optional cap per search query or pasted URL. 0 means no per-query cap; Max items still caps the run.",
+      "maximum": 5000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Max items per query or URL",
+      "type": "integer"
+    },
     "minDiscountPercent": {
-      "description": "Only emit products discounted by at least this percentage.",
+      "description": "Only emit products discounted by at least this percentage against the original price.",
       "maximum": 100,
       "minimum": 1,
       "title": "Min discount %",
       "type": "integer"
     },
+    "minRating": {
+      "description": "Only emit products rated at least this many stars (1-5). Products with no rating are left out.",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Min rating",
+      "type": "number"
+    },
     "mode": {
       "default": "search",
-      "description": "What to fetch.",
+      "description": "Search by keyword, browse a department, or paste product and listing URLs.",
       "editor": "select",
       "enum": [
         "search",
@@ -110,35 +198,48 @@
       ],
       "enumTitles": [
         "Search products",
-        "Browse by category",
+        "Browse by department",
         "Fetch products from URLs"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "onSaleOnly": {
+      "default": false,
+      "description": "Only emit products with a discount against the original price.",
+      "prefill": false,
+      "title": "On sale only",
+      "type": "boolean"
+    },
     "pageNumber": {
       "default": 1,
-      "description": "Which search-result page to fetch (mode=search; 96 products per page).",
-      "maximum": 100,
+      "description": "First search-results page to read (100 products per page). Ignored by value sorts, which start from the first page.",
+      "maximum": 5000,
       "minimum": 1,
       "prefill": 1,
-      "title": "Search page number",
+      "title": "Start page",
       "type": "integer"
     },
     "priceMax": {
-      "description": "Drop products whose effective price is above this.",
+      "description": "Drop products whose selling price is above this.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Max price (GBP)",
       "type": "integer"
     },
     "priceMin": {
-      "description": "Drop products whose effective price is below this.",
+      "description": "Drop products whose selling price is below this.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Min price (GBP)",
       "type": "integer"
+    },
+    "productTypes": {
+      "description": "Only include these product types, as the site names them (e.g. `Trainers`, `Hoodies and Sweatshirts`, `Football Boots`, `Socks`).",
+      "editor": "stringList",
+      "title": "Product types",
+      "type": "array"
     },
     "proxyConfiguration": {
       "description": "Optional Apify proxy. Only used lazily if Sports Direct blocks the direct request (403/429). Leave empty for the zero-cost default.",
@@ -149,29 +250,43 @@
       "title": "Proxy configuration",
       "type": "object"
     },
-    "searchQuery": {
-      "default": "adidas",
-      "description": "Free-text query (mode=search), e.g. `adidas`, `running shoes`, `gym leggings`.",
-      "editor": "textfield",
-      "prefill": "adidas",
-      "title": "Search query",
-      "type": "string"
+    "searchQueries": {
+      "default": [
+        "adidas"
+      ],
+      "description": "One or more keywords (mode=search), e.g. `adidas`, `running shoes`, `gym leggings`. Each query is searched separately.",
+      "editor": "stringList",
+      "prefill": [
+        "adidas"
+      ],
+      "title": "Search queries",
+      "type": "array"
+    },
+    "sizes": {
+      "description": "Only include products with one of these sizes in the catalogue (e.g. `9`, `10.5`, `M`, `XL`).",
+      "editor": "stringList",
+      "title": "Sizes",
+      "type": "array"
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Applied to the fetched page in the output order.",
+      "description": "Sort order. Price, discount, rating and newest sorts scan up to 5,000 matches before ordering.",
       "editor": "select",
       "enum": [
         "relevance",
         "priceLowToHigh",
         "priceHighToLow",
-        "discountDesc"
+        "discountDesc",
+        "ratingDesc",
+        "newest"
       ],
       "enumTitles": [
         "Relevance (site order)",
         "Price: low to high",
         "Price: high to low",
-        "Biggest discount first"
+        "Biggest discount first",
+        "Highest rated first",
+        "Newest first"
       ],
       "prefill": "relevance",
       "title": "Sort results",
@@ -179,17 +294,23 @@
     },
     "startUrls": {
       "default": [],
-      "description": "sportsdirect.com product page URLs to fetch (mode=byUrl).",
+      "description": "Product pages, category or brand pages, search pages, or the sale page. Add `#colcode=...` to a product URL to fetch one colour.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Product URLs (mode=byUrl)",
+      "title": "Sports Direct URLs (mode=byUrl)",
       "type": "array"
+    },
+    "stateKey": {
+      "description": "Optional name for a monitoring setup. Leave empty to derive one from the query, category and filters.",
+      "editor": "textfield",
+      "title": "Tracking state key",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Sports Direct Scraper Input",
+  "title": "Sports Direct UK Scraper Input",
   "type": "object"
 }

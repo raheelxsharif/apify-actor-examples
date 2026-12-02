@@ -1,22 +1,85 @@
 {
   "actorSpecification": 1,
   "views": {
+    "events": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Events",
+      "transformation": {
+        "fields": [
+          "eventName",
+          "date",
+          "organization",
+          "status",
+          "location",
+          "eventUrl"
+        ]
+      }
+    },
+    "fighters": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Fighters",
+      "transformation": {
+        "fields": [
+          "fighterName",
+          "nickname",
+          "nationality",
+          "weightClass",
+          "record",
+          "wins",
+          "losses",
+          "draws",
+          "noContests",
+          "currentStreak",
+          "debutDate",
+          "lastFightDate",
+          "profileUrl"
+        ]
+      }
+    },
+    "fights": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Fights",
+      "transformation": {
+        "fields": [
+          "fighterName",
+          "result",
+          "opponentName",
+          "method",
+          "methodDetail",
+          "round",
+          "time",
+          "eventName",
+          "eventDate",
+          "division",
+          "eventUrl"
+        ]
+      }
+    },
     "overview": {
       "display": {
         "component": "table",
         "properties": {}
       },
-      "title": "Fighters / Events",
+      "title": "All records",
       "transformation": {
         "fields": [
+          "recordType",
           "fighterName",
-          "nickname",
-          "weightClass",
-          "record",
-          "wins",
-          "losses",
-          "nationality",
-          "profileUrl"
+          "eventName",
+          "winnerName",
+          "loserName",
+          "method",
+          "eventDate",
+          "sourceUrl"
         ]
       }
     }

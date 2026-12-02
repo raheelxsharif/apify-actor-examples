@@ -1,9 +1,168 @@
 {
-  "description": "Search Roblox games, fetch by universe ID, search catalog items, get user profiles, or browse trending games.",
+  "description": "Search Roblox games, catalog items, users and communities, or fetch them by ID/URL. No login or API key needed.",
   "properties": {
+    "catalogCategory": {
+      "default": "all",
+      "description": "Roblox Marketplace category or subcategory to search in (searchItems mode).",
+      "editor": "select",
+      "enum": [
+        "all",
+        "body",
+        "body-full-bodies",
+        "body-hair",
+        "body-heads",
+        "clothing",
+        "clothing-shirts",
+        "clothing-t-shirts",
+        "clothing-sweaters",
+        "clothing-jackets",
+        "clothing-pants",
+        "clothing-dresses-skirts",
+        "clothing-bodysuits",
+        "clothing-shorts",
+        "clothing-shoes",
+        "clothing-classic-shirts",
+        "clothing-classic-t-shirts",
+        "clothing-classic-pants",
+        "accessories",
+        "accessories-head",
+        "accessories-face",
+        "accessories-neck",
+        "accessories-shoulder",
+        "accessories-front",
+        "accessories-back",
+        "accessories-waist",
+        "accessories-gear",
+        "backgrounds",
+        "animations",
+        "animations-bundles",
+        "animations-emotes",
+        "makeup",
+        "makeup-eyes",
+        "makeup-lips",
+        "makeup-face",
+        "makeup-eyelashes",
+        "makeup-eyebrows"
+      ],
+      "enumTitles": [
+        "All",
+        "Body",
+        "Body > Full Bodies",
+        "Body > Hair",
+        "Body > Heads",
+        "Clothing",
+        "Clothing > Shirts",
+        "Clothing > T-Shirts",
+        "Clothing > Sweaters",
+        "Clothing > Jackets",
+        "Clothing > Pants",
+        "Clothing > Dresses & Skirts",
+        "Clothing > Bodysuits",
+        "Clothing > Shorts",
+        "Clothing > Shoes",
+        "Clothing > Classic Shirts",
+        "Clothing > Classic T-Shirts",
+        "Clothing > Classic Pants",
+        "Accessories",
+        "Accessories > Head",
+        "Accessories > Face",
+        "Accessories > Neck Accessory",
+        "Accessories > Shoulder Accessory",
+        "Accessories > Front Accessory",
+        "Accessories > Back Accessory",
+        "Accessories > Waist Accessory",
+        "Accessories > Gear",
+        "Backgrounds",
+        "Animations",
+        "Animations > Bundles",
+        "Animations > Emotes",
+        "Makeup",
+        "Makeup > Eyes",
+        "Makeup > Lips",
+        "Makeup > Face",
+        "Makeup > Eyelashes",
+        "Makeup > Eyebrows"
+      ],
+      "prefill": "all",
+      "sectionCaption": "4. Catalog filters",
+      "title": "Catalog category",
+      "type": "string"
+    },
+    "catalogSalesType": {
+      "default": "any",
+      "description": "Any items, or only collectibles/limiteds (including resale data).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "collectibles"
+      ],
+      "enumTitles": [
+        "Any item",
+        "Collectibles and limiteds"
+      ],
+      "prefill": "any",
+      "title": "Catalog sales type",
+      "type": "string"
+    },
+    "catalogSort": {
+      "default": "relevance",
+      "description": "How to order catalog search results.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "favorited",
+        "sales",
+        "updated",
+        "price-low-to-high",
+        "price-high-to-low"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Most favorited",
+        "Most sold",
+        "Recently updated",
+        "Price: low to high",
+        "Price: high to low"
+      ],
+      "prefill": "relevance",
+      "title": "Catalog sort order",
+      "type": "string"
+    },
+    "creatorId": {
+      "description": "Only return catalog items made by this Roblox user or group ID.",
+      "maximum": 9999999999,
+      "minimum": 1,
+      "title": "Creator ID filter",
+      "type": "integer"
+    },
+    "creatorType": {
+      "default": "any",
+      "description": "Restrict catalog search to items made by users or groups. Requires a creator ID.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "User",
+        "Group"
+      ],
+      "enumTitles": [
+        "Any creator",
+        "Users",
+        "Groups"
+      ],
+      "prefill": "any",
+      "title": "Creator type filter",
+      "type": "string"
+    },
+    "emitUnchanged": {
+      "default": false,
+      "description": "In incremental mode, push records that did not change as well (marked changeType=unchanged).",
+      "prefill": false,
+      "title": "Also emit unchanged records",
+      "type": "boolean"
+    },
     "genre": {
       "default": "",
-      "description": "Only include games of this genre (modes: searchGames, trending).",
+      "description": "Keep only games whose Roblox genre matches this value (modes that return games).",
       "editor": "select",
       "enum": [
         "",
@@ -43,75 +202,202 @@
       "title": "Genre filter",
       "type": "string"
     },
+    "groupIds": {
+      "description": "Comma-separated group IDs or https://www.roblox.com/groups/... / /communities/... URLs.",
+      "editor": "textfield",
+      "title": "Group IDs or community URLs (mode=byGroupId)",
+      "type": "string"
+    },
+    "includeGamePasses": {
+      "default": false,
+      "description": "Add each experience's game-pass list (name, product, sale flag, icon asset ID). One extra request per game.",
+      "prefill": false,
+      "title": "Include game passes",
+      "type": "boolean"
+    },
+    "includeGroupMembers": {
+      "default": false,
+      "description": "For byGroupId, emit one groupMember record per member in addition to the group and its games.",
+      "prefill": false,
+      "sectionCaption": "5. Communities",
+      "title": "Include community members",
+      "type": "boolean"
+    },
+    "includeNotForSale": {
+      "default": false,
+      "description": "Include catalog items that are not currently for sale.",
+      "prefill": false,
+      "title": "Include off-sale items",
+      "type": "boolean"
+    },
+    "includePriceHistory": {
+      "default": false,
+      "description": "Add the recent resale price history (up to 30 points) to collectible records.",
+      "prefill": false,
+      "title": "Include resale price history",
+      "type": "boolean"
+    },
+    "includeResaleData": {
+      "default": true,
+      "description": "Fetch recent average resale price for collectibles (one extra request per item).",
+      "prefill": true,
+      "title": "Include resale data",
+      "type": "boolean"
+    },
+    "includeServerSamples": {
+      "default": false,
+      "description": "Add a sampled public-server summary (players, capacity, average FPS/ping) to each experience. One extra request per game.",
+      "prefill": false,
+      "title": "Include server sample",
+      "type": "boolean"
+    },
+    "incrementalMode": {
+      "default": false,
+      "description": "Compare against the previous run saved under the state key and emit new/changed rows only.",
+      "prefill": false,
+      "sectionCaption": "7. Scheduled change tracking",
+      "title": "Only emit new or changed records",
+      "type": "boolean"
+    },
+    "itemIds": {
+      "description": "Comma-separated asset IDs, bundle IDs, https://www.roblox.com/catalog/... URLs, or https://www.roblox.com/bundles/... URLs.",
+      "editor": "textfield",
+      "title": "Catalog item / bundle IDs or URLs (mode=byItemId)",
+      "type": "string"
+    },
     "maxItems": {
       "default": 5,
-      "description": "Hard cap on emitted records.",
+      "description": "Hard cap on records pushed to the dataset across all requested entities.",
       "maximum": 1000,
       "minimum": 1,
       "prefill": 5,
-      "title": "Max items",
+      "sectionCaption": "6. Run size",
+      "title": "Maximum records",
+      "type": "integer"
+    },
+    "maxPages": {
+      "default": 0,
+      "description": "Stop after this many pages per search/list/group when > 0. 0 means read until the source runs out or maxItems is reached.",
+      "maximum": 1000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Maximum pages per source",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Drop catalog items more expensive than this.",
+      "maximum": 999999999999,
+      "minimum": 0,
+      "title": "Maximum price (Robux)",
       "type": "integer"
     },
     "minPlaying": {
       "default": 0,
-      "description": "Only include games with at least this many players currently online.",
+      "description": "Drop games with fewer players online right now.",
       "maximum": 9999999,
       "minimum": 0,
       "prefill": 0,
-      "title": "Min concurrent players",
+      "title": "Minimum concurrent players",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Drop catalog items cheaper than this.",
+      "maximum": 999999999999,
+      "minimum": 0,
+      "title": "Minimum price (Robux)",
       "type": "integer"
     },
     "minVisits": {
       "default": 0,
-      "description": "Only include games with at least this many total visits.",
+      "description": "Drop games with fewer total visits than this.",
       "maximum": 999999999999,
       "minimum": 0,
       "prefill": 0,
-      "title": "Min visits",
+      "title": "Minimum visits",
       "type": "integer"
     },
     "mode": {
       "default": "searchGames",
-      "description": "What to scrape.",
+      "description": "What to scrape. Every mode accepts plain IDs as well as Roblox URLs where relevant.",
       "editor": "select",
       "enum": [
         "searchGames",
         "byGameId",
-        "searchItems",
+        "trending",
+        "searchUsers",
         "byUserId",
-        "trending"
+        "searchGroups",
+        "byGroupId",
+        "searchItems",
+        "byItemId"
       ],
       "enumTitles": [
         "Search games by keyword",
-        "Fetch games by universe ID(s)",
-        "Search catalog UGC items",
-        "User profile + published games",
-        "Trending / popular games"
+        "Fetch games by universe ID or game URL",
+        "Trending charts (Top Playing, Top Trending, ...)",
+        "Search users by keyword",
+        "User profile(s) + published games",
+        "Search communities (groups)",
+        "Community profile + games + optional members",
+        "Search catalog items",
+        "Fetch catalog items or bundles by ID/URL"
       ],
       "prefill": "searchGames",
+      "sectionCaption": "1. What to scrape",
       "title": "Mode",
       "type": "string"
     },
     "query": {
       "default": "Adopt Me",
-      "description": "Keyword to search (modes: searchGames, searchItems).",
+      "description": "Keyword for searchGames, searchUsers, searchGroups, and searchItems. Ignored by ID/URL modes.",
       "editor": "textfield",
       "prefill": "Adopt Me",
       "title": "Search query",
       "type": "string"
     },
-    "universeIds": {
-      "description": "Comma-separated Roblox universe IDs (e.g. `189707, 920587236`). Up to 50.",
+    "stateKey": {
+      "default": "roblox-watch",
+      "description": "Name of the saved comparison state. Use the same key on every scheduled run to track changes.",
       "editor": "textfield",
-      "title": "Universe IDs (mode=byGameId)",
+      "prefill": "roblox-watch",
+      "title": "State key",
       "type": "string"
     },
-    "userId": {
-      "description": "Numeric Roblox user ID.",
-      "maximum": 9999999999,
-      "minimum": 1,
-      "title": "User ID (mode=byUserId)",
-      "type": "integer"
+    "trendingSort": {
+      "default": "top-playing-now",
+      "description": "Which Roblox chart to read in trending mode.",
+      "editor": "select",
+      "enum": [
+        "top-trending",
+        "top-playing-now",
+        "up-and-coming",
+        "fun-with-friends",
+        "top-revisited"
+      ],
+      "enumTitles": [
+        "Top Trending",
+        "Top Playing Now",
+        "Up-and-Coming",
+        "Fun with Friends",
+        "Top Revisited"
+      ],
+      "prefill": "top-playing-now",
+      "sectionCaption": "3. Game filters and charts",
+      "title": "Trending chart",
+      "type": "string"
+    },
+    "universeIds": {
+      "description": "Comma-separated universe IDs or Roblox game URLs (https://www.roblox.com/games/...). Up to 50. Place IDs in URLs are resolved automatically.",
+      "editor": "textfield",
+      "sectionCaption": "2. IDs and URLs",
+      "title": "Universe IDs / game URLs (mode=byGameId)",
+      "type": "string"
+    },
+    "userIds": {
+      "description": "Comma-separated numeric user IDs, usernames, or https://www.roblox.com/users/... URLs.",
+      "editor": "textfield",
+      "title": "User IDs, usernames or profile URLs (mode=byUserId)",
+      "type": "string"
     }
   },
   "required": [

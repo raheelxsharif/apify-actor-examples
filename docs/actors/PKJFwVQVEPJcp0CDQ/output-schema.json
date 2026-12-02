@@ -1,13 +1,20 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Dataset of Swiggy restaurants with ratings, cuisines, cost for two, delivery time, and offers.",
+  "description": "One row per restaurant with ratings, cuisines, cost for two, delivery time, distance, offers, Google ratings, optional address/coordinates/FSSAI licence, and optional full menu with item prices.",
   "properties": {
+    "menus": {
+      "description": "Restaurant rows with their menu categories, dishes, prices, veg markers, stock, variants and addon groups when includeMenu is enabled.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=menus",
+      "title": "Menus",
+      "type": "string"
+    },
     "results": {
-      "description": "Dataset of scraped records.",
-      "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "Results",
+      "description": "Restaurant rows. Every row keeps the Swiggy restaurant ID, name, city, rating, rating count, cost for two, delivery estimate, cuisines, image, open state and source URL; optional fields appear when Swiggy publishes them.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview",
+      "title": "Restaurants",
       "type": "string"
     }
   },
-  "title": "Swiggy City Restaurant Ratings & Delivery Data Extractor Output"
+  "title": "Swiggy Restaurant & Menu Scraper Output",
+  "type": "object"
 }

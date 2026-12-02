@@ -1,65 +1,180 @@
 {
-  "description": "Scrape Sherdog.com for MMA fighter profiles, career records, fight histories, and event listings.",
+  "description": "Scrape Sherdog fighter profiles, full fight histories, event cards, and promotion event lists.",
   "properties": {
-    "eventUrl": {
-      "description": "Sherdog event page URL, e.g. `https://www.sherdog.com/events/UFC-309-Jones-vs-Miocic-103896`.",
+    "association": {
+      "default": "",
+      "description": "Restrict a search to fighters listed with this gym, e.g. `American Top Team`. Sherdog matches the text partially, so affiliates are included.",
       "editor": "textfield",
-      "title": "Event URL (mode=fightDetails)",
+      "prefill": "",
+      "title": "Gym or team",
       "type": "string"
+    },
+    "dateFrom": {
+      "description": "Keep fights or events on or after this date. Format `YYYY-MM-DD`.",
+      "editor": "textfield",
+      "title": "From date",
+      "type": "string"
+    },
+    "dateTo": {
+      "description": "Keep fights or events on or before this date. Format `YYYY-MM-DD`.",
+      "editor": "textfield",
+      "title": "To date",
+      "type": "string"
+    },
+    "enrichOpponents": {
+      "default": false,
+      "description": "For per-fight rows from fighter sources, fetch each distinct opponent's public profile and add their record, nationality, gym, division, height and weight. Adds one request per unique opponent.",
+      "prefill": false,
+      "title": "Add opponent profile data",
+      "type": "boolean"
+    },
+    "eventStatus": {
+      "default": "all",
+      "description": "Choose upcoming cards, completed cards, or both.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "upcoming",
+        "past"
+      ],
+      "enumTitles": [
+        "All events",
+        "Upcoming only",
+        "Completed only"
+      ],
+      "prefill": "all",
+      "title": "Event status (events mode)",
+      "type": "string"
+    },
+    "eventUrls": {
+      "default": [],
+      "description": "Sherdog event page URLs, e.g. `https://www.sherdog.com/events/UFC-309-Jones-vs-Miocic-103896`. Finished and upcoming cards both work.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Event URLs",
+      "type": "array"
     },
     "fighterIds": {
       "default": [],
-      "description": "Numeric Sherdog fighter IDs, e.g. `27944` for Jon Jones. Found in profile URLs: sherdog.com/fighter/Name-ID.",
+      "description": "Sherdog numeric fighter IDs, e.g. `27944` for Jon Jones. Found at the end of a profile URL.",
+      "editor": "stringList",
+      "prefill": [
+        "27944"
+      ],
+      "title": "Fighter IDs",
+      "type": "array"
+    },
+    "fighterUrls": {
+      "default": [],
+      "description": "Sherdog fighter profile URLs, e.g. `https://www.sherdog.com/fighter/Jon-Jones-27944`.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Fighter IDs (mode=byFighterIds)",
+      "title": "Fighter URLs",
       "type": "array"
+    },
+    "finishesOnly": {
+      "default": false,
+      "description": "Keep only KO/TKO and submission finishes in per-fight rows.",
+      "prefill": false,
+      "title": "Finishes only",
+      "type": "boolean"
+    },
+    "includeAmateurFights": {
+      "default": false,
+      "description": "Include Sherdog's separate amateur record in fight history and per-fight rows, tagged `division: amateur`.",
+      "prefill": false,
+      "title": "Include amateur fights",
+      "type": "boolean"
+    },
+    "includeFightHistory": {
+      "default": true,
+      "description": "Attach the full bout-by-bout career history to each fighter row. Turn off for a lighter profile-only dataset.",
+      "prefill": true,
+      "title": "Include fight history in fighter rows",
+      "type": "boolean"
     },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of records to emit (1–1000).",
+      "description": "Hard cap on emitted records (1–1000).",
       "maximum": 1000,
       "minimum": 1,
-      "prefill": 50,
-      "title": "Max items",
+      "prefill": 1,
+      "title": "Max records",
       "type": "integer"
     },
+    "maxSearchPages": {
+      "default": 25,
+      "description": "How many 20-result search pages to read while resolving a name. Raise it for common surnames.",
+      "maximum": 100,
+      "minimum": 1,
+      "prefill": 25,
+      "title": "Maximum Fight Finder pages per name",
+      "type": "integer"
+    },
+    "methodFilter": {
+      "default": "any",
+      "description": "Keep only fights in this method category. Applies to per-fight rows.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "KO/TKO",
+        "Submission",
+        "Decision",
+        "Other",
+        "No Contest",
+        "Draw"
+      ],
+      "enumTitles": [
+        "Any method",
+        "KO/TKO",
+        "Submission",
+        "Decision",
+        "Other",
+        "No contest",
+        "Draw"
+      ],
+      "prefill": "any",
+      "title": "Finish method filter",
+      "type": "string"
+    },
     "minWins": {
-      "description": "Only return fighters with at least this many wins.",
+      "description": "Keep only fighter profiles with at least this many career wins.",
       "maximum": 999,
       "minimum": 0,
-      "title": "Minimum wins filter",
+      "title": "Minimum wins",
       "type": "integer"
     },
     "mode": {
       "default": "fighters",
-      "description": "What to scrape. `fighters` searches fighters by name or weight class. `events` lists events for an organization. `fightDetails` gets all fights from a specific event. `byFighterIds` fetches profiles by numeric Sherdog fighter IDs.",
+      "description": "`fighters` searches the Fight Finder by name, division, or gym. `byFighterIds` and `byFighterUrls` load known fighters directly. `events` lists a promotion's upcoming or past events. `fightDetails` reads one or more event cards bout by bout.",
       "editor": "select",
       "enum": [
         "fighters",
+        "byFighterIds",
+        "byFighterUrls",
         "events",
-        "fightDetails",
-        "byFighterIds"
+        "fightDetails"
       ],
       "enumTitles": [
-        "Search fighters by name / weight class",
-        "List events by organization",
-        "Fight details for a specific event",
-        "Fighter profiles by Sherdog ID(s)"
+        "Search fighters by name / division / gym",
+        "Fighters by Sherdog numeric ID",
+        "Fighters by Sherdog profile URL",
+        "Promotion event list",
+        "Event fight card"
       ],
-      "prefill": "fighters",
-      "title": "Mode",
+      "prefill": "byFighterIds",
+      "title": "What to scrape",
       "type": "string"
     },
     "nationality": {
-      "description": "Only return fighters from this country (e.g. `United States`, `Brazil`, `Russia`).",
+      "description": "Keep only fighters whose country contains this text, e.g. `Brazil`.",
       "editor": "textfield",
-      "title": "Filter by nationality",
+      "title": "Nationality filter",
       "type": "string"
     },
     "organization": {
       "default": "UFC",
-      "description": "MMA organization to list events for.",
+      "description": "Promotion to list events for. One of the major promotions, or paste any promotion URL in `organizationUrl`.",
       "editor": "select",
       "enum": [
         "UFC",
@@ -80,49 +195,110 @@
         "Pride FC (historical)"
       ],
       "prefill": "UFC",
-      "title": "Organization (mode=events)",
+      "title": "Promotion",
       "type": "string"
     },
-    "searchQuery": {
-      "default": "Jon Jones",
-      "description": "Fighter name to search for (e.g. `Jon Jones`, `Conor McGregor`).",
+    "organizationUrl": {
+      "description": "Any Sherdog promotion URL, e.g. `https://www.sherdog.com/organizations/Bellator-MMA-1960`. Use this for promotions not listed above.",
       "editor": "textfield",
-      "prefill": "Jon Jones",
-      "title": "Fighter search query (mode=fighters)",
+      "title": "Promotion URL (overrides Promotion)",
       "type": "string"
+    },
+    "resultFilter": {
+      "default": "any",
+      "description": "Keep only fights with this result. Applies to per-fight rows; leave on Any to keep everything.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "win",
+        "loss",
+        "draw",
+        "noContest",
+        "upcoming"
+      ],
+      "enumTitles": [
+        "Any result",
+        "Win",
+        "Loss",
+        "Draw",
+        "No contest",
+        "Upcoming"
+      ],
+      "prefill": "any",
+      "title": "Fight result filter",
+      "type": "string"
+    },
+    "resultType": {
+      "default": "auto",
+      "description": "`auto` keeps each mode's natural shape: fighter profiles for fighter sources, event rows for promotion lists, bout rows for event cards. `fighters` forces one profile row per fighter (on event cards, every fighter on the card). `fights` forces one flat row per bout.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "fighters",
+        "fights"
+      ],
+      "enumTitles": [
+        "Automatic (best for each mode)",
+        "One row per fighter",
+        "One row per fight"
+      ],
+      "prefill": "auto",
+      "title": "Result shape",
+      "type": "string"
+    },
+    "searchQueries": {
+      "default": [],
+      "description": "Names to look up in the Fight Finder, e.g. `Jon Jones`. An exact full-name match is preferred; when none exists, matching name results are returned. Leave empty to browse a whole division or gym with the filters below.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Fighter names or nicknames (search)",
+      "type": "array"
+    },
+    "titleFightsOnly": {
+      "default": false,
+      "description": "Keep only the title bout on an event card. Sherdog marks title fights on the main event of a card.",
+      "prefill": false,
+      "title": "Title fights only (event cards)",
+      "type": "boolean"
     },
     "weightClass": {
       "default": "",
-      "description": "Filter fighters or fights by weight class.",
+      "description": "Restrict a search to one division, or browse every fighter in that division when no name is given.",
       "editor": "select",
       "enum": [
         "",
-        "Strawweight",
-        "Flyweight",
-        "Bantamweight",
-        "Featherweight",
-        "Lightweight",
-        "Welterweight",
-        "Middleweight",
-        "LightHeavyweight",
+        "SuperHeavyweight",
         "Heavyweight",
-        "Catchweight"
+        "LightHeavyweight",
+        "Middleweight",
+        "Welterweight",
+        "Lightweight",
+        "Featherweight",
+        "Bantamweight",
+        "Flyweight",
+        "Catchweight",
+        "Strawweight",
+        "Atomweight",
+        "Minimumweight"
       ],
       "enumTitles": [
         "Any weight class",
-        "Strawweight",
-        "Flyweight",
-        "Bantamweight",
-        "Featherweight",
-        "Lightweight",
-        "Welterweight",
-        "Middleweight",
-        "Light Heavyweight",
+        "Super Heavyweight",
         "Heavyweight",
-        "Catchweight"
+        "Light Heavyweight",
+        "Middleweight",
+        "Welterweight",
+        "Lightweight",
+        "Featherweight",
+        "Bantamweight",
+        "Flyweight",
+        "Catchweight",
+        "Strawweight",
+        "Atomweight",
+        "Minimumweight"
       ],
       "prefill": "",
-      "title": "Weight class filter",
+      "title": "Weight class",
       "type": "string"
     }
   },

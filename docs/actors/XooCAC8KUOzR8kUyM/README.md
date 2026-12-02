@@ -4,128 +4,118 @@
 
 # Sherdog Fighter Records & Fight Card Extractor
 
-Pull structured MMA data out of [Sherdog.com](https://www.sherdog.com), the long-running statistics database covering UFC, Bellator, ONE Championship, PFL, RIZIN, and historical promotions like Pride FC and Strikeforce. Search for a fighter, list an organization's events, break down a fight card bout-by-bout, or resolve fighters directly by their Sherdog ID.
+Sherdog is the sport's deepest public MMA record book: decades of bouts across the UFC, PFL, Bellator, ONE, RIZIN, Pride, Strikeforce, and hundreds of regional promotions. This actor turns those pages into clean JSON — career profiles, complete fight histories, promotion schedules, and full event cards — with no login, cookie, or API key.
 
-## What this actor does
+## What you can collect
 
-- Searches fighters by name, by weight class, or both, and returns a full career profile with win/loss breakdown by method.
-- Lists events for a chosen organization (UFC, Bellator, ONE, PFL, RIZIN, Strikeforce, or Pride).
-- Breaks a specific event URL into its individual fight results, methods, rounds, and referees.
-- Resolves one or more fighters directly from their numeric Sherdog IDs, skipping the name search.
-- Filters fighter results by weight class, nationality, or a minimum career-win count; `weightClass` also narrows individual bouts in `fightDetails` mode, since each bout carries its own weight class.
-- Empty fields are omitted from every record — a fighter missing a nickname or birthplace simply won't have that key.
+- **Fighter profiles** with nationality, birthplace, birth date, age, height and weight in both units, division, gym, image, career record, wins and losses split by KO/TKO, submission, decision and other, finish rate, current streak, debut, last fight, next scheduled bout, and the option to include the whole bout-by-bout history.
+- **Career fight rows** — one flat row per bout with opponent, result, event, ISO date, method split into type and detail, method category, referee, round, finish clock and finish time in seconds.
+- **Promotion schedules** — upcoming and completed events for the major promotions, or any promotion page URL, with date, venue, city, region, country and status.
+- **Complete event cards** — every bout on a finished or announced card, with both fighters, winner, division, method, referee, round, time, card position, main-event and title-fight markers. Upcoming bouts stay `upcoming` instead of inventing a result.
 
-## Output per record
+## Modes
 
-**Fighter records** (`fighters`, `byFighterIds`):
-- `fighterId` — Sherdog's numeric fighter ID
-- `fighterName`, `nickname` — full name and ring nickname
-- `nationality`, `birthPlace`, `birthDate` — biographical details
-- `height`, `weight`, `weightClass` — physical stats and primary division
-- `association` — training gym or team
-- `wins`, `losses`, `draws`, `noContests` — career result counts
-- `record` — formatted win-loss-draw string (e.g. `28-1-0`)
-- `winsByKO`, `winsBySubmission`, `winsByDecision` — win breakdown by finish method
-- `profileUrl` — the fighter's Sherdog profile page
+| Mode | What it does |
+|---|---|
+| `fighters` | Fight Finder search by name, division, or gym. With no name, the division/gym filters browse the roster. |
+| `byFighterIds` | Load fighters from numeric Sherdog IDs. |
+| `byFighterUrls` | Load fighters from profile URLs. |
+| `events` | List a promotion's upcoming and/or completed events. |
+| `fightDetails` | Read one or more event cards bout by bout. |
 
-**Event records** (`events`):
-- `eventId` — Sherdog's numeric event ID
-- `eventName` — full event title
-- `date`, `location` — event date and venue/city/country
-- `organization` — the promotion running the event
-- `eventUrl` — the event's Sherdog page
-
-**Fight records** (`fightDetails`):
-- `fightNumber` — bout position on the card
-- `winnerName`, `loserName` — the two fighters and the outcome
-- `weightClass` — division the bout was fought at
-- `method` — how the fight ended (KO/TKO, Submission, Decision, etc.)
-- `referee` — the official who worked the bout
-- `round`, `time` — round and clock time the fight ended
-- `eventName`, `eventDate` — the event this bout belongs to
-
-Every record also carries `recordType`, `sourceUrl`, and `scrapedAt`.
+`resultType` switches fighter sources between one row per fighter and one row per career fight. On event sources it switches between one row per bout and one profile row per fighter on the card.
 
 ## Input
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mode` | string | `fighters` | `fighters`, `events`, `fightDetails`, or `byFighterIds`. |
-| `searchQuery` | string | `Jon Jones` | Fighter name to search for (mode `fighters`). |
-| `weightClass` | string | – | Filter by weight class: `Strawweight` through `Heavyweight`, or `Catchweight`. Applies to fighter records (modes `fighters`, `byFighterIds`) and to individual bouts (mode `fightDetails`); has no effect on event records, which don't carry a weight class. |
-| `fighterIds` | array of strings | `[]` | Numeric Sherdog fighter IDs to resolve directly (mode `byFighterIds`). |
-| `organization` | string | `UFC` | `UFC`, `Bellator`, `ONE`, `PFL`, `RIZIN`, `Strikeforce`, or `Pride` (mode `events`). |
-| `eventUrl` | string | – | A Sherdog event page URL (mode `fightDetails`). |
-| `nationality` | string | – | Keep only fighters from this country. Only fighter records carry a nationality, so this has no effect on event or fight records. |
-| `minWins` | integer | – | Keep only fighters with at least this many career wins (0–999). Only fighter records carry a win count, so this has no effect on event or fight records. |
-| `maxItems` | integer | `50` | Hard cap on emitted records (1–1000). |
+| Field | Description |
+|---|---|
+| `mode` | One of the five modes above. |
+| `searchQueries` | Names to resolve through the Fight Finder. An exact full-name match wins; otherwise close name matches are returned. |
+| `weightClass` | Division filter, or a standalone division browse. |
+| `association` | Gym/team filter, e.g. `American Top Team`. |
+| `nationality`, `minWins` | Post-filters for fighter profiles. |
+| `fighterIds`, `fighterUrls` | Direct fighter sources. |
+| `organization`, `organizationUrl` | Major promotion, or any Sherdog promotion URL. |
+| `eventUrls` | One or more event pages. |
+| `resultType` | `fighters` or `fights`. |
+| `includeFightHistory`, `includeAmateurFights` | Control history payload and amateur bouts. |
+| `enrichOpponents` | For per-fight rows, add each distinct opponent's record, nationality, gym, division, height and weight. |
+| `eventStatus`, `dateFrom`, `dateTo` | Event date/status filters. |
+| `resultFilter`, `methodFilter`, `finishesOnly` | Per-fight row filters. |
+| `titleFightsOnly` | Keep only the title bout on an event card. |
+| `maxSearchPages` | Search-page budget when resolving a name (1–100). |
+| `maxItems` | Hard record cap (1–1000). |
 
-### Example: look up a fighter by name
-
-```json
-{
-  "mode": "fighters",
-  "searchQuery": "Jon Jones",
-  "maxItems": 5
-}
-```
-
-### Example: list UFC events
+### Examples
 
 ```json
-{
-  "mode": "events",
-  "organization": "UFC",
-  "maxItems": 100
-}
+{ "mode": "byFighterIds", "fighterIds": ["27944"], "resultType": "fighters" }
 ```
-
-### Example: break down a fight card
 
 ```json
-{
-  "mode": "fightDetails",
-  "eventUrl": "https://www.sherdog.com/events/UFC-309-Jones-vs-Miocic-103896"
-}
+{ "mode": "fighters", "searchQueries": ["Amanda Nunes"], "resultType": "fights", "maxItems": 50 }
 ```
-
-### Example: resolve fighters by Sherdog ID
 
 ```json
-{
-  "mode": "byFighterIds",
-  "fighterIds": ["27944", "20561"]
-}
+{ "mode": "fightDetails", "eventUrls": ["https://www.sherdog.com/events/UFC-309-Jones-vs-Miocic-103896"] }
 ```
 
-## Use cases
+```json
+{ "mode": "events", "organization": "PFL", "eventStatus": "upcoming" }
+```
 
-- **Fantasy MMA tools** — compare career records and finish rates before setting a lineup.
-- **Betting and odds research** — pull historical fight results and methods for form analysis.
-- **MMA journalism and content** — source verified records for fighter profiles and previews.
-- **Promotion analytics** — compare finish-rate and weight-class trends across UFC, Bellator, and ONE.
-- **Scouting and matchmaking** — gather gym affiliation and record data across a weight class.
-- **Historical archives** — rebuild complete fight histories, including retired promotions like Pride FC.
+## Output notes
+
+Every record carries `recordType`, `sourceUrl` and `scrapedAt`. Empty values are omitted at every depth, never returned as `null` or a sentinel.
+
+Fighter rows keep the original field names (`fighterId`, `fighterName`, `record`, `wins`, `losses`, `profileUrl`, …) and add the richer profile fields (`heightCm`, `weightKg`, `winsByOther`, `lossesByKO`, `currentStreak`, `fightHistory`, …). Fight records keep `fightNumber`, `winnerName`, `loserName`, `method`, `referee`, `round`, `time`, `eventName` and `eventDate`, and add ids, URLs, `methodDetail`, `methodCategory`, `timeSeconds`, `status`, `isMainEvent` and `isTitleFight`.
+
+## Limits worth knowing
+
+- Sherdog's fighter-history table does not publish weight class, card position or title-fight status for past bouts. Those fields are available when you read the event card itself.
+- Sherdog marks title bouts on event cards (main event and undercard), but not in a fighter's history table.
+- Name search is surname-driven on Sherdog. Exact full-name matches are preferred; if none is found, close matches are returned and the log says so. Passing a fighter ID or URL is always faster and unambiguous.
+- `maxItems` is a ceiling, not a target. A fighter with 12 bouts returns 12 fight rows.
 
 ## FAQ
 
-**What is Sherdog?**
-A long-running, publicly accessible MMA statistics site that tracks fighters and fight results across hundreds of promotions worldwide, going back to the 1990s.
+**Do I need a Sherdog account?** No. The actor reads public pages only.
 
-**How far back does the fight history go?**
-Sherdog's records extend to the early days of modern MMA, including defunct promotions like Pride FC and the original Strikeforce.
+**Does it cover promotions other than the UFC?** Yes — set `organization` or paste any promotion's Sherdog URL into `organizationUrl`.
 
-**What format is a Sherdog fighter ID?**
-It's the numeric ID at the end of a profile URL — `sherdog.com/fighter/Name-ID`. For Jon Jones, that's `27944`.
+**Can it read an upcoming card?** Yes. Announced bouts are returned with `status: upcoming` and no fabricated result, method, round or time.
 
-**Can I get fight cards from promotions other than UFC?**
-Yes. `events` mode covers UFC, Bellator, ONE, PFL, RIZIN, and the historical Pride and Strikeforce promotions, and `fightDetails` works on any valid Sherdog event URL regardless of organization.
+**Why is a referee missing?** Older and regional bouts often have no referee on record. The field is omitted rather than guessed.
 
-**Why is a fighter's `nickname` or `association` sometimes missing?**
-Sherdog doesn't publish every field for every fighter — amateur or lesser-known fighters often have a thinner profile. Missing fields are simply left out rather than returned empty.
+**Can I run a whole division?** Yes — leave `searchQueries` empty and set `weightClass` (and optionally `association`).
 
-**How is this different from an official promotion's stats page (e.g. UFC's)?**
-Sherdog aggregates fighters and results across dozens of organizations in one database, rather than just one promotion's roster.
+**Is this affiliated with Sherdog?** No. It is an independent reader of Sherdog's public pages.
 
-**Is this affiliated with Sherdog?**
-No. This is an independent third-party actor that reads Sherdog's public pages; it is not operated by or affiliated with Sherdog.com.
+## Inputs
+
+| Input | Default | Description |
+|---|---|---|
+| `mode` | `"fighters"` | `fighters` searches the Fight Finder by name, division, or gym. `byFighterIds` and `byFighterUrls` load known fighters directly. `events` lists a promotion's upcoming or past event |
+| `searchQueries` | `[]` | Names to look up in the Fight Finder, e.g. `Jon Jones`. An exact full-name match is preferred; when none exists, matching name results are returned. Leave empty to browse a whole d |
+| `weightClass` | `""` | Restrict a search to one division, or browse every fighter in that division when no name is given. |
+| `association` | `""` | Restrict a search to fighters listed with this gym, e.g. `American Top Team`. Sherdog matches the text partially, so affiliates are included. |
+| `nationality` | – | Keep only fighters whose country contains this text, e.g. `Brazil`. |
+| `minWins` | – | Keep only fighter profiles with at least this many career wins. |
+| `fighterIds` | `[]` | Sherdog numeric fighter IDs, e.g. `27944` for Jon Jones. Found at the end of a profile URL. |
+| `fighterUrls` | `[]` | Sherdog fighter profile URLs, e.g. `https://www.sherdog.com/fighter/Jon-Jones-27944`. |
+| `organization` | `"UFC"` | Promotion to list events for. One of the major promotions, or paste any promotion URL in `organizationUrl`. |
+| `organizationUrl` | – | Any Sherdog promotion URL, e.g. `https://www.sherdog.com/organizations/Bellator-MMA-1960`. Use this for promotions not listed above. |
+| `eventUrls` | `[]` | Sherdog event page URLs, e.g. `https://www.sherdog.com/events/UFC-309-Jones-vs-Miocic-103896`. Finished and upcoming cards both work. |
+| `resultType` | `"auto"` | `auto` keeps each mode's natural shape: fighter profiles for fighter sources, event rows for promotion lists, bout rows for event cards. `fighters` forces one profile row per fight |
+| `includeFightHistory` | `true` | Attach the full bout-by-bout career history to each fighter row. Turn off for a lighter profile-only dataset. |
+| `enrichOpponents` | `false` | For per-fight rows from fighter sources, fetch each distinct opponent's public profile and add their record, nationality, gym, division, height and weight. Adds one request per uni |
+| `includeAmateurFights` | `false` | Include Sherdog's separate amateur record in fight history and per-fight rows, tagged `division: amateur`. |
+| `eventStatus` | `"all"` | Choose upcoming cards, completed cards, or both. |
+| `dateFrom` | – | Keep fights or events on or after this date. Format `YYYY-MM-DD`. |
+| `dateTo` | – | Keep fights or events on or before this date. Format `YYYY-MM-DD`. |
+| `resultFilter` | `"any"` | Keep only fights with this result. Applies to per-fight rows; leave on Any to keep everything. |
+| `methodFilter` | `"any"` | Keep only fights in this method category. Applies to per-fight rows. |
+| `finishesOnly` | `false` | Keep only KO/TKO and submission finishes in per-fight rows. |
+| `titleFightsOnly` | `false` | Keep only the title bout on an event card. Sherdog marks title fights on the main event of a card. |
+| `maxSearchPages` | `25` | How many 20-result search pages to read while resolving a name. Raise it for common surnames. |
+| `maxItems` | `50` | Hard cap on emitted records (1–1000). |
