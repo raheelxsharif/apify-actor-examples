@@ -4,69 +4,113 @@
 
 # Workable Global Job Search & Company Board Extractor
 
-Pull open job listings from [Workable](https://www.workable.com), the hiring platform used by thousands of companies to run their careers pages. Search across Workable's global job board by keyword, location, and employment type, or fetch every open role from specific companies by their Workable slug.
+Workable publishes every open role on the companies that use it, plus a cross-company search at
+jobs.workable.com. This actor turns those public listings into clean, structured records. You can
+search the global index by keyword and location, pull every opening from one or more company
+boards, or fetch exact job URLs — with optional salary, full descriptions, and application links.
 
-## What this actor does
+No Workable account, API key, cookie, or proxy setup is needed.
 
-- Searches Workable's global job board by keyword, with location, employment-type, and workplace-arrangement filters.
-- Fetches every open position from one or more specific company boards by Workable slug (e.g. `stripe`, `airbnb`).
-- Optionally includes the full HTML job description, requirements, and benefits sections.
-- Denormalizes location and company name onto every record so you don't need to parse nested objects.
-- Empty fields are omitted from records — a job with no listed department or no remote flag simply won't carry that key.
+## What it does
 
-## Output per job
+- **Global search** across the live Workable job index, with keyword, city/country, workplace,
+  employment-type, experience-level, posting-window, and department filters.
+- **Company boards** by Workable slug (`apply.workable.com/{slug}`) or by company-page URL. Boards
+  are paginated to completion, not cut off at the first page.
+- **Job details** from `jobs.workable.com/view/...` links, `apply.workable.com/{company}/j/...`
+  links, or bare Workable job IDs.
+- **Salary and description enrichment** on request: salary `{min, max, currency, period}`,
+  full HTML description, requirements, benefits, and external apply links when Workable exposes
+  them.
+- **Company identity** on every record: real company name, logo, website, and Workable company URL
+  where available — board mode no longer guesses a name from the slug.
+- **Multi-location postings** are kept as one record with a `locations[]` list; company-page
+  feeds are de-duplicated across their per-location copies.
+- Empty values are omitted. Records never contain `null`, `""`, `[]`, or `{}`.
 
-Global search records (`mode=searchJobs`):
-- `id`, `title`, `department`, `state` — job identity and listing status
-- `employmentType`, `workplace`, `language`
-- `created`, `updated` — ISO timestamps
-- `url`, `sourceUrl` — the job listing link
-- `isFeatured` — whether Workable marks it a featured listing
-- `locations[]` — raw location strings as published
-- `location` — `{city, subregion, countryName}` structured location
-- `locationCity`, `locationCountry` — denormalized city and country for quick filtering
-- `company` — `{id, title, website, url}`
-- `companyName` — denormalized company name
-- `description`, `requirementsSection`, `benefitsSection`, `socialSharingDescription` — present only when `includeDescription` is `true`
-- `recordType: "job"`, `scrapedAt`
+## Modes
 
-Company-board records (`mode=getJobs`):
-- `id`, `shortcode`, `code`, `title`, `department`
-- `employmentType`, `experience`, `education`
-- `city`, `country`, `remote`, `telecommuting`
-- `location` — `{city, region, country, remote}`
-- `shortlink`, `applicationUrl` — short link and direct application URL
-- `created`, `updated`
-- `companySlug`, `companyName` — the slug you supplied and a display name derived from it
-- `sourceUrl` — the job's canonical URL (falls back to a constructed `apply.workable.com` link when the board doesn't supply one directly)
-- `description`, `descriptionHtml`, `requirements`, `benefits`, `fullDescription` — present only when `includeDescription` is `true`
-- `recordType: "job"`, `scrapedAt`
+| Mode | What it reads |
+|---|---|
+| `searchJobs` | Workable's global job index (`jobs.workable.com/api/v1/jobs`), paginated. |
+| `getJobs` | One or more company boards (`apply.workable.com/api/v3/...`) or company-page feeds. |
+| `jobDetails` | Exact postings by URL or ID, always with full description and salary when disclosed. |
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `searchJobs` | `searchJobs` (global search) or `getJobs` (specific company boards). |
-| `query` | string | – | Keyword to search for, e.g. `software engineer` (mode `searchJobs`). |
-| `location` | string | – | Filter by city or country, e.g. `Berlin` (mode `searchJobs`). |
-| `employmentType` | string | – | `full-time`, `part-time`, `contract`, `temporary`, `internship`, `volunteer`, or blank for all (mode `searchJobs`). |
-| `workplace` | string | – | `remote`, `on_site`, `hybrid`, or blank for all (mode `searchJobs`). |
-| `companySlugs` | array | – | Workable company slugs to fetch (mode `getJobs`), e.g. `["stripe", "airbnb"]`. |
-| `includeDescription` | boolean | `false` | Include the full HTML description, requirements, and benefits in each record. |
-| `maxItems` | integer | `100` | Maximum job records to emit (1–10000). |
+| `mode` | string | `searchJobs` | `searchJobs`, `getJobs`, or `jobDetails`. |
+| `query` | string | – | Keyword or job title. Used for global search and as the board search in `getJobs`. |
+| `location` | string | – | City or country filter, e.g. `Berlin` or `United States`. |
+| `workplace` | string | – | `remote`, `on_site`, `hybrid`, or blank for all. |
+| `employmentType` | string | – | `full-time`, `part-time`, `contract`, `temporary`, `other`, or blank for all. Legacy `internship`/`volunteer` are accepted and mapped to `other`. |
+| `experienceLevel` | string | – | `internship`, `entry_level`, `associate`, `mid_senior_level`, `director`, `executive`, or blank for all. |
+| `postedWithin` | string | `any` | `any`, `24h`, `7d`, or `30d`. |
+| `department` | string | – | Keep jobs whose department contains this text. Workable departments are company-specific. |
+| `companySlugs` | array | – | Boards to fetch in `getJobs`: a slug (`modash`), an `apply.workable.com/...` URL, or a `jobs.workable.com/company/...` URL. |
+| `jobUrls` | array | – | Postings to fetch in `jobDetails`: global view URLs/IDs or Workable apply URLs. |
+| `includeDescription` | boolean | `false` | Add description, requirements, and benefits. In `getJobs` this fetches each job's detail page. |
+| `includeSalary` | boolean | `false` | Fetch each job's detail to add salary and any external apply link. One extra request per job. |
+| `maxItems` | integer | `100` | Maximum records to emit (1–10,000). Daily-test prefill uses 3. |
 
-### Example: remote software engineering roles
+Legacy saved tasks keep working: `full-time`/`part-time` are mapped to the API's underscore
+values, and the old `internship`/`volunteer` employment options are accepted (mapped to `other`,
+with `internship` also applying the internship experience filter).
+
+## Output
+
+Every record carries `recordType: "job"` and `scrapedAt` (ISO 8601 UTC).
+
+**Search / company-page records**
+
+- `id`, `title`, `department`, `state`, `employmentType`, `workplace`, `language`
+- `created`, `updated` — ISO timestamps
+- `url`, `sourceUrl` — the Workable listing link
+- `isFeatured`
+- `locations[]` — human-readable locations, without the internal `TELECOMMUTE` marker
+- `location` — `{city, subregion, countryName, countryCode, remote}` when supplied
+- `locationCity`, `locationCountry` — denormalized for quick filtering
+- `company` — `{id, title, website, url}`, plus `companyDescription` when descriptions are on
+- `companyName`, `companyUid`, `companyWebsite`, `companyLogoUrl`
+- `applicationUrl` — external apply link when Workable exposes one
+- `externalDomain` — external application host, when present
+- `salary` — `{min, max, currency, period}`, only when the employer discloses pay
+- `description`, `requirementsSection`, `benefitsSection`, `socialSharingDescription` — with
+  `includeDescription`
+
+**Company-board records**
+
+- `id`, `shortcode`, `code`, `title`, `department` (joined when multiple departments)
+- `employmentType`, `workplace`, `remote`, `language`, `state`
+- `city`, `country`, `locationCity`, `locationCountry`
+- `locations[]` — every location on the posting
+- `location` — `{city, subregion, countryName, countryCode, remote}`
+- `created` — Workable's published timestamp; `updated` when supplied
+- `applicationUrl`, `sourceUrl` — canonical `apply.workable.com/{slug}/j/{shortcode}/` link
+- `companySlug`, `companyUid`, `companyName`, `companyWebsite`, `companyLogoUrl`
+- `salary` — when the detail page discloses it
+- `description`, `descriptionHtml`, `requirements`, `benefits`, `fullDescription` — with
+  `includeDescription`
+
+`jobDetails` returns the same shape as the source mode, always with description and salary
+(when disclosed), regardless of the two enrichment toggles.
+
+## Examples
+
+### Recent remote engineering roles
 
 ```json
 {
   "mode": "searchJobs",
   "query": "software engineer",
   "workplace": "remote",
+  "postedWithin": "7d",
   "maxItems": 50
 }
 ```
 
-### Example: full-time jobs in one city
+### Full-time jobs in one city
 
 ```json
 {
@@ -77,47 +121,112 @@ Company-board records (`mode=getJobs`):
 }
 ```
 
-### Example: every open role at specific companies, with full descriptions
+### Every open role at a company board, with descriptions and salary
 
 ```json
 {
   "mode": "getJobs",
-  "companySlugs": ["stripe", "airbnb", "figma"],
+  "companySlugs": ["modash", "https://apply.workable.com/treatwell/"],
   "includeDescription": true,
+  "includeSalary": true,
   "maxItems": 200
+}
+```
+
+### A company page URL (per-location copies de-duplicated)
+
+```json
+{
+  "mode": "getJobs",
+  "companySlugs": ["https://jobs.workable.com/company/iMf7zLWuJAuLmfP8cAv4gR/jobs-at-modash"],
+  "maxItems": 100
+}
+```
+
+### Exact postings
+
+```json
+{
+  "mode": "jobDetails",
+  "jobUrls": [
+    "https://jobs.workable.com/view/pdEKWZgjEgKhi5H9uyHqdy/senior-software-engineer",
+    "https://apply.workable.com/modash/j/4484ED73CC/"
+  ]
+}
+```
+
+### Engineering-only board filter
+
+```json
+{
+  "mode": "getJobs",
+  "companySlugs": ["treatwell"],
+  "department": "Engineering",
+  "postedWithin": "30d",
+  "maxItems": 100
 }
 ```
 
 ## Use cases
 
-- **Competitive hiring intelligence** — monitor what roles competitor or target companies are actively hiring for.
-- **Job board aggregation** — feed Workable-powered postings into your own job board or alert system.
-- **Talent market research** — compare role demand and workplace arrangement (remote/hybrid/on-site) by geography.
-- **Recruitment sourcing pipelines** — pull structured job data into an ATS or outreach workflow.
-- **Company growth tracking** — watch a company's open-role count and department mix change over time via `getJobs`.
+- **Hiring intelligence** — track which roles competitors and target companies are opening.
+- **Job aggregation** — feed Workable postings into your own board, alerts, or ATS.
+- **Compensation research** — collect employer-disclosed salary ranges across markets.
+- **Talent-market analysis** — compare role demand, workplace arrangement, and seniority.
+- **Candidate pipelines** — pull structured listings into outreach or matching workflows.
 
 ## FAQ
 
-**Does this need a Workable account or API key?**
-No. It reads Workable's own public job board data, which requires no authentication.
+**Do I need a Workable account or API key?**
+No. The actor reads Workable's public job-board APIs. It never asks for cookies or credentials.
 
 **How do I find a company's Workable slug?**
-It's the subdomain segment of the company's careers URL: `https://apply.workable.com/{slug}/`. For example, `stripe` in `apply.workable.com/stripe/`.
+It is the path segment in the company's careers URL: `https://apply.workable.com/{slug}/`. You can
+paste that URL directly into `companySlugs`.
 
-**What happens if a company slug returns no jobs?**
-That company likely isn't actively hiring right now, or the slug is wrong. Double-check the slug against their live careers page.
+**What is a company-page URL?**
+A URL like `https://jobs.workable.com/company/{companyUid}/jobs-at-{name}`. Workable's company
+feed repeats one posting once per location; this actor merges those copies into a single record
+with all locations.
 
-**Can I fetch multiple companies in one run?**
-Yes — pass multiple slugs in the `companySlugs` array under `mode=getJobs`.
+**Why is salary missing from some records?**
+Workable only shows pay when the employer publishes it. The actor adds salary when it is present
+and omits the field otherwise — it never invents a range. `includeSalary` adds one detail request
+per job; `jobDetails` always fetches it.
 
-**Why are description fields missing by default?**
-`includeDescription` defaults to `false` to keep records compact; set it to `true` to add the full HTML description, requirements, and benefits sections.
+**Why are description fields missing?**
+Descriptions are off by default to keep records compact. Set `includeDescription` to `true`. For
+global search the text comes from the list response (no extra request); for company boards it
+costs one detail request per job.
 
-**Does `searchJobs` cover every company on Workable?**
-It searches Workable's global job index, which aggregates postings from thousands of companies using the platform — but a very new or private board may take time to appear there, in which case `getJobs` with the direct slug is more reliable.
+**Does `getJobs` fetch every page?**
+Yes. The actor follows Workable's board pagination cursor until the board is exhausted or
+`maxItems` is reached. Large boards are returned in full instead of stopping at the first page.
 
-**Why do global-search and company-board records have different fields?**
-They come from two different Workable APIs — the global job board and an individual company's own board — which expose different data shapes; this actor denormalizes both into comparable `location`/`companyName` fields where possible.
+**Can I fetch several companies in one run?**
+Yes — put multiple slugs or URLs in `companySlugs`. `maxItems` is a run-wide limit.
+
+**Why do global-search and company-board records have slightly different fields?**
+They come from two different public Workable APIs with different payloads. Both are normalized to
+the same `companyName`/`location`/`salary` concepts, and board records keep their `shortcode`,
+`applicationUrl`, and full `locations[]`.
+
+**What happened to the `internship` and `volunteer` employment options?**
+Workable's global search does not accept those values directly. They stay in the input for saved
+tasks and are mapped to `other`; `internship` also applies the internship experience filter.
+
+**Are duplicates removed?**
+Search results are de-duplicated by Workable job ID, company boards by slug + shortcode, and
+company-page feeds by title + description before per-location copies are merged.
+
+**What are the limits?**
+Only publicly published Workable postings are visible. Private/unlisted requisitions, candidate
+data, and application-form contents are not available. Salary and requirement/benefit sections are
+conditional on what the employer publishes; salary is read from each posting's detail endpoint, so
+it appears only when disclosed. Location search uses Workable's geocoding, so a city query can
+include nearby metro towns. There is no upstream salary-range filter — collect salary and filter
+downstream. AI-generated skills, summaries, and geocoding are not provided.
 
 **Is this affiliated with Workable?**
-No. This is an independent third-party actor and is not affiliated with Workable.
+No. This is an independent third-party actor and is not affiliated with, endorsed by, or sponsored
+by Workable.

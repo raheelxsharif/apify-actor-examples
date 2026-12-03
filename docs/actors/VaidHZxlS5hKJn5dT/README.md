@@ -4,20 +4,25 @@
 
 # World Rugby Rankings & Results Scraper
 
-Scrape **World Rugby** (world.rugby) — the official global governing body's rankings and match data. Get current or historical men's and women's world rankings, match results and fixtures across international and club rugby, and national team profiles including Rugby World Cup history. HTTP-only via World Rugby's public data API. No auth, no proxy, no login.
+Scrape **World Rugby** (world.rugby) — the official global governing body's rankings, match and competition data. Get current or historical men's and women's world rankings, match results and fixtures across international and club rugby, full match details (lineups, scorers, cards, officials, stats), national team profiles, a 4,700+ team directory, and series or tournament standings including HSBC SVNS.
+
+HTTP-only via World Rugby's public data API. No auth, no proxy, no login.
 
 ## What this actor does
 
-- **Three modes:** `rankings`, `matches`, `teamProfile`
+- **Six modes:** `rankings`, `matches`, `matchDetails`, `teamProfile`, `teams`, `standings`
 - **World rankings:** men's and women's, current or any historical date
-- **Match results & fixtures:** completed results and upcoming fixtures, XVs and Sevens, international and club rugby
-- **Team profiles:** national team identity, Rugby World Cup finishes history, current ranking
-- **Filters:** gender, date range, match status, team name, competition name
+- **Match results & fixtures:** completed results, upcoming fixtures and live matches; XVs and Sevens; international and club rugby
+- **Match details:** starting lineups and replacements, scorers, cards, officials, team stats, optional player stats
+- **Team profiles:** identity, Rugby World Cup history, current ranking, career best/worst ranking and number of ranked matches
+- **Team directory:** browse 4,742 national, club, provincial and invitational teams by sport/type/country/name
+- **Standings:** season tables for any series (including HSBC SVNS) or pool tables for any tournament event
+- **Filters:** gender, date range, match status, event IDs, team IDs, team name, competition name
 - **Empty fields are omitted** — every record only contains fields that were actually available for that team/match
 
 ## Output: rankings (mode = `rankings`)
 
-- `teamId` — World Rugby numeric team ID
+- `teamId` — World Rugby team ID
 - `teamName`, `teamAbbreviation`, `countryCode`
 - `gender` — `men` or `women`
 - `rank`, `ratingPoints`
@@ -37,36 +42,81 @@ Scrape **World Rugby** (world.rugby) — the official global governing body's ra
 - `homeScore`, `awayScore` — present once available
 - `winner` — team name or `Draw` (completed matches only)
 - `venueName`, `venueCity`, `venueCountry`
-- `attendance` — reported crowd figure, when World Rugby publishes one (mostly major/marquee matches)
+- `attendance` — reported crowd figure, when World Rugby publishes one
 - `sourceUrl`
 - `recordType: "match"`, `scrapedAt`
+
+## Output: match details (mode = `matchDetails`)
+
+Everything from `matches`, plus:
+
+- `matchAltId`, `rankingsWeight`
+- `homeLineup` / `awayLineup` — player ID, name, shirt number, position, position label, order, `isCaptain`, `isReplacement`
+- `scoringPlays` — minute, team, team ID, player, player ID, type (Try / Conversion / Penalty / Drop goal) and points
+- `cards` — minute, team, player, `yellow` or `red`
+- `officials` — role, name and country (referee, assistant referees, TMO, FPRO)
+- `teamStats` — home/away team metrics (carries, tackles, possession, territory, set pieces, etc.)
+- `playerStats` — optional per-player metrics when `includePlayerStats: true`
+- `weather` — conditions, min/max temperature, wind and pitch when published
 
 ## Output: team profile (mode = `teamProfile`)
 
 - `teamId`, `teamName`, `teamAbbreviation`
-- `country`, `countryCode`, `teamType` (`Country` / `Club` / `Invitational`), `sport` (World Rugby's own internal sport code for the team)
+- `country`, `countryCode`, `teamType` (`Country` / `Club` / `Province` / `Invitational` / …), `sport` (World Rugby's internal sport code)
 - `rwcBestFinish`, `rwcBestFinishYears`
 - `rwcFinishHistory` — map of Rugby World Cup year → finish (e.g. `"2023": "winner"`)
-- `currentRank`, `currentRatingPoints`, `gender` — when the team appears in the current world rankings
+- `currentRank`, `currentRatingPoints`, `currentRankDate`, `gender` — when the team appears in the current 15s rankings
+- `careerBestRank`, `careerBestRatingPoints`, `careerBestRankDate`
+- `careerWorstRank`, `careerWorstRatingPoints`, `careerWorstRankDate`
+- `matchesRanked` — number of ranked matches in World Rugby's history for the team
 - `sourceUrl`
 - `recordType: "team"`, `scrapedAt`
+
+## Output: team directory (mode = `teams`)
+
+- `teamId`, `teamName`, `teamAbbreviation`
+- `country`, `countryCode`, `teamType`, `sport`
+- `sourceUrl`
+- `recordType: "team"`, `scrapedAt`
+
+## Output: standings (mode = `standings`)
+
+- `teamId`, `teamName`, `teamAbbreviation`, `countryCode`
+- `rank` — omitted when the table has no published position yet
+- `standingType` — `series` (season table) or `event` (pool/tournament table)
+- `competition` — series or event name
+- `season`, `table` (e.g. `Overall`, `Northern Hemisphere`, `Pool A`)
+- `seriesId` or `eventId`
+- `played`, `won`, `drawn`, `lost`, `pointsFor`, `pointsAgainst`, `triesFor`, `triesAgainst`, `bonusPoints`, `points`
+- `eventPoints` — per-event points array for season series
+- `sourceUrl`
+- `recordType: "standing"`, `scrapedAt`
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `rankings` | `rankings` / `matches` / `teamProfile` |
+| `mode` | string | `rankings` | `rankings` / `matches` / `matchDetails` / `teamProfile` / `teams` / `standings` |
 | `gender` | string | `men` | `men` / `women` / `both` (mode=rankings, mode=matches) |
 | `rankingDate` | string | – | Historical snapshot date `YYYY-MM-DD` (mode=rankings) |
 | `matchStatus` | string | `all` | `all` / `completed` / `upcoming` / `live` (mode=matches) |
 | `includeSevens` | boolean | `false` | Also include Rugby Sevens matches (mode=matches) |
-| `dateFrom` | string | – | Match date range start `YYYY-MM-DD`; when left blank, the actor uses 30 days ago (mode=matches) |
-| `dateTo` | string | – | Match date range end `YYYY-MM-DD`; when left blank, the actor uses 30 days ahead (mode=matches) |
-| `teamNameContains` | string | – | Filter matches to a team name substring (mode=matches) |
-| `competitionContains` | string | – | Filter matches to a competition name substring (mode=matches) |
-| `teamIds` | array | – | World Rugby numeric team IDs (mode=teamProfile) |
-| `teamNames` | array | – | National team names, resolved via current rankings (mode=teamProfile); prefilled with `["New Zealand"]` for the platform's daily test run |
-| `maxItems` | int | `50` | Hard cap on emitted records (1–1000) |
+| `dateFrom` | string | – | Match date range start `YYYY-MM-DD`; defaults to 30 days ago when no event IDs are given (mode=matches) |
+| `dateTo` | string | – | Match date range end `YYYY-MM-DD`; defaults to 30 days ahead when no event IDs are given (mode=matches) |
+| `teamNameContains` | string | – | Filter matches by team-name substring, or filter team-directory rows by name/country (mode=matches / teams) |
+| `competitionContains` | string | – | Filter matches by competition-name substring (mode=matches) |
+| `eventIds` | array | – | Event/competition IDs for matches or standings (mode=matches / standings) |
+| `matchTeamIds` | array | – | Only matches involving these team IDs (mode=matches) |
+| `matchIds` | array | – | Match IDs or match page URLs (mode=matchDetails) |
+| `includePlayerStats` | boolean | `false` | Add per-player stats to match-detail rows (mode=matchDetails) |
+| `teamIds` | array | – | Team IDs, numeric or UUID (mode=teamProfile) |
+| `teamNames` | array | – | National team names, resolved via current 15s rankings (mode=teamProfile); prefilled with `["New Zealand"]` for the platform's daily test run |
+| `teamType` | string | `all` | Team-directory type filter (mode=teams) |
+| `teamSport` | string | `all` | Team-directory sport code filter (mode=teams) |
+| `teamCountryCode` | string | – | ISO 3166-1 alpha-3 country code filter (mode=teams) |
+| `seriesIds` | array | – | Series IDs for season standings (mode=standings) |
+| `seriesNames` | array | – | Series-name substrings, or `*` for all series (mode=standings) |
+| `maxItems` | int | `50` | Hard cap on emitted records (1–10,000) |
 
 ### Example: current men's world rankings
 
@@ -103,6 +153,28 @@ Scrape **World Rugby** (world.rugby) — the official global governing body's ra
 }
 ```
 
+### Example: every World Cup 2023 match (server-side event filter)
+
+```json
+{
+  "mode": "matches",
+  "gender": "men",
+  "eventIds": ["1893"],
+  "maxItems": 100
+}
+```
+
+### Example: full detail for one match
+
+```json
+{
+  "mode": "matchDetails",
+  "matchIds": ["28813"],
+  "includePlayerStats": true,
+  "maxItems": 1
+}
+```
+
 ### Example: national team profiles
 
 ```json
@@ -113,36 +185,80 @@ Scrape **World Rugby** (world.rugby) — the official global governing body's ra
 }
 ```
 
+### Example: club team directory in South Africa
+
+```json
+{
+  "mode": "teams",
+  "teamSport": "mru",
+  "teamType": "Club",
+  "teamCountryCode": "ZAF",
+  "maxItems": 100
+}
+```
+
+### Example: HSBC SVNS 2027 season standings
+
+```json
+{
+  "mode": "standings",
+  "seriesNames": ["HSBC SVNS 2027"],
+  "maxItems": 100
+}
+```
+
+### Example: tournament pool tables
+
+```json
+{
+  "mode": "standings",
+  "eventIds": ["46294cf5-dee3-4234-957a-dbe1f08049f2"],
+  "maxItems": 100
+}
+```
+
 ## Use cases
 
-- **Sports media** — auto-publish weekly world ranking movements
-- **Betting & fantasy sports** — feed live results and upcoming fixtures into models
-- **Fan platforms & apps** — power a rugby results/rankings widget
-- **Sports analytics** — build historical ranking-trend datasets by date
-- **Research** — study national teams' World Cup performance history
+- **Sports media** — auto-publish weekly ranking movements, results and tables
+- **Betting & fantasy sports** — feed official rankings, results, lineups and scoring plays into models
+- **Fan platforms & apps** — power a rugby results/rankings/standings widget
+- **Sports analytics** — build historical ranking-trend datasets by date, match-detail datasets and team directories
+- **Research** — study national teams' World Cup history and ranking careers
 
 ## FAQ
 
 **What is the data source?**
-World Rugby's own public rankings and fixtures data (world.rugby), the sport's official global governing body.
+World Rugby's own public rankings, fixtures and tournament data (world.rugby), the sport's official global governing body.
 
 **How far back does historical ranking data go?**
 World Rugby's ranking system was introduced in 2003, but the public API backing this actor's historical snapshots has a different floor per gender: men's rankings only go back to around 2020-09, while women's rankings go back further, to around 2016-02. Requesting an earlier date than either floor returns the nearest (earliest) date that has data — confirmed live: requesting `rankingDate=2015-01-01` with `gender=men` returns the `2020-09-21` snapshot, while the same request with `gender=women` returns the `2016-02-08` snapshot instead. The actual date used is always returned in the `rankingDate` output field, so you can detect a clamp.
 
+**Can I get a range of historical rankings in one run?**
+The upstream API accepts one ranking date per request, so this actor returns one snapshot per run. To build a history, run it once per date. There is no official list of update dates, and the API snaps a requested date to the nearest real update, so a sampled range would not be an exact official history.
+
 **Does `matches` mode cover club rugby too, not just internationals?**
-Yes — `matches` returns any match on World Rugby's calendar in the date range, including major club competitions (e.g. Top 14, United Rugby Championship) alongside international Tests, since it draws on the same official results feed used across world.rugby.
+Yes — `matches` returns any match on World Rugby's calendar in the date range, including major club competitions (e.g. Top 14, United Rugby Championship) alongside international Tests.
 
 **Why don't some matches have a score?**
 Upcoming/fixture matches haven't been played yet, so `homeScore`/`awayScore`/`winner` are omitted until the match is completed.
 
-**How do I find a team's `teamId` for `teamProfile` mode?**
-Run `rankings` or `matches` mode first — every record includes `teamId` (and `homeTeamId`/`awayTeamId`). For national teams you can also just pass the team's name via `teamNames`.
+**Why do some match-detail rows lack lineups, cards or stats?**
+World Rugby does not publish complete detail for every fixture — notably some recent, minor or club matches. Those fields are omitted rather than filled with placeholders. Scoring plays, lineups and stats are present for the large majority of international and major club matches.
+
+**Where are the sevens rankings?**
+World Rugby publishes the men's/women's 15s world rankings as a ranked table; its sevens competitions are published as HSBC SVNS series and tournament standings instead. Use `mode=standings` with `seriesNames: ["HSBC SVNS"]` (or an event ID) for the official sevens tables. The old `mrs`/`wrs` ranking endpoints return HTTP 400 and are not available.
+
+**How do I find a team's `teamId` for `teamProfile` or `matchTeamIds`?**
+Run `rankings`, `matches` or `teams` first — every record includes `teamId` (and `homeTeamId`/`awayTeamId`). For national teams you can also pass the team's name via `teamNames`.
+
+**How do I find an event ID or series ID?**
+Event IDs appear in `matches` mode only when you supply them; use the World Rugby fixtures page to identify the competition, or use `competitionContains` / `seriesNames` instead. Series IDs are optional — `seriesNames` resolves them for you.
 
 **Is this affiliated with World Rugby?**
 No — this is an independent, third-party actor built on World Rugby's publicly accessible data feed.
 
 **What does `matchStatus: "live"` return?**
-Matches currently being played — first half, half-time, or second half — with real-time scores. This is a small, transient set (usually 0-5 matches at any given moment, since most Test windows only have one or two matches kicking off at once); it will often be empty outside an active match window.
+Matches currently being played — first half, half-time, or second half — with real-time scores. This is a small, transient set (usually 0-5 matches at any given moment); it will often be empty outside an active match window.
 
 **Are there rate limits?**
-The actor uses polite delays between requests. Very large `maxItems` values on `matches` mode may take longer since results are paginated 100 at a time.
+The actor uses polite delays between requests. A 10,000-record cap keeps runs predictable; for larger historical pulls split by date range, event or team. Very large `matches` runs may take longer because results are paginated 100 at a time.
