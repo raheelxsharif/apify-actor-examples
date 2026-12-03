@@ -3,7 +3,7 @@
   "properties": {
     "category": {
       "default": "all",
-      "description": "Restrict to one Woot category/sub-site. `all` searches every category. Also used as the category for mode=activeEvents.",
+      "description": "Restrict to one Woot category/sub-site. `all` searches every category. Also used by the event and featured-deal modes.",
       "editor": "select",
       "enum": [
         "all",
@@ -47,9 +47,36 @@
       "title": "Condition filter",
       "type": "string"
     },
+    "conditionType": {
+      "default": "any",
+      "description": "Broad condition bucket. `new` includes offers with no explicit condition (Woot defaults to new); `refurbished` matches refurbished/reconditioned; `used` matches like-new/open-box/used.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "new",
+        "refurbished",
+        "used"
+      ],
+      "enumTitles": [
+        "Any condition",
+        "New",
+        "Refurbished",
+        "Used / like-new / open-box"
+      ],
+      "prefill": "any",
+      "title": "Condition type",
+      "type": "string"
+    },
+    "endingWithinHours": {
+      "description": "Only return offers whose deal ends within this many hours from now. Useful for flash-deal alerts. Applies to modes `search` and `featuredDeals`.",
+      "maximum": 720,
+      "minimum": 1,
+      "title": "Deals ending within (hours)",
+      "type": "integer"
+    },
     "eventSlugs": {
       "default": [],
-      "description": "Woot event slugs (e.g. `samsung-hw-q990f`) or full event URLs (`woot.com/events/<slug>`). Returns every individual offer that belongs to that event/Woot-Off/multi-item sale -- useful for grabbing a whole themed sale in one call instead of guessing offer slugs.",
+      "description": "Woot event slugs, full event URLs (`woot.com/plus/<slug>`), or event IDs (UUID). Returns every individual offer in that event/Woot-Off/multi-item sale.",
       "editor": "stringList",
       "prefill": [],
       "title": "Event slugs or URLs (mode=byEventSlugs)",
@@ -57,7 +84,7 @@
     },
     "keyword": {
       "default": "",
-      "description": "Free-text search across offer titles (e.g. `headphones`, `air fryer`). Leave empty to browse a category or all deals.",
+      "description": "Free-text search across offer titles, attributes, and catalog keywords (e.g. `headphones`, `air fryer`). Leave empty to browse a category or all deals.",
       "editor": "textfield",
       "prefill": "headphones",
       "title": "Keyword (mode=search)",
@@ -66,7 +93,7 @@
     "maxItems": {
       "default": 40,
       "description": "Hard cap on emitted records.",
-      "maximum": 500,
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 40,
       "title": "Max items",
@@ -95,23 +122,37 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch.",
+      "description": "What to fetch. `search` browses/filters the live catalog; `featuredDeals` returns today's featured daily deals; `byOfferSlugs` and `byOfferIds` look up specific offers; `activeEvents` lists running events; `byEventSlugs` returns every offer in an event; `sites` lists Woot's sites/categories.",
       "editor": "select",
       "enum": [
         "search",
+        "featuredDeals",
         "byOfferSlugs",
+        "byOfferIds",
         "activeEvents",
-        "byEventSlugs"
+        "byEventSlugs",
+        "sites"
       ],
       "enumTitles": [
         "Search / browse deals",
+        "Daily featured deals",
         "Lookup offers by slug or URL",
+        "Lookup offers by ID or URL",
         "Active site-wide events (Woot-Offs, sales)",
-        "Lookup all offers within a specific event by slug or URL"
+        "Lookup all offers within a specific event by slug, URL, or ID",
+        "Woot site & category directory"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
+    },
+    "offerIds": {
+      "default": [],
+      "description": "Woot offer IDs (UUID), item/variant IDs (UUID), or full offer URLs/slugs. Use this when you already have a Woot ID rather than a slug.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Offer or item IDs (mode=byOfferIds)",
+      "type": "array"
     },
     "offerSlugs": {
       "default": [],

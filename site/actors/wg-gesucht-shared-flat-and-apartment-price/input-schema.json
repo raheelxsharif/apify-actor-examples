@@ -1,107 +1,315 @@
 {
-  "description": "Input schema for the WG-Gesucht.de flatshare/room listings scraper.",
+  "description": "Search WG-Gesucht.de offers or seeker ads by city and filters, or paste search/listing URLs.",
   "properties": {
-    "city": {
-      "default": "berlin",
-      "description": "German city to search for listings.",
+    "adType": {
+      "default": "offers",
+      "description": "Offers are rooms/apartments for rent. Requests (Gesuche) are people looking for a room, useful as demand-side market data.",
       "editor": "select",
       "enum": [
-        "berlin",
-        "muenchen",
-        "hamburg",
-        "koeln",
-        "frankfurt",
-        "stuttgart",
-        "duesseldorf",
-        "leipzig",
-        "dortmund",
-        "essen",
-        "nuernberg",
-        "dresden",
-        "hannover",
-        "bremen"
+        "offers",
+        "requests"
       ],
       "enumTitles": [
-        "Berlin",
-        "München",
-        "Hamburg",
-        "Köln",
-        "Frankfurt am Main",
-        "Stuttgart",
-        "Düsseldorf",
-        "Leipzig",
-        "Dortmund",
-        "Essen",
-        "Nürnberg",
-        "Dresden",
-        "Hannover",
-        "Bremen"
+        "Offers (available listings)",
+        "Requests (people looking for a room)"
       ],
-      "prefill": "berlin",
-      "title": "City",
+      "prefill": "offers",
+      "title": "Ad type",
       "type": "string"
+    },
+    "balconyOrTerrace": {
+      "default": false,
+      "description": "Only return listings with a balcony or terrace.",
+      "prefill": false,
+      "title": "Balcony or terrace only",
+      "type": "boolean"
+    },
+    "cities": {
+      "default": [
+        "berlin"
+      ],
+      "description": "One or more city names, e.g. Berlin, München, Freiburg im Breisgau, Wien. Any city in WG-Gesucht's city search works. Used in search mode; URL modes use the URLs/IDs instead.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "berlin"
+      ],
+      "title": "Cities",
+      "type": "array"
+    },
+    "districts": {
+      "description": "Optional district names within each city, e.g. Kreuzberg, Prenzlauer Berg. Names are resolved through WG-Gesucht's district list; unknown names are ignored.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Districts",
+      "type": "array"
+    },
+    "furnished": {
+      "default": false,
+      "description": "Only return furnished listings.",
+      "prefill": false,
+      "title": "Furnished only",
+      "type": "boolean"
+    },
+    "garden": {
+      "default": false,
+      "description": "Only return listings with a garden (private or shared).",
+      "prefill": false,
+      "title": "Garden only",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Fetch each offer's public detail API for cost breakdown, deposit, exact address, coordinates, amenities, descriptions, flatmate details, and gallery photos. Seeker ads get their public gallery. Disable for maximum speed on very large runs.",
+      "prefill": false,
+      "sectionCaption": "Output limits",
+      "title": "Include full detail data",
+      "type": "boolean"
     },
     "listingType": {
       "default": "wg_zimmer",
-      "description": "Type of listing to search for: shared-flat room, whole apartment, or single-room apartment.",
+      "description": "Shared-flat room (WG-Zimmer), 1-room apartment, whole apartment, or house.",
       "editor": "select",
       "enum": [
         "wg_zimmer",
+        "einzelzimmer",
         "wohnungen",
-        "einzelzimmer"
+        "haus"
       ],
       "enumTitles": [
         "WG-Zimmer (shared flat room)",
-        "Wohnungen (apartments)",
-        "Einzelzimmer (1-room apartment)"
+        "1-Zimmer-Wohnung (single-room apartment)",
+        "Wohnung (whole apartment)",
+        "Haus (house)"
       ],
       "prefill": "wg_zimmer",
-      "title": "Listing Type",
+      "title": "Listing type",
       "type": "string"
+    },
+    "listingUrls": {
+      "description": "Direct WG-Gesucht listing URLs (e.g. https://www.wg-gesucht.de/wg-zimmer-in-Berlin-Kreuzberg.12345678.html) or numeric listing IDs. Used when mode is 'Paste listing URLs or IDs'.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Listing URLs or IDs",
+      "type": "array"
+    },
+    "maxFlatmates": {
+      "description": "For shared flats: maximum number of people in the WG (2 = a 2-person WG; up to 9).",
+      "editor": "number",
+      "maximum": 9,
+      "minimum": 2,
+      "title": "Maximum flatmates (WG size)",
+      "type": "integer"
     },
     "maxItems": {
       "default": 25,
-      "description": "Maximum number of listings to return (1-100, default 25).",
+      "description": "Maximum number of listings to return (1-10,000).",
       "editor": "number",
-      "maximum": 100,
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 25,
-      "title": "Max Listings",
+      "prefill": 3,
+      "title": "Max listings",
       "type": "integer"
     },
     "maxRentEur": {
-      "description": "Only return listings at or below this monthly rent in EUR. Leave empty for no limit.",
+      "description": "Only return listings at or below this monthly rent in EUR.",
       "editor": "number",
-      "maximum": 20000,
-      "minimum": 1,
-      "title": "Maximum Rent (EUR/month)",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum rent (EUR/month)",
+      "type": "integer"
+    },
+    "maxRooms": {
+      "description": "Maximum room count for apartments, or maximum flatmate-slot count for shared flats.",
+      "editor": "number",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Maximum rooms / flatmates",
+      "type": "integer"
+    },
+    "maxSizeSqm": {
+      "description": "Only return listings with at most this living area in square meters.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Maximum size (m²)",
+      "type": "integer"
+    },
+    "minFlatmates": {
+      "description": "For shared flats: minimum number of people in the WG (2 = a 2-person WG; up to 9).",
+      "editor": "number",
+      "maximum": 9,
+      "minimum": 2,
+      "title": "Minimum flatmates (WG size)",
+      "type": "integer"
+    },
+    "minRentEur": {
+      "description": "Only return listings at or above this monthly rent in EUR.",
+      "editor": "number",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum rent (EUR/month)",
       "type": "integer"
     },
     "minRooms": {
-      "description": "Only return listings with at least this many rooms (or WG flatmate slots). Leave empty for no limit.",
+      "description": "Minimum room count for apartments, or minimum flatmate-slot count for shared flats.",
       "editor": "number",
-      "maximum": 20,
+      "maximum": 50,
       "minimum": 0,
-      "title": "Minimum Rooms",
+      "title": "Minimum rooms / flatmates",
       "type": "integer"
+    },
+    "minSizeSqm": {
+      "description": "Only return listings with at least this living area in square meters.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Minimum size (m²)",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "How to find listings: search by city and filters, paste one or more WG-Gesucht search URLs, or paste listing URLs/IDs.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "searchUrls",
+        "listingUrls"
+      ],
+      "enumTitles": [
+        "Search by city and filters",
+        "Paste search URLs (any site filter)",
+        "Paste listing URLs or IDs"
+      ],
+      "prefill": "search",
+      "sectionCaption": "Search mode",
+      "title": "Mode",
+      "type": "string"
+    },
+    "offersSinceDays": {
+      "default": "0",
+      "description": "Only return listings posted within this many days. 0 means any age.",
+      "editor": "select",
+      "enum": [
+        "0",
+        "3",
+        "7",
+        "14",
+        "21",
+        "30",
+        "60",
+        "90"
+      ],
+      "enumTitles": [
+        "Any age",
+        "Last 3 days",
+        "Last week",
+        "Last 2 weeks",
+        "Last 3 weeks",
+        "Last month",
+        "Last 2 months",
+        "Last 3 months"
+      ],
+      "prefill": "0",
+      "title": "Posted within",
+      "type": "string"
+    },
+    "onlineTourOnly": {
+      "default": false,
+      "description": "Only return listings that offer an online/virtual tour.",
+      "prefill": false,
+      "title": "Online tour only",
+      "type": "boolean"
+    },
+    "onlyWithImages": {
+      "default": false,
+      "description": "Only return listings that have at least one photo.",
+      "prefill": false,
+      "title": "With photos only",
+      "type": "boolean"
+    },
+    "petsAllowed": {
+      "default": false,
+      "description": "Only return listings where pets are allowed.",
+      "prefill": false,
+      "title": "Pets allowed only",
+      "type": "boolean"
     },
     "proxyConfiguration": {
       "default": {
         "useApifyProxy": true
       },
-      "description": "Used only as an automatic fallback if WG-Gesucht's rate-based bot check blocks the direct request. The free AUTO datacenter group is used by default; no paid proxy is required.",
+      "description": "Used only as an automatic fallback if WG-Gesucht's rate-based checkpoint blocks direct requests. The free AUTO datacenter group is tried first; residential is optional if you need it.",
       "editor": "proxy",
       "prefill": {
         "useApifyProxy": true
       },
       "title": "Proxy configuration",
       "type": "object"
+    },
+    "rentType": {
+      "default": "any",
+      "description": "Filter by unlimited, limited/temporary, or overnight rent. 'Any' leaves the site default (unlimited + limited).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "unlimited",
+        "limited",
+        "overnight"
+      ],
+      "enumTitles": [
+        "Any",
+        "Unlimited (unbefristet)",
+        "Limited / temporary (befristet)",
+        "Overnight (Übernachtung)"
+      ],
+      "prefill": "any",
+      "sectionCaption": "Filters and sorting",
+      "title": "Rent type",
+      "type": "string"
+    },
+    "searchUrls": {
+      "description": "WG-Gesucht search-result URLs copied from the site after applying any filters. Each URL is paginated fully. Used when mode is 'Paste search URLs'.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "sectionCaption": "URL modes",
+      "title": "Search URLs",
+      "type": "array"
+    },
+    "sortBy": {
+      "default": "newest",
+      "description": "Order of the search results.",
+      "editor": "select",
+      "enum": [
+        "newest",
+        "rentAsc",
+        "rentDesc",
+        "sizeAsc",
+        "sizeDesc",
+        "availableFrom"
+      ],
+      "enumTitles": [
+        "Newest first (site default)",
+        "Rent: low to high",
+        "Rent: high to low",
+        "Size: small to large",
+        "Size: large to small",
+        "Available from (earliest first)"
+      ],
+      "prefill": "newest",
+      "title": "Sort by",
+      "type": "string"
     }
   },
-  "required": [
-    "city"
-  ],
   "schemaVersion": 1,
-  "title": "WG-Gesucht Flatshare & Room Listings Scraper Input",
+  "title": "WG-Gesucht Flatshare & Apartment Scraper Input",
   "type": "object"
 }

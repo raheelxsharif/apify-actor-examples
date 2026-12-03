@@ -1,10 +1,16 @@
 {
-  "description": "Scrape dispensaries, cannabis products, and deals from Weedmaps.com.",
+  "description": "Scrape dispensaries, live menu products, and deals from Weedmaps with licence numbers, weekly hours, contact data, pricing, and potency.",
   "properties": {
-    "citySlug": {
-      "description": "City to filter by (slug format, e.g. \"los-angeles\", \"san-francisco\", \"denver\"). Leave empty for all cities in the state.",
+    "brandSlug": {
+      "description": "Only keep products from this brand (name or slug, e.g. \"Claybourne Co.\" or \"claybourne-co\"; products mode).",
       "editor": "textfield",
-      "title": "City slug",
+      "title": "Brand",
+      "type": "string"
+    },
+    "citySlug": {
+      "description": "City name or slug to narrow the search (e.g. \"Los Angeles\", \"Los Angeles, CA\", \"denver\"). Leave empty for the whole state.",
+      "editor": "textfield",
+      "title": "City",
       "type": "string"
     },
     "dispensaryType": {
@@ -25,6 +31,13 @@
       "title": "Dispensary type",
       "type": "string"
     },
+    "firstTimeOnly": {
+      "default": false,
+      "description": "Only include deals marked for first-time customers (deals mode).",
+      "prefill": false,
+      "title": "First-time-customer deals only",
+      "type": "boolean"
+    },
     "hasDelivery": {
       "default": false,
       "description": "Only include dispensaries that offer delivery.",
@@ -37,6 +50,20 @@
       "description": "Only include dispensaries that offer pickup.",
       "prefill": false,
       "title": "Has pickup",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Fetch each dispensary’s full profile: licence numbers, website, weekly hours, socials, amenities and price range. Adds one request per returned dispensary.",
+      "prefill": true,
+      "title": "Include licence & profile details",
+      "type": "boolean"
+    },
+    "includeMenu": {
+      "default": false,
+      "description": "For dispensaries mode, also output menu items for each returned dispensary as product records.",
+      "prefill": false,
+      "title": "Attach menu products",
       "type": "boolean"
     },
     "isOpenNow": {
@@ -52,6 +79,13 @@
       "prefill": false,
       "title": "Verified listings only",
       "type": "boolean"
+    },
+    "latitude": {
+      "description": "Search radius centre latitude. Set together with longitude; overrides the state/city search.",
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Latitude",
+      "type": "number"
     },
     "licenseType": {
       "description": "Filter by license type (medical, recreational, or both).",
@@ -69,13 +103,29 @@
       "title": "License type",
       "type": "string"
     },
+    "longitude": {
+      "description": "Search radius centre longitude. Set together with latitude.",
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Longitude",
+      "type": "number"
+    },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of records to return.",
+      "description": "Maximum number of records to return (all record types count).",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxMenuItemsPerDispensary": {
+      "default": 20,
+      "description": "When includeMenu is on, cap how many menu items each dispensary contributes.",
       "maximum": 500,
       "minimum": 1,
-      "prefill": 20,
-      "title": "Max items",
+      "prefill": 5,
+      "title": "Max products per dispensary",
       "type": "integer"
     },
     "minRating": {
@@ -87,7 +137,7 @@
     },
     "mode": {
       "default": "dispensaries",
-      "description": "What to scrape from Weedmaps.",
+      "description": "Choose dispensaries for licence/contact data, products for menu items with prices and potency, or deals for active promotions.",
       "editor": "select",
       "enum": [
         "dispensaries",
@@ -95,9 +145,9 @@
         "deals"
       ],
       "enumTitles": [
-        "Dispensaries — search cannabis dispensaries and delivery services",
-        "Products — search cannabis products (flower, edibles, concentrates, etc.)",
-        "Deals — find current dispensary deals and promotions"
+        "Dispensaries — listings with licences, hours, contact data and amenities",
+        "Products — menu items from dispensaries in the selected area",
+        "Deals — current dispensary deals and promotions"
       ],
       "prefill": "dispensaries",
       "title": "Mode",
@@ -133,15 +183,33 @@
       "title": "Product category",
       "type": "string"
     },
+    "radiusMiles": {
+      "default": 25,
+      "description": "Radius around the latitude/longitude centre. Used only when both coordinates are set.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 25,
+      "title": "Radius (miles)",
+      "type": "number"
+    },
     "searchQuery": {
       "description": "Free-text search for products (mode=products only). Example: \"blue dream\", \"gummies\".",
       "editor": "textfield",
       "title": "Product search query",
       "type": "string"
     },
+    "startUrls": {
+      "description": "Scrape these exact dispensaries instead of a state/city search. Accepts Weedmaps dispensary, delivery or doctor URLs, menu URLs, slugs, or numeric Weedmaps IDs. In products mode these listings’ menus are scraped.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Dispensary URLs or IDs",
+      "type": "array"
+    },
     "stateSlug": {
       "default": "california",
-      "description": "US state or Canadian province to search in.",
+      "description": "US state or Canadian province to search in. Ignored when startUrls or latitude/longitude are set.",
       "editor": "select",
       "enum": [
         "california",
@@ -256,7 +324,7 @@
       "type": "string"
     },
     "strainType": {
-      "description": "Filter products by cannabis strain type (mode=products only).",
+      "description": "Filter products by cannabis strain type (mode=products only). Weedmaps only publishes Indica, Sativa and Hybrid genetics; the legacy CBD value returns no records.",
       "editor": "select",
       "enum": [
         "indica",
@@ -268,7 +336,7 @@
         "Indica",
         "Sativa",
         "Hybrid",
-        "CBD"
+        "CBD (legacy — no Weedmaps data)"
       ],
       "title": "Strain type",
       "type": "string"

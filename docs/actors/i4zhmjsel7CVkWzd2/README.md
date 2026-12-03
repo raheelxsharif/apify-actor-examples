@@ -4,159 +4,155 @@
 
 # Weedmaps Dispensary Menu & License Data Extractor
 
-Pull structured cannabis-industry data from [Weedmaps](https://weedmaps.com): storefront and delivery dispensary listings, individual menu products, and active deals, across every major US cannabis market and four Canadian provinces. No account or login required.
+Turn Weedmaps into a structured dataset: storefront and delivery dispensary profiles with state licence numbers, weekly hours, contact details and amenities; live menu products with prices, weight tiers and THC/CBD; and active deals with the dispensary behind each promotion. Works across US cannabis markets and Canadian provinces without an account, cookie, or API key.
 
-## What this actor does
+## Three ways to collect data
 
-- Searches dispensaries, deliveries, and medical-marijuana doctors by state and optional city.
-- Searches live menu products by category, strain type, or free-text keyword, with pricing and potency data.
-- Lists current dispensary deals and promotions, including which dispensary is offering each one.
-- Narrows dispensary results by license type, delivery/pickup availability, verified-menu status, open-now status, or minimum rating.
-- Empty fields are omitted from records — a dispensary with no listed email or a product with no lab-tested THC value simply won't carry that key.
+- **Dispensaries** — search by state and optional city, by coordinates + radius, or paste dispensary URLs/IDs. Returns licence numbers, licence types, website, weekly hours, socials, payments, online-ordering status and menu counts.
+- **Products** — menu items from real dispensaries in the selected area (or from your `startUrls`), with price tiers, brand, category, strain, THC/CBD, effects/flavours and a working product link.
+- **Deals** — current promotions with the offering dispensary, region, coordinates, discount information and a first-time-customer filter.
 
-## Output per dispensary
+## What a dispensary record contains
 
-- `name`, `slug`, `url`, `wmid` — identity and Weedmaps' internal listing ID
-- `type` — `dispensary`, `delivery`, or `doctor`
-- `address`, `city`, `state`, `zipCode`, `country`, `lat`, `lng`
-- `phone`, `email`
-- `licenseType` — `recreational`, `medical`, or `hybrid`
-- `rating`, `reviewCount`
-- `isOpen`, `todaysHours`, `timezone`, `closesInMinutes`
-- `services[]`, `hasDelivery`, `hasPickup`, `hasCurbsidePickup`, `paymentMethods[]`
-- `avatarUrl` — logo/avatar image
-- `menuItemsCount`, `verifiedMenuItemsCount`, `hasFeaturedDeal`, `hasSaleItems`
-- `hasAgeGate`, `minAge` — menu age-verification requirement
-- `endorsementBadgeCount`, `bestOfWeedmaps`, `socialEquity`
-- `promoCode` — `{code, title, discount, discountType, appliesTo}`, when a storewide code is active
-- `packageLevel`, `regionId` — Weedmaps' own listing-tier and region identifiers
-- `description`
+- Identity: `name`, `slug`, `url`, `wmid`, `type`, `doingBusinessAs`
+- Licence: `licenseType`, `licenseNumber`, `licenses[]` (`{type, number}`), `isRecreational`
+- Location: `address`, `city`, `state`, `zipCode`, `country`, `lat`, `lng`,
+  `distanceMiles` (radius searches), `regionName`, `regionSlug`, `regionPath`
+- Contact: `phone`, `email`, `website`, `social` (`facebook`/`instagram`/`twitter`/`youtube`)
+- Hours/status: `isOpen`, `todaysHours`, `businessHours` (all seven days), `timezone`,
+  `closesInMinutes`, `memberSince`
+- Ratings: `rating`, `reviewCount`, `endorsementBadgeCount`, `bestOfWeedmaps`, `socialEquity`
+- Services: `services[]`, `hasDelivery`, `hasPickup`, `hasCurbsidePickup`,
+  `onlineOrdering` (`acceptingOrders`, `enabledForPickup`, `enabledForDelivery`,
+  `minimumOrderAmount`, `currency`, `etaMinMinutes`, `etaMaxMinutes`)
+- Amenities: `hasATM`, `hasSecurityGuard`, `hasHandicapAccess`, `hasPhotos`, `hasVideos`,
+  `paymentMethods[]`, `minAge`, `hasAgeGate`
+- Menu signal: `menuItemsCount`, `verifiedMenuItemsCount`, `hasFeaturedDeal`, `hasSaleItems`,
+  `currentDealsCount`, `priceRange` (`{min, max}`)
+- Media/marketing: `avatarUrl`, `heroImageUrl`, `mobileHeroImageUrl`, `description`,
+  `announcement`, `firstTimeAnnouncement`, `promoCode` (`{code, title, discount, discountType, appliesTo}`)
 - `sourceUrl`, `scrapedAt`, `recordType: "dispensary"`
 
-## Output per product
+## What a product record contains
 
-- `name`, `slug`, `url`, `productId`, `menuId`
-- `category`, `topCategory`, `subCategory`, `strainType`, `strains[]`
-- `brand`, `brandSlug`
-- `price`, `onSale`, `originalPrice`, `discountLabel`, `pricesByWeight`, `priceLabel`, `priceUnit`
-- `thcContent`, `thcUnit`, `cbdContent`, `cbdUnit`, `cannabinoids`
-- `effects[]`, `flavors[]`
-- `rating`, `reviewCount`
-- `imageUrl`, `isOnlineOrderable`, `isBadged`
-- `createdAt`, `updatedAt` — when the menu item was added/last updated
-- `currentDealTitle` — active deal summary (e.g. `"10+ deals available"`), when one exists
-- `licenseType` — license type of the dispensary offering the product
+- Identity: `name`, `slug`, `url` (live dispensary menu link), `productId`, `menuId`,
+  `dispensaryName`, `dispensarySlug`, `dispensaryWmid`, `dispensaryUrl`,
+  `dispensaryCity`, `dispensaryState`
+- Taxonomy: `topCategory`, `subCategory`, `strainType`, `strainName`, `strains[]`
+- Brand: `brand`, `brandSlug`, `brandId`, `brandImageUrl`
+- Price: `price`, `originalPrice`, `onSale`, `pricesByWeight`, `priceStats`, `priceLabel`,
+  `priceUnit`, `discountLabel`
+- Potency: `thcContent`/`thcUnit`, `cbdContent`/`cbdUnit`, `cannabinoids[]`, `terpenes[]`
+- Experience: `effects[]`, `flavors[]`, `rating`, `reviewCount`
+- Lab/menu metadata: `labWebsite`, `testResultAt`, `testResultExpiresAt`, `isBadged`,
+  `isEndorsed`, `isOnlineOrderable`, `dealIds[]`, `currentDealTitle`
 - `sourceUrl`, `scrapedAt`, `recordType: "product"`
 
-## Output per deal
+## What a deal record contains
 
-- `title`, `body`, `dealType`, `slug`, `dealId`
-- `categories[]`, `productCategories[]`
-- `isStorewide`, `isFirstTimeCustomer`
-- `discountType`, `discountAmount`
-- `dispensaryName`, `dispensaryCity`, `dispensaryState`, `dispensaryUrl`, `dispensaryWmid`, `dispensaryType`, `dispensaryRating`, `dispensaryLicenseType`, `dispensaryHasDelivery`, `dispensaryHasPickup`
-- `imageUrl`
-- `claimedCount`, `likes`, `expiresIn`
-- `sourceUrl`, `scrapedAt`, `recordType: "deal"`
+- `title`, `body`, `dealType`, `slug`, `dealId`, `dealUrl`
+- `categories[]`, `productCategories[]`, `isStorewide`, `isFirstTimeCustomer`
+- `discountType`, `discountAmount`, `expiresIn`, `secondsToMidnight`
+- Dispensary: `dispensaryName`, `dispensaryCity`, `dispensaryState`, `dispensaryUrl`,
+  `dispensaryWebUrl`, `dispensaryWmid`, `dispensaryType`, `dispensaryRating`,
+  `dispensaryLicenseType`, `dispensaryHasDelivery`, `dispensaryHasPickup`,
+  `dispensaryRegionName`, `dispensaryRegionSlug`, `dispensaryLat`, `dispensaryLng`,
+  `dispensaryDistanceMiles`, `dispensaryReviewsCount`, `dispensaryAvatarUrl`
+- `imageUrl`, `claimedCount`, `likes`, `sourceUrl`, `scrapedAt`, `recordType: "deal"`
 
-## Input
+Empty fields are omitted at every depth — a listing without an email or a product without lab-tested THC simply does not carry that key.
 
-| Field | Type | Default | Description |
+## Inputs
+
+| Field | Type | Default | Meaning |
 |---|---|---|---|
-| `mode` | string | `dispensaries` | `dispensaries`, `products`, or `deals`. |
-| `stateSlug` | string | `california` | US state or Canadian province slug (e.g. `california`, `colorado`, `ontario`). |
-| `citySlug` | string | – | City slug to narrow the search (e.g. `los-angeles`, `denver`). Leave empty for the whole state. Has no effect in mode `products` — Weedmaps' product feed carries no per-item location, so product results are state-level only. |
-| `dispensaryType` | string | `dispensary` | `dispensary`, `delivery`, or `doctor` (mode `dispensaries`). |
-| `productCategory` | string | – | `flower`, `pre-roll`, `edible`, `concentrate`, `vape`, `tincture`, `topical`, `gear`, `clone`, or `seed` (mode `products`). |
-| `searchQuery` | string | – | Free-text product search, e.g. `blue dream` (mode `products`). |
-| `strainType` | string | – | `indica`, `sativa`, `hybrid`, or `cbd` (mode `products`). |
-| `licenseType` | string | – | `recreational`, `medical`, or `hybrid`. |
-| `isVerified` | boolean | `false` | Only listings with a verified menu (mode `dispensaries`). |
-| `hasDelivery` | boolean | `false` | Only dispensaries offering delivery (modes `dispensaries` and `deals`, checked against the dispensary behind each deal). No effect in mode `products`. |
-| `hasPickup` | boolean | `false` | Only dispensaries offering pickup (modes `dispensaries` and `deals`). No effect in mode `products`. |
-| `isOpenNow` | boolean | `false` | Only dispensaries currently open (mode `dispensaries` only — Weedmaps' deals feed exposes no open-now status for the underlying dispensary, and products carry none either). |
-| `minRating` | number | – | Only listings rated at least this (0–5). |
-| `maxItems` | integer | `20` | Maximum records to return (1–500). |
+| `mode` | select | `dispensaries` | `dispensaries`, `products`, or `deals`. |
+| `stateSlug` | select | `california` | US state / Canadian province to search. |
+| `citySlug` | text | – | City name or slug, e.g. `Los Angeles`, `Los Angeles, CA`, `denver`. |
+| `startUrls` | list | – | Exact dispensary/delivery/doctor URLs, menu URLs, slugs or numeric IDs. |
+| `latitude`, `longitude` | number | – | Radius-search centre (both required together). |
+| `radiusMiles` | number | `25` | Radius around the centre. |
+| `dispensaryType` | select | `dispensary` | `dispensary`, `delivery`, or `doctor`. |
+| `productCategory` | select | – | `flower`, `pre-roll`, `edible`, `concentrate`, `vape`, `tincture`, `topical`, `gear`, `clone`, `seed`. |
+| `searchQuery` | text | – | Product name/brand/category keyword (products mode). |
+| `brandSlug` | text | – | Product brand name or slug (products mode). |
+| `strainType` | select | – | `indica`, `sativa`, `hybrid`; `cbd` is legacy and returns no data (products mode). |
+| `licenseType` | select | – | `recreational`, `medical`, or `hybrid`. |
+| `isVerified` | bool | `false` | Only listings with a verified menu. |
+| `includeDetails` | bool | `true` | Fetch licence/website/hours/socials per dispensary. |
+| `includeMenu` | bool | `false` | Also emit menu products in dispensaries mode. |
+| `maxMenuItemsPerDispensary` | int | `20` | Per-dispensary cap when `includeMenu` is on. |
+| `hasDelivery`, `hasPickup` | bool | `false` | Narrow dispensaries (and the dispensary behind a deal). |
+| `isOpenNow` | bool | `false` | Dispensaries only; the deals feed has no open-now field. |
+| `firstTimeOnly` | bool | `false` | Deals marked for first-time customers. |
+| `minRating` | number | – | Minimum rating (0–5); records without a rating pass through. |
+| `maxItems` | int | `20` | Maximum records returned (1–10,000); all record types count. |
 
-### Example: storefront dispensaries in California
+### Examples
 
-```json
-{
-  "mode": "dispensaries",
-  "stateSlug": "california",
-  "maxItems": 20
-}
-```
-
-### Example: sativa flower products in Colorado
-
-```json
-{
-  "mode": "products",
-  "stateSlug": "colorado",
-  "productCategory": "flower",
-  "strainType": "sativa",
-  "maxItems": 30
-}
-```
-
-### Example: active deals in a specific city
+Licensed dispensaries in Los Angeles:
 
 ```json
-{
-  "mode": "deals",
-  "stateSlug": "california",
-  "citySlug": "los-angeles",
-  "maxItems": 25
-}
+{"mode": "dispensaries", "stateSlug": "california", "citySlug": "Los Angeles", "maxItems": 50}
 ```
 
-### Example: delivery-only dispensaries that are open now
+Exactly three dispensaries by URL:
 
 ```json
-{
-  "mode": "dispensaries",
-  "stateSlug": "colorado",
-  "citySlug": "denver",
-  "dispensaryType": "delivery",
-  "hasDelivery": true,
-  "isOpenNow": true
-}
+{"mode": "dispensaries", "startUrls": ["https://weedmaps.com/dispensaries/chkn-n-wafflez"], "maxItems": 3}
 ```
+
+A dispensary's full menu:
+
+```json
+{"mode": "products", "startUrls": ["https://weedmaps.com/dispensaries/chkn-n-wafflez"], "maxItems": 200}
+```
+
+Sativa flower near downtown Los Angeles:
+
+```json
+{"mode": "products", "latitude": 34.0522, "longitude": -118.2437, "radiusMiles": 10, "productCategory": "flower", "strainType": "sativa", "maxItems": 100}
+```
+
+First-time deals in Denver:
+
+```json
+{"mode": "deals", "stateSlug": "colorado", "citySlug": "denver", "firstTimeOnly": true, "maxItems": 25}
+```
+
+## Data quality and limitations
+
+- **Licence and profile fields come from Weedmaps' own profile endpoint.** In a 27-market sample, `licenseNumber`, `licenses`, `website`, `businessHours`, `social` and `region` were populated on every listing that had a profile.
+- **Products are location-accurate.** Weedmaps' catalog feed ignores state/city filters, so this actor reads menus from dispensaries actually in the requested area (or your `startUrls`). Products are ordered by dispensary rank and menu order, not by a global popularity score.
+- **Some dispensaries publish no live menu** (for example, some medical-only stores). Those simply contribute no product records; the run status tells you when no menu was available.
+- **Strain is Weedmaps' own Indica/Sativa/Hybrid tag.** There is no CBD genetics tag upstream (0 in a 5,000-item sample); `cbd` remains only for old saved tasks and returns zero records with a status message.
+- **Brand, top-category and lab data are conditional.** Across 600 sampled menu items brand was present on 62%, a top-category ancestor on 72%, and lab-test values only when the store publishes them. Missing values are omitted, never zero-filled or invented.
+- **Deals have no open/closed or city filter upstream.** The actor filters state/city client-side from each deal's own dispensary record; `isOpenNow` is intentionally not applied in deals mode.
+- **No reviews dataset.** Weedmaps' public API exposes aggregate ratings/counts, not review records.
+- **Network access is automatic.** Weedmaps blocks datacenter exits; the actor detects that response once and switches to Apify residential for the rest of the run. You never configure a proxy, cookie or login.
+- **Source ceilings are honest.** State-wide listings run to Weedmaps' own totals (California ~3,300; Ontario ~1,000; nationwide deals ~5,000 at the time of writing). Product scans stop after 400 dispensary menus, or after 10,000 menu items when a rare filter matches nothing, and the status message says so.
 
 ## Use cases
 
-- **Market research** mapping dispensary density, license types, and service mix across a state or city.
-- **Price and potency tracking** comparing THC/CBD content and pricing by weight across brands and strains.
-- **Deal aggregation** building a live feed of storewide and first-time-customer promotions by region.
-- **Compliance and licensing audits** checking which listings carry `recreational` vs `medical` licenses.
-- **Delivery-service directories** filtering to `hasDelivery` dispensaries for a local service-area map.
+- Licence and contact audits for dispensary lead lists.
+- Price and potency monitoring across brands, weights and regions.
+- Local competitive assortment analysis from real menus.
+- First-time-customer and storewide promotion tracking.
+- Mapping delivery versus storefront coverage around a point.
 
 ## FAQ
 
-**Does this need a Weedmaps account or API key?**
-No. It reads Weedmaps' public listing and menu data, which doesn't require login.
+**Do I need a Weedmaps account, API key or proxy?**
+No. The actor reads public Weedmaps data and handles network escalation itself.
 
-**Which states and provinces are covered?**
-All major US cannabis markets — California, Colorado, Washington, Oregon, Nevada, Arizona, Michigan, Illinois, Massachusetts, New York, and dozens more — plus the Canadian provinces of British Columbia, Alberta, Ontario, and Quebec.
+**How do I search by ZIP code?**
+Use `latitude`/`longitude` with `radiusMiles` (ZIP-level geocoding is not part of the actor), or set the city name in `citySlug`.
 
-**How do I narrow results to one city?**
-Set `citySlug` alongside `stateSlug` (e.g. `stateSlug: "colorado"`, `citySlug: "denver"`) for `dispensaries` or `deals`. Leave `citySlug` empty for statewide results. It has no effect in mode `products`, since Weedmaps' product feed doesn't carry a per-item city — expect state-level results there regardless of `citySlug`.
+**Why is a product URL a dispensary or delivery menu link?**
+Weedmaps retired the old `/products/...` pages; the actor emits the live `/{dispensaries|deliveries}/{store}/menu/{product}` link and omits the field when no live link exists.
 
-**Do `hasDelivery`, `hasPickup`, and `isOpenNow` work in every mode?**
-`hasDelivery` and `hasPickup` narrow both `dispensaries` and `deals` (checked against the dispensary behind each deal); neither has any effect in `products`, which carries no delivery/pickup data. `isOpenNow` only narrows `dispensaries` — Weedmaps' deals feed has no open-now status to check, and products don't carry one either.
-
-**Where does the THC/CBD data come from?**
-It's self-reported by dispensaries or sourced from lab tests; look at `isBadged` on a product to see whether it carries a verified lab badge.
-
-**Why are `rating` or `promoCode` missing on some dispensaries?**
-Those fields are only included when Weedmaps' own listing has a rating above zero or an active promo code; most listings don't run a promo code at any given time.
-
-**Can I get only delivery services?**
-Yes — set `dispensaryType` to `delivery` and `hasDelivery` to `true`.
-
-**How current is the open/closed status?**
-`isOpen`, `todaysHours`, and `closesInMinutes` reflect Weedmaps' data at the moment the actor runs.
+**Why do results differ from a nationwide product search?**
+State/city product queries are answered from menus of dispensaries in that area, so results are local and de-duplicated per store rather than a global catalog feed.
 
 **Is this affiliated with Weedmaps?**
-No. This is an independent third-party actor and is not affiliated with Weedmaps.
+No. It is an independent third-party tool.

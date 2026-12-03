@@ -4,37 +4,46 @@
 
 # Woot Flash Deal Price & Stock Monitor
 
-Track live deals on [Woot.com](https://www.woot.com), Amazon's daily-deals site, across every category from Electronics to Wine.Woot. Search or browse current offers, look up a specific deal by slug, or pull every offer inside a themed multi-item sale or Woot-Off event — all without login or a residential proxy.
+Track live deals on [Woot.com](https://www.woot.com), Amazon's daily-deals site, across every category from Electronics to Wine.Woot. Search or browse current offers, pull today's featured daily deals, look up specific offers by slug or ID, or list every offer inside a themed multi-item sale or Woot-Off event — all without login or a residential proxy.
 
 ## What this actor does
 
 - Searches or browses live offers across all 10 Woot categories/sub-sites, or searches every category at once.
-- Looks up specific offers directly by slug or URL, or every offer belonging to one event/Woot-Off by event slug.
-- Lists currently running site-wide events (Woot-Offs, seasonal sales).
-- Filters by sale-price range, minimum discount percentage, sold-out status, item condition, or exact color, and sorts by best-selling, biggest discount, newest, or price.
+- Pulls today's featured daily deals for every sub-site (or one category), including whether an event is the main daily deal.
+- Looks up specific offers by slug/URL, or by offer ID / item ID / URL in batch.
+- Lists currently running site-wide events (Woot-Offs, seasonal sales), and returns every offer inside an event by slug, URL, or event ID.
+- Lists Woot's site and category directory, including sub-sites without a fixed category key.
+- Filters by sale-price range, minimum discount percentage, deals ending within N hours, sold-out status, item condition, condition type (new/refurbished/used), or exact color; sorts by best-selling, biggest discount, newest, or price.
 - Empty fields are omitted from records — a single-option offer won't carry an `itemVariants` breakdown, and an offer with no Amazon reviews won't carry `reviewStars`.
+- Discovers Woot's current public GraphQL key from the site at run time, so rotating keys do not break scheduled runs.
 
 ## Output per offer
 
-- `offerId`, `title`, `subtitle`, `slug`, `offerUrl` — identity and direct link
-- `soldOut`, `isFeatured`, `isAppFeatured`, `isWootOff` — status flags
-- `salePrice`, `salePriceMax`, `listPrice`, `listPriceMax`, `discountPercentage` — current pricing and discount
-- `itemCount`, `stockQuantity` — how many SKUs make up the offer, and total remaining units across all of them
-- `totalUnitsSold`, `firstOrderedAt`, `lastOrderedAt` — Woot's own cumulative sales count and first/most-recent purchase timestamps
-- `imageUrl` — main offer photo
-- `eventType`, `eventSlug`, `startDate`, `endDate` — the event (if any) this offer is running under
+- `offerId`, `defaultItemId`, `itemId`, `title`, `subtitle`, `slug`, `offerUrl`, `eventId`, `siteId` — identity and direct link
+- `soldOut`, `itemSoldOut`, `isFeatured`, `isAppFeatured`, `isWootOff`, `isRefurbished`, `isFactoryReconditioned`, `isAmazonCertifiedRefurbished` — status flags
+- `salePrice`, `salePriceMax`, `listPrice`, `listPriceMax`, `discountPercentage`, `savingsAmount` — current pricing and discount
+- `itemCount`, `stockQuantity`, `percentageRemaining` — how many SKUs make up the offer, total remaining units, and (on direct offer lookups) the remaining-stock percentage Woot reports
+- `totalUnitsSold`, `firstOrderedAt`, `lastOrderedAt`, `orderPace` — Woot's own cumulative sales count and order-pace signal
+- `imageUrl`, `imageWidth`, `imageHeight` — main offer photo
+- `eventType`, `eventSlug`, `startDate`, `endDate`, `startedOn`, `soldOutOn` — event and lifecycle timing
 - `siteHostname`, `siteName` — which Woot sub-site hosts the offer
-- `tags[]` — offer tags
-- `purchaseLimit` — maximum units one customer may buy, when Woot sets one
+- `tags[]`, `flags[]`, `eventFlags[]` — offer tags and Woot operational flags (e.g. `fulfilled-by-amazon`)
+- `purchaseLimit`, `quantityLimit` — per-customer / quantity limits when Woot sets them
 - `sku`, `features[]`, `specs`, `writeUp`, `teaser` — product identity and Woot's own write-up copy
-- `reviewStars`, `reviewCount` — aggregate Amazon rating, when available
-- `asin`, `condition`, `color`, `model` — item identity attributes
-- `itemVariants[]` — per-purchase-option breakdown (`{asin, imageUrl, salePrice, listPrice, quantity, attributes}`) for offers with more than one buyable option; omitted for single-option offers
-- `taxonomyCategory`, `taxonomyProductCategory`, `taxonomyProductGroup` — Woot's own internal category taxonomy, more granular than the `category` input filter
-- `shippingOptions[]` — real shipping cost tiers (`{name, itemCost, eventCost, orderCost}`)
+- `reviewStars`, `reviewCount`, `reviewDistribution` — aggregate Amazon rating and 1–5 star percentages, when available
+- `asin`, `condition`, `color`, `model` — item identity attributes; `condition` is derived from Woot's attribute, refurbished flags, or the title prefix when the attribute is absent
+- `itemVariants[]` — per-purchase-option breakdown (`{itemId, asin, title, win, imageUrl, salePrice, listPrice, quantity, soldOut, attributes}`) for offers with more than one buyable option
+- `itemListings[]` — per-listing rows (`{listingId, itemId, salePrice, quantity, soldOut, discountPercentage}`) for every sellable listing under the offer
+- `taxonomyCategory`, `taxonomyCategoryCode`, `taxonomyCategoryFamily`, `taxonomyCategoryFamilyCode`, `taxonomyProductCategory`, `taxonomyProductGroup`, `taxonomyProductGroupCode` — Woot's own internal category taxonomy, more granular than the `category` input filter
+- `shippingOptions[]` — real shipping tiers (`{name, estimatedDelivery, itemCost, eventCost, orderCost, isInternational, excludePOBox}`)
+- `forumTopicId`, `forumUrl`, `warrantyCategory`, `pulledFromAmazonOn` — Woot forum thread and warranty metadata, when present
 - `recordType: "offer"`, `scrapedAt`
 
-Event records (`mode=activeEvents`) use a smaller set: `eventId`, `title`, `subtitle`, `slug`, `eventType`, `eventUrl`, `startDate`, `endDate`, `siteHostname`, `siteName`, `imageUrl`, `recordType: "event"`, `scrapedAt`.
+Featured-deal records use the same offer shape plus `isFeaturedDeal`, `featuredEventId`, `featuredEventSlug`, `featuredEventType`, and `isMainDaily`.
+
+Event records (`mode=activeEvents`) use a smaller set: `eventId`, `title`, `subtitle`, `slug`, `eventType`, `eventUrl`, `startDate`, `endDate`, `siteHostname`, `siteName`, `siteId`, `currentOfferId`, `forumPostId`, `isAppFeatured`, `isMainDaily`, `soldOut`, `flags[]`, `priority`, `imageUrl`, `recordType: "event"`, `scrapedAt`.
+
+Site records (`mode=sites`) use `siteId`, `siteName`, `siteHostname`, `siteMarketingName`, `siteTags[]`, `categoryId`, `categoryKey`, `categorySlug`, `categoryDisplayName`, `categoryOrder`, `categoryRef`, `recordType: "site"`, `scrapedAt`.
 
 `mode=byEventSlugs` returns full offer records (same fields as above) for every offer inside the given event(s); each one also carries `eventSlug` identifying its source event.
 
@@ -42,19 +51,22 @@ Event records (`mode=activeEvents`) use a smaller set: `eventId`, `title`, `subt
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search`, `byOfferSlugs`, `activeEvents`, or `byEventSlugs`. |
-| `keyword` | string | – | Free-text search across offer titles (mode `search`). |
-| `category` | string | `all` | `all`, `tech`, `pc`, `home`, `sport`, `tools`, `grocery`, `shirt`, `wine`, `sellout`, or `woot`. Also used for mode `activeEvents`. |
+| `mode` | string | `search` | `search`, `featuredDeals`, `byOfferSlugs`, `byOfferIds`, `activeEvents`, `byEventSlugs`, or `sites`. |
+| `keyword` | string | – | Free-text search across offer titles/attributes (mode `search`). |
+| `category` | string | `all` | `all`, `tech`, `pc`, `home`, `sport`, `tools`, `grocery`, `shirt`, `wine`, `sellout`, or `woot`. Also used by the event and featured modes. |
 | `sortBy` | string | `BestSelling` | `BestSelling`, `DiscountPercentage`, `NewestFirst`, `PriceHighToLow`, or `PriceLowToHigh` (mode `search`). |
 | `soldOutFilter` | string | `excludeSoldOut` | `excludeSoldOut`, `any`, or `onlySoldOut`. |
+| `endingWithinHours` | integer | – | Only offers whose deal ends within this many hours from now (1–720); applies to `search` and `featuredDeals`. |
 | `minPrice` | integer | – | Drop offers priced below this (USD). |
 | `maxPrice` | integer | – | Drop offers priced above this (USD). |
 | `minDiscountPercentage` | integer | – | Drop offers discounted less than this percentage. |
 | `condition` | string | – | Keep only offers whose condition contains this text (e.g. `New`, `Refurbished`). |
+| `conditionType` | string | `any` | `any`, `new`, `refurbished`, or `used`. `new` includes offers with no explicit condition; `used` covers like-new/open-box/used. |
 | `color` | string | – | Exact item color/finish, applied server-side (mode `search`). |
 | `offerSlugs` | array | `[]` | Offer slugs or full URLs (mode `byOfferSlugs`). |
-| `eventSlugs` | array | `[]` | Event slugs or full URLs (mode `byEventSlugs`). |
-| `maxItems` | integer | `40` | Hard cap on emitted records (1–500). |
+| `offerIds` | array | `[]` | Offer IDs, item/variant IDs, or full offer URLs (mode `byOfferIds`). |
+| `eventSlugs` | array | `[]` | Event slugs, full URLs, or event IDs (mode `byEventSlugs`). |
+| `maxItems` | integer | `40` | Hard cap on emitted records (1–10,000). |
 
 ### Example: keyword search for best-selling headphones
 
@@ -78,12 +90,35 @@ Event records (`mode=activeEvents`) use a smaller set: `eventId`, `title`, `subt
 }
 ```
 
-### Example: fetch a known offer by slug
+### Example: deals ending in the next 24 hours
 
 ```json
 {
-  "mode": "byOfferSlugs",
-  "offerSlugs": ["philips-g3-wired-over-ear-gaming-headphones"]
+  "mode": "search",
+  "endingWithinHours": 24,
+  "sortBy": "NewestFirst",
+  "maxItems": 100
+}
+```
+
+### Example: today's featured deals
+
+```json
+{
+  "mode": "featuredDeals",
+  "category": "all"
+}
+```
+
+### Example: fetch a known offer by slug or ID
+
+```json
+{
+  "mode": "byOfferIds",
+  "offerIds": [
+    "5d68508f-5dfd-4076-92eb-ed0200d8b990",
+    "https://electronics.woot.com/offers/like-new-echo-dot-3rd-gen-2018-smart-speaker-no-power-adapter"
+  ]
 }
 ```
 
@@ -96,27 +131,38 @@ Event records (`mode=activeEvents`) use a smaller set: `eventId`, `title`, `subt
 }
 ```
 
+### Example: list Woot's sites and categories
+
+```json
+{
+  "mode": "sites"
+}
+```
+
 ## Use cases
 
-- **Deal-alert sites and newsletters** pulling fresh daily deals for a specific category or keyword.
-- **Price-drop tracking** watching `discountPercentage`, `salePrice`, and `stockQuantity` on target products.
-- **Reseller sourcing** filtering to steep discounts via `minDiscountPercentage` to find flip-worthy inventory.
-- **Retail market research** comparing category mix, pricing, and aggregate Amazon review signals across Woot's catalog.
-- **Event coverage tools** pulling every offer in a themed multi-item sale via `byEventSlugs` in one call.
+- **Deal-alert sites and newsletters** pulling fresh daily deals, featured offers, or deals ending soon for a category.
+- **Price-drop tracking** watching `discountPercentage`, `salePrice`, `percentageRemaining`, and `stockQuantity` on target products.
+- **Reseller sourcing** filtering to steep discounts or refurbished stock via `minDiscountPercentage` and `conditionType`.
+- **Retail market research** comparing category mix, pricing, listings, shipping constraints, and aggregate Amazon review signals across Woot's catalog.
+- **Event coverage tools** pulling every offer in a themed multi-item sale or Woot-Off via `byEventSlugs` in one call.
 
 ## FAQ
 
 **Do I need a Woot account or cookies?**
-No. The actor reads Woot's own public deals feed anonymously, the same way a signed-out visitor's browser does.
+No. The actor reads Woot's own public deals feed anonymously, the same way a signed-out visitor's browser does, and picks up Woot's rotating public API key automatically.
 
 **Are sold-out deals included by default?**
 No — `soldOutFilter` defaults to `excludeSoldOut`. Set it to `any` or `onlySoldOut` to include or target them. With `any`, sold-out and in-stock offers are fetched as two separate passes (sold-out first), each sorted independently, so the combined output isn't one continuous global sort; with `excludeSoldOut` or `onlySoldOut` the sort is fully global.
 
 **Can I look up one specific deal directly?**
-Yes — set `mode` to `byOfferSlugs` and pass the offer's slug (from its URL) or the full offer URL.
+Yes — use `mode=byOfferSlugs` with the slug or URL, or `mode=byOfferIds` with an offer ID, item ID, or URL.
 
-**How fresh is the data?**
-Every run reads Woot's live feed, so prices, stock, and discounts reflect what's on the site at that moment. Woot typically rotates its deal-of-the-day offers roughly every 24 hours.
+**Can I search by ASIN?**
+ASINs are returned in the output but Woot's lookup endpoints accept offer/item UUIDs, not ASINs. Use an offer slug/ID when starting from a product page.
+
+**Why is `percentageRemaining` missing on some records?**
+Woot only exposes it on direct offer lookups (`byOfferSlugs` / `byOfferIds`), not in its search/featured feed. `stockQuantity` and `itemListings` cover current stock on every mode.
 
 **Why is `itemVariants` missing on some offers?**
 It only appears on offers with more than one buyable option (different sizes, colors, or models bundled under one listing). Single-option offers don't have it.
@@ -126,6 +172,12 @@ Not necessarily — Woot doesn't run a site-wide event on every category at all 
 
 **Why might an `offerUrl` 404 shortly after scraping?**
 High-turnover categories like Clearance can sell out and disappear within minutes. Every field reflects the exact moment the run executed, so this is normal churn on a flash-deal site rather than a broken link.
+
+**Can this actor fetch full customer review text or browse-node trees?**
+No. Woot's public reviews and browse-node endpoints return empty collections/upstream errors without credentials even though review *summaries* (stars/counts) work. Review text and the browse tree are documented source limits; the actor returns the working summary fields instead.
+
+**Does it expose Woot's dedicated Woot-Off feed?**
+Live Woot-Offs are included through `activeEvents` and `featuredDeals`, which return the running event and its offers. Woot's separate `getWootOffOffer` helper returned no data for every site name and both `Next` values during verification, so it is not exposed as a separate mode.
 
 **Is this affiliated with Woot or Amazon?**
 No. This is an independent third-party actor and is not affiliated with Woot or Amazon.
