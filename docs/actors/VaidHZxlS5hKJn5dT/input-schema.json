@@ -1,0 +1,131 @@
+{
+  "description": "Fetch official World Rugby rankings (current or historical), match results/fixtures, or national team profiles.",
+  "properties": {
+    "competitionContains": {
+      "description": "Only keep matches whose competition/tournament name contains this text (case-insensitive), e.g. `Six Nations`.",
+      "editor": "textfield",
+      "title": "Competition contains (mode=matches)",
+      "type": "string"
+    },
+    "dateFrom": {
+      "description": "Start of match date range, `YYYY-MM-DD`. Defaults to 30 days ago.",
+      "editor": "textfield",
+      "title": "Date from (mode=matches)",
+      "type": "string"
+    },
+    "dateTo": {
+      "description": "End of match date range, `YYYY-MM-DD`. Defaults to 30 days ahead.",
+      "editor": "textfield",
+      "title": "Date to (mode=matches)",
+      "type": "string"
+    },
+    "gender": {
+      "default": "men",
+      "description": "Which rankings/matches to fetch (mode=rankings, mode=matches). Also used to disambiguate `teamNames` when a country fields both a men's and a women's team of the same name (mode=teamProfile).",
+      "editor": "select",
+      "enum": [
+        "men",
+        "women",
+        "both"
+      ],
+      "enumTitles": [
+        "Men's",
+        "Women's",
+        "Both"
+      ],
+      "prefill": "men",
+      "title": "Gender",
+      "type": "string"
+    },
+    "includeSevens": {
+      "default": false,
+      "description": "Also include Rugby Sevens matches in addition to full XVs (15-a-side). Default only returns 15s.",
+      "prefill": false,
+      "title": "Include Rugby Sevens (mode=matches)",
+      "type": "boolean"
+    },
+    "matchStatus": {
+      "default": "all",
+      "description": "Filter matches by status. `live` returns matches currently in progress (first half, half-time, or second half).",
+      "editor": "select",
+      "enum": [
+        "all",
+        "completed",
+        "upcoming",
+        "live"
+      ],
+      "enumTitles": [
+        "All",
+        "Completed only",
+        "Upcoming only",
+        "Live only"
+      ],
+      "prefill": "all",
+      "title": "Match status (mode=matches)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "rankings",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "rankings",
+        "matches",
+        "teamProfile"
+      ],
+      "enumTitles": [
+        "World rankings (men's / women's)",
+        "Match results & fixtures",
+        "National team profile"
+      ],
+      "prefill": "rankings",
+      "title": "Mode",
+      "type": "string"
+    },
+    "rankingDate": {
+      "description": "Historical ranking snapshot date, `YYYY-MM-DD`. Leave blank for the current rankings. World Rugby snaps to the nearest real ranking-update date to the one given (not always on/before it). The earliest available date depends on `gender`: men's data clamps at ~2020-09, women's data goes back further to ~2016-02. The actual date used is always returned in the `rankingDate` output field.",
+      "editor": "textfield",
+      "title": "Ranking date (mode=rankings)",
+      "type": "string"
+    },
+    "teamIds": {
+      "default": [],
+      "description": "World Rugby numeric team IDs (see `teamId` field in rankings/matches output), e.g. `39` for South Africa.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Team IDs (mode=teamProfile)",
+      "type": "array"
+    },
+    "teamNameContains": {
+      "description": "Only keep matches where either team's name contains this text (case-insensitive), e.g. `Fiji`.",
+      "editor": "textfield",
+      "title": "Team name contains (mode=matches)",
+      "type": "string"
+    },
+    "teamNames": {
+      "default": [],
+      "description": "National team names to resolve automatically against the current men's + women's rankings, e.g. `New Zealand`, `Fiji`. For club teams, use Team IDs instead.",
+      "editor": "stringList",
+      "prefill": [
+        "New Zealand"
+      ],
+      "title": "National team names (mode=teamProfile)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "World Rugby Scraper Input",
+  "type": "object"
+}

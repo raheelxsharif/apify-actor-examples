@@ -1,0 +1,283 @@
+{
+  "description": "Scrape dispensaries, cannabis products, and deals from Weedmaps.com.",
+  "properties": {
+    "citySlug": {
+      "description": "City to filter by (slug format, e.g. \"los-angeles\", \"san-francisco\", \"denver\"). Leave empty for all cities in the state.",
+      "editor": "textfield",
+      "title": "City slug",
+      "type": "string"
+    },
+    "dispensaryType": {
+      "default": "dispensary",
+      "description": "Filter by dispensary type (mode=dispensaries only).",
+      "editor": "select",
+      "enum": [
+        "dispensary",
+        "delivery",
+        "doctor"
+      ],
+      "enumTitles": [
+        "Dispensary — storefront retail",
+        "Delivery — cannabis delivery services",
+        "Doctor — medical marijuana doctors"
+      ],
+      "prefill": "dispensary",
+      "title": "Dispensary type",
+      "type": "string"
+    },
+    "hasDelivery": {
+      "default": false,
+      "description": "Only include dispensaries that offer delivery.",
+      "prefill": false,
+      "title": "Has delivery",
+      "type": "boolean"
+    },
+    "hasPickup": {
+      "default": false,
+      "description": "Only include dispensaries that offer pickup.",
+      "prefill": false,
+      "title": "Has pickup",
+      "type": "boolean"
+    },
+    "isOpenNow": {
+      "default": false,
+      "description": "Only include dispensaries currently open.",
+      "prefill": false,
+      "title": "Open now only",
+      "type": "boolean"
+    },
+    "isVerified": {
+      "default": false,
+      "description": "Only include listings with verified menus (mode=dispensaries).",
+      "prefill": false,
+      "title": "Verified listings only",
+      "type": "boolean"
+    },
+    "licenseType": {
+      "description": "Filter by license type (medical, recreational, or both).",
+      "editor": "select",
+      "enum": [
+        "recreational",
+        "medical",
+        "hybrid"
+      ],
+      "enumTitles": [
+        "Recreational",
+        "Medical",
+        "Hybrid (medical + recreational)"
+      ],
+      "title": "License type",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of records to return.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minRating": {
+      "description": "Only include listings with rating >= this value (0-5).",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Minimum rating",
+      "type": "number"
+    },
+    "mode": {
+      "default": "dispensaries",
+      "description": "What to scrape from Weedmaps.",
+      "editor": "select",
+      "enum": [
+        "dispensaries",
+        "products",
+        "deals"
+      ],
+      "enumTitles": [
+        "Dispensaries — search cannabis dispensaries and delivery services",
+        "Products — search cannabis products (flower, edibles, concentrates, etc.)",
+        "Deals — find current dispensary deals and promotions"
+      ],
+      "prefill": "dispensaries",
+      "title": "Mode",
+      "type": "string"
+    },
+    "productCategory": {
+      "description": "Filter products by category (mode=products only).",
+      "editor": "select",
+      "enum": [
+        "flower",
+        "pre-roll",
+        "edible",
+        "concentrate",
+        "vape",
+        "tincture",
+        "topical",
+        "gear",
+        "clone",
+        "seed"
+      ],
+      "enumTitles": [
+        "Flower",
+        "Pre-Roll",
+        "Edible",
+        "Concentrate",
+        "Vape / Cartridge",
+        "Tincture",
+        "Topical",
+        "Gear / Accessories",
+        "Clone",
+        "Seed"
+      ],
+      "title": "Product category",
+      "type": "string"
+    },
+    "searchQuery": {
+      "description": "Free-text search for products (mode=products only). Example: \"blue dream\", \"gummies\".",
+      "editor": "textfield",
+      "title": "Product search query",
+      "type": "string"
+    },
+    "stateSlug": {
+      "default": "california",
+      "description": "US state or Canadian province to search in.",
+      "editor": "select",
+      "enum": [
+        "california",
+        "colorado",
+        "washington",
+        "oregon",
+        "nevada",
+        "arizona",
+        "michigan",
+        "illinois",
+        "massachusetts",
+        "new-york",
+        "new-jersey",
+        "new-mexico",
+        "connecticut",
+        "maryland",
+        "new-hampshire",
+        "vermont",
+        "maine",
+        "rhode-island",
+        "alaska",
+        "montana",
+        "missouri",
+        "virginia",
+        "ohio",
+        "oklahoma",
+        "florida",
+        "delaware",
+        "minnesota",
+        "north-dakota",
+        "south-dakota",
+        "louisiana",
+        "wyoming",
+        "hawaii",
+        "utah",
+        "georgia",
+        "texas",
+        "kentucky",
+        "tennessee",
+        "north-carolina",
+        "south-carolina",
+        "alabama",
+        "west-virginia",
+        "pennsylvania",
+        "nebraska",
+        "iowa",
+        "idaho",
+        "indiana",
+        "kansas",
+        "wisconsin",
+        "british-columbia",
+        "alberta",
+        "ontario",
+        "quebec"
+      ],
+      "enumTitles": [
+        "California",
+        "Colorado",
+        "Washington",
+        "Oregon",
+        "Nevada",
+        "Arizona",
+        "Michigan",
+        "Illinois",
+        "Massachusetts",
+        "New York",
+        "New Jersey",
+        "New Mexico",
+        "Connecticut",
+        "Maryland",
+        "New Hampshire",
+        "Vermont",
+        "Maine",
+        "Rhode Island",
+        "Alaska",
+        "Montana",
+        "Missouri",
+        "Virginia",
+        "Ohio",
+        "Oklahoma",
+        "Florida",
+        "Delaware",
+        "Minnesota",
+        "North Dakota",
+        "South Dakota",
+        "Louisiana",
+        "Wyoming",
+        "Hawaii",
+        "Utah",
+        "Georgia",
+        "Texas",
+        "Kentucky",
+        "Tennessee",
+        "North Carolina",
+        "South Carolina",
+        "Alabama",
+        "West Virginia",
+        "Pennsylvania",
+        "Nebraska",
+        "Iowa",
+        "Idaho",
+        "Indiana",
+        "Kansas",
+        "Wisconsin",
+        "British Columbia",
+        "Alberta",
+        "Ontario",
+        "Quebec"
+      ],
+      "prefill": "california",
+      "title": "State",
+      "type": "string"
+    },
+    "strainType": {
+      "description": "Filter products by cannabis strain type (mode=products only).",
+      "editor": "select",
+      "enum": [
+        "indica",
+        "sativa",
+        "hybrid",
+        "cbd"
+      ],
+      "enumTitles": [
+        "Indica",
+        "Sativa",
+        "Hybrid",
+        "CBD"
+      ],
+      "title": "Strain type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Weedmaps Scraper Input",
+  "type": "object"
+}

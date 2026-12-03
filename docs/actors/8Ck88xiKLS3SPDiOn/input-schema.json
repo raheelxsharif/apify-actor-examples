@@ -1,0 +1,171 @@
+{
+  "description": "Browse or search live Woot.com deals, fetch offers by slug/URL, or list active site-wide events.",
+  "properties": {
+    "category": {
+      "default": "all",
+      "description": "Restrict to one Woot category/sub-site. `all` searches every category. Also used as the category for mode=activeEvents.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "tech",
+        "pc",
+        "home",
+        "sport",
+        "tools",
+        "grocery",
+        "shirt",
+        "wine",
+        "sellout",
+        "woot"
+      ],
+      "enumTitles": [
+        "All categories",
+        "Electronics",
+        "Computers",
+        "Home & Kitchen",
+        "Sports & Outdoors",
+        "Tools & Garden",
+        "Grocery & Household",
+        "Shirt.Woot",
+        "Wine.Woot (Gourmet)",
+        "Clearance (Sellout)",
+        "Woot! (flagship deal-of-the-day)"
+      ],
+      "prefill": "all",
+      "title": "Category",
+      "type": "string"
+    },
+    "color": {
+      "description": "Restrict to offers with this exact item color/finish (case-insensitive, e.g. `Black`, `Blue`, `White`). Applied server-side via Woot's own `Color` facet, so it narrows the source results (not just a post-filter). Color values vary per product line, so this is free text rather than a fixed dropdown; leave blank to include every color. Not available in mode=byOfferSlugs or mode=activeEvents.",
+      "editor": "textfield",
+      "title": "Color filter (mode=search)",
+      "type": "string"
+    },
+    "condition": {
+      "description": "Only keep offers whose condition contains this text (case-insensitive), e.g. `New`, `Refurbished`, `Reconditioned`. Offers without a condition attribute always pass.",
+      "editor": "textfield",
+      "title": "Condition filter",
+      "type": "string"
+    },
+    "eventSlugs": {
+      "default": [],
+      "description": "Woot event slugs (e.g. `samsung-hw-q990f`) or full event URLs (`woot.com/events/<slug>`). Returns every individual offer that belongs to that event/Woot-Off/multi-item sale -- useful for grabbing a whole themed sale in one call instead of guessing offer slugs.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Event slugs or URLs (mode=byEventSlugs)",
+      "type": "array"
+    },
+    "keyword": {
+      "default": "",
+      "description": "Free-text search across offer titles (e.g. `headphones`, `air fryer`). Leave empty to browse a category or all deals.",
+      "editor": "textfield",
+      "prefill": "headphones",
+      "title": "Keyword (mode=search)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 40,
+      "description": "Hard cap on emitted records.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 40,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Drop offers whose sale price is above this.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Max sale price (USD)",
+      "type": "integer"
+    },
+    "minDiscountPercentage": {
+      "description": "Drop offers discounted less than this percentage off list price.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Min discount %",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Drop offers whose sale price is below this.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Min sale price (USD)",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byOfferSlugs",
+        "activeEvents",
+        "byEventSlugs"
+      ],
+      "enumTitles": [
+        "Search / browse deals",
+        "Lookup offers by slug or URL",
+        "Active site-wide events (Woot-Offs, sales)",
+        "Lookup all offers within a specific event by slug or URL"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "offerSlugs": {
+      "default": [],
+      "description": "Woot offer slugs (e.g. `philips-g3-wired-over-ear-gaming-headphones`) or full offer URLs.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Offer slugs or URLs (mode=byOfferSlugs)",
+      "type": "array"
+    },
+    "soldOutFilter": {
+      "default": "excludeSoldOut",
+      "description": "Whether to include sold-out offers.",
+      "editor": "select",
+      "enum": [
+        "excludeSoldOut",
+        "any",
+        "onlySoldOut"
+      ],
+      "enumTitles": [
+        "Exclude sold-out (default)",
+        "Include all (any stock state)",
+        "Only sold-out"
+      ],
+      "prefill": "excludeSoldOut",
+      "title": "Sold-out filter",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "BestSelling",
+      "description": "Result ordering. Applied within each fetch pass; when `soldOutFilter` is `any`, sold-out and in-stock offers are fetched as two separate passes (sold-out first) and each pass is independently sorted, so the combined output is not one continuous global sort across the sold-out/in-stock boundary. With `excludeSoldOut` or `onlySoldOut` (a single pass) the sort is fully global.",
+      "editor": "select",
+      "enum": [
+        "BestSelling",
+        "DiscountPercentage",
+        "NewestFirst",
+        "PriceHighToLow",
+        "PriceLowToHigh"
+      ],
+      "enumTitles": [
+        "Best selling",
+        "Biggest discount %",
+        "Newest first",
+        "Price: high to low",
+        "Price: low to high"
+      ],
+      "prefill": "BestSelling",
+      "title": "Sort by (mode=search)",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Woot Scraper Input",
+  "type": "object"
+}

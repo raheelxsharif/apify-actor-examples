@@ -1,0 +1,108 @@
+{
+  "description": "Search Workable global job board or fetch all jobs from specific company boards.",
+  "properties": {
+    "companySlugs": {
+      "description": "Workable company slugs to fetch jobs from (e.g. ['stripe', 'airbnb']). These are the subdomain names from apply.workable.com/{slug}/.",
+      "editor": "stringList",
+      "title": "Company slugs (mode=getJobs)",
+      "type": "array"
+    },
+    "employmentType": {
+      "default": "",
+      "description": "Filter by employment type.",
+      "editor": "select",
+      "enum": [
+        "",
+        "full-time",
+        "part-time",
+        "contract",
+        "temporary",
+        "internship",
+        "volunteer"
+      ],
+      "enumTitles": [
+        "All types",
+        "Full-time",
+        "Part-time",
+        "Contract",
+        "Temporary",
+        "Internship",
+        "Volunteer"
+      ],
+      "prefill": "",
+      "title": "Employment type",
+      "type": "string"
+    },
+    "includeDescription": {
+      "default": false,
+      "description": "Include the full HTML job description, requirements, and benefits sections in the output.",
+      "prefill": false,
+      "title": "Include full description",
+      "type": "boolean"
+    },
+    "location": {
+      "description": "Filter by city or country (e.g. 'New York', 'Germany'). Used in searchJobs mode.",
+      "editor": "textfield",
+      "title": "Location filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Maximum number of job records to emit.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 5,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchJobs",
+      "description": "Select what to scrape: search all Workable jobs globally, or get jobs from one or more company boards.",
+      "editor": "select",
+      "enum": [
+        "searchJobs",
+        "getJobs"
+      ],
+      "enumTitles": [
+        "Search jobs globally (keyword, location, employment type, workplace)",
+        "Get company board jobs (by company Workable slug)"
+      ],
+      "prefill": "searchJobs",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "description": "Keyword to search for (e.g. 'software engineer', 'marketing manager'). Used in searchJobs mode.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Search query",
+      "type": "string"
+    },
+    "workplace": {
+      "default": "",
+      "description": "Filter by workplace arrangement.",
+      "editor": "select",
+      "enum": [
+        "",
+        "remote",
+        "on_site",
+        "hybrid"
+      ],
+      "enumTitles": [
+        "All workplaces",
+        "Remote",
+        "On-site",
+        "Hybrid"
+      ],
+      "prefill": "",
+      "title": "Workplace type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Workable Jobs Scraper Input",
+  "type": "object"
+}

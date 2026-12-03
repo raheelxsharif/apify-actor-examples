@@ -1,0 +1,107 @@
+{
+  "description": "Input schema for the WG-Gesucht.de flatshare/room listings scraper.",
+  "properties": {
+    "city": {
+      "default": "berlin",
+      "description": "German city to search for listings.",
+      "editor": "select",
+      "enum": [
+        "berlin",
+        "muenchen",
+        "hamburg",
+        "koeln",
+        "frankfurt",
+        "stuttgart",
+        "duesseldorf",
+        "leipzig",
+        "dortmund",
+        "essen",
+        "nuernberg",
+        "dresden",
+        "hannover",
+        "bremen"
+      ],
+      "enumTitles": [
+        "Berlin",
+        "München",
+        "Hamburg",
+        "Köln",
+        "Frankfurt am Main",
+        "Stuttgart",
+        "Düsseldorf",
+        "Leipzig",
+        "Dortmund",
+        "Essen",
+        "Nürnberg",
+        "Dresden",
+        "Hannover",
+        "Bremen"
+      ],
+      "prefill": "berlin",
+      "title": "City",
+      "type": "string"
+    },
+    "listingType": {
+      "default": "wg_zimmer",
+      "description": "Type of listing to search for: shared-flat room, whole apartment, or single-room apartment.",
+      "editor": "select",
+      "enum": [
+        "wg_zimmer",
+        "wohnungen",
+        "einzelzimmer"
+      ],
+      "enumTitles": [
+        "WG-Zimmer (shared flat room)",
+        "Wohnungen (apartments)",
+        "Einzelzimmer (1-room apartment)"
+      ],
+      "prefill": "wg_zimmer",
+      "title": "Listing Type",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 25,
+      "description": "Maximum number of listings to return (1-100, default 25).",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 1,
+      "prefill": 25,
+      "title": "Max Listings",
+      "type": "integer"
+    },
+    "maxRentEur": {
+      "description": "Only return listings at or below this monthly rent in EUR. Leave empty for no limit.",
+      "editor": "number",
+      "maximum": 20000,
+      "minimum": 1,
+      "title": "Maximum Rent (EUR/month)",
+      "type": "integer"
+    },
+    "minRooms": {
+      "description": "Only return listings with at least this many rooms (or WG flatmate slots). Leave empty for no limit.",
+      "editor": "number",
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Minimum Rooms",
+      "type": "integer"
+    },
+    "proxyConfiguration": {
+      "default": {
+        "useApifyProxy": true
+      },
+      "description": "Used only as an automatic fallback if WG-Gesucht's rate-based bot check blocks the direct request. The free AUTO datacenter group is used by default; no paid proxy is required.",
+      "editor": "proxy",
+      "prefill": {
+        "useApifyProxy": true
+      },
+      "title": "Proxy configuration",
+      "type": "object"
+    }
+  },
+  "required": [
+    "city"
+  ],
+  "schemaVersion": 1,
+  "title": "WG-Gesucht Flatshare & Room Listings Scraper Input",
+  "type": "object"
+}
