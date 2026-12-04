@@ -1,0 +1,154 @@
+{
+  "description": "Search Openverse for Creative Commons images and audio, or fetch a specific item by ID.",
+  "properties": {
+    "extension": {
+      "default": "",
+      "description": "Filter images by file type.",
+      "editor": "select",
+      "enum": [
+        "",
+        "jpg",
+        "png",
+        "gif",
+        "svg",
+        "webp",
+        "tiff"
+      ],
+      "enumTitles": [
+        "All Formats",
+        "JPG",
+        "PNG",
+        "GIF",
+        "SVG",
+        "WebP",
+        "TIFF"
+      ],
+      "prefill": "",
+      "title": "File Extension Filter (Images)",
+      "type": "string"
+    },
+    "itemId": {
+      "description": "Openverse item UUID (e.g. '8c85412a-6d6d-4d42-b0d9-2d04867ab31b').",
+      "editor": "textfield",
+      "title": "Item ID (mode=byId)",
+      "type": "string"
+    },
+    "itemType": {
+      "default": "image",
+      "description": "Whether the item ID is for an image or audio.",
+      "editor": "select",
+      "enum": [
+        "image",
+        "audio"
+      ],
+      "enumTitles": [
+        "Image",
+        "Audio"
+      ],
+      "prefill": "image",
+      "title": "Item Type (mode=byId)",
+      "type": "string"
+    },
+    "license": {
+      "default": "",
+      "description": "Filter by specific Creative Commons license.",
+      "editor": "select",
+      "enum": [
+        "",
+        "by",
+        "by-sa",
+        "by-nc",
+        "by-nc-sa",
+        "by-nd",
+        "by-nc-nd",
+        "cc0",
+        "pdm"
+      ],
+      "enumTitles": [
+        "All Licenses",
+        "CC BY (Attribution)",
+        "CC BY-SA (Attribution-ShareAlike)",
+        "CC BY-NC (Attribution-NonCommercial)",
+        "CC BY-NC-SA (Attribution-NonCommercial-ShareAlike)",
+        "CC BY-ND (Attribution-NoDerivatives)",
+        "CC BY-NC-ND (Attribution-NonCommercial-NoDerivatives)",
+        "CC0 (Public Domain Dedication)",
+        "PDM (Public Domain Mark)"
+      ],
+      "prefill": "",
+      "title": "License Filter",
+      "type": "string"
+    },
+    "licenseType": {
+      "default": "",
+      "description": "Broad license type filter.",
+      "editor": "select",
+      "enum": [
+        "",
+        "commercial",
+        "modification"
+      ],
+      "enumTitles": [
+        "All Types",
+        "Commercial Use Allowed",
+        "Modification Allowed"
+      ],
+      "prefill": "",
+      "title": "License Type Filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of records to return (max 500).",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max Items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchImages",
+      "description": "What to fetch from Openverse.",
+      "editor": "select",
+      "enum": [
+        "searchImages",
+        "searchAudio",
+        "byId"
+      ],
+      "enumTitles": [
+        "Search Images",
+        "Search Audio",
+        "Fetch Item by ID"
+      ],
+      "prefill": "searchImages",
+      "title": "Mode",
+      "type": "string"
+    },
+    "provider": {
+      "description": "Filter by media provider (e.g. 'flickr', 'wikimedia', 'jamendo', 'freesound').",
+      "editor": "textfield",
+      "title": "Provider Filter",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "mountain landscape",
+      "description": "Search keywords (e.g. 'mountain landscape', 'jazz music', 'abstract art').",
+      "editor": "textfield",
+      "prefill": "mountain landscape",
+      "title": "Search Query",
+      "type": "string"
+    },
+    "source": {
+      "description": "Filter by specific source within a provider.",
+      "editor": "textfield",
+      "title": "Source Filter",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Openverse Scraper Input",
+  "type": "object"
+}

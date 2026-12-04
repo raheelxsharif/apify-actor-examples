@@ -1,0 +1,85 @@
+{
+  "description": "Search Otto.de products by keyword or browse a category. Filter by price range and sort order.",
+  "properties": {
+    "category": {
+      "description": "Otto.de category URL path, e.g. 'elektronik/laptops' (mode=browseCategory).",
+      "editor": "textfield",
+      "title": "Category path",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of products to return.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Only include products at or below this price in EUR.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum price (EUR)",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Only include products at or above this price in EUR.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum price (EUR)",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchProducts",
+      "description": "What to scrape on Otto.de.",
+      "editor": "select",
+      "enum": [
+        "searchProducts",
+        "browseCategory"
+      ],
+      "enumTitles": [
+        "Search Products (by keyword)",
+        "Browse Category (by category path)"
+      ],
+      "prefill": "searchProducts",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "description": "Product keyword to search (mode=searchProducts).",
+      "editor": "textfield",
+      "prefill": "laptop",
+      "title": "Search query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Product sort order.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "price_asc",
+        "price_desc",
+        "new",
+        "top_rated"
+      ],
+      "enumTitles": [
+        "Relevance (default)",
+        "Price: Low to High",
+        "Price: High to Low",
+        "Newest",
+        "Top Rated"
+      ],
+      "prefill": "relevance",
+      "title": "Sort by",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Otto.de Product Scraper Input",
+  "type": "object"
+}
