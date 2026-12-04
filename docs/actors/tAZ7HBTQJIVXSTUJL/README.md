@@ -4,138 +4,182 @@
 
 # Open Food Facts Diet & Nutrition Score Filter
 
-Open Food Facts crowdsources nutrition facts, ingredients and scoring for millions of packaged foods. This actor searches that catalog by keyword, category or barcode and lets you keep only the products that actually match a diet or data-quality requirement — vegan, vegetarian, palm-oil-free, a minimum Nutri-Score, or simply "must have an image."
+Find packaged food and drink that actually fits a diet or nutrition target. This actor reads the global Open Food Facts catalogue and returns one clean row per product after applying the diet, allergen, score and nutrient filters you choose.
+
+No account, cookie, API key or proxy setup is needed.
 
 ## What this actor does
 
-- Searches products by free-text keyword, by food category, or by EAN/UPC barcode lookup.
-- Filters by brand and country of sale.
-- Keeps only products confirmed vegan, vegetarian or palm-oil-free, based on Open Food Facts' own ingredient analysis — not just "maybe" matches.
-- Keeps only products that have ingredients text, an image, or nutrition data, when you need complete records.
-- Omits any field a product's own entry doesn't have — no record contains null or empty values.
+- **Six ways to discover products** - keyword search, the whole global catalogue, a category, a brand, a store, or a list of barcodes/product URLs.
+- **Diet filters with a strict meaning** - keep only products that Open Food Facts' ingredient analysis confirms as vegan, vegetarian or palm-oil-free. Products marked "maybe" or "unknown" are excluded instead of being passed off as matches.
+- **Nutrition-score filters** - exact Nutri-Score grades, a minimum grade ("B or better"), exact NOVA processing groups, and a minimum Green-Score/Eco-Score.
+- **Allergen exclusion** - drop products whose declared allergens include milk, gluten, nuts, soy, eggs, fish, shellfish, peanuts, sesame, celery, mustard, lupin, molluscs or sulphites.
+- **Nutrient ceilings and floors** - filter per 100 g on sugars, salt, fat, calories and protein before spending rows on products that do not qualify.
+- **Label, country, store and language filters** - combine any of them with the diet and nutrition filters in one query.
+- **Two detail levels** - full product hydration by default; turn it off for very large exports that only need search-index fields.
+- **Large exports** - up to 50,000 products. Requests above 10,000 use created-time windows because one search-index query stops at 10,000 results.
+- **No padding** - a field the source does not have for a product is left out, never filled with `null`, `""` or a placeholder.
+
+## Modes
+
+| Mode | What it returns | Main field |
+|---|---|---|
+| `search` | Products matching a keyword and any filters | `searchQuery` |
+| `browse` | Global products in the chosen sort order, without a keyword | - |
+| `byCategory` | Products in one category | `categorySlug` or `categoryTag` |
+| `byBrand` | Products from one brand | `brand` |
+| `byStore` | Products recorded at one store | `storeTag` |
+| `byBarcode` | Exact products for barcodes or product URLs | `barcodes` |
+
+Category, brand, store, label and country values accept a human name, an Open Food Facts taxonomy tag (for example `en:teas`), or a copied Open Food Facts URL.
+
+## Input reference
+
+### What to scrape
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `mode` | Select | `search` | One of the six modes above. |
+| `searchQuery` | String | `chocolate` | Keyword for search mode. Ignored by browse/category/brand/store modes so their filters are not polluted by a keyword. |
+| `barcodes` | Array | `[]` | EAN/UPC/GTIN codes or product URLs. Duplicates and all-zero placeholders are removed. |
+| `categorySlug` | Select | `chocolates` | Common category list for category browsing. |
+| `categoryTag` | String | - | Any category name, tag or URL; overrides the dropdown. |
+| `brand` | String | - | Brand name, tag or URL; used by `byBrand` and as a filter in other modes. |
+| `storeTag` | String | - | Store name, tag or URL; used by `byStore` and as a filter in other modes. |
+
+### Filters
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `labelFilter` | String | - | Keep products carrying this label, e.g. `organic`, `fair-trade`, `halal`. |
+| `country` | Select | `any` | Common country of sale. |
+| `countryTag` | String | - | Any country name or tag; overrides the country dropdown. |
+| `language` | Select | `any` | Preferred output language, and a filter when a product's main language is known. |
+| `dietaryPreference` | Select | `any` | `vegan`, `vegetarian` or `palmOilFree` - confirmed matches only. |
+| `excludeAllergens` | Multi-select | `[]` | Drop products declaring any selected allergen. |
+| `nutriscore` | Multi-select | `[]` | Exact Nutri-Score grades A-E. |
+| `minNutritionGrade` | Select | none | Grade-or-better threshold: A is best, E is worst. |
+| `novaGroup` | Multi-select | `[]` | Exact NOVA processing groups 1-4. |
+| `ecoscoreGradeFilter` | Select | none | Green-Score/Eco-Score grade-or-better threshold, A+ to F. |
+| `maxSugars`, `maxSalt`, `maxFat` | Integer | - | Per-100 g ceilings in grams. Products without a value are excluded. |
+| `maxCalories` | Integer | - | Per-100 g ceiling in kcal. Products without a value are excluded. |
+| `minProteins` | Integer | - | Per-100 g floor in grams. Products without a value are excluded. |
+| `hasIngredients`, `hasImage`, `hasNutrition` | Boolean | `false` | Require a populated ingredients list, front image or nutrition value. |
+
+### Output
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `sortBy` | Select | `relevance` | Best match, most scanned, recently updated, recently added, best Nutri-Score, best Green-Score. |
+| `includeDetails` | Boolean | `true` | Hydrate the full product record. Turn off for faster index-only exports. |
+| `maxItems` | Integer | `20` | 1-50,000. Above 10,000 the actor walks created-time windows and returns newest first. |
 
 ## Output per product
 
-| Field | Description |
-|---|---|
-| `productId`, `barcode` | The product's barcode. |
-| `name`, `productName`, `genericName` | Product name fields. |
-| `brands`, `brand`, `allBrands` | All listed brands, and the primary one. |
-| `categories` | Listed categories. |
-| `countries` | Countries where the product is sold. |
-| `ingredients`, `ingredientsText` | Full ingredients list as text. |
-| `quantity`, `servingSize`, `servingQuantity` | Pack size and serving size. |
-| `nutrimentEnergy`, `nutrimentFat`, `nutrimentSaturatedFat`, `nutrimentCarbohydrates`, `nutrimentSugars`, `nutrimentProteins`, `nutrimentSalt` | Per-100g nutrition values. |
-| `calories`, `fat`, `saturatedFat`, `carbohydrates`, `sugar`, `protein`, `salt`, `sodium`, `fiber` | The same nutrition values under shorter convenience field names. |
-| `nutrientLevels` | Traffic-light levels (low/moderate/high) for fat, saturated fat, sugars and salt. |
-| `nutriscore`, `nutritionGrade` | Nutri-Score letter grade, A–E. |
-| `nutriscoreScore` | Numeric Nutri-Score points (lower is healthier). |
-| `ecoscore`, `ecoScore` | Eco-Score letter grade, A–E. |
-| `ecoscoreScore` | Numeric Eco-Score, 0–100 (higher is better). |
-| `novaGroup` | NOVA processing level, 1 (unprocessed) to 4 (ultra-processed). |
-| `foodGroup` | Food group classification, e.g. `sweets`. |
-| `veganStatus`, `vegetarianStatus`, `palmOilStatus` | Open Food Facts' own ingredient-based diet analysis. |
-| `allergens`, `traces` | Declared allergens, and allergens the product "may contain." |
-| `labels` | Quality labels, e.g. Organic, Fair Trade. |
-| `additives`, `additivesCount`, `ingredientsCount` | Detected additives and ingredient counts. |
-| `origins`, `manufacturingPlaces` | Where ingredients/manufacturing are declared to come from. |
-| `stores` | Stores known to sell the product. |
-| `packaging` | Packaging materials/format. |
-| `language` | Primary language code of the entry. |
-| `imageUrl`, `imageFrontUrl`, `imageNutritionUrl`, `imageIngredientsUrl` | Product images. |
-| `manufacturerUrl` | Manufacturer's own product page, when listed. |
-| `scansCount`, `uniqueScansCount` | How many times the barcode has been scanned in Open Food Facts' mobile apps. |
-| `completeness` | Open Food Facts' own data-completeness score, 0–1. |
-| `productUrl`, `sourceUrl` | Link to the product's page (same value under both keys). |
-| `recordType` | Always `product`. |
-| `scrapedAt` | ISO 8601 timestamp of when the record was collected. |
+Each row is flat. Fields are omitted when the product's own record has no value.
 
-## Input
+### Identity and classification
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mode` | String (select) | `search` | `search`, `byCategory`, or `byBarcode`. |
-| `searchQuery` | String | `chocolate` | Free-text keyword (`search` mode). |
-| `barcodes` | Array of strings | `[]` | EAN-8/EAN-13 barcodes to look up (`byBarcode` mode). |
-| `categorySlug` | String (select) | `chocolates` | Category to browse (`byCategory` mode). |
-| `brand` | String | – | Filter to a specific brand, e.g. "Ferrero". |
-| `country` | String (select) | `any` | Restrict to products sold in this country. |
-| `language` | String (select) | `any` | Preferred language for name/ingredients text. |
-| `hasIngredients` | Boolean | `false` | Keep only products with ingredients text. |
-| `hasImage` | Boolean | `false` | Keep only products with a product image. |
-| `hasNutrition` | Boolean | `false` | Keep only products with at least one nutrition value. |
-| `nutriscore` | Array of strings | `[]` | Multi-select Nutri-Score grades `A`–`E`. |
-| `novaGroup` | Array of strings | `[]` | Multi-select NOVA levels `1`–`4`. |
-| `dietaryPreference` | String (select) | `any` | `any`, `vegan`, `vegetarian`, or `palmOilFree` — confirmed matches only. |
-| `maxItems` | Integer | `20` | Maximum number of products to return (1–1000). |
+`productId`, `barcode`, `name`, `productName`, `productNameEn`, `genericName`, `brand`, `brands`, `allBrands`, `quantity`, `servingSize`, `servingQuantity`, `servingQuantityUnit`, `productQuantity`, `productQuantityUnit`, `categories`, `categoriesTags`, `foodGroup`, `countries`, `countriesTags`, `stores`, `storeCount`, `purchasePlaces`, `purchasePlacesTags`, `language`, `productUrl`, `sourceUrl`.
 
-### Example: confirmed-vegan search results
+### Scores
+
+`nutritionGrade`, `nutriscore`, `nutriscoreScore`, `novaGroup`, `ecoscoreGrade`, `ecoscore`, `ecoScore`, `ecoscoreScore`, `novaGroupsMarkers`.
+
+### Diet and safety
+
+`veganStatus`, `vegetarianStatus`, `palmOilStatus`, `ingredientsAnalysisTags`, `allergens`, `allergensTags`, `traces`, `labels`, `labelsTags`, `additives`, `additivesTags`, `additivesCount`.
+
+### Ingredients and packaging
+
+`ingredients`, `ingredientsText`, `ingredientsTree`, `ingredientsTags`, `ingredientsCount`, `knownIngredientsCount`, `unknownIngredientsCount`, `packaging`, `packagingText`, `packagingTags`, `packagings`.
+
+### Nutrition per 100 g
+
+`calories`, `energyKcal`, `energyKj`, `fat`, `saturatedFat`, `transFat`, `carbohydrates`, `sugars`, `addedSugars`, `proteins`, `salt`, `sodium`, `fiber`, `nutrientLevels`.
+
+Every nutrition value is also available under its legacy aliases: `nutrimentEnergy`, `nutrimentFat`, `nutrimentSaturatedFat`, `nutrimentCarbohydrates`, `nutrimentSugars`, `nutrimentProteins`, `nutrimentSalt`, plus `sugar`, `protein` and `saturatedFat`.
+
+### Provenance
+
+`origins`, `originsText`, `manufacturingPlaces`, `embCodes`, `manufacturerUrl`, `officialUrl`, `officialUrlStatus`, `scansCount`, `uniqueScans`, `uniqueScansCount`, `completeness`, `createdAt`, `lastModifiedAt`, `lastUpdatedAt`, `lastImageAt`, `statesTags`, `dataQualityTags`, `dataQualityErrorsTags`, `dataQualityWarningsTags`, `dataQualityInfoTags`, `isObsolete`, `recordType`, `scrapedAt`.
+
+### Images
+
+`imageUrl`, `imageFrontUrl`, `imageIngredientsUrl`, `imageNutritionUrl`, `imageSmallUrl`, `imageThumbUrl`, `imagePackagingUrl`, `imagePackagingSmallUrl`, `imagePackagingThumbUrl`.
+
+## Examples
+
+### Confirmed vegan products with a good Nutri-Score
 
 ```json
 {
   "mode": "search",
   "searchQuery": "oat milk",
   "dietaryPreference": "vegan",
-  "hasNutrition": true,
-  "maxItems": 30
+  "minNutritionGrade": "b",
+  "excludeAllergens": ["milk", "nuts"],
+  "maxItems": 100
 }
 ```
 
-### Example: barcode lookup
-
-```json
-{
-  "mode": "byBarcode",
-  "barcodes": ["3017620422003", "5000159407236"]
-}
-```
-
-### Example: top Nutri-Score products in a category
+### Low-sugar breakfast cereals in one country
 
 ```json
 {
   "mode": "byCategory",
-  "categorySlug": "breakfast-cereals",
-  "nutriscore": ["A", "B"],
+  "categoryTag": "breakfast cereals",
   "country": "united-kingdom",
-  "maxItems": 50
+  "maxSugars": 10,
+  "maxSalt": 1,
+  "hasNutrition": true,
+  "maxItems": 200
 }
 ```
 
-## Use cases
+### Bulk barcode enrichment
 
-- **Diet-specific sourcing** — pull only confirmed vegan, vegetarian or palm-oil-free products for a shopping list or app.
-- **Nutrition data collection** — gather per-100g nutrition values for a food category.
-- **Allergen and label screening** — check declared allergens and labels before adding a product to a catalog.
-- **Brand catalog lookup** — retrieve every known product for a specific brand.
-- **Barcode-based enrichment** — resolve a batch of EAN codes into full product detail.
-- **Eco-impact comparison** — compare Eco-Score across products in the same category.
+```json
+{
+  "mode": "byBarcode",
+  "barcodes": [
+    "3017620422003",
+    "https://world.openfoodfacts.org/product/5000159407236"
+  ]
+}
+```
 
-## FAQ
+### Large newest-first export
 
-**Do I need an account or key?**
-No, every mode reads Open Food Facts' public, crowd-sourced data.
+```json
+{
+  "mode": "browse",
+  "sortBy": "created",
+  "includeDetails": false,
+  "maxItems": 50000
+}
+```
 
-**How large is the catalog?**
-Several million products from contributors across 200+ countries, though coverage and completeness vary by country and category.
+## How discovery works
 
-**What is the Nutri-Score?**
-A front-of-pack nutrition grade (A best, E worst) used on packaging in several European countries, based on a product's fat, sugar, salt, protein and fiber content.
+Search and browse requests go to the Open Food Facts search index. Product details are then hydrated in batches of 100 through the public v2 API, with two regional mirrors and a single-product fallback when a batch is temporarily unavailable. If hydration stays unavailable, the actor still emits the rich fields carried by the search index and says so in the run status.
 
-**What is the NOVA group?**
-A food-processing classification: 1 is unprocessed, 2 is culinary ingredients, 3 is processed foods, 4 is ultra-processed.
+Above 10,000 items the actor splits the query into created-time windows and walks them newest first, splitting a high-volume day into hours and minutes when a window still hits the 10,000-result search cap. This path returns products in creation order, not relevance order.
 
-**What is the Eco-Score?**
-An environmental-impact grade (A–E) factoring in carbon footprint, packaging and other sustainability signals.
+## FAQ and honest limits
 
-**Why is `dietaryPreference` stricter than just filtering by label?**
-It uses Open Food Facts' own ingredient analysis to require a confirmed match (e.g. `vegan`), excluding products only flagged as "maybe" vegan due to an ambiguous ingredient.
+**Do I need credentials?** No. Every mode uses Open Food Facts' public data and needs no sign-in, key or proxy configuration.
 
-**Why are some fields missing from a record?**
-Only fields with actual data are included — if a product has no declared allergens, for example, the `allergens` field is left out rather than returned empty.
+**Why are some fields missing?** Open Food Facts is crowd-sourced. If a volunteer record has no allergen list, ingredient text, image or score, the field is omitted. Nothing is guessed or zero-filled.
 
-**What barcode formats work?**
-EAN-8, EAN-13 and UPC-A barcodes.
+**Why is a product I expected absent?** The diet filter only accepts confirmed matches, not "maybe" or "unknown". Allergen exclusion only looks at declared allergens, not "may contain" traces. Nutrient filters exclude records without that nutrient value.
 
-**Is this affiliated with Open Food Facts?**
-No. This actor is an independent tool that reads Open Food Facts' public, open-licensed data and is not affiliated with or endorsed by the Open Food Facts organization.
+**What do the score filters mean?** Nutri-Score runs A (best) to E (worst). NOVA runs 1 (unprocessed) to 4 (ultra-processed). Green-Score/Eco-Score runs A+ (best) to F (worst). "Grade or better" keeps the chosen grade and every better grade.
+
+**What is the row limit?** One search-index query returns at most 10,000 products. `maxItems` up to 50,000 uses time windows; beyond that, split by category, country, brand or score to collect more.
+
+**Why do large runs come back newest first?** Time windows are ordered from today backwards so a run can stop as soon as it reaches `maxItems`. Keyword relevance is not meaningful across separate windows.
+
+**Why does a Nutri-Score look wrong?** Scores are calculated by Open Food Facts from the data on the label at the time it was computed. This actor reports the stored grade; it does not recalculate it.
+
+**Is this affiliated with Open Food Facts?** No. It is an independent tool that reads Open Food Facts' public, open-licensed data. Open Food Facts data is published under the Open Database License (ODbL); attribution and share-alike obligations apply when you republish it.

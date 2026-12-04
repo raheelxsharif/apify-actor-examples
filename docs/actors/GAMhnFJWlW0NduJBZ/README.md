@@ -4,72 +4,91 @@
 
 # PakWheels Used Car Search by Make, City & Price
 
-PakWheels is Pakistan's go-to marketplace for buying and selling used cars. This actor searches its live listings by make, city, price, year, mileage, fuel type, transmission and body type, or pulls full detail for specific listings you already have the URL for.
+PakWheels is Pakistan's largest used-car marketplace. This actor reads its live search
+results and listing pages and returns clean, typed JSON: asking price in PKR, make, model,
+version, year, mileage, engine or battery, fuel, transmission, city, photos, inspection
+report and auction-sheet data.
 
-## What this actor does
+Use it to compare prices across cities, monitor dealer inventory, build a price-history
+dataset, or enrich a valuation model with fresh listings.
 
-- Searches used-car listings by free-text keyword plus any combination of make, city, body type, fuel type, transmission, price range, model-year range and mileage range.
-- Fetches a set of specific listing URLs directly, adding detail only available on the listing's own page.
-- Sorts search results by update date, price, model year or mileage.
-- Reads live listings on every run, so prices and availability reflect what's currently posted.
-- Omits any field PakWheels didn't publish for that listing — a record never carries an empty value.
+## Modes
 
-## Output per car listing
+| Mode | What it does |
+|---|---|
+| `search` | Search used cars by keyword and 30+ filters: make, city, registration, province, body, fuel, transmission, colour, assembly, origin, category, doors, seats, seller type, price/year/mileage/engine ranges, trusted and ad flags. |
+| `byUrl` | Fetch specific listing URLs. Each row includes the detail-only fields below. Sold ads are marked `SOLD`; dead URLs are returned as `DELISTED`. |
+| `searchUrls` | Paste any PakWheels search or category URL from your browser. Listing URLs in the list are fetched as single ads. Filters are ignored because the URL already carries them. |
+
+Add `includeDetails: true` to `search` or `searchUrls` to open each result's ad page and add
+description, colour, body type, assembly, registration, area, features, inspection and auction
+data. It costs one extra request per listing.
+
+## Output per listing
 
 | Field | Description |
 |---|---|
-| `title` | Listing headline, e.g. "Toyota Corolla 2020 for sale in Lahore." |
-| `make`, `model` | Manufacturer and model name. |
+| `adId` | PakWheels ad reference (stable across runs). |
+| `title` | Listing headline, e.g. "Toyota Corolla 2020 for sale in Lahore". |
+| `make`, `model`, `version` | Manufacturer, model and trim/version. |
 | `year` | Model year. |
-| `price`, `priceCurrency` | Asking price and its currency (always `PKR`). |
-| `mileageKm` | Odometer reading, kilometers. |
-| `city` | City the listing is posted in. |
-| `fuelType` | Petrol, Diesel, CNG, LPG, Hybrid, Electric, etc. |
-| `transmission` | Manual or Automatic. |
-| `engineCapacityCc` | Engine displacement, cc. |
-| `imageUrl` | Main listing photo. |
-| `listingUrl` | Canonical URL for the listing. |
-| `adId` | PakWheels' internal ad reference number. |
-| `color` | Exterior color (`byUrl` mode only). |
-| `bodyType` | Sedan, Hatchback, SUV, etc. (`byUrl` mode only, when tagged). |
-| `registrationCity` | Registration city, when different from the listing city (`byUrl` mode only). |
-| `assembly` | Local or Imported (`byUrl` mode only). |
-| `lastUpdated` | Date the seller last updated the ad (`byUrl` mode only). |
-| `adRef` | Ad reference number as shown on the page (`byUrl` mode only). |
-| `features` | Tagged features such as Alloy Wheels or Sun Roof (`byUrl` mode only, when the seller tagged any). |
-| `recordType` | Always `carListing`. |
-| `scrapedAt` | ISO 8601 timestamp of when the record was collected. |
+| `price`, `priceCurrency`, `priceText` | Asking price as an integer in PKR, its currency, and the site's printed form ("PKR 48.5 lacs"). |
+| `priceOnCall` | `true` when the seller published no price. |
+| `mileageKm` | Odometer reading in kilometers. |
+| `city`, `cityArea`, `province`, `location` | Listing city, neighborhood, province and the full location line. |
+| `fuelType`, `transmission` | Fuel/powertrain and gearbox. |
+| `engineCapacityCc`, `batteryCapacityKwh` | Engine displacement (cc) or EV battery size (kWh). |
+| `color`, `bodyType`, `assembly`, `registrationCity` | Exterior colour, body style, Local/Imported and registration city or province. |
+| `lastUpdated`, `lastUpdatedAt` | The site's "last updated" date and its ISO form. |
+| `adRef` | Ad reference number as shown on the page. |
+| `listingStatus` | `ACTIVE`, `SOLD` or `DELISTED`. |
+| `description` | Seller's comments. |
+| `features`, `featuresByGroup` | Feature checklist, flat and by PakWheels' own groups. |
+| `imageUrl`, `images`, `photosCount` | Lead photo, all gallery photo URLs and the photo count. |
+| `hasVideo`, `videoUrl` | Video presence and the YouTube URL when present. |
+| `inspectionRating`, `inspectionDate`, `inspectionScores`, `inspectionReportUrl` | PakWheels inspection report: overall rating out of 10, inspected date, five category percentages and the report link. |
+| `auctionGrade`, `auctionMileageKm`, `auctionDate`, `chassisNumber`, `hasAuctionSheet` | Japanese auction-sheet data for imported cars. |
+| `featured`, `managedByPakwheels` | Paid featured ad and PakWheels-managed sale flags. |
+| `sellerType` | `individual` or `dealer` when the seller-type filter is set. |
+| `recordType`, `scrapedAt` | Always `carListing` and the ISO collection time. |
+
+Any field the source does not publish for a listing is omitted. Records never carry a null,
+empty string or empty list.
 
 ## Input
 
+The form groups the main search, extra filters, ranges, trusted/ad flags, sort and limits,
+URLs and proxy. Every filter is optional; `mode` is the only required field.
+
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | String (select) | `search` | `search` (keyword + filters) or `byUrl` (specific listing URLs). |
-| `searchQuery` | String | `Toyota Corolla` | Free-text keyword matching make, model and title (`search` mode). |
-| `make` | String (select) | – (any) | Restrict to a manufacturer, e.g. `toyota`, `honda`. |
-| `city` | String (select) | – (any) | Restrict to a city, e.g. `lahore`, `karachi`. |
-| `bodyType` | String (select) | – (any) | Restrict to a body style, e.g. `sedan`, `suv`. |
-| `fuelType` | String (select) | – (any) | Restrict to a fuel type, e.g. `petrol`, `hybrid`. |
-| `transmission` | String (select) | – (any) | `manual` or `automatic`. |
-| `sortOrder` | String (select) | – (site default) | Sort by updated date, price, model year, or mileage, ascending or descending. |
-| `minPrice`, `maxPrice` | Integer | – | Price range, PKR. |
-| `minYear`, `maxYear` | Integer | – | Model-year range. |
-| `minMileage`, `maxMileage` | Integer | – | Odometer range, km. |
-| `listingUrls` | Array of strings | `[]` | Specific PakWheels listing URLs to fetch (`byUrl` mode). |
-| `maxItems` | Integer | `50` | Maximum number of records to return (1–1000). |
-| `proxyConfiguration` | Object | AUTO enabled | Optional; PakWheels doesn't require a proxy, but the free datacenter group is on by default for extra reliability. |
+| `mode` | Select | `search` | `search`, `byUrl` or `searchUrls`. |
+| `searchQuery` | String | – (all listings) | Free-text keyword matching make, model and title. |
+| `make` | Select | Any | 81 live PakWheels makes. |
+| `city` | Select | Any | 100 live cities. |
+| `registeredIn` | Select | Any | 101 registration cities/provinces plus Un-Registered. |
+| `province` | Select | Any | Punjab, Sindh, KPK, Balochistan, Azad Kashmir or FATA. |
+| `bodyType` | Select | Any | 20 body styles. |
+| `fuelType` | Select | Any | Petrol, Diesel, CNG, LPG, Hybrid, PHEV, Electric, REEV. |
+| `transmission` | Select | Any | Manual or Automatic. |
+| `color` | Select | Any | 22 exterior colours. |
+| `assembly` | Select | Any | Local or Imported. |
+| `origin` | Select | Any | Japanese, German, Chinese, Korean or American make origin. |
+| `category` | Select | Any | 17 PakWheels model categories. |
+| `doors`, `seats`, `sellerType` | Select | Any | Door count, seating capacity and Individuals/Dealers. |
+| `minPrice`/`maxPrice` | Integer | – | Price range in PKR. |
+| `minYear`/`maxYear` | Integer | – | Model-year range. |
+| `minMileage`/`maxMileage` | Integer | – | Odometer range in km. |
+| `minEngineCc`/`maxEngineCc` | Integer | – | Engine displacement range in cc. |
+| `sortOrder` | Select | – (site ranking) | Updated date, price, model year or mileage, ascending or descending. |
+| `sunroof`, `inspectedOnly`, `auctionSheetVerified`, `managedByPakwheels`, `carMelaRegistered`, `featuredOnly`, `auctionedOnly`, `withPhotoOnly`, `withVideoOnly`, `fourWheelDriveOnly` | Boolean | false | Trusted-car and ad flags. |
+| `listingUrls` | String list | `[]` | Specific listing URLs (`byUrl`). |
+| `searchUrls` | String list | `[]` | Pasted search/category URLs (`searchUrls`). |
+| `includeDetails` | Boolean | false | Open each search result's ad page for detail-only fields. |
+| `maxItems` | Integer | 50 | Cap on emitted records (1–100,000). |
+| `proxyConfiguration` | Object | off | Optional. Direct requests work; the actor auto-escalates to the free Apify datacenter proxy if the site starts refusing requests. |
 
-### Example: broad keyword search
-
-```json
-{
-  "mode": "search",
-  "searchQuery": "Honda Civic",
-  "maxItems": 50
-}
-```
-
-### Example: filtered search
+### Example: a filtered search
 
 ```json
 {
@@ -79,60 +98,101 @@ PakWheels is Pakistan's go-to marketplace for buying and selling used cars. This
   "bodyType": "sedan",
   "fuelType": "petrol",
   "transmission": "automatic",
-  "minPrice": 2000000,
-  "maxPrice": 6000000,
+  "minPrice": 3000000,
+  "maxPrice": 15000000,
   "minYear": 2015,
-  "maxYear": 2022,
+  "maxYear": 2024,
   "maxItems": 100
 }
 ```
 
-### Example: fetch specific listings
+### Example: search with full details
+
+```json
+{
+  "mode": "search",
+  "searchQuery": "Honda Civic",
+  "maxItems": 25,
+  "includeDetails": true
+}
+```
+
+### Example: specific listings
 
 ```json
 {
   "mode": "byUrl",
   "listingUrls": [
-    "https://www.pakwheels.com/used-cars/toyota-corolla-2020-for-sale-in-lahore-11542999",
-    "https://www.pakwheels.com/used-cars/honda-city-2018-for-sale-in-peshawar-11670942"
+    "https://www.pakwheels.com/used-cars/toyota-corolla-2016-for-sale-in-lahore-12336081",
+    "https://www.pakwheels.com/used-cars/honda-city-2018-for-sale-in-islamabad-12270656"
   ]
+}
+```
+
+### Example: a pasted search URL
+
+```json
+{
+  "mode": "searchUrls",
+  "searchUrls": [
+    "https://www.pakwheels.com/used-cars/search/-/mk_honda/ct_karachi/?sortby=price-asc"
+  ],
+  "maxItems": 50
 }
 ```
 
 ## Use cases
 
-- **Car buyers** — compare prices and specs across cities before making an offer.
-- **Dealership monitoring** — track competitor inventory and pricing changes in near real time.
-- **Market research** — study used-car pricing and depreciation patterns by make, model and city.
-- **Price-comparison tools** — feed fresh listing data into a valuation or comparison app.
-- **Lead generation** — build a feed of newly listed cars matching specific buyer criteria.
-- **Automotive data journalism** — study trends like fuel-type adoption or local-vs-imported assembly share.
+- **Car buyers** compare asking prices and specs across cities before making an offer.
+- **Dealers** track competitor inventory and price changes on a schedule.
+- **Analysts** study depreciation by make, model, year and mileage.
+- **Developers** feed a valuation or price-comparison app with typed JSON.
+- **Journalists** measure fuel-type adoption or local-vs-imported share.
 
 ## FAQ
 
-**Is this an official PakWheels product?**
-No, this is an independent tool that reads PakWheels' publicly visible pages; it's not affiliated with or endorsed by PakWheels.
+**Is this affiliated with PakWheels?**
+No. It is an independent tool that reads publicly visible pages.
 
-**Do I need an account or login?**
-No, every mode works on publicly visible listing data.
+**Do I need an account, cookies or an API key?**
+No. Every mode works signed out with zero credentials.
 
 **How fresh is the data?**
-Each run reads live search results and listing pages at the time it runs.
+Each run reads live pages. Schedule the actor to build a price history.
 
-**Why do `byUrl` records have more fields than `search` records?**
-`search` mode reads the lighter search-results page for speed; `byUrl` mode visits each listing's own page and picks up a few extra fields — color, body type, registration city, assembly type, last-updated date — that only exist there.
+**Why do some search rows have fewer fields than others?**
+`search` reads the results card for speed. Set `includeDetails` (or use `byUrl`) to add the
+description, colour, body, registration, area, features, inspection and auction fields.
 
-**Can I combine several filters in one search?**
-Yes, `make`, `city`, `bodyType`, `fuelType`, `transmission`, price range, year range and mileage range can all be set together.
+**Why is `sellerType` empty on an unfiltered search?**
+PakWheels does not publish seller type per card, and its seller block is login-gated. When
+you set `sellerType`, the actor searches the individuals-only or dealers-only result set and
+tags every row with that value.
 
-**What currency are prices in?**
-Pakistani Rupees (PKR), matching PakWheels' own listings.
+**Why are FWD/AWD/RWD missing from the drive-train filter?**
+PakWheels' own FWD/AWD/RWD filter links currently return zero listings. Only the 4x4 filter
+works, so it is exposed as `fourWheelDriveOnly`.
 
-**Does this include new-car listings?**
-No, this actor is scoped to PakWheels' used-car marketplace.
+**Why do some seller names or phone numbers not appear?**
+PakWheels shows the seller name and phone only to signed-in users. This actor does not sign
+in and never collects contact details.
 
-**What happens if my filters match nothing?**
-The run finishes cleanly with zero records and a status message noting that nothing matched, instead of failing.
+**What happens to a sold or deleted listing URL?**
+A sold ad is returned with `listingStatus: "SOLD"`. A deleted URL is returned with
+`listingStatus: "DELISTED"` and no fabricated fields.
 
-**Does keyword search work with Urdu-script queries?**
-It works best with Latin-script (English or Romanized Urdu) keywords, since that's how listings are titled on PakWheels; non-Latin queries may return no matches.
+**What if my filters match nothing?**
+The run finishes cleanly with zero records and a status message instead of failing.
+
+**Do non-Latin keyword searches work?**
+PakWheels currently redirect-loops on some non-Latin query strings. The actor fails soft with
+zero records rather than crashing; use a Latin-script or Romanized keyword.
+
+**How many listings can I get?**
+Up to 100,000 per run. A single search stops when PakWheels stops returning new listings
+(about 3,100 pages on the current index); split by city or make for broader coverage.
+
+**Why did an old saved make or body value stop validating?**
+The dropdowns are rebuilt from PakWheels' live lists. A few values PakWheels no longer
+returns (for example Volvo/Opel makes and Compact Hatchback) were removed so every option
+in the form returns data; saved tasks using one of those values should pick a current option.

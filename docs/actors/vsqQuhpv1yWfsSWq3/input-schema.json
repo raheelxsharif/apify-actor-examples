@@ -1,11 +1,45 @@
 {
-  "description": "Search wedding vendors on Zola by category and location.",
+  "description": "Search Zola's public wedding-vendor marketplace by category and US city/state, paste Zola search or vendor URLs, and choose whether to include full details and reviews.",
   "properties": {
-    "category": {
-      "default": "photographers",
-      "description": "Vendor category to search.",
+    "awardYear": {
+      "default": "any",
+      "description": "Keep winners of a specific Best of Zola year, or any vendor.",
       "editor": "select",
       "enum": [
+        "any",
+        "2026",
+        "2025",
+        "2024",
+        "2023"
+      ],
+      "enumTitles": [
+        "Any vendor",
+        "Best of Zola 2026",
+        "Best of Zola 2025",
+        "Best of Zola 2024",
+        "Best of Zola 2023"
+      ],
+      "prefill": "any",
+      "title": "Best of Zola award year",
+      "type": "string"
+    },
+    "category": {
+      "default": "wedding-photographers",
+      "description": "Zola vendor category. Legacy category values are accepted and mapped automatically.",
+      "editor": "select",
+      "enum": [
+        "wedding-venues",
+        "wedding-photographers",
+        "wedding-videographers",
+        "wedding-florists",
+        "wedding-planners",
+        "wedding-bands-djs",
+        "wedding-hair-makeup",
+        "wedding-catering",
+        "wedding-cakes-desserts",
+        "wedding-bar-services",
+        "wedding-officiants",
+        "wedding-extras",
         "photographers",
         "videographers",
         "venues",
@@ -23,79 +57,294 @@
         "photo-booths",
         "invitations",
         "jewelers",
-        "hair-makeup"
+        "hair-makeup",
+        "cakes-desserts",
+        "bands-djs",
+        "bar-services",
+        "extras"
       ],
       "enumTitles": [
+        "Venues",
         "Photographers",
         "Videographers",
-        "Venues",
-        "Catering",
         "Florists",
-        "Beauty",
-        "DJs",
-        "Bands & Musicians",
-        "Officiants",
-        "Planners & Coordinators",
+        "Planners",
+        "Bands & DJs",
+        "Beauty Professionals",
+        "Caterers",
         "Cakes & Desserts",
-        "Transportation",
-        "Rentals",
-        "Lighting & Decor",
-        "Photo Booths",
-        "Invitations & Paper",
-        "Jewelers",
-        "Hair & Makeup"
+        "Bar Services & Beverages",
+        "Officiants",
+        "Event Extras",
+        "Photographers (legacy)",
+        "Videographers (legacy)",
+        "Venues (legacy)",
+        "Caterers (legacy)",
+        "Florists (legacy)",
+        "Beauty Professionals (legacy)",
+        "DJs (legacy)",
+        "Bands (legacy)",
+        "Officiants (legacy)",
+        "Planners (legacy)",
+        "Cakes & Desserts (legacy)",
+        "Transportation (legacy)",
+        "Rentals (legacy)",
+        "Lighting & Decor (legacy)",
+        "Photo Booths (legacy)",
+        "Invitations (legacy)",
+        "Jewelers (legacy)",
+        "Hair & Makeup (legacy)",
+        "Cakes & Desserts (legacy)",
+        "Bands & DJs (legacy)",
+        "Bar Services & Beverages (legacy)",
+        "Event Extras (legacy)"
       ],
-      "prefill": "photographers",
+      "prefill": "wedding-photographers",
       "title": "Category",
       "type": "string"
     },
     "city": {
-      "default": "New York",
-      "description": "City to search vendors in.",
+      "description": "US city name or Zola city slug (e.g. New York, Austin, new-york-ny). Leave empty with State empty to search nationwide.",
       "editor": "textfield",
       "prefill": "New York",
       "title": "City",
       "type": "string"
     },
+    "extrasService": {
+      "default": "any",
+      "description": "Only for the Event Extras category: narrow to one service such as photo booths, transportation, rentals or lighting.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "attire",
+        "calligrapher",
+        "child-care",
+        "cigar-station",
+        "custom-dance-floors",
+        "custom-signs",
+        "dance-classes",
+        "fireworks",
+        "floral-preservation",
+        "fortune-teller-tarot",
+        "gifts-favors",
+        "guest-book-alternatives",
+        "lighting-av",
+        "live-painters-artists",
+        "performers",
+        "pet-coordination",
+        "photo-booths",
+        "poetry",
+        "pre-marital-counseling",
+        "rentals",
+        "styling",
+        "transportation",
+        "scent-experience"
+      ],
+      "enumTitles": [
+        "Any extra",
+        "Attire",
+        "Calligrapher",
+        "Child care services",
+        "Cigar station",
+        "Custom dance floors",
+        "Custom signs",
+        "Dance classes",
+        "Fireworks",
+        "Floral preservation",
+        "Fortune teller, tarot card reader",
+        "Gifts and favors",
+        "Guest book alternatives",
+        "Lighting / AV",
+        "Live painters & artists",
+        "Performers",
+        "Pet coordination",
+        "Photo booths",
+        "Poetry",
+        "Pre-marital counseling",
+        "Rentals",
+        "Styling",
+        "Transportation",
+        "Wedding scent experience"
+      ],
+      "prefill": "any",
+      "title": "Event extras service",
+      "type": "string"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Fetch each vendor's detail page for phone, website, socials, address, packages, FAQs, options and gallery. Costs one extra request per vendor.",
+      "prefill": false,
+      "title": "Include full vendor details",
+      "type": "boolean"
+    },
+    "includeReviews": {
+      "default": true,
+      "description": "Fetch each vendor's reviews, including vendor replies and Google reviews where available.",
+      "prefill": false,
+      "title": "Include reviews",
+      "type": "boolean"
+    },
+    "locationType": {
+      "default": "any",
+      "description": "Based in the city, serves it at no extra cost, or serves it for a travel fee.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "basedInCity",
+        "servesCity",
+        "servesForFee"
+      ],
+      "enumTitles": [
+        "Any location type",
+        "Based in this city",
+        "Serves this city",
+        "Serves this city for a fee"
+      ],
+      "prefill": "any",
+      "title": "Vendor location type",
+      "type": "string"
+    },
+    "maxCapacity": {
+      "description": "Venues only: maximum guest capacity.",
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Maximum guest capacity",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of vendors to return.",
-      "maximum": 200,
+      "description": "Maximum vendors to return. Above 10,000 nationwide searches are split by state automatically.",
+      "maximum": 50000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max vendors",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Only vendors whose published price range starts at or below this amount.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Maximum price (USD)",
+      "type": "integer"
+    },
+    "maxReviewsPerVendor": {
+      "default": 20,
+      "description": "Maximum reviews to return for each vendor (newest first).",
+      "maximum": 500,
       "minimum": 1,
       "prefill": 20,
-      "title": "Max items",
+      "title": "Max reviews per vendor",
       "type": "integer"
+    },
+    "minCapacity": {
+      "description": "Venues only: minimum guest capacity.",
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Minimum guest capacity",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Only vendors whose published price range reaches this amount.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Minimum price (USD)",
+      "type": "integer"
+    },
+    "minRating": {
+      "default": 0,
+      "description": "Keep vendors rated at or above this value (0–5).",
+      "maximum": 5,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum rating",
+      "type": "number"
     },
     "mode": {
       "default": "searchVendors",
-      "description": "What to search for on Zola.",
+      "description": "Search the vendor directory, or fetch specific vendor pages by URL/slug/UUID.",
       "editor": "select",
       "enum": [
         "searchVendors",
-        "vendorDetails",
-        "searchByCategory"
+        "searchByCategory",
+        "vendorDetails"
       ],
       "enumTitles": [
         "Search vendors by category and location",
-        "Vendor details by URL",
-        "Browse vendors by category"
+        "Search vendors by category (alias)",
+        "Vendor details by URL, slug or UUID"
       ],
       "prefill": "searchVendors",
       "title": "Mode",
       "type": "string"
     },
-    "state": {
-      "description": "Two-letter US state code (e.g. NY, CA, TX).",
+    "monitorMode": {
+      "default": false,
+      "description": "Return only vendors not seen in a previous run with the same monitor store name.",
+      "prefill": false,
+      "title": "Monitor for new vendors",
+      "type": "boolean"
+    },
+    "monitorStoreName": {
+      "default": "zola-monitor",
+      "description": "Name of the key-value store used to remember seen vendors.",
       "editor": "textfield",
-      "title": "State (US only)",
+      "prefill": "zola-monitor",
+      "title": "Monitor store name",
+      "type": "string"
+    },
+    "quickRespondersOnly": {
+      "default": false,
+      "description": "Keep vendors Zola marks as quick responders.",
+      "prefill": false,
+      "title": "Quick responders only",
+      "type": "boolean"
+    },
+    "reviewsSince": {
+      "description": "Optional date (YYYY-MM-DD). Only reviews created on or after this date are returned.",
+      "editor": "datepicker",
+      "title": "Reviews since",
+      "type": "string"
+    },
+    "searchUrls": {
+      "default": [],
+      "description": "Optional Zola search/listing URLs (e.g. https://www.zola.com/wedding-vendors/search/new-york-ny--wedding-photographers). When set, they override category, city, state and filters.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Zola search URLs",
+      "type": "array"
+    },
+    "sortBy": {
+      "default": "distance",
+      "description": "Order of search results.",
+      "editor": "select",
+      "enum": [
+        "recommended",
+        "distance",
+        "newest",
+        "oldest"
+      ],
+      "enumTitles": [
+        "Most recommended",
+        "Distance",
+        "Newest listings",
+        "Oldest listings"
+      ],
+      "prefill": "distance",
+      "title": "Sort by",
+      "type": "string"
+    },
+    "state": {
+      "description": "Two-letter US state code (NY, CA, TX) or full state name. Leave empty to let the city resolve its state.",
+      "editor": "textfield",
+      "title": "State",
       "type": "string"
     },
     "vendorUrls": {
       "default": [],
-      "description": "Full Zola vendor page URLs.",
+      "description": "For mode=vendorDetails: Zola vendor page URLs, bare slugs, or storefront UUIDs.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Vendor URLs (mode=vendorDetails)",
+      "title": "Vendor URLs, slugs or UUIDs",
       "type": "array"
     }
   },
@@ -103,6 +352,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Zola Wedding Vendor Scraper Input",
+  "title": "Zola Wedding Vendor Pricing & Review Extractor Input",
   "type": "object"
 }

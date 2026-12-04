@@ -4,107 +4,186 @@
 
 # Zola Wedding Vendor Pricing & Review Extractor
 
-Pull wedding-vendor listings from [Zola](https://www.zola.com), one of the leading US wedding-planning platforms, across 18 categories from photographers to venues to florists. Search by city and state and get each vendor's rating, review count, starting price, and description in one dataset.
+Zola is one of the largest US wedding-planning marketplaces. This actor turns its public vendor directory into a structured dataset: pricing tiers, ratings, review counts, response stats, awards, location, contact details, category-specific attributes, and optional full reviews with vendor replies.
 
-## What this actor does
+It reads Zola's own public marketplace API, so no Zola account, cookie, login, or API key is needed.
 
-- Searches any of 18 vendor categories (photographers, videographers, venues, catering, florists, DJs, planners, and more) by city and/or US state.
-- `searchVendors` and `searchByCategory` run the same category/location search — pick whichever name fits your workflow.
-- Fetches full vendor detail pages directly by URL for the same structured record.
-- Returns rating, review count, starting price, and venue capacity where Zola publishes them.
-- Empty fields are omitted from records — a vendor with no listed price or capacity simply won't carry that key.
+## What you can do
 
-## Output per vendor
-
-- `vendorId` — Zola's internal vendor/storefront ID
-- `name` — business name
-- `category` — vendor category slug (e.g. `photographers`, `venues`)
-- `city`, `state`, `country`, `zipCode` — location
-- `rating`, `reviewCount` — average rating (0–5) and how many reviews it's based on
-- `startingPrice` — starting price in USD, when Zola publishes a numeric price
-- `startingPriceText` — the raw price text instead, when it isn't a clean number (e.g. a price range)
-- `imageUrl` — cover photo
-- `vendorUrl` — the vendor's Zola page
-- `description` — vendor bio
-- `capacity` — maximum guest capacity (venues only)
-- `styles[]` — vendor styles or specialties
-- `recordType: "vendor"`, `scrapedAt`
+- Search all 12 Zola vendor categories by US city and/or state: venues, photographers, videographers, florists, planners, bands & DJs, beauty professionals, caterers, cakes & desserts, bar services, officiants, and event extras.
+- Paste Zola search/listing URLs instead of choosing a category and location.
+- Filter by price range, guest capacity, rating, Best of Zola award year, location type (based in / serves / serves for a fee), and quick responders.
+- Sort by most recommended, distance, newest, or oldest.
+- Paginate past Zola's 10,000-row search cap: nationwide requests are split by state and deduplicated automatically.
+- Optionally enrich every vendor with its detail page: phone, website, socials, full address, packages, FAQs, options/attributes, photo gallery, and category-specific details.
+- Optionally collect reviews (newest first) with ratings, text, author, source (Zola or Google), vendor replies, photos, and sub-ratings.
+- Monitor for new vendors: a scheduled run returns only vendors that were not seen in an earlier run with the same monitor store.
+- Fetch specific vendors directly by URL, bare slug, or UUID.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `searchVendors` | `searchVendors`, `searchByCategory` (both run the same category/location search), or `vendorDetails`. |
-| `category` | string | `photographers` | One of 18 categories: `photographers`, `videographers`, `venues`, `catering`, `florists`, `beauty`, `djs`, `bands`, `officiants`, `planners`, `cakes`, `transportation`, `rentals`, `lighting`, `photo-booths`, `invitations`, `jewelers`, `hair-makeup`. |
-| `city` | string | `New York` | City to search in. |
-| `state` | string | – | Two-letter US state code, e.g. `NY`, `CA`, `TX`. |
-| `vendorUrls` | array | `[]` | Full Zola vendor page URLs to fetch directly (mode `vendorDetails`). |
-| `maxItems` | integer | `20` | Maximum vendors to return (1–200). |
+| `mode` | string | `searchVendors` | `searchVendors`, `searchByCategory` (alias), or `vendorDetails`. |
+| `category` | string | `wedding-photographers` | One of the 12 Zola categories. Legacy values such as `photographers`, `venues`, `catering`, `beauty`, `djs`, `bands`, `cakes`, `transportation`, `rentals`, `lighting`, `photo-booths`, `invitations`, `jewelers`, and `hair-makeup` are mapped automatically. |
+| `city` | string | – | US city name or Zola city slug. Empty + empty state = nationwide. |
+| `state` | string | – | Two-letter code or full state name. |
+| `searchUrls` | array | `[]` | Zola search/listing URLs. Overrides category, city, state, and filters. |
+| `vendorUrls` | array | `[]` | Vendor URLs, slugs, or UUIDs for `vendorDetails`. |
+| `extrasService` | string | `any` | Narrow Event Extras to one service (photo booths, transportation, rentals, lighting, etc.). |
+| `minPrice` | integer | – | Minimum published price in USD. |
+| `maxPrice` | integer | – | Maximum published price in USD. |
+| `minCapacity` | integer | – | Venues only: minimum guest capacity. |
+| `maxCapacity` | integer | – | Venues only: maximum guest capacity. |
+| `minRating` | number | `0` | Keep vendors rated at or above this value (0–5). |
+| `quickRespondersOnly` | boolean | `false` | Keep vendors Zola marks as quick responders. |
+| `awardYear` | string | `any` | `any`, `2026`, `2025`, `2024`, or `2023` Best of Zola winners. |
+| `locationType` | string | `any` | `any`, `basedInCity`, `servesCity`, or `servesForFee`. |
+| `sortBy` | string | `distance` | `recommended`, `distance`, `newest`, or `oldest`. |
+| `includeDetails` | boolean | `true` | Fetch each vendor's detail page (one extra request per vendor). |
+| `includeReviews` | boolean | `true` | Fetch each vendor's reviews. |
+| `maxReviewsPerVendor` | integer | `20` | Reviews per vendor, newest first (1–500). |
+| `reviewsSince` | string | – | Only reviews on/after this date (YYYY-MM-DD). |
+| `monitorMode` | boolean | `false` | Return only vendors not seen in a previous run. |
+| `monitorStoreName` | string | `zola-monitor` | Key-value store name used for monitor state. |
+| `maxItems` | integer | `20` | Maximum vendors to return. Above 10,000 nationwide searches split by state. |
 
-### Example: photographers in New York City
+The daily-test prefill is the cheapest run with output: 3 photographers in New York, no detail or review calls.
+
+## Output
+
+Every record is one vendor. Empty fields are omitted — a vendor that does not publish a price simply has no `startingPrice`.
+
+Identity and location:
+- `vendorId`, `slug`, `name`, `vendorUrl`, `vendorType`, `category`, `taxonomyKey`, `categoryLabel`
+- `city`, `state`, `country`, `postalCode`, `zipCode`, `location`, `latitude`, `longitude`
+- `homeServiceMarket`, `homeMarkets[]`, `travelMarkets[]`
+- `address` object with street lines, city, state, postal code, country, single-line address and Google Maps URL
+
+Pricing:
+- `startingPrice`, `priceMin`, `priceMax`, `priceTier`, `priceRangeVisible`, `priceCurrency`, `prices[]`
+- `startingPricePerPerson`, `capacity`, `capacityMin`, `capacityMax`
+- `packages[]` with package name, description, price range, guest range and included items
+
+Reputation and demand:
+- `rating`, `reviewCount`, `featuredReview`, `reviews[]`, `reviewsFetched`
+- `badges[]`, `awards[]`, `awardYears[]`, `bestOfZola`, `trending`, `hiddenGem`
+- `quickResponder`, `responseRatePercent`, `averageResponseTimeMinutes`, `averageResponseTimeText`, `thirtyDayInquiryCount`, `couplesBooked`, `couplesConsidering`
+- `hasGoogleBusinessReviews`, `claimed`, `insured`, `licensed`
+
+Content and contact:
+- `description`, `tagline`, `headline`, `listingMessage`, `pros[]`, `cons[]`, `faqs[]`
+- `phone`, `website`, `social` object (Instagram, Facebook, Pinterest, Twitter/X, web, Matterport, Sketchfab)
+- `imageUrl`, `imageUrls[]`, `videoUrl`
+- `options[]`, `attributes` (grouped styles/services), `styles[]`, `services[]`, `details` (category-specific fields such as venue capacity, photography style, caterer pricing, or extras services)
+- `publishedAt`, `claimedAt`, `availableThrough`, `closedAt`
+- `searchLocation`, `searchCategory`, `searchUrl`, `recordType`, `scrapedAt`
+
+Review records include `reviewId`, `rating`, `title`, `text`, `author`, `authorBusiness`, `source`, `date`, `response`, `respondedAt`, `incentivized`, `subRatings`, `photos[]`, and `responses[]`.
+
+## Examples
+
+Photographers in New York with details and reviews:
 
 ```json
 {
   "mode": "searchVendors",
-  "category": "photographers",
+  "category": "wedding-photographers",
   "city": "New York",
   "state": "NY",
-  "maxItems": 20
+  "maxItems": 20,
+  "includeDetails": true,
+  "includeReviews": true,
+  "maxReviewsPerVendor": 10
 }
 ```
 
-### Example: wedding venues across California
+Venues in Texas for 100–300 guests under $10,000:
 
 ```json
 {
   "mode": "searchVendors",
-  "category": "venues",
-  "state": "CA",
+  "category": "wedding-venues",
+  "state": "TX",
+  "minCapacity": 100,
+  "maxCapacity": 300,
+  "maxPrice": 10000,
+  "sortBy": "recommended",
+  "maxItems": 50
+}
+```
+
+Use a Zola search URL directly:
+
+```json
+{
+  "mode": "searchVendors",
+  "searchUrls": [
+    "https://www.zola.com/wedding-vendors/search/new-york-ny--wedding-photographers"
+  ],
   "maxItems": 30
 }
 ```
 
-### Example: fetch specific vendor pages
+Fetch specific vendors by URL or slug:
 
 ```json
 {
   "mode": "vendorDetails",
   "vendorUrls": [
-    "https://www.zola.com/wedding-vendors/photographers/example-studio"
-  ]
+    "https://www.zola.com/wedding-vendors/wedding-photographers/tatiana-kiseleva-photography",
+    "brooklyn-brewery"
+  ],
+  "includeReviews": true,
+  "maxReviewsPerVendor": 50
+}
+```
+
+Monitor a market for new vendors (schedule this task):
+
+```json
+{
+  "mode": "searchVendors",
+  "category": "wedding-florists",
+  "city": "Austin",
+  "state": "TX",
+  "monitorMode": true,
+  "monitorStoreName": "austin-florists",
+  "maxItems": 100
 }
 ```
 
 ## Use cases
 
-- **Wedding-planning apps** building a filterable local vendor directory by category and city.
-- **Price-benchmarking tools** comparing starting prices across photographers, venues, or caterers in a market.
-- **Vendor outreach and lead lists** pulling business names, descriptions, and ratings for a target category.
-- **Venue-capacity research** filtering venues by `capacity` to shortlist spaces for a guest count.
-- **Market coverage studies** tracking how many vendors and what rating spread exist per category and city.
+- Build a filterable local vendor directory with pricing and ratings.
+- Benchmark starting prices, price tiers and capacity across markets.
+- Track review volume, ratings, response speed and Best of Zola awards over time.
+- Research venue capacity and catering price-per-person ranges.
+- Monitor a city or category for newly listed vendors.
+- Enrich a CRM or outreach list with public phone numbers, websites and social profiles.
 
-## FAQ
+## FAQ and limits
 
-**Does this need a Zola account or login?**
-No. It reads Zola's public vendor directory, which requires no authentication.
+**Do I need a Zola account, cookies or a proxy?**
+No. The actor reads public marketplace data and works without user credentials or proxy setup.
 
-**What vendor categories are supported?**
-All 18 Zola categories — photographers, videographers, venues, catering, florists, beauty, DJs, bands, officiants, planners, cakes, transportation, rentals, lighting, photo booths, invitations, jewelers, and hair & makeup.
+**How many categories are there?**
+Twelve: venues, photographers, videographers, florists, planners, bands & DJs, beauty professionals, caterers, cakes & desserts, bar services, officiants, and event extras. Legacy category names from older versions still run.
 
-**What's the difference between `searchVendors` and `searchByCategory`?**
-None functionally — both run the same category-and-location search. They're offered as two mode names so the input reads naturally whichever way you're thinking about the search.
+**Why is a price or package missing?**
+Zola only shows prices and packages that the vendor publishes. When a vendor hides its pricing, the field is omitted rather than guessed.
 
-**Can I search outside the United States?**
-Zola's vendor directory is primarily US-based, so results outside the US will be limited or empty.
+**Why is there no email field?**
+Zola does not publish vendor emails; it routes contact through an inquiry form. This actor returns the phone, website and social profiles Zola shows instead of guessing an address.
 
-**Why is `startingPrice` sometimes replaced by `startingPriceText`?**
-`startingPrice` is only set when Zola's listed price parses cleanly to a number. If it's a range or non-numeric text instead, the raw text is kept in `startingPriceText` rather than guessing a number.
+**How many vendors can I get?**
+One Zola search returns at most 10,000 vendors. Nationwide requests above that are split by state and deduplicated. A single state/category above 10,000 is reported in the run status; split it by city for more.
 
-**Why does `capacity` only appear on some vendors?**
-It's a venue-specific field — non-venue categories like photographers or DJs don't have a guest capacity, so the field is left out for them.
+**How many reviews are available?**
+Zola returns reviews newest first; `maxReviewsPerVendor` controls how many are saved (1–500). Reviews can come from Zola or Google Business, and vendor replies are included when present.
 
-**How many vendors can I get per run?**
-Up to 200, set via `maxItems`. Run the actor again with a different city or category to cover more ground.
+**Does this actor scrape registries or couples' data?**
+No. It covers vendor marketplace listings only.
 
 **Is this affiliated with Zola?**
 No. This is an independent third-party actor and is not affiliated with Zola.

@@ -4,108 +4,151 @@
 
 # Otto.de Keyword Search & Category Price Scraper
 
-Otto.de is one of Germany's largest online retailers, spanning fashion, furniture, electronics and homeware. This actor searches it by keyword or browses a category path, with price and sort filters, and returns each matching product's price, rating and availability.
+Otto.de is one of Germany's largest online shops, spanning fashion, furniture, electronics and homeware. This actor turns its product listings into structured JSON: search by keyword, browse a category, or paste product URLs, then filter by price, rating, brand and sale status.
 
 ## What this actor does
 
-- Searches Otto.de for a keyword across its full catalog.
-- Browses a specific category by its URL path, e.g. `elektronik/laptops`.
-- Filters by minimum and maximum price in EUR.
-- Sorts results by relevance, price, newest, or top rated.
-- Omits any field a product listing doesn't show — a record never carries an empty value.
+- Searches Otto.de by keyword and follows the result list page by page.
+- Browses category paths or full category URLs, e.g. `taschen` or `https://www.otto.de/technik/laptop/`.
+- Reads individual product pages when you paste product URLs, including description, GTIN, specifications, seller and breadcrumbs.
+- Sorts with Otto's own orders: topseller, price up/down, biggest discount, newest and best rated.
+- Applies price, minimum-rating, brand and reduced-only filters. Filtered products are not emitted.
+- Optionally enriches listing rows with a product-page fetch for full specs and seller data.
+- Deduplicates products across pages and sponsored/organic placements.
+- Omits fields a product does not have — no nulls or empty strings are written.
 
 ## Output per product
 
 | Field | Description |
 |---|---|
-| `productId` | Otto.de's product/variation ID. |
-| `title` | Product title. |
-| `brand` | Brand or manufacturer name. |
+| `productId` | Otto.de product ID. |
+| `variationId` | Variation ID shown on the listing (colour/size). |
+| `articleNumber` | Otto article number when the listing supplies one. |
+| `title` | Full product title. |
+| `brand` | Brand or manufacturer. |
 | `price` | Current price, EUR. |
 | `currency` | Always `EUR`. |
-| `originalPrice` | List price before discount, when the item is discounted. |
-| `discountPercent` | Discount percentage, when applicable. |
-| `rating` | Customer rating, 0–5. |
+| `originalPrice` | Struck-through reference price when reduced. |
+| `suggestedRetailPrice` | Otto's suggested retail price when shown. |
+| `discountPercent` | Discount percentage (Otto's own tag when present, otherwise computed). |
+| `discountText` | Discount label as shown, e.g. `-20%`. |
+| `onSale` | Whether the tile is marked reduced. |
+| `isStartingPrice` | True when the price is shown as "ab" (from). |
+| `rating` | Average customer rating, 0–5. |
 | `reviewCount` | Number of customer reviews. |
-| `imageUrl` | Product image. |
-| `productUrl` | Link to the product page. |
-| `category` | Product category. |
-| `availability` | Stock availability status. |
-| `scrapedAt` | ISO 8601 timestamp of when the record was collected. |
+| `imageUrl` | Main product image. |
+| `images` | Additional image URLs when available. |
+| `productUrl` | Product page URL with the shown variation. |
+| `category` | Product category (`pbk`) or the browsed category. |
+| `availability` | `inStock`, `outOfStock` or `limitedAvailability`. |
+| `deliveryText` | Delivery promise exactly as Otto shows it. |
+| `listPosition` | Position on the listing page. |
+| `isSponsored` | True for sponsored tiles. |
+| `sponsoredPosition` | Sponsored slot when the same product also ranks organically. |
+| `ottoUp` | Whether the tile carries the OTTO UP badge. |
+| `multipleSizes` | Whether the product has size choices. |
+| `colors` | Colour variants with variation ID, name, base colour and hex code. |
+| `specs` | Key facts from the tile or full specification table. |
+| `sustainabilityBadges` | Sustainability labels Otto shows. |
+| `expertReviews` | Expert-test labels shown on the tile. |
+| `socialProof` | Popular / almost-sold-out / quality flags. |
+| `description` | Product description (detail mode or Fetch product details). |
+| `gtin` | GTIN/EAN (detail mode or Fetch product details). |
+| `breadcrumbs` | Category breadcrumb trail (detail mode). |
+| `seller` | Seller name (detail mode). |
+| `sellerId` | Marketplace partner ID (detail mode). |
+| `returnInfo` | Return window text (detail mode). |
+| `reviews` | Customer reviews rendered on the product page (detail mode). |
+| `source` | `search`, `category` or `productUrl`. |
+| `searchQuery` | Keyword that produced the row, when applicable. |
+| `detailsFetched` | Present when the row was enriched from a product page. |
+| `scrapedAt` | ISO 8601 collection timestamp. |
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | String (select) | `searchProducts` | `searchProducts` or `browseCategory`. |
-| `query` | String | – | Keyword to search (`searchProducts` mode). |
-| `category` | String | – | Category URL path, e.g. `elektronik/laptops` (`browseCategory` mode). |
-| `sortBy` | String (select) | `relevance` | `relevance`, `price_asc`, `price_desc`, `new`, or `top_rated`. |
+| `mode` | String (select) | `searchProducts` | `searchProducts`, `browseCategory` or `productUrls`. |
+| `query` | String | – | Keyword for search mode. |
+| `searchQueries` | String array | – | Several keywords; each gets an equal share of `maxItems`. |
+| `category` | String | – | Category path or full URL for category mode. |
+| `categoryUrls` | String array | – | Several categories; each gets an equal share of `maxItems`. |
+| `productUrls` | String array | – | Full product URLs for product-URL mode. |
+| `sortBy` | String (select) | `topseller` | `topseller`, `preis-aufsteigend`, `preis-absteigend`, `hoechste-reduzierung`, `neuheiten` or `bewertung`. Legacy English values still work. |
 | `minPrice` | Integer | – | Minimum price in EUR. |
 | `maxPrice` | Integer | – | Maximum price in EUR. |
-| `maxItems` | Integer | `20` | Maximum number of products to return (1–500). |
+| `minRating` | Number | – | Minimum rating (1–5); products without reviews are skipped. |
+| `onSaleOnly` | Boolean | `false` | Keep only reduced products. |
+| `brands` | String array | – | Brand names to keep. |
+| `maxItems` | Integer | `20` | Maximum products across all inputs (1–1000). |
+| `maxPages` | Integer | `0` | Page cap per input; `0` means until `maxItems` or the end of the list. |
+| `fetchDetails` | Boolean | `false` | Open each listing product's page for description, GTIN, specs, seller and reviews. |
+| `maxDetailFetches` | Integer | `50` | Cap on product pages opened when `fetchDetails` is on. |
 
-### Example: keyword search sorted by price
+### Example: keyword search
 
 ```json
 {
   "mode": "searchProducts",
-  "query": "laptop",
-  "sortBy": "price_asc",
+  "query": "kaffeemaschine",
+  "sortBy": "preis-aufsteigend",
   "maxItems": 50
 }
 ```
 
-### Example: browse a category
+### Example: category with filters
 
 ```json
 {
   "mode": "browseCategory",
-  "category": "elektronik/laptops",
-  "sortBy": "new",
-  "maxItems": 100
+  "category": "taschen",
+  "minPrice": 50,
+  "maxPrice": 200,
+  "minRating": 4,
+  "onSaleOnly": true,
+  "maxItems": 40
 }
 ```
 
-### Example: price-capped search
+### Example: product URLs with full details
 
 ```json
 {
-  "mode": "searchProducts",
-  "query": "sofa",
-  "minPrice": 200,
-  "maxPrice": 800,
-  "maxItems": 40
+  "mode": "productUrls",
+  "productUrls": [
+    "https://www.otto.de/p/acer-cboa314-2h-87q3-chromebook-35-56-cm-14-zoll-mediatek-kompanio-540-mali-g52-mc2-4-gb-64-gb-emmc-festplatte-C2091563015/?variationId=2091563016"
+  ],
+  "maxItems": 1
 }
 ```
 
 ## Use cases
 
-- **Price tracking** — monitor pricing and discounts for products you follow on Otto.de.
-- **Category research** — see what's currently listed and highest-rated within a category.
-- **Market comparison** — compare Otto.de pricing against other German retailers for the same products.
-- **New arrivals monitoring** — sort by `new` to catch recently listed products in a category.
-- **Rating analysis** — collect `rating` and `reviewCount` across a search to gauge customer reception.
+- **Price monitoring** — schedule the same search or category and keep each run's `price`, `originalPrice` and `discountPercent`.
+- **Category research** — see the brands, price bands and ratings inside a department.
+- **Catalog enrichment** — add GTIN, specifications, seller and delivery promises from product pages.
+- **Sale tracking** — use `onSaleOnly` and `sortBy=hoechste-reduzierung` to find the biggest discounts.
+- **Variant discovery** — read the colour variants and variation IDs of a product.
 
 ## FAQ
 
-**Do I need a login or API key?**
-No, product data is read from publicly accessible pages.
+**Do I need an Otto account, cookie or API key?**
+No. The actor reads public product listings and product pages. It solves Otto's browser challenge automatically, with no credentials from you.
 
-**Why might a search return no results?**
-Try a broader or different keyword; very specific or misspelled queries may not match anything on Otto.de.
+**Why did a run return no products?**
+Otto's bot protection can occasionally refuse a run from a data-centre IP. Retry later; the actor already escalates through available proxy groups. A very narrow keyword or a stale category URL can also produce an empty result list.
 
-**What language is the data in?**
-German, since Otto.de is a German-language retailer; titles, categories and brand names are returned as shown on the site.
+**Are prices in EUR?**
+Yes, Otto.de is the German shop; all prices are EUR including German VAT.
 
-**Does `category` need the full URL?**
-No, just the path after the domain, e.g. `elektronik/laptops`.
-
-**Why do some products have no `originalPrice` or `rating`?**
-Otto.de only shows a strike-through price when an item is discounted, and only shows a rating once it has reviews; the actor leaves the field out rather than returning an empty value.
+**Why are some fields missing?**
+Otto only prints a reference price on reduced products, only shows ratings after reviews exist, and only some tiles carry colours, expert tests or sustainability labels. Detail fields appear only when you paste product URLs or turn on `fetchDetails`.
 
 **How many products can one run return?**
-Up to `maxItems`, capped at 500 per run.
+Up to `maxItems` (maximum 1000). Otto serves 120 products per listing page; the actor paginates until it reaches your cap or the result list ends.
+
+**Does this actor provide historical prices?**
+No. Otto does not publish a public price history. Store each run's dataset to build your own time series.
 
 **Is this affiliated with Otto?**
-No. This actor is an independent tool and is not affiliated with, endorsed by, or sponsored by Otto (GmbH & Co KG).
+No. This actor is an independent tool and is not affiliated with, endorsed by, or sponsored by Otto (GmbH & Co. KG).

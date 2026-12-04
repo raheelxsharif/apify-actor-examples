@@ -1,41 +1,352 @@
 {
-  "description": "Search Openverse for Creative Commons images and audio, or fetch a specific item by ID.",
+  "description": "Search Openverse for openly licensed images and audio, fetch items by ID or link, browse related media, or list the source catalog. Everything works without an API key or account.",
   "properties": {
-    "extension": {
-      "default": "",
-      "description": "Filter images by file type.",
+    "aspectRatio": {
+      "default": [],
+      "description": "Image searches only: wide, tall or square.",
       "editor": "select",
-      "enum": [
-        "",
-        "jpg",
-        "png",
-        "gif",
-        "svg",
-        "webp",
-        "tiff"
-      ],
-      "enumTitles": [
-        "All Formats",
-        "JPG",
-        "PNG",
-        "GIF",
-        "SVG",
-        "WebP",
-        "TIFF"
-      ],
-      "prefill": "",
-      "title": "File Extension Filter (Images)",
-      "type": "string"
+      "items": {
+        "enum": [
+          "square",
+          "tall",
+          "wide"
+        ],
+        "enumTitles": [
+          "Square",
+          "Tall",
+          "Wide"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Image aspect ratio",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "audioCategory": {
+      "default": [],
+      "description": "Audio searches only: music, podcast, sound effect, audiobook, news or pronunciation.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "audiobook",
+          "music",
+          "news",
+          "podcast",
+          "pronunciation",
+          "sound_effect"
+        ],
+        "enumTitles": [
+          "Audiobook",
+          "Music",
+          "News",
+          "Podcast",
+          "Pronunciation",
+          "Sound effect"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Audio categories",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "audioFormat": {
+      "default": [],
+      "description": "Audio searches only: mp3, mp32, ogg, ogx, flac, wav or oga.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "mp3",
+          "mp32",
+          "ogg",
+          "ogx",
+          "flac",
+          "wav",
+          "oga"
+        ],
+        "enumTitles": [
+          "MP3",
+          "MP3 (Jamendo mp32)",
+          "OGG",
+          "OGX",
+          "FLAC",
+          "WAV",
+          "OGA"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Audio formats",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "audioLength": {
+      "default": [],
+      "description": "Audio searches only: long, medium, short or shortest.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "long",
+          "medium",
+          "short",
+          "shortest"
+        ],
+        "enumTitles": [
+          "Long",
+          "Medium",
+          "Short",
+          "Shortest"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Audio length",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "excludedSources": {
+      "default": [],
+      "description": "Drop results from these sources. Sources that do not serve the chosen media type are ignored.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "animaldiversity",
+          "archief_alkmaar",
+          "bib_gulbenkian",
+          "bio_diversity",
+          "brooklynmuseum",
+          "clevelandmuseum",
+          "digitaltmuseum",
+          "east_riding",
+          "europeana",
+          "finnish_heritage_agency",
+          "finnish_military_museum",
+          "finnish_satakunnan_museum",
+          "flickr",
+          "floraon",
+          "geographorguk",
+          "inaturalist",
+          "justtakeitfree",
+          "katmai_nps",
+          "met",
+          "museumsvictoria",
+          "nappy",
+          "nasa",
+          "national_museum_of_finland",
+          "nypl",
+          "phylopic",
+          "rawpixel",
+          "rijksmuseum",
+          "sciencemuseum",
+          "sketchfab",
+          "smk",
+          "smithsonian_african_american_history_museum",
+          "smithsonian_african_art_museum",
+          "smithsonian_air_and_space_museum",
+          "smithsonian_american_art_museum",
+          "smithsonian_american_history_museum",
+          "smithsonian_american_indian_museum",
+          "smithsonian_anacostia_museum",
+          "smithsonian_cooper_hewitt_museum",
+          "smithsonian_freer_gallery_of_art",
+          "smithsonian_gardens",
+          "smithsonian_hirshhorn_museum",
+          "smithsonian_institution_archives",
+          "smithsonian_libraries",
+          "smithsonian_national_museum_of_natural_history",
+          "smithsonian_portrait_gallery",
+          "smithsonian_postal_museum",
+          "smithsonian_zoo_and_conservation",
+          "spacex",
+          "stocksnap",
+          "svgsilh",
+          "thingiverse",
+          "waltersartmuseum",
+          "wellcome_collection",
+          "woc_tech",
+          "wordpress",
+          "wikimedia",
+          "freesound",
+          "jamendo",
+          "wikimedia_audio"
+        ],
+        "enumTitles": [
+          "Animal Diversity Web",
+          "Regionaal Archief Alkmaar",
+          "Gulbenkian Art Library",
+          "Biodiversity Heritage Library",
+          "Brooklyn Museum",
+          "Cleveland Museum of Art",
+          "Digitalt Museum",
+          "East Riding of Yorkshire",
+          "Europeana",
+          "Finnish Heritage Agency",
+          "Finnish Military Museum",
+          "Finnish Satakunnan Museum",
+          "Flickr",
+          "FloraOn",
+          "Geograph Britain and Ireland",
+          "iNaturalist",
+          "Just take it free",
+          "Katmai National Park Service",
+          "Metropolitan Museum of Art",
+          "Museums Victoria",
+          "Nappy",
+          "NASA",
+          "National Museum of Finland",
+          "New York Public Library",
+          "PhyloPic",
+          "Rawpixel",
+          "Rijksmuseum",
+          "Science Museum – UK",
+          "Sketchfab",
+          "National Gallery of Denmark (SMK)",
+          "Smithsonian National Museum of African American History and Culture",
+          "Smithsonian National Museum of African Art",
+          "Smithsonian National Air and Space Museum",
+          "Smithsonian American Art Museum",
+          "Smithsonian National Museum of American History",
+          "Smithsonian National Museum of the American Indian",
+          "Smithsonian Anacostia Community Museum",
+          "Smithsonian Cooper Hewitt Design Museum",
+          "Smithsonian Freer Gallery of Art",
+          "Smithsonian Gardens",
+          "Smithsonian Hirshhorn Museum and Sculpture Garden",
+          "Smithsonian Institution Archives",
+          "Smithsonian Libraries",
+          "Smithsonian National Museum of Natural History",
+          "Smithsonian National Portrait Gallery",
+          "Smithsonian National Postal Museum",
+          "Smithsonian National Zoo",
+          "SpaceX",
+          "StockSnap.io",
+          "SVG Silh",
+          "Thingiverse",
+          "Walters Art Museum",
+          "Wellcome Collection",
+          "WOCinTech Chat",
+          "WP Photo Directory",
+          "Wikimedia Commons",
+          "Freesound",
+          "Jamendo",
+          "Wikimedia Commons Audio"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Excluded sources",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "filterDeadLinks": {
+      "default": true,
+      "description": "Ask Openverse to drop results whose media link returns 404. On by default.",
+      "editor": "checkbox",
+      "prefill": true,
+      "title": "Filter dead links",
+      "type": "boolean"
+    },
+    "imageCategory": {
+      "default": [],
+      "description": "Image searches only: photograph, illustration or digitized artwork.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "digitized_artwork",
+          "illustration",
+          "photograph"
+        ],
+        "enumTitles": [
+          "Digitized artwork",
+          "Illustration",
+          "Photograph"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Image categories",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "imageFormat": {
+      "default": [],
+      "description": "Image searches only: jpg, png, gif, svg, webp or tiff.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "jpg",
+          "png",
+          "gif",
+          "svg",
+          "webp",
+          "tiff"
+        ],
+        "enumTitles": [
+          "JPG",
+          "PNG",
+          "GIF",
+          "SVG",
+          "WebP",
+          "TIFF"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Image formats",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "imageSize": {
+      "default": [],
+      "description": "Image searches only: large, medium or small.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "large",
+          "medium",
+          "small"
+        ],
+        "enumTitles": [
+          "Large",
+          "Medium",
+          "Small"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Image size",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "includeMature": {
+      "default": false,
+      "description": "Include items Openverse marks as sensitive/mature. Off by default.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Include sensitive results",
+      "type": "boolean"
     },
     "itemId": {
-      "description": "Openverse item UUID (e.g. '8c85412a-6d6d-4d42-b0d9-2d04867ab31b').",
+      "description": "One Openverse UUID, API URL or openverse.org image/audio link.",
       "editor": "textfield",
-      "title": "Item ID (mode=byId)",
+      "title": "Item ID or link",
       "type": "string"
+    },
+    "itemIds": {
+      "default": [],
+      "description": "Batch lookup: multiple UUIDs or links, one per line.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Item IDs or links",
+      "type": "array"
     },
     "itemType": {
       "default": "image",
-      "description": "Whether the item ID is for an image or audio.",
+      "description": "Image or audio, used by the byId and related modes when the input is a bare UUID.",
       "editor": "select",
       "enum": [
         "image",
@@ -46,109 +357,273 @@
         "Audio"
       ],
       "prefill": "image",
-      "title": "Item Type (mode=byId)",
-      "type": "string"
-    },
-    "license": {
-      "default": "",
-      "description": "Filter by specific Creative Commons license.",
-      "editor": "select",
-      "enum": [
-        "",
-        "by",
-        "by-sa",
-        "by-nc",
-        "by-nc-sa",
-        "by-nd",
-        "by-nc-nd",
-        "cc0",
-        "pdm"
-      ],
-      "enumTitles": [
-        "All Licenses",
-        "CC BY (Attribution)",
-        "CC BY-SA (Attribution-ShareAlike)",
-        "CC BY-NC (Attribution-NonCommercial)",
-        "CC BY-NC-SA (Attribution-NonCommercial-ShareAlike)",
-        "CC BY-ND (Attribution-NoDerivatives)",
-        "CC BY-NC-ND (Attribution-NonCommercial-NoDerivatives)",
-        "CC0 (Public Domain Dedication)",
-        "PDM (Public Domain Mark)"
-      ],
-      "prefill": "",
-      "title": "License Filter",
+      "sectionCaption": "Lookup by ID or link",
+      "sectionDescription": "Used by 'Fetch items by ID or link' and 'Related media'. Accepts Openverse UUIDs, api.openverse.org URLs and openverse.org image/audio links.",
+      "title": "Item type",
       "type": "string"
     },
     "licenseType": {
       "default": "",
-      "description": "Broad license type filter.",
+      "description": "Filter by what the licence allows. Empty means no usage restriction.",
       "editor": "select",
       "enum": [
         "",
+        "all",
+        "all-cc",
         "commercial",
         "modification"
       ],
       "enumTitles": [
-        "All Types",
-        "Commercial Use Allowed",
-        "Modification Allowed"
+        "Any licence",
+        "All licences",
+        "Creative Commons only",
+        "Commercial use allowed",
+        "Modification allowed"
       ],
       "prefill": "",
-      "title": "License Type Filter",
+      "title": "Usage rights",
       "type": "string"
+    },
+    "licenses": {
+      "default": [],
+      "description": "Keep only these Creative Commons licences. Leave empty for all licences.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "by",
+          "by-sa",
+          "by-nc",
+          "by-nc-sa",
+          "by-nd",
+          "by-nc-nd",
+          "cc0",
+          "pdm",
+          "sampling+",
+          "nc-sampling+"
+        ],
+        "enumTitles": [
+          "CC BY",
+          "CC BY-SA",
+          "CC BY-NC",
+          "CC BY-NC-SA",
+          "CC BY-ND",
+          "CC BY-NC-ND",
+          "CC0",
+          "Public Domain Mark",
+          "Sampling+",
+          "NonCommercial Sampling+"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "sectionCaption": "Filters",
+      "sectionDescription": "All filters are optional and combine with each other.",
+      "title": "Licenses",
+      "type": "array",
+      "uniqueItems": true
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of records to return (max 500).",
-      "maximum": 500,
+      "description": "Maximum records to return (1–10,000). Search runs above 240 combine Openverse facets to go deeper; lookup modes cap the number of items processed.",
+      "editor": "number",
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 20,
-      "title": "Max Items",
+      "sectionCaption": "Output",
+      "title": "Max items",
       "type": "integer"
     },
     "mode": {
       "default": "searchImages",
-      "description": "What to fetch from Openverse.",
+      "description": "Search images or audio, fetch specific items by ID/link, find media related to an item, or list Openverse's sources.",
       "editor": "select",
       "enum": [
         "searchImages",
         "searchAudio",
-        "byId"
+        "byId",
+        "related",
+        "listSources"
       ],
       "enumTitles": [
-        "Search Images",
-        "Search Audio",
-        "Fetch Item by ID"
+        "Search images",
+        "Search audio",
+        "Fetch items by ID or link",
+        "Related media",
+        "List sources"
       ],
       "prefill": "searchImages",
-      "title": "Mode",
+      "sectionCaption": "What to collect",
+      "sectionDescription": "Pick a search mode, a lookup mode, or list the source catalog.",
+      "title": "What to collect",
       "type": "string"
     },
-    "provider": {
-      "description": "Filter by media provider (e.g. 'flickr', 'wikimedia', 'jamendo', 'freesound').",
-      "editor": "textfield",
-      "title": "Provider Filter",
+    "searchIn": {
+      "default": "all",
+      "description": "Which metadata field the query searches. Openverse cannot combine these with a full-text query, so pick one.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "title",
+        "tags",
+        "creator"
+      ],
+      "enumTitles": [
+        "All fields (full text)",
+        "Title",
+        "Tags",
+        "Creator"
+      ],
+      "prefill": "all",
+      "title": "Search in",
       "type": "string"
     },
     "searchQuery": {
       "default": "mountain landscape",
-      "description": "Search keywords (e.g. 'mountain landscape', 'jazz music', 'abstract art').",
+      "description": "Keywords, e.g. 'mountain landscape' or 'jazz piano'. Leave blank to browse using only the filters below.",
       "editor": "textfield",
       "prefill": "mountain landscape",
-      "title": "Search Query",
+      "title": "Search query",
       "type": "string"
     },
-    "source": {
-      "description": "Filter by specific source within a provider.",
-      "editor": "textfield",
-      "title": "Source Filter",
-      "type": "string"
+    "sources": {
+      "default": [],
+      "description": "Restrict results to specific Openverse sources (Flickr, Wikimedia Commons, NASA, Jamendo, …). Sources that do not serve the chosen media type are skipped. Leave empty for all sources.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "animaldiversity",
+          "archief_alkmaar",
+          "bib_gulbenkian",
+          "bio_diversity",
+          "brooklynmuseum",
+          "clevelandmuseum",
+          "digitaltmuseum",
+          "east_riding",
+          "europeana",
+          "finnish_heritage_agency",
+          "finnish_military_museum",
+          "finnish_satakunnan_museum",
+          "flickr",
+          "floraon",
+          "geographorguk",
+          "inaturalist",
+          "justtakeitfree",
+          "katmai_nps",
+          "met",
+          "museumsvictoria",
+          "nappy",
+          "nasa",
+          "national_museum_of_finland",
+          "nypl",
+          "phylopic",
+          "rawpixel",
+          "rijksmuseum",
+          "sciencemuseum",
+          "sketchfab",
+          "smk",
+          "smithsonian_african_american_history_museum",
+          "smithsonian_african_art_museum",
+          "smithsonian_air_and_space_museum",
+          "smithsonian_american_art_museum",
+          "smithsonian_american_history_museum",
+          "smithsonian_american_indian_museum",
+          "smithsonian_anacostia_museum",
+          "smithsonian_cooper_hewitt_museum",
+          "smithsonian_freer_gallery_of_art",
+          "smithsonian_gardens",
+          "smithsonian_hirshhorn_museum",
+          "smithsonian_institution_archives",
+          "smithsonian_libraries",
+          "smithsonian_national_museum_of_natural_history",
+          "smithsonian_portrait_gallery",
+          "smithsonian_postal_museum",
+          "smithsonian_zoo_and_conservation",
+          "spacex",
+          "stocksnap",
+          "svgsilh",
+          "thingiverse",
+          "waltersartmuseum",
+          "wellcome_collection",
+          "woc_tech",
+          "wordpress",
+          "wikimedia",
+          "freesound",
+          "jamendo",
+          "wikimedia_audio"
+        ],
+        "enumTitles": [
+          "Animal Diversity Web",
+          "Regionaal Archief Alkmaar",
+          "Gulbenkian Art Library",
+          "Biodiversity Heritage Library",
+          "Brooklyn Museum",
+          "Cleveland Museum of Art",
+          "Digitalt Museum",
+          "East Riding of Yorkshire",
+          "Europeana",
+          "Finnish Heritage Agency",
+          "Finnish Military Museum",
+          "Finnish Satakunnan Museum",
+          "Flickr",
+          "FloraOn",
+          "Geograph Britain and Ireland",
+          "iNaturalist",
+          "Just take it free",
+          "Katmai National Park Service",
+          "Metropolitan Museum of Art",
+          "Museums Victoria",
+          "Nappy",
+          "NASA",
+          "National Museum of Finland",
+          "New York Public Library",
+          "PhyloPic",
+          "Rawpixel",
+          "Rijksmuseum",
+          "Science Museum – UK",
+          "Sketchfab",
+          "National Gallery of Denmark (SMK)",
+          "Smithsonian National Museum of African American History and Culture",
+          "Smithsonian National Museum of African Art",
+          "Smithsonian National Air and Space Museum",
+          "Smithsonian American Art Museum",
+          "Smithsonian National Museum of American History",
+          "Smithsonian National Museum of the American Indian",
+          "Smithsonian Anacostia Community Museum",
+          "Smithsonian Cooper Hewitt Design Museum",
+          "Smithsonian Freer Gallery of Art",
+          "Smithsonian Gardens",
+          "Smithsonian Hirshhorn Museum and Sculpture Garden",
+          "Smithsonian Institution Archives",
+          "Smithsonian Libraries",
+          "Smithsonian National Museum of Natural History",
+          "Smithsonian National Portrait Gallery",
+          "Smithsonian National Postal Museum",
+          "Smithsonian National Zoo",
+          "SpaceX",
+          "StockSnap.io",
+          "SVG Silh",
+          "Thingiverse",
+          "Walters Art Museum",
+          "Wellcome Collection",
+          "WOCinTech Chat",
+          "WP Photo Directory",
+          "Wikimedia Commons",
+          "Freesound",
+          "Jamendo",
+          "Wikimedia Commons Audio"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Sources",
+      "type": "array",
+      "uniqueItems": true
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Openverse Scraper Input",
+  "title": "Openverse Creative Commons Image & Audio Finder",
   "type": "object"
 }

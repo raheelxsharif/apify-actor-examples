@@ -1,63 +1,152 @@
 {
-  "description": "Search Otto.de products by keyword or browse a category. Filter by price range and sort order.",
+  "description": "Search Otto.de by keyword, browse a category, or paste product URLs. Filter by price, rating and sale status.",
   "properties": {
+    "brands": {
+      "description": "Optional brand names to keep, e.g. ['Acer', 'Samsung'].",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Brands",
+      "type": "array"
+    },
     "category": {
-      "description": "Otto.de category URL path, e.g. 'elektronik/laptops' (mode=browseCategory).",
+      "description": "Otto.de category path or full URL, e.g. 'taschen' or 'https://www.otto.de/technik/laptop/'.",
       "editor": "textfield",
-      "title": "Category path",
+      "title": "Category path or URL",
       "type": "string"
+    },
+    "categoryUrls": {
+      "description": "Optional list of category paths or URLs. Each gets an equal share of Max items.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Category URLs (multiple)",
+      "type": "array"
+    },
+    "fetchDetails": {
+      "default": false,
+      "description": "Open each product page to add description, GTIN, full specs, seller, breadcrumbs and rendered reviews. Slower than listing-only.",
+      "prefill": false,
+      "title": "Fetch product details",
+      "type": "boolean"
+    },
+    "maxDetailFetches": {
+      "default": 50,
+      "description": "Cap on product pages opened when Fetch product details is on.",
+      "maximum": 1000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Max product detail pages",
+      "type": "integer"
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of products to return.",
-      "maximum": 500,
+      "description": "Maximum number of products to return across all inputs.",
+      "maximum": 1000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 3,
+      "sectionCaption": "Output",
       "title": "Max items",
       "type": "integer"
     },
+    "maxPages": {
+      "default": 0,
+      "description": "Stop after this many listing pages per input. 0 means until Max items or the result list ends.",
+      "maximum": 100,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Max pages per input",
+      "type": "integer"
+    },
     "maxPrice": {
-      "description": "Only include products at or below this price in EUR.",
+      "description": "Only keep products at or below this price.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Maximum price (EUR)",
       "type": "integer"
     },
     "minPrice": {
-      "description": "Only include products at or above this price in EUR.",
+      "description": "Only keep products at or above this price.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Minimum price (EUR)",
       "type": "integer"
     },
+    "minRating": {
+      "description": "Only keep products rated at least this many stars (1-5). Products without reviews are skipped.",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Minimum rating",
+      "type": "number"
+    },
     "mode": {
       "default": "searchProducts",
-      "description": "What to scrape on Otto.de.",
+      "description": "Search products by keyword, browse a category, or read specific product pages.",
       "editor": "select",
       "enum": [
         "searchProducts",
-        "browseCategory"
+        "browseCategory",
+        "productUrls"
       ],
       "enumTitles": [
-        "Search Products (by keyword)",
-        "Browse Category (by category path)"
+        "Search by keyword",
+        "Browse a category",
+        "Specific product URLs"
       ],
       "prefill": "searchProducts",
-      "title": "Mode",
+      "sectionCaption": "What to scrape",
+      "title": "What to scrape",
       "type": "string"
+    },
+    "onSaleOnly": {
+      "default": false,
+      "description": "Keep only products Otto marks as reduced.",
+      "prefill": false,
+      "title": "Only reduced products",
+      "type": "boolean"
+    },
+    "productUrls": {
+      "description": "Full Otto.de product URLs, e.g. https://www.otto.de/p/.../ (use with mode 'Specific product URLs').",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Product URLs",
+      "type": "array"
     },
     "query": {
-      "description": "Product keyword to search (mode=searchProducts).",
+      "description": "Product keyword for search mode, e.g. 'laptop' or 'kaffeemaschine'.",
       "editor": "textfield",
       "prefill": "laptop",
-      "title": "Search query",
+      "title": "Search keyword",
       "type": "string"
     },
+    "searchQueries": {
+      "description": "Optional list of keywords. Each gets an equal share of Max items.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Search keywords (multiple)",
+      "type": "array"
+    },
     "sortBy": {
-      "default": "relevance",
-      "description": "Product sort order.",
+      "default": "topseller",
+      "description": "Otto's own result order. Legacy English values from older runs are still accepted.",
       "editor": "select",
       "enum": [
+        "topseller",
+        "preis-aufsteigend",
+        "preis-absteigend",
+        "hoechste-reduzierung",
+        "neuheiten",
+        "bewertung",
         "relevance",
         "price_asc",
         "price_desc",
@@ -65,13 +154,20 @@
         "top_rated"
       ],
       "enumTitles": [
-        "Relevance (default)",
-        "Price: Low to High",
-        "Price: High to Low",
+        "Topseller (default)",
+        "Price: low to high",
+        "Price: high to low",
+        "Biggest discount",
         "Newest",
-        "Top Rated"
+        "Best rated",
+        "Relevance (legacy alias)",
+        "Price low to high (legacy alias)",
+        "Price high to low (legacy alias)",
+        "Newest (legacy alias)",
+        "Top rated (legacy alias)"
       ],
-      "prefill": "relevance",
+      "prefill": "topseller",
+      "sectionCaption": "Filters & limits",
       "title": "Sort by",
       "type": "string"
     }

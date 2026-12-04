@@ -4,131 +4,241 @@
 
 # Openverse Creative Commons Image & Audio Finder
 
-Openverse indexes hundreds of millions of openly licensed images and audio tracks pulled from providers like Flickr, Wikimedia and Jamendo, each tagged with its Creative Commons license and attribution text. This actor searches that index by keyword, or fetches one specific item by its Openverse ID.
+Openverse is a public search index of openly licensed and public-domain media. It brings
+together hundreds of millions of images and audio tracks from museums, archives, photo
+communities and audio libraries, and records the license, creator and attribution for each
+work. This actor is a complete client for that index: search it, fetch exact items, walk to
+related media, or list every source — all without an account, API key or cookie.
 
-## What this actor does
+## What you can do
 
-- Searches Creative Commons images by keyword, filterable by license, license type, provider, source and file format.
-- Searches Creative Commons audio tracks by keyword, with the same license and provider filters.
-- Fetches one specific image or audio item directly by its Openverse UUID.
-- Returns ready-to-use attribution text alongside the creator, license and source link for every result.
-- Omits any field an item doesn't have — a record never carries an empty value.
+- **Search images** by keyword or title/tag/creator, filtered by license, usage rights,
+  source, category, aspect ratio, size, format and sensitivity.
+- **Search audio** with the same license/source controls plus audio category, length and
+  format filters.
+- **Browse without a query** — leave the search box empty and explore a source, category,
+  aspect ratio, format or license directly.
+- **Fetch items by ID or link** — one UUID or a batch, including `api.openverse.org` detail
+  URLs and `openverse.org` image/audio links.
+- **Find related media** for any image or audio item (Openverse returns up to 10 per item).
+- **List the source catalog** with display names, homepages and item counts.
+- Get ready-to-use **attribution text**, a human-readable **license label**, and derived
+  **commercial-use / modification** flags with every record.
+- Go beyond a single result page: searches above 240 records are assembled from Openverse's
+  own facets so you get more of the catalog, not a silent truncation.
 
-## Output per record
+## Inputs
 
-### Image (`mode=searchImages` / `mode=byId` with `itemType=image`)
-
-| Field | Description |
-|---|---|
-| `id` | Openverse's UUID for the item. |
-| `title`, `creator`, `creatorUrl` | Title and creator credit. |
-| `license`, `licenseVersion`, `licenseUrl` | License code, version, and link to the license text. |
-| `attribution` | Ready-to-use attribution sentence. |
-| `foreignLandingUrl` | The item's page on its original source site. |
-| `url`, `thumbnail` | Full-size media URL and thumbnail. |
-| `provider`, `source` | Which platform indexed and originally hosted the item. |
-| `width`, `height` | Image dimensions, in pixels. |
-| `filesize`, `filetype` | File size and type, when published. |
-| `tags` | Descriptive tags. |
-| `description` | Item description, when provided. |
-| `category` | Media category, when classified. |
-| `indexedOn` | When Openverse indexed the item. |
-| `sourceUrl` | The search/lookup URL that produced this record. |
-| `recordType` | Always `image`. |
-| `scrapedAt` | ISO 8601 timestamp of when the record was collected. |
-
-### Audio (`mode=searchAudio` / `mode=byId` with `itemType=audio`)
-
-All the fields above except `width`/`height`, plus:
-
-| Field | Description |
-|---|---|
-| `duration` | Track length, in milliseconds. |
-| `bitRate`, `sampleRate` | Audio encoding detail, when published. |
-| `genres` | Genre tags. |
-| `audioSet` | Parent album/collection info (title, creator, landing URL), when the track belongs to one. |
-| `altFiles` | Alternate file formats, when the provider offers more than one. |
-| `recordType` | Always `audio`. |
-
-## Input
-
-| Field | Type | Default | Description |
+| Field | Type | Default | What it does |
 |---|---|---|---|
-| `mode` | String (select) | `searchImages` | `searchImages`, `searchAudio`, or `byId`. |
-| `searchQuery` | String | `mountain landscape` | Search keywords. |
-| `license` | String (select) | – (all licenses) | A specific CC license: `by`, `by-sa`, `by-nc`, `by-nc-sa`, `by-nd`, `by-nc-nd`, `cc0`, or `pdm`. |
-| `licenseType` | String (select) | – (all types) | `commercial` (commercial use allowed) or `modification` (modification allowed). |
-| `provider` | String | – | Media provider, e.g. `flickr`, `wikimedia`, `jamendo`, `freesound`. |
-| `source` | String | – | A specific source within a provider. |
-| `extension` | String (select) | – (all formats) | Image file format: `jpg`, `png`, `gif`, `svg`, `webp`, or `tiff`. |
-| `itemType` | String (select) | `image` | `image` or `audio`, used with `byId` mode. |
-| `itemId` | String | – | Openverse UUID to fetch directly (`byId` mode). |
-| `maxItems` | Integer | `20` | Maximum number of records to return (1–500). |
+| `mode` | Select | `searchImages` | `searchImages`, `searchAudio`, `byId`, `related` or `listSources`. |
+| `searchQuery` | Text | `mountain landscape` | Keywords. Leave blank to browse with filters only. |
+| `searchIn` | Select | `all` | Search all fields, or restrict the query to `title`, `tags` or `creator`. |
+| `licenses` | Multi-select | all | One or more of `by`, `by-sa`, `by-nc`, `by-nc-sa`, `by-nd`, `by-nc-nd`, `cc0`, `pdm`, `sampling+`, `nc-sampling+`. |
+| `licenseType` | Select | any | `all`, `all-cc`, `commercial` (commercial use allowed) or `modification` (derivatives allowed). |
+| `sources` | Multi-select | all | 59 Openverse sources, e.g. Flickr, Wikimedia Commons, NASA, The Met, Jamendo, Freesound. Sources that do not serve the selected media type are skipped. |
+| `excludedSources` | Multi-select | none | Drop specific sources from the result set. |
+| `imageCategory` | Multi-select | all | `photograph`, `illustration`, `digitized_artwork`. Image mode only. |
+| `audioCategory` | Multi-select | all | `music`, `podcast`, `sound_effect`, `audiobook`, `news`, `pronunciation`. Audio mode only. |
+| `aspectRatio` | Multi-select | all | `wide`, `tall`, `square`. Image mode only. |
+| `imageSize` | Multi-select | all | `large`, `medium`, `small`. Image mode only. |
+| `audioLength` | Multi-select | all | `long`, `medium`, `short`, `shortest`. Audio mode only. |
+| `imageFormat` | Multi-select | all | `jpg`, `png`, `gif`, `svg`, `webp`, `tiff`. |
+| `audioFormat` | Multi-select | all | `mp3`, `mp32`, `ogg`, `ogx`, `flac`, `wav`, `oga`. |
+| `includeMature` | Boolean | `false` | Include items Openverse flags as sensitive. |
+| `filterDeadLinks` | Boolean | `true` | Ask Openverse to exclude items whose media URL returns 404. |
+| `itemType` | Select | `image` | Image or audio, for `byId`/`related` when you pass a bare UUID. |
+| `itemId` | Text | – | One UUID or Openverse link. |
+| `itemIds` | String list | – | Batch of UUIDs/links for `byId` and `related`. |
+| `maxItems` | Integer | `20` | 1–10,000. In search modes, the number of records; in lookup modes, the number of items processed. |
 
-### Example: image search filtered by license
+Older saved tasks keep working: the previous `license`, `source`, `provider` and `extension`
+fields are read from the raw input and mapped onto `licenses`, `sources`, `sources` and the
+matching format list. `searchQuery`, `itemType`, `itemId` and `maxItems` are unchanged.
+
+## Output
+
+### Image records (`recordType: "image"`)
+
+| Field | Description |
+|---|---|
+| `id`, `title` | Openverse UUID and item title. |
+| `creator`, `creatorUrl` | Creator credit and profile link, when known. |
+| `license`, `licenseVersion`, `licenseUrl` | Licence code, version and deed URL. |
+| `licenseLabel` | Human-readable licence, e.g. `CC BY-SA 4.0`. |
+| `commercialUseAllowed`, `modificationsAllowed` | Derived from the licence for the standard CC licences; omitted when not assessed. |
+| `attribution` | Ready-to-use attribution sentence from Openverse. |
+| `foreignLandingUrl` | Item page on the original provider. |
+| `url`, `thumbnail` | Original media file and Openverse thumbnail URL. |
+| `provider`, `source` | Hosting provider and Openverse source name. |
+| `category` | `photograph`, `illustration` or `digitized_artwork`, when classified. |
+| `width`, `height` | Pixel dimensions, when published. |
+| `filesize`, `filetype` | File size in bytes and file type, when published. |
+| `tags` | Tag names. |
+| `mature` | Whether Openverse marks the item sensitive. |
+| `detailUrl`, `relatedUrl` | Openverse detail and related-media endpoints. |
+| `matchedFields` | Which fields matched a search query (search mode only). |
+| `description` | Included only if the provider supplies one. |
+| `indexedOn` | When Openverse indexed the item (ISO 8601). |
+| `sourceUrl`, `recordType`, `scrapedAt` | The API request that produced the row, row type and collection time. |
+
+### Audio records (`recordType: "audio"`)
+
+All common fields above, plus:
+
+| Field | Description |
+|---|---|
+| `duration` | Track length in milliseconds. |
+| `durationSeconds` | Track length in seconds. |
+| `bitRate`, `sampleRate` | Encoding details, when published. |
+| `genres` | Genre labels. |
+| `audioSet` | Album/collection: title, creator, creator URL, landing URL, file URL, size and type. |
+| `altFiles` | Alternate files with URL, type, size, bit rate and sample rate. |
+| `waveformUrl` | Openverse waveform-peaks URL. |
+
+### Source records (`recordType: "source"`, `mode: listSources`)
+
+`sourceName`, `displayName`, `mediaType`, `sourceHomepage`, `mediaCount`, `logoUrl` (when
+present), `sourceUrl`, `scrapedAt`.
+
+Every record is emitted with empty values omitted — you never get `null`, `""` or `[]` in a
+field. `false` and `0` are preserved when meaningful.
+
+## Examples
+
+### Search commercial-use images, wide and large
 
 ```json
 {
   "mode": "searchImages",
-  "searchQuery": "mountain landscape",
-  "license": "cc0",
-  "extension": "jpg",
-  "maxItems": 30
+  "searchQuery": "office team",
+  "licenseType": "commercial",
+  "aspectRatio": ["wide"],
+  "imageSize": ["large"],
+  "maxItems": 100
 }
 ```
 
-### Example: commercial-use audio search
+### Browse a source without a query
 
 ```json
 {
-  "mode": "searchAudio",
-  "searchQuery": "jazz music",
-  "licenseType": "commercial",
-  "provider": "jamendo",
-  "maxItems": 20
+  "mode": "searchImages",
+  "searchQuery": "",
+  "sources": ["met", "rijksmuseum"],
+  "imageCategory": ["digitized_artwork"],
+  "maxItems": 50
 }
 ```
 
-### Example: fetch a specific item
+### Fetch a mixed batch by link
 
 ```json
 {
   "mode": "byId",
-  "itemType": "image",
-  "itemId": "8c85412a-6d6d-4d42-b0d9-2d04867ab31b"
+  "itemIds": [
+    "https://openverse.org/image/8c85412a-6d6d-4d42-b0d9-2d04867ab31b",
+    "https://api.openverse.org/v1/audio/d50a355e-b769-4c5d-9a0f-d129f3cb1148/"
+  ],
+  "maxItems": 10
 }
 ```
 
-## Use cases
+### Related media for an item
 
-- **Content creation** — source openly licensed images or audio for a blog, video or presentation with attribution ready to go.
-- **Dataset building** — collect CC-licensed media and metadata for research or training sets.
-- **Design research** — browse media by provider or format for a specific visual style.
-- **License compliance checks** — confirm the exact license and attribution text before reusing an item.
-- **Catalog refresh** — re-fetch a known item by ID to confirm its license hasn't changed.
+```json
+{
+  "mode": "related",
+  "itemType": "image",
+  "itemId": "8c85412a-6d6d-4d42-b0d9-2d04867ab31b",
+  "maxItems": 10
+}
+```
+
+### List all sources
+
+```json
+{
+  "mode": "listSources",
+  "maxItems": 100
+}
+```
+
+## How searches above 240 results work
+
+Openverse's anonymous API returns at most **240 records per query** (20 per page × 12 pages).
+Requesting more is not an error — the API simply stops there. This actor handles that in two
+ways:
+
+- Up to 240 records, it pages through the query normally, in Openverse's relevance order.
+- Above 240, it runs the same query across Openverse's own facets — first license, then
+  category, aspect ratio, size, format and source — only splitting a facet that actually hit
+  the 240 cap, and de-duplicating every result by Openverse ID. This reaches much more of the
+  catalog (thousands of rows for broad queries) while staying within the public API.
+- Deep results are grouped by facet rather than presented as one continuous relevance list.
+  The first 240 are the same items and order you would see on the site.
+- If every facet is already constrained by your filters, 240 is the real maximum for that
+  query; the run reports how many rows it could collect.
+
+The actor paces requests below Openverse's anonymous limit of 100/minute and 1,000/day. If the
+daily quota or a 429 is hit, it stops and tells you how many records were collected, so you
+can re-run later.
+
+## Notes and limits
+
+- **No account or key needed.** All modes use Openverse's public API anonymously.
+- **Relevance order only.** The API's experimental sort parameters are currently ignored by
+  the live service, so the actor does not expose sorting.
+- **Related media is fixed at 10 per item** by Openverse; there is no related pagination.
+- **Descriptions** are not part of the Openverse API response, so a `description` field only
+  appears if a provider ever includes one.
+- **Direct media URLs belong to the provider.** Most work, but some hosts (notably Flickr's
+  static CDN) rate-limit or block direct hotlinking. The Openverse `thumbnail` is the normal
+  preview; a few providers cannot supply one at all (`Thumbnail unavailable from provider`),
+  in which case use `foreignLandingUrl` or the `url` field. `foreignLandingUrl` always takes
+  you to the source page.
+- **Filter facets need metadata.** Category, aspect ratio and size filters only match items
+  whose provider supplied that metadata; items without it are reachable through license/source
+  searches or an unfiltered query.
+- **Only images and audio.** Openverse's API exposes no other media types.
+- **Two rare licence codes are valid but empty.** `sampling+` and `nc-sampling+` are accepted
+  by Openverse but currently have no indexed media; selecting them returns zero records.
+- **Some sources are listed but currently empty.** Openverse's own source validator accepts a
+  few sources that have no searchable items right now; they return an honest empty result.
+- **The anonymous quota is shared.** Very broad deep runs can exhaust Openverse's 1,000
+  requests/day for the run's IP; the status message tells you when that happened so you can
+  re-run later or narrow the request.
+- Records are collected at run time; licensing can change upstream, so re-check the
+  `licenseUrl` before publishing.
 
 ## FAQ
 
-**Do I need an account or API key?**
-No, every mode works without authentication.
+**Do I need an Openverse account?**
+No. The actor never asks for a key, cookie or login.
 
-**What providers can I filter by?**
-Popular image providers include `flickr`, `wikimedia`, `europeana`, `smithsonian`, and `rawpixel`; popular audio providers include `jamendo`, `freesound`, `ccmixter`, and `wikimedia_audio`.
+**Can I use the media commercially?**
+Check `licenseType` or the derived `commercialUseAllowed` flag, then confirm on the
+`licenseUrl`. CC0 and Public Domain Mark items have no attribution requirement; the other
+licenses do, and the `attribution` field is already formatted for you.
 
-**How many items can I retrieve per run?**
-Up to 500, set by `maxItems`.
+**Why did a 5,000-row request return fewer rows?**
+Openverse itself ran out of matches for the chosen filters, or the anonymous request quota was
+reached. The run status says which. Remove a filter or split the search to reach more items.
 
-**Can I restrict results to commercially usable media?**
-Yes, set `licenseType` to `commercial`.
+**Why are some fields missing on some records?**
+Openverse only carries what the original provider supplied. Empty values are omitted rather
+than filled with guesses.
 
-**What's in `foreignLandingUrl`?**
-The canonical page for the item on its original source site, e.g. the Flickr photo page itself, as opposed to the direct media file URL.
-
-**Why do some audio records have an `audioSet` and others don't?**
-Only tracks that are part of a published album or collection on the provider's side include one.
-
-**Why might a record be missing `filesize` or `description`?**
-Not every provider supplies those details to Openverse; the actor leaves the field out rather than returning an empty value.
+**Can I fetch both images and audio in one search?**
+Run `searchImages` and `searchAudio` separately; each has its own category and format filters.
+`byId` and `related` accept mixed image/audio batches.
 
 **Is this affiliated with Openverse?**
-No. This actor is an independent tool that reads Openverse's public index and is not affiliated with, endorsed by, or sponsored by Openverse.
+No. It is an independent client for Openverse's public API and is not endorsed by or
+sponsored by the Openverse project.
+
+## Data source
+
+All data comes from the public Openverse API at `https://api.openverse.org/v1/`. Openverse
+aggregates openly licensed media from its sources; each record keeps the original creator,
+license and landing page so you can verify and attribute the work.
