@@ -1,0 +1,108 @@
+{
+  "description": "Search wedding vendors on Zola by category and location.",
+  "properties": {
+    "category": {
+      "default": "photographers",
+      "description": "Vendor category to search.",
+      "editor": "select",
+      "enum": [
+        "photographers",
+        "videographers",
+        "venues",
+        "catering",
+        "florists",
+        "beauty",
+        "djs",
+        "bands",
+        "officiants",
+        "planners",
+        "cakes",
+        "transportation",
+        "rentals",
+        "lighting",
+        "photo-booths",
+        "invitations",
+        "jewelers",
+        "hair-makeup"
+      ],
+      "enumTitles": [
+        "Photographers",
+        "Videographers",
+        "Venues",
+        "Catering",
+        "Florists",
+        "Beauty",
+        "DJs",
+        "Bands & Musicians",
+        "Officiants",
+        "Planners & Coordinators",
+        "Cakes & Desserts",
+        "Transportation",
+        "Rentals",
+        "Lighting & Decor",
+        "Photo Booths",
+        "Invitations & Paper",
+        "Jewelers",
+        "Hair & Makeup"
+      ],
+      "prefill": "photographers",
+      "title": "Category",
+      "type": "string"
+    },
+    "city": {
+      "default": "New York",
+      "description": "City to search vendors in.",
+      "editor": "textfield",
+      "prefill": "New York",
+      "title": "City",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of vendors to return.",
+      "maximum": 200,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchVendors",
+      "description": "What to search for on Zola.",
+      "editor": "select",
+      "enum": [
+        "searchVendors",
+        "vendorDetails",
+        "searchByCategory"
+      ],
+      "enumTitles": [
+        "Search vendors by category and location",
+        "Vendor details by URL",
+        "Browse vendors by category"
+      ],
+      "prefill": "searchVendors",
+      "title": "Mode",
+      "type": "string"
+    },
+    "state": {
+      "description": "Two-letter US state code (e.g. NY, CA, TX).",
+      "editor": "textfield",
+      "title": "State (US only)",
+      "type": "string"
+    },
+    "vendorUrls": {
+      "default": [],
+      "description": "Full Zola vendor page URLs.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Vendor URLs (mode=vendorDetails)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Zola Wedding Vendor Scraper Input",
+  "type": "object"
+}

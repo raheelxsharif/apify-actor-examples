@@ -1,0 +1,326 @@
+{
+  "description": "Search Open Food Facts for 3M+ food products, look up by EAN barcode, or browse by food category. Supports nutrition filters, allergen exclusions, and language preferences.",
+  "properties": {
+    "barcodes": {
+      "default": [],
+      "description": "List of EAN-8 or EAN-13 barcodes to look up, e.g. `3017620422003` (Nutella), `5000159407236` (Mars bar).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "EAN barcodes (mode=byBarcode)",
+      "type": "array"
+    },
+    "brand": {
+      "description": "Filter results to a specific brand, e.g. `Ferrero`, `Nestlé`, `Danone`.",
+      "editor": "textfield",
+      "title": "Brand filter",
+      "type": "string"
+    },
+    "categorySlug": {
+      "default": "chocolates",
+      "description": "Open Food Facts category slug to browse.",
+      "editor": "select",
+      "enum": [
+        "beverages",
+        "dairy-products",
+        "breads",
+        "cereals-and-their-products",
+        "snacks",
+        "confectioneries",
+        "meats",
+        "fish-and-seafood",
+        "fruits-and-vegetables",
+        "condiments",
+        "oils-and-fats",
+        "frozen-foods",
+        "baby-foods",
+        "alcoholic-beverages",
+        "water",
+        "chocolates",
+        "biscuits-and-cakes",
+        "breakfast-cereals",
+        "yogurts",
+        "cheeses",
+        "ice-cream",
+        "sodas",
+        "fruit-juices",
+        "coffees",
+        "teas",
+        "nuts",
+        "sauces",
+        "soups",
+        "ready-meals",
+        "plant-based-foods"
+      ],
+      "enumTitles": [
+        "Beverages",
+        "Dairy Products",
+        "Breads",
+        "Cereals and Their Products",
+        "Snacks",
+        "Confectioneries",
+        "Meats",
+        "Fish and Seafood",
+        "Fruits and Vegetables",
+        "Condiments",
+        "Oils and Fats",
+        "Frozen Foods",
+        "Baby Foods",
+        "Alcoholic Beverages",
+        "Water",
+        "Chocolates",
+        "Biscuits and Cakes",
+        "Breakfast Cereals",
+        "Yogurts",
+        "Cheeses",
+        "Ice Cream",
+        "Sodas",
+        "Fruit Juices",
+        "Coffees",
+        "Teas",
+        "Nuts",
+        "Sauces",
+        "Soups",
+        "Ready Meals",
+        "Plant-Based Foods"
+      ],
+      "title": "Food category (mode=byCategory)",
+      "type": "string"
+    },
+    "country": {
+      "default": "any",
+      "description": "Restrict results to products sold in a specific country.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "united-states",
+        "united-kingdom",
+        "france",
+        "germany",
+        "italy",
+        "spain",
+        "belgium",
+        "netherlands",
+        "switzerland",
+        "canada",
+        "australia",
+        "japan",
+        "brazil",
+        "mexico",
+        "india",
+        "poland",
+        "portugal",
+        "sweden",
+        "norway",
+        "denmark",
+        "finland",
+        "ireland",
+        "austria"
+      ],
+      "enumTitles": [
+        "Any",
+        "United States",
+        "United Kingdom",
+        "France",
+        "Germany",
+        "Italy",
+        "Spain",
+        "Belgium",
+        "Netherlands",
+        "Switzerland",
+        "Canada",
+        "Australia",
+        "Japan",
+        "Brazil",
+        "Mexico",
+        "India",
+        "Poland",
+        "Portugal",
+        "Sweden",
+        "Norway",
+        "Denmark",
+        "Finland",
+        "Ireland",
+        "Austria"
+      ],
+      "title": "Country filter",
+      "type": "string"
+    },
+    "dietaryPreference": {
+      "default": "any",
+      "description": "Only include products confirmed (not just 'maybe') to match this dietary preference, based on Open Food Facts' own ingredient analysis.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "vegan",
+        "vegetarian",
+        "palmOilFree"
+      ],
+      "enumTitles": [
+        "Any",
+        "Vegan",
+        "Vegetarian",
+        "Palm oil free"
+      ],
+      "prefill": "any",
+      "title": "Dietary preference",
+      "type": "string"
+    },
+    "hasImage": {
+      "default": false,
+      "description": "When enabled, only include products that have a product image.",
+      "prefill": false,
+      "title": "Must have image",
+      "type": "boolean"
+    },
+    "hasIngredients": {
+      "default": false,
+      "description": "When enabled, only include products that have a populated ingredients text.",
+      "prefill": false,
+      "title": "Must have ingredients",
+      "type": "boolean"
+    },
+    "hasNutrition": {
+      "default": false,
+      "description": "When enabled, only include products that have at least one nutriment value (calories, fat, protein, etc.).",
+      "prefill": false,
+      "title": "Must have nutrition data",
+      "type": "boolean"
+    },
+    "language": {
+      "default": "any",
+      "description": "Preferred language for product name and ingredients text (ISO 639-1). Defaults to English.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es",
+        "pt",
+        "nl",
+        "pl",
+        "ru",
+        "ja",
+        "zh",
+        "ar",
+        "tr",
+        "sv",
+        "da",
+        "no",
+        "fi"
+      ],
+      "enumTitles": [
+        "Any",
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish",
+        "Portuguese",
+        "Dutch",
+        "Polish",
+        "Russian",
+        "Japanese",
+        "Chinese",
+        "Arabic",
+        "Turkish",
+        "Swedish",
+        "Danish",
+        "Norwegian",
+        "Finnish"
+      ],
+      "title": "Language preference",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of products to return.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch: search by keyword, barcode lookup, or category browse.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byCategory",
+        "byBarcode"
+      ],
+      "enumTitles": [
+        "Search food products by keyword",
+        "Browse products by food category",
+        "Look up product(s) by EAN barcode"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "novaGroup": {
+      "default": [],
+      "description": "Filter by NOVA food-processing group (1=unprocessed → 4=ultra-processed). Multi-select.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "enumTitles": [
+          "1 — Unprocessed / minimally processed",
+          "2 — Processed culinary ingredients",
+          "3 — Processed foods",
+          "4 — Ultra-processed foods"
+        ],
+        "type": "string"
+      },
+      "title": "NOVA processing level",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "nutriscore": {
+      "default": [],
+      "description": "Filter by Nutri-Score letter grade (A best → E worst). Leave empty to include all grades.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "enumTitles": [
+          "A — Very good",
+          "B — Good",
+          "C — Average",
+          "D — Poor",
+          "E — Very poor"
+        ],
+        "type": "string"
+      },
+      "title": "Nutri-Score grades",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "searchQuery": {
+      "default": "chocolate",
+      "description": "Free-text search query, e.g. `chocolate`, `avocado`, `oat milk`. Searches across product name, brand, and ingredients.",
+      "editor": "textfield",
+      "prefill": "chocolate",
+      "title": "Search query (mode=search)",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Open Food Facts Scraper Input",
+  "type": "object"
+}
