@@ -1,0 +1,86 @@
+{
+  "description": "Search Prace.cz for Czech job listings by keyword, category, and location.",
+  "properties": {
+    "category": {
+      "description": "Job category to browse.",
+      "editor": "select",
+      "enum": [
+        "it",
+        "finance",
+        "marketing",
+        "sales",
+        "hr",
+        "engineering",
+        "healthcare",
+        "education",
+        "logistics",
+        "hospitality",
+        "admin",
+        "legal",
+        "construction"
+      ],
+      "enumTitles": [
+        "IT & Technology",
+        "Finance & Accounting",
+        "Marketing",
+        "Sales",
+        "HR & Recruitment",
+        "Engineering",
+        "Healthcare",
+        "Education",
+        "Logistics & Transport",
+        "Hospitality",
+        "Admin",
+        "Legal",
+        "Construction"
+      ],
+      "title": "Category (mode=browseByCategory)",
+      "type": "string"
+    },
+    "location": {
+      "description": "Czech city or region, e.g. 'Praha', 'Brno', 'Ostrava'. Leave blank for nationwide.",
+      "editor": "textfield",
+      "title": "Location / city filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchJobs",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "searchJobs",
+        "browseByCategory"
+      ],
+      "enumTitles": [
+        "Search jobs by keyword",
+        "Browse jobs by category"
+      ],
+      "prefill": "searchJobs",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "default": "developer",
+      "description": "Job title or keyword (mode=searchJobs). E.g. 'developer', 'programator', 'obchodnik'.",
+      "editor": "textfield",
+      "prefill": "developer",
+      "title": "Search query / keyword",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Prace.cz Czech Jobs Scraper Input",
+  "type": "object"
+}

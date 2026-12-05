@@ -1,0 +1,177 @@
+{
+  "description": "Scrape Quince.com product listings including prices, retail prices, discounts, images, and reviews.",
+  "properties": {
+    "category": {
+      "default": "",
+      "description": "Filter by product category (optional, works with any mode).",
+      "editor": "select",
+      "enum": [
+        "",
+        "Apparel",
+        "Accessories",
+        "Bags",
+        "Beauty",
+        "Boots",
+        "Footwear",
+        "Furniture",
+        "Home",
+        "Home Fragrance",
+        "Jewelry",
+        "Kids & Baby",
+        "Lighting",
+        "Perfume",
+        "Pets",
+        "Shoes",
+        "Throws & Blankets",
+        "Travel",
+        "Fitness"
+      ],
+      "enumTitles": [
+        "All categories",
+        "Apparel",
+        "Accessories",
+        "Bags",
+        "Beauty",
+        "Boots",
+        "Footwear",
+        "Furniture",
+        "Home",
+        "Home Fragrance",
+        "Jewelry",
+        "Kids & Baby",
+        "Lighting",
+        "Perfume",
+        "Pets",
+        "Shoes",
+        "Throws & Blankets",
+        "Travel",
+        "Fitness"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "department": {
+      "default": "",
+      "description": "Filter by business department (used in 'byCategory' mode, optional filter in 'search' mode).",
+      "editor": "select",
+      "enum": [
+        "",
+        "Women",
+        "Men",
+        "Home",
+        "Kids & Baby",
+        "CPG",
+        "Emerging",
+        "Gift"
+      ],
+      "enumTitles": [
+        "All departments",
+        "Women",
+        "Men",
+        "Home",
+        "Kids & Baby",
+        "CPG",
+        "Emerging",
+        "Gift"
+      ],
+      "prefill": "Women",
+      "title": "Department",
+      "type": "string"
+    },
+    "gender": {
+      "default": "",
+      "description": "Filter by gender (optional).",
+      "editor": "select",
+      "enum": [
+        "",
+        "female",
+        "male",
+        "unisex"
+      ],
+      "enumTitles": [
+        "All genders",
+        "Female",
+        "Male",
+        "Unisex"
+      ],
+      "title": "Gender",
+      "type": "string"
+    },
+    "inStockOnly": {
+      "default": false,
+      "description": "Only return products that are currently in stock.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "In-stock only",
+      "type": "boolean"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of product-color records to return (1–5000).",
+      "editor": "number",
+      "maximum": 5000,
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "default": 10000,
+      "description": "Maximum selling price filter. Leave at 10000 for no maximum (Quince's catalog tops out well below this).",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Max price (USD)",
+      "type": "integer"
+    },
+    "minPrice": {
+      "default": 0,
+      "description": "Minimum selling price filter. Leave at 0 for no minimum.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Min price (USD)",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "How to discover products: keyword search, category browse, or direct product URLs.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byCategory",
+        "byProductUrl"
+      ],
+      "enumTitles": [
+        "Keyword Search",
+        "Browse by Category",
+        "Direct Product URLs"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "productUrls": {
+      "description": "List of Quince product page URLs (used in 'byProductUrl' mode). Example: https://www.quince.com/women/cashmere/cashmere-hoodie",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "https://www.quince.com/women/cashmere/cashmere-hoodie"
+      ],
+      "title": "Product URLs",
+      "type": "array"
+    },
+    "searchQuery": {
+      "description": "Keywords to search for (used in 'search' mode). Example: 'mongolian cashmere', 'linen pants'.",
+      "editor": "textfield",
+      "prefill": "cashmere sweater",
+      "title": "Search query",
+      "type": "string"
+    }
+  },
+  "schemaVersion": 1,
+  "title": "Quince Product Scraper",
+  "type": "object"
+}

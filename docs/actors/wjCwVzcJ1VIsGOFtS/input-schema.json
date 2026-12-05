@@ -1,0 +1,88 @@
+{
+  "description": "Fetch full official KRS extracts for one or more Polish companies, foundations, or associations by KRS number.",
+  "properties": {
+    "extractType": {
+      "default": "Aktualny",
+      "description": "Current state only, or the full historical extract (every past entry, including deregistered data).",
+      "editor": "select",
+      "enum": [
+        "Aktualny",
+        "Pelny"
+      ],
+      "enumTitles": [
+        "Current extract (present state only)",
+        "Full extract (complete history, incl. deregistered entries)"
+      ],
+      "prefill": "Aktualny",
+      "title": "Extract type",
+      "type": "string"
+    },
+    "krsNumbers": {
+      "default": [
+        "0000006865"
+      ],
+      "description": "Polish KRS registry numbers, e.g. `0000006865`. Leading zeros optional.",
+      "editor": "stringList",
+      "prefill": [
+        "0000006865"
+      ],
+      "title": "KRS numbers",
+      "type": "array"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Hard cap on emitted records.",
+      "maximum": 200,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "byKrsNumber",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "byKrsNumber"
+      ],
+      "enumTitles": [
+        "Lookup by KRS number"
+      ],
+      "prefill": "byKrsNumber",
+      "title": "Mode",
+      "type": "string"
+    },
+    "publicBenefitOrgOnly": {
+      "default": false,
+      "description": "Only emit entities with official Public Benefit Organization (OPP) status. Mainly relevant for register=S.",
+      "prefill": false,
+      "title": "Public benefit organizations only",
+      "type": "boolean"
+    },
+    "register": {
+      "default": "P",
+      "description": "Which of the two KRS registers the numbers belong to. Use Auto-detect if your `krsNumbers` list mixes entrepreneurs with foundations/associations.",
+      "editor": "select",
+      "enum": [
+        "P",
+        "S",
+        "AUTO"
+      ],
+      "enumTitles": [
+        "P — Register of Entrepreneurs (companies, sole traders, partnerships)",
+        "S — Register of Associations, Other Social & Professional Organizations, Foundations, and Public Healthcare Institutions",
+        "Auto-detect — try P first, then S, for each KRS number"
+      ],
+      "prefill": "P",
+      "title": "Register",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode",
+    "krsNumbers"
+  ],
+  "schemaVersion": 1,
+  "title": "Poland KRS Company Registry Scraper Input",
+  "type": "object"
+}
