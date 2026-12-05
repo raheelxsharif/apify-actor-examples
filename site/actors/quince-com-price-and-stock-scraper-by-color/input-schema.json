@@ -1,58 +1,125 @@
 {
-  "description": "Scrape Quince.com product listings including prices, retail prices, discounts, images, and reviews.",
+  "description": "Scrape Quince.com products by keyword, category, collection URL, or direct product URL. One record per color with per-size stock, price, retail price, discount, images, reviews, and product details.",
   "properties": {
     "category": {
       "default": "",
-      "description": "Filter by product category (optional, works with any mode).",
+      "description": "Product category filter such as Apparel, Home, Jewelry, Furniture, or Bags.",
       "editor": "select",
       "enum": [
         "",
         "Apparel",
+        "Home",
+        "Kids & Baby",
+        "Jewelry",
+        "Furniture",
         "Accessories",
         "Bags",
         "Beauty",
-        "Boots",
-        "Footwear",
-        "Furniture",
-        "Home",
-        "Home Fragrance",
-        "Jewelry",
-        "Kids & Baby",
-        "Lighting",
-        "Perfume",
-        "Pets",
         "Shoes",
-        "Throws & Blankets",
+        "Lighting",
         "Travel",
-        "Fitness"
+        "Home Fragrance",
+        "Boots",
+        "Pants",
+        "Throws & Blankets",
+        "Pets",
+        "Wellness",
+        "Toys",
+        "Oral Care",
+        "Wine",
+        "Perfume",
+        "Flowers",
+        "Fitness",
+        "Food Gifts",
+        "Gear & Essentials",
+        "Cold Food"
       ],
       "enumTitles": [
         "All categories",
         "Apparel",
+        "Home",
+        "Kids & Baby",
+        "Jewelry",
+        "Furniture",
         "Accessories",
         "Bags",
         "Beauty",
-        "Boots",
-        "Footwear",
-        "Furniture",
-        "Home",
-        "Home Fragrance",
-        "Jewelry",
-        "Kids & Baby",
-        "Lighting",
-        "Perfume",
-        "Pets",
         "Shoes",
-        "Throws & Blankets",
+        "Lighting",
         "Travel",
-        "Fitness"
+        "Home Fragrance",
+        "Boots",
+        "Pants",
+        "Throws & Blankets",
+        "Pets",
+        "Wellness",
+        "Toys",
+        "Oral Care",
+        "Wine",
+        "Perfume",
+        "Flowers",
+        "Fitness",
+        "Food Gifts",
+        "Gear & Essentials",
+        "Cold Food"
       ],
       "title": "Category",
       "type": "string"
     },
+    "collectionUrls": {
+      "description": "Quince collection/category page URLs or paths (used in Collection Page URLs mode). Every product on the collection is scraped, with full pagination. Example: https://www.quince.com/shop/women/sweaters",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "https://www.quince.com/shop/women/sweaters"
+      ],
+      "title": "Collection page URLs",
+      "type": "array"
+    },
+    "color": {
+      "default": "",
+      "description": "Primary color filter. Use this to narrow to a color family such as Black, Blue, or White.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Blue",
+        "Grey",
+        "White",
+        "Brown",
+        "Black",
+        "Tan",
+        "Green",
+        "Yellow",
+        "Pink",
+        "Multi",
+        "Red",
+        "Purple",
+        "Orange"
+      ],
+      "enumTitles": [
+        "All colors",
+        "Blue",
+        "Grey",
+        "White",
+        "Brown",
+        "Black",
+        "Tan",
+        "Green",
+        "Yellow",
+        "Pink",
+        "Multi",
+        "Red",
+        "Purple",
+        "Orange"
+      ],
+      "title": "Color family",
+      "type": "string"
+    },
     "department": {
       "default": "",
-      "description": "Filter by business department (used in 'byCategory' mode, optional filter in 'search' mode).",
+      "description": "Business department filter. Used by Browse by Department/Category; optional in other modes.",
       "editor": "select",
       "enum": [
         "",
@@ -80,7 +147,7 @@
     },
     "gender": {
       "default": "",
-      "description": "Filter by gender (optional).",
+      "description": "Gender filter.",
       "editor": "select",
       "enum": [
         "",
@@ -99,79 +166,154 @@
     },
     "inStockOnly": {
       "default": false,
-      "description": "Only return products that are currently in stock.",
+      "description": "Only return colors that currently have at least one purchasable size.",
       "editor": "checkbox",
       "prefill": false,
       "title": "In-stock only",
       "type": "boolean"
     },
+    "material": {
+      "description": "Material filter. Common values: Cashmere, Cotton, Linen, Organic Cotton, Silk, Wool, Leather, Denim, Bamboo, Polyester.",
+      "editor": "textfield",
+      "title": "Material",
+      "type": "string"
+    },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of product-color records to return (1–5000).",
+      "description": "Maximum number of product-color records to return (1–20,000).",
       "editor": "number",
-      "maximum": 5000,
+      "maximum": 20000,
       "minimum": 1,
       "prefill": 10,
-      "title": "Max items",
+      "title": "Max records",
       "type": "integer"
     },
     "maxPrice": {
-      "default": 10000,
-      "description": "Maximum selling price filter. Leave at 10000 for no maximum (Quince's catalog tops out well below this).",
+      "default": 100000,
+      "description": "Maximum current selling price. Leave at 100000 for no maximum.",
       "editor": "number",
-      "maximum": 10000,
+      "maximum": 100000,
       "minimum": 0,
       "title": "Max price (USD)",
       "type": "integer"
     },
+    "maxReviews": {
+      "default": 10,
+      "description": "How many of the newest reviews to include per product (0–50). Quince's public service returns at most 27 newest reviews. Set 0 to omit review text.",
+      "editor": "number",
+      "maximum": 50,
+      "minimum": 0,
+      "prefill": 10,
+      "title": "Max reviews per product",
+      "type": "integer"
+    },
     "minPrice": {
       "default": 0,
-      "description": "Minimum selling price filter. Leave at 0 for no minimum.",
+      "description": "Minimum current selling price. Leave at 0 for no minimum.",
       "editor": "number",
-      "maximum": 10000,
+      "maximum": 100000,
       "minimum": 0,
       "title": "Min price (USD)",
       "type": "integer"
     },
+    "minRating": {
+      "description": "Drop products rated below this average (1–5). Leave empty for no rating filter.",
+      "editor": "number",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Minimum rating",
+      "type": "number"
+    },
     "mode": {
       "default": "search",
-      "description": "How to discover products: keyword search, category browse, or direct product URLs.",
+      "description": "How to find products: keyword search, department/category browse, collection page URLs, or direct product URLs/IDs.",
       "editor": "select",
       "enum": [
         "search",
         "byCategory",
+        "byCollectionUrl",
         "byProductUrl"
       ],
       "enumTitles": [
         "Keyword Search",
-        "Browse by Category",
+        "Browse by Department/Category",
+        "Collection Page URLs",
         "Direct Product URLs"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "onSaleOnly": {
+      "default": false,
+      "description": "Only return colors whose current price is below Quince's traditional retail price.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "On-sale only",
+      "type": "boolean"
+    },
+    "productType": {
+      "description": "Product type filter. Examples: Tops, Sweaters, Bottoms, Dresses, Bedding, Rings, Furniture.",
+      "editor": "textfield",
+      "title": "Product type",
+      "type": "string"
+    },
     "productUrls": {
-      "description": "List of Quince product page URLs (used in 'byProductUrl' mode). Example: https://www.quince.com/women/cashmere/cashmere-hoodie",
+      "description": "Quince product page URLs or product IDs (used in Direct Product URLs mode). Example: https://www.quince.com/women/cashmere/cashmere-crewneck-sweater",
       "editor": "stringList",
       "items": {
         "type": "string"
       },
       "prefill": [
-        "https://www.quince.com/women/cashmere/cashmere-hoodie"
+        "https://www.quince.com/women/cashmere/cashmere-crewneck-sweater"
       ],
-      "title": "Product URLs",
+      "title": "Product URLs or IDs",
       "type": "array"
     },
     "searchQuery": {
-      "description": "Keywords to search for (used in 'search' mode). Example: 'mongolian cashmere', 'linen pants'.",
+      "description": "Keywords to search (used in Keyword Search mode). Leave empty to browse the whole catalog. Example: 'mongolian cashmere', 'linen pants'.",
       "editor": "textfield",
       "prefill": "cashmere sweater",
       "title": "Search query",
       "type": "string"
+    },
+    "size": {
+      "description": "Exact size filter. Examples: XS, S, M, L, XL, XXL, 8, 10, One Size, Twin, Queen, King.",
+      "editor": "textfield",
+      "title": "Size",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "featured",
+      "description": "How to order results before applying maxItems.",
+      "editor": "select",
+      "enum": [
+        "featured",
+        "priceLowToHigh",
+        "priceHighToLow",
+        "newest",
+        "oldest",
+        "bestSelling"
+      ],
+      "enumTitles": [
+        "Featured / relevance",
+        "Price: low to high",
+        "Price: high to low",
+        "Newest first",
+        "Oldest first",
+        "Best sellers"
+      ],
+      "title": "Sort order",
+      "type": "string"
+    },
+    "subcategory": {
+      "description": "Sub-department filter. Examples: Cashmere, Bedding, Rings, Sneakers. Matches Quince's sub-department facet.",
+      "editor": "textfield",
+      "title": "Subcategory",
+      "type": "string"
     }
   },
   "schemaVersion": 1,
-  "title": "Quince Product Scraper",
+  "title": "Quince.com Price and Stock Scraper",
   "type": "object"
 }

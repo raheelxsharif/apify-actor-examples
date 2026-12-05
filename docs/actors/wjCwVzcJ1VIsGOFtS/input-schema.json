@@ -1,9 +1,25 @@
 {
-  "description": "Fetch full official KRS extracts for one or more Polish companies, foundations, or associations by KRS number.",
+  "description": "Fetch official KRS extracts by KRS number or by NIP/REGON, or monitor daily/hourly KRS change bulletins. No auth, no proxy, no cookies.",
   "properties": {
+    "changeDate": {
+      "description": "Date of the KRS change bulletin (YYYY-MM-DD); defaults to yesterday. Available from 2022-03-08 onwards. Used by `mode=krsChangesByDate`.",
+      "editor": "datepicker",
+      "sectionCaption": "KRS change monitor",
+      "title": "Change date",
+      "type": "string"
+    },
+    "enrichWithVatRegistry": {
+      "default": false,
+      "description": "For `mode=byKrsNumber`, also fetch the official VAT whitelist record (VAT status, bank accounts, working address, registration/removal dates). Adds one request per company. `byNipOrRegon` always includes it.",
+      "editor": "checkbox",
+      "prefill": false,
+      "sectionCaption": "VAT whitelist enrichment",
+      "title": "Enrich with VAT whitelist",
+      "type": "boolean"
+    },
     "extractType": {
       "default": "Aktualny",
-      "description": "Current state only, or the full historical extract (every past entry, including deregistered data).",
+      "description": "Current state only, or the full historical extract with every past entry and the complete field-change history.",
       "editor": "select",
       "enum": [
         "Aktualny",
@@ -17,11 +33,47 @@
       "title": "Extract type",
       "type": "string"
     },
+    "hourFrom": {
+      "description": "Start hour for the hourly bulletin. Set both `hourFrom` and `hourTo`, or leave both empty for the full day.",
+      "maximum": 23,
+      "minimum": 0,
+      "title": "Hour from (0–23)",
+      "type": "integer"
+    },
+    "hourTo": {
+      "description": "End hour for the hourly bulletin; must be greater than `hourFrom`.",
+      "maximum": 23,
+      "minimum": 0,
+      "title": "Hour to (0–23)",
+      "type": "integer"
+    },
+    "identifiers": {
+      "default": [],
+      "description": "Polish NIP (10 digits) or REGON (9 or 14 digits), with or without dashes, e.g. `5272270874` or `016231431`. Used by `mode=byNipOrRegon`; the actor resolves the KRS number through the official VAT whitelist.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "NIP / REGON identifiers",
+      "type": "array"
+    },
+    "includeBankAccounts": {
+      "default": true,
+      "description": "Include the VAT whitelist bank-account list in `taxRegistry.bankAccounts`.",
+      "prefill": true,
+      "title": "Include bank accounts",
+      "type": "boolean"
+    },
+    "includeCompanyDetails": {
+      "default": false,
+      "description": "For `mode=krsChangesByDate`, fetch a full company record for every changed KRS number. Off returns lightweight KRS-change rows only (faster and much cheaper for large daily bulletins).",
+      "prefill": false,
+      "title": "Include company details",
+      "type": "boolean"
+    },
     "krsNumbers": {
       "default": [
         "0000006865"
       ],
-      "description": "Polish KRS registry numbers, e.g. `0000006865`. Leading zeros optional.",
+      "description": "Polish KRS registry numbers, e.g. `0000006865`. Leading zeros optional. Used by `mode=byKrsNumber`.",
       "editor": "stringList",
       "prefill": [
         "0000006865"
@@ -31,10 +83,11 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Hard cap on emitted records.",
-      "maximum": 200,
+      "description": "Hard cap on emitted records (and on KRS numbers processed in bulletin mode).",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 3,
+      "sectionCaption": "Limits",
       "title": "Max items",
       "type": "integer"
     },
@@ -43,12 +96,17 @@
       "description": "What to fetch.",
       "editor": "select",
       "enum": [
-        "byKrsNumber"
+        "byKrsNumber",
+        "byNipOrRegon",
+        "krsChangesByDate"
       ],
       "enumTitles": [
-        "Lookup by KRS number"
+        "Look up companies by KRS number",
+        "Look up by NIP or REGON (resolves KRS + VAT whitelist)",
+        "Monitor KRS changes by date (daily/hourly bulletin)"
       ],
       "prefill": "byKrsNumber",
+      "sectionCaption": "Mode & inputs",
       "title": "Mode",
       "type": "string"
     },
@@ -61,7 +119,7 @@
     },
     "register": {
       "default": "P",
-      "description": "Which of the two KRS registers the numbers belong to. Use Auto-detect if your `krsNumbers` list mixes entrepreneurs with foundations/associations.",
+      "description": "Which KRS register the numbers belong to. `AUTO` tries P then S. `byNipOrRegon` and bulletin-detail lookups try the other register automatically when the first misses.",
       "editor": "select",
       "enum": [
         "P",
@@ -71,16 +129,21 @@
       "enumTitles": [
         "P — Register of Entrepreneurs (companies, sole traders, partnerships)",
         "S — Register of Associations, Other Social & Professional Organizations, Foundations, and Public Healthcare Institutions",
-        "Auto-detect — try P first, then S, for each KRS number"
+        "Auto-detect — try P first, then S"
       ],
       "prefill": "P",
       "title": "Register",
       "type": "string"
+    },
+    "vatDate": {
+      "description": "Date for the VAT whitelist lookup (YYYY-MM-DD); defaults to today. Cannot be in the future.",
+      "editor": "datepicker",
+      "title": "VAT status date",
+      "type": "string"
     }
   },
   "required": [
-    "mode",
-    "krsNumbers"
+    "mode"
   ],
   "schemaVersion": 1,
   "title": "Poland KRS Company Registry Scraper Input",

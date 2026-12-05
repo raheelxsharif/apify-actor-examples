@@ -4,163 +4,162 @@
 
 # Party City Costume, Balloon & Decor Price Tracker
 
-Scrape **Party City** — the online retailer for party supplies, balloons, costumes, tableware, and seasonal decor. Browse any category, search by keyword, look up specific products by handle/URL, or list the entire live collection/category taxonomy. Get price, sale price, discount percentage, brand, variant options (color/size/theme), images, and image dimensions. No login, no proxy required.
+Track the live Party City catalog without an account, cookie, or API key. Pull products by category, run the storefront's full keyword search, look up exact items by handle/URL or product ID, fetch related-product recommendations, and export the complete collection taxonomy. Every record carries real prices, compare-at prices, discount depth, stock state, variant options, SKUs, barcodes, images, and optional customer ratings.
 
-## What this actor does
+## What you can do
 
-- **Four modes:** `byCategory` (paginated category browse), `search` (keyword search), `byHandles` (direct product lookup), `listCollections` (every live collection/category on the storefront, for discovery)
-- **58 built-in categories** in the dropdown — birthday themes, licensed characters (Disney, Marvel, Star Wars, etc.), balloons, tableware, decorations, costumes, and special occasions — plus a free-text override for any other category, or use `listCollections` to discover the full live list (140+) dynamically
-- **Price tracking:** current price, original (compare-at) price, computed discount percentage, on-sale flag
-- **14 filter dimensions:** price range, brand, product type (substring or exact-match dropdown of 61 known types), title keyword, tags, SKU, stock status, discount %
-- **Sorting:** best-selling (real ranking via Shopify's Storefront GraphQL API, since the legacy REST feed ignores sort entirely), price, title, or newest/oldest (all applied client-side for accuracy)
-- **Empty fields are omitted** — every field present in a record has real data
+- **Browse a category** with cursor pagination and the site's actual sort orders: best-selling, featured, price, title, and newest/oldest.
+- **Search the full index** — up to 1,000 matching products, not the 10-result predictive box.
+- **Look up exact products** by handle, product URL, numeric product ID, or Shopify GID.
+- **Find related items** with Shopify's related or complementary recommendation graph.
+- **Export the taxonomy** — every live collection with its product count, banner image, and description.
+- **Filter without extra runs** — price range, sale status, discount depth, brand, product type, title keyword, tags, SKU, and stock.
+- **Add ratings on demand** — average score and review count from Party City's public review widget.
 
-## Output per product
+## Modes
 
-- `productId`, `handle`, `productUrl` — canonical Party City product page
-- `title`, `brand`, `productType`, `category`, `tags[]`
-- `description` — plain text (HTML stripped)
-- `price`, `maxPrice` — lowest / highest variant price
-- `comparePrice`, `onSale`, `discountPercent` — sale tracking
-- `currency` — always `USD`
-- `variantCount`, `availableVariantCount`, `available`
-- `skus[]` — up to 20
-- `variants[]` — up to 30, each with `variantTitle`, `sku`, `price`, `comparePrice`, `available`, `variantImageUrl` (photo for that specific color/size when Party City provides one), and option values (color/size/theme)
-- `imageUrl`, `images[]` — up to 15; `imageWidth`, `imageHeight` — pixel dimensions of the primary image
-- `options[]` — variant option names/values (e.g. color, size, character theme)
-- `createdAt`, `updatedAt`, `publishedAt`
-- `recordType: "product"`, `scrapedAt`
-
-## Output per collection (mode = listCollections)
-
-- `collectionId`, `handle`, `collectionUrl` — canonical Party City collection page
-- `title`, `description` — plain text (HTML stripped)
-- `productsCount` — number of products currently in the collection
-- `imageUrl`, `imageAlt` — collection banner image
-- `updatedAt`, `publishedAt`
-- `recordType: "collection"`, `scrapedAt`
+| Mode | What it does |
+|---|---|
+| `byCategory` | Cursor-paginated collection browse with real server-side sorting. |
+| `search` | Full product search (search index caps at 1,000 results). |
+| `byHandles` | Exact product lookup by handle or product URL. |
+| `byProductIds` | Batch lookup by numeric ID or `gid://shopify/Product/...`. |
+| `relatedProducts` | Related or complementary products for seed products. |
+| `listCollections` | Every live collection/category with product count and image. |
 
 ## Input
 
-| Field | Type | Default | Description |
+| Field | Type | Default | Notes |
 |---|---|---|---|
-| `mode` | string | `byCategory` | `byCategory` / `search` / `byHandles` / `listCollections` |
-| `category` | string | `birthday` | Category dropdown (mode=byCategory) |
-| `categoryHandle` | string | – | Custom category handle override |
-| `searchQuery` | string | – | Keyword search (mode=search), top 10 results |
-| `productHandles` | array | – | Product handles or URLs (mode=byHandles) |
-| `sortBy` | string | `best-selling` | Sort order for category browse |
-| `maxItems` | int | `20` | Hard cap (1–10000) — also caps `listCollections` |
-| `imageQuality` | string | `master` | Shopify CDN image size |
-| `minPrice` / `maxPrice` | number | – | Price range filter (USD) |
-| `onSaleOnly` | bool | `false` | Only discounted products |
-| `minDiscountPercent` | int | – | Minimum discount % |
-| `brandContains` | string | – | Brand name substring filter |
-| `productTypeContains` | string | – | Product type substring filter |
-| `productTypeEquals` | string | – | Product type exact-match dropdown (61 known types, e.g. `Costumes`, `Balloons`, `Plates`) |
-| `titleContains` | string | – | Title substring filter |
-| `tagAnyOf` / `tagNoneOf` | array | – | Tag allow/block list |
-| `skuContains` | string | – | SKU substring filter |
-| `includeUnavailable` | bool | `false` | Include out-of-stock products |
-| `useApifyProxy` | bool | `false` | Force Apify proxy from the start |
-| `requestDelaySecs` | int | `1` | Delay between page fetches |
+| `mode` | select | `byCategory` | One of the six modes above. |
+| `category` | select | `birthday` | 78 built-in categories across birthdays, balloons, tableware, decor, costumes, and seasonal themes. |
+| `categoryHandle` | text | – | Any other collection handle, URL, or path. Overrides `category`. |
+| `searchQuery` | text | – | Required for `search`; supports the storefront's normal search syntax. |
+| `productHandles` | array | – | Handles/URLs for `byHandles`; seed products for `relatedProducts`. |
+| `productIds` | array | – | Numeric IDs or GIDs for `byProductIds`/`relatedProducts`. |
+| `recommendationIntent` | select | `RELATED` | `RELATED` or `COMPLEMENTARY`. |
+| `sortBy` | select | `best-selling` | Best-selling, featured, price, title, or created date. Search applies title/date sorts client-side over the 1,000-result set. |
+| `maxItems` | integer | 20 | 1–10,000. Applies to products or collections. |
+| `imageQuality` | select | `master` | Shopify CDN size: small, medium, large, grande, 1024, 2048, or master. |
+| `minPrice` / `maxPrice` | number | – | Filter on the product's lowest variant price (USD). |
+| `onSaleOnly` | boolean | false | Keep only products with a real compare-at price above the current price. |
+| `minDiscountPercent` | integer | – | Minimum computed discount, 0–99. |
+| `brandContains` | text | – | Case-insensitive vendor/brand substring. |
+| `productTypeContains` | text | – | Case-insensitive product-type substring. |
+| `productTypeEquals` | select | any | Exact product type from the full live list (72 values plus "Any"). |
+| `titleContains` | text | – | Case-insensitive title substring. |
+| `tagAnyOf` / `tagNoneOf` | array | – | Tag allowlist/blocklist (substring match). |
+| `skuContains` | text | – | Match any variant SKU. |
+| `includeUnavailable` | boolean | false | Keep products whose every variant is sold out. |
+| `includeRatings` | boolean | false | Add `rating` and `reviewCount` (one extra public request per product). |
+| `useApifyProxy` | boolean | false | Start through Apify proxy. The actor also auto-escalates after a real 403/429. |
+| `requestDelaySecs` | integer | 1 | Pause between page fetches, 0–10. |
 
-### Example: browse a category
+## Output
 
-```json
-{
-  "mode": "byCategory",
-  "category": "birthday",
-  "maxItems": 100,
-  "sortBy": "best-selling"
-}
-```
+### Product records
 
-### Example: on-sale Halloween costumes
+- **Identity:** `productId`, `handle`, `productUrl`, `title`, `brand`, `productType`, `taxonomyCategory`
+- **Descriptions:** `description` (plain text), `descriptionHtml`, `seoTitle`, `seoDescription`
+- **Taxonomy:** `category` (the browsed collection), `collections[]` (`handle` + `title`), `tags[]`
+- **Pricing:** `price`, `maxPrice`, `comparePrice`, `maxComparePrice`, `discountPercent`, `onSale`, `currency`
+- **Availability:** `available`, `availableVariantCount`, `variantCount`, `variantsTotal`
+- **Store reach:** `inStockStores[]` and `inStockStoreCount` — derived from the store's own `in_stock_<store>` tags
+- **Variants:** `skus[]` (up to 20) and `variants[]` (up to 30) with `variantTitle`, `sku`, `barcode`, `price`, `comparePrice`, `available`, `currentlyNotInStock`, `taxable`, `requiresShipping`, `weight`, `weightUnit`, `unitPrice`, `selectedOptions`, option values, and `variantImageUrl`
+- **Media:** `imageUrl`, `images[]`, `imageWidth`, `imageHeight`, `imageAlt`, `videos[]`
+- **Ratings:** `rating`, `reviewCount` (when `includeRatings` is on)
+- **Recommendations:** `relatedToHandle` / `relatedToProductId` (mode=`relatedProducts`)
+- **Flags and dates:** `requiresSellingPlan`, `isGiftCard`, `createdAt`, `updatedAt`, `publishedAt`
+- **Provenance:** `recordType: "product"`, `scrapedAt`
 
-```json
-{
-  "mode": "byCategory",
-  "category": "halloween-costumes",
-  "onSaleOnly": true,
-  "minDiscountPercent": 20,
-  "maxItems": 200
-}
-```
+### Collection records
 
-### Example: search by keyword
+`collectionId`, `handle`, `collectionUrl`, `title`, `description`, `seoTitle`, `seoDescription`, `productsCount`, `imageUrl`, `imageAlt`, `createdAt`, `updatedAt`, `publishedAt`, `recordType: "collection"`, `scrapedAt`.
 
-```json
-{
-  "mode": "search",
-  "searchQuery": "balloon arch kit"
-}
-```
+## Examples
 
-### Example: look up specific products
+Browse the best-selling birthday catalog:
 
 ```json
-{
-  "mode": "byHandles",
-  "productHandles": [
-    "https://www.partycity.com/products/colorful-collage-paper-plate-8ct"
-  ]
-}
+{ "mode": "byCategory", "category": "birthday", "sortBy": "best-selling", "maxItems": 100 }
 ```
 
-### Example: discover every collection/category
-
-```json
-{
-  "mode": "listCollections",
-  "maxItems": 200
-}
-```
-
-### Example: exact product-type filter
+Find deeply discounted Halloween costumes:
 
 ```json
 {
   "mode": "byCategory",
   "category": "halloween-costumes",
   "productTypeEquals": "Costumes",
-  "maxItems": 100
+  "onSaleOnly": true,
+  "minDiscountPercent": 25,
+  "maxItems": 200
 }
 ```
 
-## Use cases
+Search the full index:
 
-- **Price tracking** — monitor a category or theme for sale prices and discount depth
-- **Seasonal planning** — pull current inventory/pricing ahead of Halloween, graduation, or birthday seasons
-- **Market research** — analyze party-supply pricing and licensed-character assortment
-- **Affiliate content** — pull current pricing/availability for party-planning guides
-- **Competitive intelligence** — compare Party City pricing against other party/costume retailers
+```json
+{ "mode": "search", "searchQuery": "balloon arch kit", "maxItems": 100 }
+```
+
+Look up products by URL, ID, or handle:
+
+```json
+{ "mode": "byHandles", "productHandles": ["https://www.partycity.com/products/colorful-collage-paper-plate-8ct"] }
+```
+
+```json
+{ "mode": "byProductIds", "productIds": [10232971690263] }
+```
+
+Get complementary products:
+
+```json
+{
+  "mode": "relatedProducts",
+  "productHandles": ["colorful-collage-paper-plate-8ct"],
+  "recommendationIntent": "COMPLEMENTARY",
+  "maxItems": 50
+}
+```
+
+Export the whole taxonomy:
+
+```json
+{ "mode": "listCollections", "maxItems": 300 }
+```
+
+## Data source and freshness
+
+The actor reads Party City's public Shopify storefront: the same Storefront GraphQL API the website uses, the public collection/product JSON endpoints as a fallback, and the public Yotpo rating widget when ratings are enabled. Data is fetched live at run time.
+
+## Limits and honest notes
+
+- **Search index:** the storefront exposes at most 1,000 matches per search query. Use category browse or split queries for deeper coverage.
+- **Variant payload:** up to 250 variants per product are read; products above that are extremely rare.
+- **Inventory quantities:** the public Storefront token does not expose unit counts; `available` and per-variant stock state are published flags. `inStockStores` shows which stores carry the item, not how many units each holds.
+- **Ratings:** only products with at least one published review get `rating`/`reviewCount`; products with no reviews omit both fields.
+- **SEO fields:** Party City fills SEO titles/descriptions for only part of the catalog; they are omitted when absent.
+- **Prices:** amounts are in the storefront's currency (USD) and change frequently; `scrapedAt` tells you when the snapshot was taken.
+- **Proxy cost:** no proxy is required. The actor escalates to Apify proxy only after a real block, and `useApifyProxy` starts there if you prefer.
 
 ## FAQ
 
-**Is this affiliated with Party City?**
-No. This is a third-party actor that reads Party City's public storefront data — no login required.
+**Do I need a Party City account or cookies?** No. The actor only reads public storefront data.
 
-**Why does `search` only return up to 10 results?**
-Party City's in-store search runs on Shopify's predictive-search API, which caps relevance results at 10 by platform design. For larger result sets, use `byCategory` browse with `titleContains` to filter by keyword within a category.
+**Why does search stop at 1,000?** That is the storefront search index cap, not a scraper limit. Category browse uses cursor pagination and can go deeper.
 
-**Why does `byCategory` sometimes deliver fewer products than a collection's `productsCount`?**
-`byCategory` paginates `/collections/<handle>/products.json` until either `maxItems` is reached or the storefront returns a genuinely empty page — it never stops early on a short page. For most collections this reaches the collection's own reported `productsCount` exactly. A few large collections (e.g. `party-supplies`) are an exception: Party City's storefront JSON feed itself only ever serves a subset of the products counted in the collection's metadata (the rest are catalog-linked but not published to the JSON feed — visiting further pages returns `{"products":[]}` well before the metadata count is reached). This is a source-side data gap, not a scraper limitation — the actor already delivers every product Party City's public API exposes for that category.
+**Can I pass a category URL instead of a handle?** Yes — paste the full `partycity.com/collections/...` URL into `categoryHandle`.
 
-**Why are some fields missing from a product?**
-Fields are only included when Party City's storefront actually returns that data. For example, `comparePrice`/`discountPercent` only appear on discounted products, and `maxPrice` only appears when variants (e.g. size/color options) have different prices.
+**Do you support every Party City product type?** The `productTypeEquals` dropdown is generated from the live catalog's full type list; `productTypeContains` is available for partial matches.
 
-**What do the `options`/`variants` fields represent?**
-Party City products often come in multiple options — color, size, or character theme (e.g. "Lunch" vs "Dessert" plates, or costume sizes). Each combination is a separate variant with its own price and stock status. When Party City has a distinct photo for a specific option (e.g. a costume size), it appears as `variantImageUrl` on that variant.
+**Is this affiliated with Party City?** No. It is a third-party reader of public product data.
 
-**What's the difference between `productTypeContains` and `productTypeEquals`?**
-`productTypeContains` matches any product type containing your text as a substring. `productTypeEquals` is a dropdown of the 61 exact product types Party City uses catalog-wide (e.g. `Balloons`, `Costumes`, `Plates`) — use it when you want only that exact category, not a broader match.
+## Use cases
 
-**What does `listCollections` return?**
-Every live collection/category on partycity.com — over 140 at any given time — with title, description, product count, and banner image. Use it to discover category handles beyond the 58 built into the `category` dropdown, then feed a handle into `categoryHandle` for `byCategory` mode.
-
-**How fresh is the data?**
-Every run fetches live data directly from partycity.com at request time.
-
-**Does this actor require a proxy?**
-No. Party City's storefront JSON endpoints are publicly accessible from standard datacenter IPs. The actor automatically retries via Apify proxy if a request is ever blocked.
+- Price and promotion monitoring across a category or theme
+- Seasonal assortment planning for birthdays, Halloween, Christmas, and graduations
+- Competitor and licensed-character pricing research
+- Affiliate or editorial product feeds with live images and prices
+- Store-level availability checks for party planners

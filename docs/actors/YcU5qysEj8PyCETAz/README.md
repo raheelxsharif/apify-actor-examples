@@ -4,56 +4,71 @@
 
 # Quince.com Price and Stock Scraper by Color Variant
 
-[Quince](https://www.quince.com) sells direct-to-consumer essentials — cashmere, linen, bedding, leather goods — at prices it markets as well below traditional retail. This actor reads Quince's live product pages and returns one record per product/color combination, with current pricing, stock, images, and the review summary for each.
+[Quince](https://www.quince.com) is a direct-to-consumer retailer of cashmere, linen, bedding, leather goods, jewelry, and home essentials. Quince publishes one product page per style but sells each style in several colors, and price, stock, and even the size run can differ by color. This actor returns **one record per product/color**, with the current price, the traditional retail price it is compared against, the discount, per-size stock and inventory, the color's own image gallery and video, the full review profile, and Quince's transparent-pricing cost breakdown where it publishes one.
 
 ## What this actor does
 
-- Searches Quince's catalog by keyword, browses by department/category, or looks up an exact list of product URLs.
-- Splits every product into one record per color variant, each with its own price, stock status, and images.
-- Captures both the current selling price and the retail price Quince compares against, so discount depth is visible per color.
-- Filters results by department, category, gender, stock status, and a price range, before counting them toward `maxItems`.
-- Omits any field a product page doesn't actually provide — a sweater with no posted reviews simply has no `reviews` key.
+- Discovers products four ways:
+  - **Keyword Search** — free-text search across the whole catalog, including an empty query to browse everything.
+  - **Browse by Department/Category** — filter by business department, category, subcategory, material, color, size, product type, gender, stock status, and price range.
+  - **Collection Page URLs** — paste any Quince collection/category URL (for example `https://www.quince.com/shop/women/sweaters`) and the actor walks every page of that collection.
+  - **Direct Product URLs** — paste product URLs or bare product IDs for exact SKU monitoring.
+- Splits every product into one record per color, so a sweater sold in 12 colors produces 12 records.
+- Captures **per-size stock and inventory**, not just an in-stock flag: `sizes`, `sizesInStock`, `inventory`, and a `variants` array with SKU, variant ID, price, retail price, and stock per size.
+- Reads the current selling price and Quince's traditional retail price, and computes the discount for each color.
+- Adds Quince's **transparent-pricing breakdown** (materials, crafting, hardware, shipping/handling, duty, packaging, card fees) and **brand-comparison prices** when the product page publishes them.
+- Returns the review summary plus the newest reviews (Quince exposes at most 27), with fit/length/price-quality profiles.
+- Includes the color's full gallery and video URLs, catalog hierarchy, merchandising tags, highlights, description, details, size-and-fit notes, care instructions, dimensions/specs where applicable, return window, and restocking-fee flag.
+- Omits fields a product page does not actually publish — a product with no reviews simply has no `reviews` key.
 
 ## Output per product-color record
 
-- `productId`, `spid`, `slug` — Quince's internal identifiers for the product
-- `url` — canonical product page link
-- `title`, `seoTitle` — display name and SEO page title
-- `color` — the color this specific record represents
-- `gender` — `female`, `male`, or `unisex`
-- `price` — current selling price (USD) for this color
-- `retailPrice` — the traditional retail price Quince compares against
-- `discount` — percentage saved vs. `retailPrice`, when a markdown applies
-- `sizes` — sizes available for this color
+- `productId`, `spid`, `slug` — Quince identifiers and URL path
+- `url`, `colorUrl` — product page and the color-specific deep link
+- `title`, `seoTitle`, `seoDescription` — display and SEO metadata
+- `color`, `colorHex`, `colorImage`, `colorSwatchType`, `colorGroup`, `colorFamily` — color name, swatch hex/image, limited-edition group, and primary color family
+- `price`, `priceMax` — current selling price (USD), plus the max when sizes differ in price
+- `retailPrice`, `discount` — traditional retail price and percentage saved
+- `sizes`, `sizesInStock`, `inventory` — size run, purchasable sizes, and total available units for this color
+- `variants` — per-size `{size, sku, variantId, svid, spid, price, retailPrice, discount, inStock, inventory, status, replenishmentStatus}`
 - `inStock` — true if at least one size of this color is purchasable
-- `imageUrl`, `images` — primary image and the full image set for this color
-- `description` — plain-text product description (HTML stripped)
-- `material` — material composition
-- `sizeAndFit`, `careAndMaintenance` — plain-text sizing and care notes (HTML stripped)
-- `productTypeName` — Quince's product type label (e.g. `SWEATERS`)
-- `department`, `subDepartment`, `productClass` — catalog hierarchy, from top-level to most specific
-- `tags` — merchandising tags such as "Best seller" or "New"
-- `averageRating`, `reviewCount` — review summary for the product
-- `reviews` — up to 5 of the most recent reviews, each with rating, title, body, author, and date
-- `sourceKind` — which mode produced this record (`search`, `byCategory`, `byProductUrl`)
-- `sourceInput` — the search query, category, or URL that led to this record
-- `scrapedAt` — ISO 8601 UTC timestamp of the run
+- `imageUrl`, `images`, `videoUrl`, `videos` — color-matched media
+- `description`, `details`, `sizeAndFit`, `careAndMaintenance`, `dimensions`, `specs`, `ingredients`, `howToUse`, `warranty`, `shippingInfo` — plain-text product content (HTML stripped)
+- `material`, `materials` — material composition
+- `department`, `subDepartment`, `productClass`, `category`, `subCategory`, `division`, `departmentName`, `class`, `subClass`, `categoryPath` — catalog hierarchy
+- `productTypeName`, `productType` — Quince's product-type labels
+- `tags`, `highlights` — merchandising tags such as "Best seller"/"New" and product-detail badges
+- `averageRating`, `reviewCount`, `reviewOptions`, `reviews` — review summary, profile, and recent review text
+- `costBreakdown` — transparent-pricing components when published
+- `brandComparisons` — comparison-brand prices when published
+- `returnWindowDays`, `hasRestockingFee`, `isReturnable`, `finalSale` — return and sale terms
+- `sourceKind`, `sourceInput`, `scrapedAt` — provenance and ISO 8601 UTC timestamp
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search` (keyword), `byCategory` (department/category browse), or `byProductUrl` (exact URLs) |
+| `mode` | string | `search` | `search`, `byCategory`, `byCollectionUrl`, or `byProductUrl` |
 | `searchQuery` | string | – | Keywords for `search` mode, e.g. `"linen pants"` |
-| `department` | string | – | Business department, e.g. `Women`, `Men`, `Home`, `Kids & Baby` |
-| `category` | string | – | Product category, e.g. `Apparel`, `Bags`, `Furniture` |
-| `gender` | string | – | `female`, `male`, or `unisex` |
-| `productUrls` | array | – | Quince product page URLs, for `byProductUrl` mode |
-| `inStockOnly` | boolean | `false` | Drop products with no in-stock size/color |
-| `minPrice` / `maxPrice` | integer | `0` / `10000` | Selling-price range in USD |
-| `maxItems` | integer | `50` | Maximum number of product-color records to return (1–5000) |
+| `department` | string | – | `Women`, `Men`, `Home`, `Kids & Baby`, `CPG`, `Emerging`, `Gift` |
+| `category` | string | – | `Apparel`, `Bags`, `Furniture`, `Jewelry`, … |
+| `subcategory` | string | – | Sub-department, e.g. `Cashmere`, `Bedding`, `Rings` |
+| `material` | string | – | `Cashmere`, `Cotton`, `Linen`, `Silk`, `Wool`, `Leather`, … |
+| `color` | string | – | Primary color family, e.g. `Black`, `Blue`, `White` |
+| `size` | string | – | Exact size, e.g. `M`, `10`, `One Size`, `Queen` |
+| `productType` | string | – | e.g. `Tops`, `Sweaters`, `Bedding`, `Rings` |
+| `gender` | string | – | `female`, `male`, `unisex` |
+| `collectionUrls` | array | – | Quince collection/category URLs or paths |
+| `productUrls` | array | – | Quince product URLs or bare product IDs |
+| `inStockOnly` | boolean | `false` | Only colors with a purchasable size |
+| `onSaleOnly` | boolean | `false` | Only colors below traditional retail |
+| `minRating` | number | – | Drop products below this average rating (1–5) |
+| `minPrice` / `maxPrice` | integer | `0` / `100000` | Current selling-price range in USD |
+| `sortBy` | string | `featured` | `featured`, `priceLowToHigh`, `priceHighToLow`, `newest`, `oldest`, `bestSelling` |
+| `maxReviews` | integer | `10` | Newest reviews per product (0–50; Quince returns at most 27) |
+| `maxItems` | integer | `50` | Maximum product-color records (1–20,000) |
 
-### Example: search within a gender
+### Example: search within a gender and stock filter
 
 ```json
 {
@@ -76,47 +91,60 @@
 }
 ```
 
-### Example: look up specific product pages
+### Example: walk a collection page
+
+```json
+{
+  "mode": "byCollectionUrl",
+  "collectionUrls": ["https://www.quince.com/shop/women/sweaters"],
+  "sortBy": "priceLowToHigh",
+  "maxItems": 500
+}
+```
+
+### Example: monitor specific product pages
 
 ```json
 {
   "mode": "byProductUrl",
   "productUrls": [
-    "https://www.quince.com/women/cashmere/cashmere-v-neck-sweater"
+    "https://www.quince.com/women/cashmere/cashmere-crewneck-sweater",
+    "76"
   ]
 }
 ```
 
 ## Use cases
 
-- **Price tracking** — watch selling price vs. retail price to catch new markdowns.
-- **Catalog monitoring** — track which colors and sizes go out of stock across a department.
-- **Review mining** — pull rating and recent-review text across a category for sentiment analysis.
-- **Merchandising research** — find which products currently carry "Best seller" or "New" tags.
-- **Assortment comparisons** — compare Quince's material and pricing mix against other direct-to-consumer brands.
+- **Price tracking** — watch selling price vs. traditional retail to catch new markdowns.
+- **Inventory monitoring** — track which colors and sizes go out of stock and what is left.
+- **Collection monitoring** — walk a category page on a schedule and diff the assortment.
+- **Review mining** — pull ratings, review text, and fit/length feedback across a category.
+- **Cost research** — use Quince's transparent-pricing breakdown where it is published.
+- **Assortment comparisons** — compare material, pricing mix, and comparison-brand prices across DTC brands.
 
 ## FAQ
 
 **Is this affiliated with Quince?**
-No. This actor reads Quince's publicly available product pages; it has no affiliation with Quince or its parent company.
+No. This actor reads Quince's publicly available storefront data; it has no affiliation with Quince or its parent company.
 
 **Why does one product generate multiple records?**
-Each record represents a single color of a product, since price, images, and stock status can all differ by color. A sweater sold in 8 colors produces 8 records.
+Each record represents a single color, since price, stock, images, and even size runs can differ by color. A sweater sold in 12 colors produces 12 records.
 
-**What's the difference between `price` and `retailPrice`?**
-`price` is what Quince actually charges. `retailPrice` is the comparison price Quince publishes to show the savings versus a conventional retail markup — `discount` is the percentage between the two.
+**What is the difference between `price` and `retailPrice`?**
+`price` is what Quince actually charges for the color. `retailPrice` is the traditional retail price Quince publishes for comparison; `discount` is the percentage between the two.
 
-**Why is `reviews` sometimes empty or short?**
-The actor returns up to the 5 most recent reviews a product page exposes. A new or lightly-reviewed product may have fewer, and a product with no reviews at all omits the field entirely.
+**How complete is `reviews`?**
+It contains the newest reviews Quince's public product service returns for the product, capped by `maxReviews`. A new or lightly reviewed product may have fewer; a product with no reviews omits the field.
 
 **Can I scrape every product in a department?**
-Yes — set `mode` to `byCategory`, choose a `department` and/or `category`, and raise `maxItems` to cover the department's full size.
+Yes. Use `byCategory` with a department/category, or paste a collection page URL in `byCollectionUrl`. The actor paginates the collection to the end. Very large queries are automatically partitioned so the 2,500-hit Algolia per-query limit does not silently truncate the output.
 
 **Does this cover other Quince markets, like Canada?**
-No. Quince operates a single catalog and storefront priced in USD; there is no separate regional catalog to scrape.
+Quince operates a single US storefront priced in USD; the localized `/ca` and `/fr-ca` pages expose the same catalog. The actor reports USD prices.
 
 **Do I need a login or proxy to run this?**
-No. Every field comes from Quince's public storefront pages, and the actor runs without authentication or a proxy.
+No. Every field comes from Quince's public storefront pages and public JSON services, and the actor runs without authentication or proxy configuration.
 
 **How current is the data?**
-Every run fetches live pages from quince.com, so prices, stock, and reviews reflect the catalog at the time the actor runs.
+Every run fetches live Quince data, so prices, stock, and reviews reflect the catalog at the time the actor runs.

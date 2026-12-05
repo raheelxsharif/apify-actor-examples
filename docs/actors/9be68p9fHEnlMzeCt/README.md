@@ -4,107 +4,142 @@
 
 # Prace.cz Job Listings by Category and City
 
-[Prace.cz](https://www.prace.cz) is a large Czech job portal covering listings from employers across every region of the Czech Republic. This actor pulls jobs either by free-text keyword search or by walking one of its thirteen industry categories, and narrows either path down to a specific city or region.
+Prace.cz is one of the Czech Republic's largest job boards, with openings from employers, labour offices and agencies across every region. This actor collects those openings through keyword search, 39 industry categories, a city or region, or a list of job links — and returns clean, structured records with the full ad text where the site publishes it.
 
-## What this actor does
+It needs no login, cookie, API key or proxy configuration. Everything is read from the public listing and detail pages.
 
-- Runs a keyword search against Prace.cz (e.g. `developer`, `programátor`, `obchodník`) and collects the matching listings.
-- Browses a fixed industry category — IT, finance, marketing, healthcare, logistics, and nine more — page by page.
-- Narrows either mode down to a single Czech city or region via a free-text location filter.
-- Paginates automatically until it has gathered up to `maxItems` listings or the category/search runs out of pages.
-- Leaves out any field a listing didn't actually publish, instead of filling it with a placeholder.
+## What you can do
 
-## Output per job
+- **Keyword search** — one or more job titles, skills or Czech/English terms (`developer`, `programátor`, `účetní`, `skladník`). Each query is fetched and the results are combined.
+- **Browse an industry** — 39 live Prace.cz work areas, from IT and finance to healthcare, construction, gastronomy and automotive.
+- **Browse a city or region** — type `Praha`, `Brno`, `Ostrava`, `Plzeň` or `Jihomoravský kraj`; diacritics and case are normalised automatically.
+- **Paste links** — job detail URLs, bare job UUIDs, or a Prace.cz search URL copied from your browser.
+- **Filter precisely** — employment type, remote arrangement, contract type, required education, languages, suitable-for group, direct employer vs agency, minimum monthly salary and posting age.
+- **Fetch full details** — full description (plain text and HTML), benefits, precise address with coordinates, public contact name/phone/email, education, languages and contract text.
+- **Go large** — up to 20,000 records per run; above the site's 10,000-row pagination cap the actor splits the query by industry category and removes duplicates.
 
-| Field | Description |
+## Output fields
+
+Every record keeps the original field names and adds the richer fields beside them. Empty values are omitted at every depth — no `null`, blank string or empty list is ever written.
+
+| Field | Meaning |
 |---|---|
-| `jobId` | Unique Prace.cz job ID (UUID slug) |
-| `jobTitle` | Job title |
-| `companyName` | Hiring company name |
-| `location` | Job location (city, region) |
-| `salary` | Salary range or rate when listed |
-| `jobType` | Employment type (full-time, part-time, etc.) when available |
-| `postedDate` | Date the job was posted |
-| `jobUrl` | Direct link to the job listing on Prace.cz |
-| `recordType` | Always `"job"` |
-| `scrapedAt` | UTC timestamp of when the record was scraped |
+| `jobId` | Prace.cz ad UUID |
+| `jobTitle`, `companyName` | Job title and employer |
+| `location`, `locations` | Primary city and all listed cities |
+| `city`, `district`, `region`, `country` | Administrative location |
+| `street`, `postalCode`, `latitude`, `longitude`, `fullAddress` | Precise address when the detail page publishes it |
+| `salary` | Visible salary label, e.g. `85 000 – 100 000 Kč/měsíc` |
+| `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryPeriod` | Structured salary; only when the employer displays it |
+| `jobType` | Czech employment label, e.g. `Plný úvazek` |
+| `jobTypes`, `employmentTypes` | Machine codes and English labels |
+| `workLocationType` | `on-site`, `partially-remote`, `full-remote`, `on-the-road` |
+| `education`, `educationText` | Normalised and original required education |
+| `languages` | Required languages as shown on the ad |
+| `contractType`, `contractTypeText` | Normalised and original contract type |
+| `suitableFor` | Entry level, students, graduates, seniors, maternity, refugees, disability |
+| `professionTitles`, `workAreaTitles` | Professions and industry areas assigned by the site |
+| `description`, `descriptionHtml` | Full ad text, plain and HTML |
+| `benefits` | Benefit list when published |
+| `contactName`, `contactEmail`, `contactPhone`, `contactAddress` | Public contact details shown on the ad |
+| `publishedAt`, `updatedAt`, `expiresAt`, `postedDate` | ISO timestamps and the legacy posted date |
+| `jobUrl`, `applyUrl` | Listing URL and the site's apply/redirect URL |
+| `companyId`, `companyLogoUrl`, `companyRatingUrl`, `companyRatingCount`, `careerPageUrl`, `companyProfileId` | Employer metadata |
+| `adLanguage`, `isPromoted` | Ad language and promoted-slot flag |
+| `searchQuery`, `searchLocation`, `searchUrl` | Which search produced the row |
+| `recordType`, `scrapedAt` | `"job"` and the scrape timestamp |
 
-## Input
+## Input quick reference
 
-| Field | Type | Default | Description |
+| Field | Type | Default | Notes |
 |---|---|---|---|
-| `mode` | select | `searchJobs` | `searchJobs` — search by keyword; `browseByCategory` — browse by sector |
-| `query` | string | `developer` | Job title or keyword (required for `searchJobs`) |
-| `category` | select | – | Industry category (required for `browseByCategory`) |
-| `location` | string | – | Czech city or region filter, e.g. `Praha`, `Brno`, `Ostrava` |
-| `maxItems` | integer | `50` | Hard cap on emitted records (1–500) |
+| `mode` | select | `searchJobs` | `searchJobs`, `browseByCategory`, `browseByLocation`, `jobUrls` |
+| `searchQueries` | string array | `[]` (prefill `["developer"]`) | One or more keywords; legacy `query` is still accepted |
+| `categories` | multi-select | `[]` | 39 work-area IDs; legacy `category` slugs are mapped in code |
+| `location` | text | – | City or region; unknown names fall back to nationwide with a status note |
+| `jobTypes` | multi-select | `[]` | Full-time, part-time, temporary/brigade, internship, volunteering |
+| `workLocationTypes` | multi-select | `[]` | On-site, partially remote, fully remote, on the road |
+| `contractTypes` | multi-select | `[]` | Employment contract, freelance, work agreement |
+| `education` | multi-select | `[]` | Primary through postgraduate |
+| `suitableFor` | multi-select | `[]` | Entry level, students, graduates, seniors, maternity, refugees, disability |
+| `languages` | multi-select | `[]` | Czech, English, German, French, Russian, Polish, Italian, Spanish |
+| `employerTypes` | multi-select | `[]` | Direct employer or recruitment agency |
+| `salaryMin` | integer | `0` | Minimum advertised monthly CZK; jobs without a salary are kept |
+| `datePosted` | select | `any` | `any`, `24h`, `3d`, `7d` |
+| `jobUrls` | string array | `[]` | Job or search URLs for `mode=jobUrls` |
+| `includeDetails` | boolean | `true` | Turn off for a faster list-only run |
+| `maxItems` | integer | `50` (prefill `3`) | 1–20,000 |
 
-### Category options
+## Examples
 
-`it`, `finance`, `marketing`, `sales`, `hr`, `engineering`, `healthcare`, `education`, `logistics`, `hospitality`, `admin`, `legal`, `construction`
-
-### Example: developer jobs in Prague
+Developer jobs in Prague with full details:
 
 ```json
 {
   "mode": "searchJobs",
-  "query": "developer",
+  "searchQueries": ["developer"],
   "location": "Praha",
-  "maxItems": 50
+  "maxItems": 100,
+  "includeDetails": true
 }
 ```
 
-### Example: IT jobs nationwide
+IT application-development jobs nationwide:
 
 ```json
 {
   "mode": "browseByCategory",
-  "category": "it",
-  "maxItems": 100
+  "categories": ["200900013"],
+  "maxItems": 200
 }
 ```
 
-### Example: finance jobs in Brno
+Fully remote part-time jobs paying at least 30,000 CZK:
 
 ```json
 {
-  "mode": "browseByCategory",
-  "category": "finance",
-  "location": "Brno",
+  "mode": "searchJobs",
+  "workLocationTypes": ["FULL_REMOTE"],
+  "jobTypes": ["PART_TIME"],
+  "salaryMin": 30000,
   "maxItems": 50
 }
 ```
 
-## Use cases
+Replay a search page copied from the address bar:
 
-- **Regional hiring reports** — compare how many openings exist in a sector across Prague, Brno, and Ostrava.
-- **Recruitment sourcing** — pull every current listing for a role keyword to build a candidate-outreach shortlist.
-- **Salary benchmarking** — collect the salary figures that are published for a sector to gauge pay ranges.
-- **Job board aggregation** — feed Czech listings into a broader multi-country job search tool.
-- **Employer monitoring** — track which companies are actively posting in a given city or category over time.
+```json
+{
+  "mode": "jobUrls",
+  "jobUrls": ["https://www.prace.cz/nabidky/brno/?keywords%5B%5D=ucetni"],
+  "maxItems": 50
+}
+```
+
+## Limits and honest notes
+
+- **Employer microsites.** Some ads (roughly one in four to four in ten, depending on the search) open on the employer's own careers page. Prace.cz shows those ads in search results, and this actor keeps the listing fields for them, but the description, benefits and contact block live on a JavaScript-only external page and are not read. This matches what the leading Prace.cz scraper states publicly.
+- **Hidden salaries.** When an employer chooses not to display a salary, the actor omits the salary fields. It does not publish the salary value that the site keeps hidden.
+- **10,000-row cap.** Prace.cz paginates one query to page 250 (40 rows each = 10,000). Above 10,000 requested rows the actor partitions by industry category and de-duplicates, so a large run can reach the full live board. A pasted search URL that already carries a category filter cannot be partitioned further; the status message says so.
+- **Category list.** The 39 work areas are the live Prace.cz taxonomy at the time of writing. If the site adds a new area, the list needs a refresh.
+- **Language.** Listings are mostly Czech; some IT and multinational ads are in English.
 
 ## FAQ
 
-**Is this affiliated with Prace.cz?**
-No. This actor independently reads Prace.cz's publicly listed job postings; it isn't operated by or connected to Prace.cz.
+**Does this actor need a proxy or a Prace.cz account?**
+No. It reads the public pages directly and works without credentials. If the site ever starts blocking the cloud, the actor handles retries and reports the failure in the run status.
 
-**Should I search by keyword or browse by category?**
-Use `searchJobs` when you know the role or term you're after (a title, a skill, a company name fragment). Use `browseByCategory` when you want everything currently posted under one of the thirteen fixed sectors, regardless of wording.
+**Why is a salary missing from a record?**
+Either the employer did not publish one, or they published it as hidden. Both cases are omitted rather than guessed.
 
-**Can I combine a category with a city?**
-Yes. `browseByCategory` and `searchJobs` both accept the `location` filter, so you can pull, say, every IT listing in Brno or every search match in Praha.
+**Why is a description missing from a record?**
+The ad is served from the employer's own careers site, not the Prace.cz detail template. The rest of the listing data is still returned.
 
-**Why is `salary` missing from some records?**
-Many Czech employers list a job without a stated salary, or negotiate it privately. When Prace.cz doesn't publish a figure, the actor leaves the `salary` field out rather than guessing.
-
-**Why is `companyName` or `jobType` sometimes absent?**
-Those fields come straight from the listing page. If a posting doesn't disclose the employer name or the employment type, that key is simply left out of the record.
-
-**How large can a run get?**
-`maxItems` caps a single run at up to 500 records; the actor stops earlier if the search or category runs out of matching pages first.
-
-**What language will the data be in?**
-Job titles, company names, and locations are mostly in Czech, since that's the language Prace.cz is written in, though some multinational and IT postings use English titles.
+**Can I combine a keyword with a category and a city?**
+Yes. All three narrow the same search; the actor applies them together.
 
 **How current is the data?**
-Each run fetches live pages from Prace.cz at the time it executes, so results reflect whatever is posted at that moment.
+Each run fetches live pages at execution time, so the dataset reflects what is posted at that moment.
+
+**Is this affiliated with Prace.cz?**
+No. It is an independent public-data reader and is not operated by or connected to Prace.cz.

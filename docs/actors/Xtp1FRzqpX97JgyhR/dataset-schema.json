@@ -2,6 +2,68 @@
   "actorSpecification": 1,
   "title": "PitchBook Investors",
   "views": {
+    "activity": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "affiliates": {
+            "format": "text",
+            "label": "Affiliates"
+          },
+          "coInvestors": {
+            "format": "text",
+            "label": "Co-Investors"
+          },
+          "investorType": {
+            "format": "text",
+            "label": "Type"
+          },
+          "name": {
+            "format": "text",
+            "label": "Name"
+          },
+          "profileUrl": {
+            "format": "link",
+            "label": "PitchBook URL"
+          },
+          "recentExits": {
+            "format": "text",
+            "label": "Recent Exits"
+          },
+          "recentInvestments": {
+            "format": "text",
+            "label": "Recent Investments"
+          },
+          "relatedNews": {
+            "format": "text",
+            "label": "Related News"
+          },
+          "scrapedAt": {
+            "format": "text",
+            "label": "Scraped At"
+          },
+          "totalInvestments": {
+            "format": "number",
+            "label": "Investments"
+          }
+        }
+      },
+      "title": "Deal & Co-Investor Activity",
+      "transformation": {
+        "fields": [
+          "name",
+          "investorType",
+          "totalInvestments",
+          "recentInvestments",
+          "recentExits",
+          "coInvestors",
+          "affiliates",
+          "relatedNews",
+          "profileUrl",
+          "scrapedAt"
+        ]
+      }
+    },
     "detailed": {
       "display": {
         "component": "table",
@@ -10,29 +72,61 @@
             "format": "number",
             "label": "Active Portfolio"
           },
+          "addressLine2": {
+            "format": "text",
+            "label": "addressLine2"
+          },
+          "affiliates": {
+            "format": "text",
+            "label": "Affiliates"
+          },
           "city": {
             "format": "text",
-            "label": "City"
+            "label": "city"
+          },
+          "coInvestors": {
+            "format": "text",
+            "label": "Co-Investors"
+          },
+          "contactEmail": {
+            "format": "text",
+            "label": "contactEmail"
+          },
+          "contactEmails": {
+            "format": "text",
+            "label": "Contact E-mails"
           },
           "country": {
             "format": "text",
-            "label": "Country"
+            "label": "country"
           },
           "description": {
             "format": "text",
-            "label": "Description"
+            "label": "description"
           },
           "error": {
             "format": "text",
-            "label": "Error"
+            "label": "error"
+          },
+          "faqs": {
+            "format": "text",
+            "label": "FAQs"
           },
           "inputUrl": {
             "format": "text",
-            "label": "Input URL"
+            "label": "inputUrl"
+          },
+          "investorId": {
+            "format": "text",
+            "label": "investorId"
           },
           "investorStatus": {
             "format": "text",
-            "label": "Status"
+            "label": "investorStatus"
+          },
+          "investorType": {
+            "format": "text",
+            "label": "investorType"
           },
           "logoUrl": {
             "format": "link",
@@ -42,25 +136,53 @@
             "format": "text",
             "label": "Name"
           },
+          "officeAddressLines": {
+            "format": "text",
+            "label": "Office Address"
+          },
           "otherInvestorTypes": {
             "format": "text",
-            "label": "Other Types"
+            "label": "otherInvestorTypes"
+          },
+          "phonePartial": {
+            "format": "text",
+            "label": "phonePartial"
           },
           "postalCode": {
             "format": "text",
-            "label": "Postal Code"
+            "label": "postalCode"
           },
           "primaryInvestorType": {
             "format": "text",
-            "label": "Primary Type"
+            "label": "primaryInvestorType"
           },
           "professionalCount": {
             "format": "number",
             "label": "Professionals"
           },
+          "profileLastUpdated": {
+            "format": "text",
+            "label": "Profile Updated"
+          },
           "profileUrl": {
             "format": "link",
             "label": "PitchBook URL"
+          },
+          "recentExits": {
+            "format": "text",
+            "label": "Recent Exits"
+          },
+          "recentInvestments": {
+            "format": "text",
+            "label": "Recent Investments"
+          },
+          "registeredInvestmentAdviser": {
+            "format": "text",
+            "label": "RIA"
+          },
+          "relatedNews": {
+            "format": "text",
+            "label": "Related News"
           },
           "scrapedAt": {
             "format": "text",
@@ -72,11 +194,15 @@
           },
           "state": {
             "format": "text",
-            "label": "State"
+            "label": "state"
+          },
+          "status": {
+            "format": "text",
+            "label": "status"
           },
           "streetAddress": {
             "format": "text",
-            "label": "Street"
+            "label": "streetAddress"
           },
           "totalExits": {
             "format": "number",
@@ -88,7 +214,11 @@
           },
           "tradeAssociation": {
             "format": "text",
-            "label": "Trade Assoc."
+            "label": "tradeAssociation"
+          },
+          "tradeAssociations": {
+            "format": "text",
+            "label": "Trade Associations"
           },
           "website": {
             "format": "link",
@@ -105,24 +235,41 @@
         "fields": [
           "name",
           "profileUrl",
+          "investorId",
           "description",
           "website",
           "city",
           "state",
           "country",
           "streetAddress",
+          "addressLine2",
+          "officeAddressLines",
           "postalCode",
+          "phonePartial",
           "yearFounded",
+          "status",
           "investorStatus",
+          "investorType",
           "primaryInvestorType",
           "otherInvestorTypes",
+          "registeredInvestmentAdviser",
           "tradeAssociation",
+          "tradeAssociations",
           "professionalCount",
           "totalInvestments",
           "activePortfolio",
           "totalExits",
+          "profileLastUpdated",
           "logoUrl",
           "socialLinks",
+          "recentInvestments",
+          "recentExits",
+          "coInvestors",
+          "affiliates",
+          "relatedNews",
+          "faqs",
+          "contactEmail",
+          "contactEmails",
           "scrapedAt",
           "inputUrl",
           "error"
@@ -145,9 +292,13 @@
             "format": "text",
             "label": "Country"
           },
-          "investorStatus": {
+          "investorId": {
             "format": "text",
-            "label": "Status"
+            "label": "Investor ID"
+          },
+          "investorType": {
+            "format": "text",
+            "label": "Type"
           },
           "name": {
             "format": "text",
@@ -155,7 +306,11 @@
           },
           "primaryInvestorType": {
             "format": "text",
-            "label": "Type"
+            "label": "Primary Type"
+          },
+          "profileLastUpdated": {
+            "format": "text",
+            "label": "Profile Updated"
           },
           "profileUrl": {
             "format": "link",
@@ -164,6 +319,14 @@
           "scrapedAt": {
             "format": "text",
             "label": "Scraped At"
+          },
+          "status": {
+            "format": "text",
+            "label": "Status"
+          },
+          "totalExits": {
+            "format": "number",
+            "label": "Exits"
           },
           "totalInvestments": {
             "format": "number",
@@ -179,13 +342,17 @@
       "transformation": {
         "fields": [
           "name",
+          "investorId",
+          "investorType",
           "primaryInvestorType",
-          "investorStatus",
+          "status",
           "city",
           "country",
           "website",
           "totalInvestments",
           "activePortfolio",
+          "totalExits",
+          "profileLastUpdated",
           "profileUrl",
           "scrapedAt"
         ]

@@ -1,49 +1,236 @@
 {
   "properties": {
+    "countries": {
+      "description": "Keep investors whose headquarters country, city, state or office address contains any of these names, for example United States, United Kingdom, Europe or Asia.",
+      "editor": "stringList",
+      "title": "Countries or regions",
+      "type": "array"
+    },
+    "enrichEmails": {
+      "default": false,
+      "description": "Visit each investor's published website and read a public business e-mail from its homepage or contact page. Best-effort; leave off to keep runs faster.",
+      "prefill": false,
+      "title": "Discover contact e-mail",
+      "type": "boolean"
+    },
+    "foundedAfter": {
+      "description": "Only investors founded in or after this year. Investors without a published founding year are excluded when this is set.",
+      "editor": "number",
+      "maximum": 2100,
+      "minimum": 1800,
+      "title": "Founded in or after",
+      "type": "integer"
+    },
+    "foundedBefore": {
+      "description": "Only investors founded in or before this year. Investors without a published founding year are excluded when this is set.",
+      "editor": "number",
+      "maximum": 2100,
+      "minimum": 1800,
+      "title": "Founded in or before",
+      "type": "integer"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Include the public recent investments, recent exits, co-investors, affiliates, related news and FAQ sections. Turn off for a smaller, flat record.",
+      "prefill": true,
+      "sectionCaption": "Profile sections and enrichment",
+      "sectionDescription": "Nested sections add depth without extra requests. E-mail enrichment is optional and best-effort.",
+      "title": "Include profile sections",
+      "type": "boolean"
+    },
+    "investorStatuses": {
+      "description": "Keep only investors with one of these published statuses. Active/Inactive come from the profile overview; the longer values come from the business details block.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Active",
+          "Inactive",
+          "Actively Seeking New Investments",
+          "Making Add-On Investments Only",
+          "Not Actively Seeking New Investments",
+          "Not Making New Investments",
+          "Out of Business",
+          "Acquired/Merged",
+          "Unknown"
+        ],
+        "enumTitles": [
+          "Active",
+          "Inactive",
+          "Actively seeking new investments",
+          "Making add-on investments only",
+          "Not actively seeking new investments",
+          "Not making new investments",
+          "Out of business",
+          "Acquired / merged",
+          "Unknown"
+        ],
+        "type": "string"
+      },
+      "title": "Investor statuses",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "investorTypes": {
+      "description": "Keep only investors whose published type matches one of these values. Leave empty for all types. Matching is case-insensitive and understands PitchBook aliases such as 'Angel (individual)' and 'Private Equity'.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Angel",
+          "Angel Group",
+          "Venture Capital",
+          "Corporate Venture Capital",
+          "Not-For-Profit Venture Capital",
+          "PE/Buyout",
+          "Other Private Equity",
+          "Mezzanine",
+          "Growth/Expansion",
+          "Accelerator/Incubator",
+          "Strategic Acquirer",
+          "Corporation",
+          "Corporate Development",
+          "PE-Backed Company",
+          "VC-Backed Company",
+          "Asset Manager",
+          "Business Development Company",
+          "Family Office",
+          "Fund of Funds",
+          "Fundless Sponsor",
+          "Government",
+          "Holding Company",
+          "Hedge Fund",
+          "Infrastructure",
+          "University",
+          "Other"
+        ],
+        "enumTitles": [
+          "Angel (individual)",
+          "Angel Group",
+          "Venture Capital",
+          "Corporate Venture Capital",
+          "Not-For-Profit Venture Capital",
+          "PE / Buyout",
+          "Other Private Equity",
+          "Mezzanine",
+          "Growth / Expansion",
+          "Accelerator / Incubator",
+          "Strategic Acquirer",
+          "Corporation",
+          "Corporate Development",
+          "PE-Backed Company",
+          "VC-Backed Company",
+          "Asset Manager",
+          "Business Development Company",
+          "Family Office",
+          "Fund of Funds",
+          "Fundless Sponsor",
+          "Government",
+          "Holding Company",
+          "Hedge Fund",
+          "Infrastructure",
+          "University",
+          "Other"
+        ],
+        "type": "string"
+      },
+      "sectionCaption": "Optional filters",
+      "sectionDescription": "Filters apply in direct, keyword and sitemap modes. Leave them blank to keep every investor.",
+      "title": "Investor types",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "maxActivePortfolio": {
+      "description": "Only investors with at most this many active portfolio companies. Investors without a published count are excluded when this is set.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Maximum active portfolio",
+      "type": "integer"
+    },
+    "maxConcurrency": {
+      "default": 5,
+      "description": "How many investor profiles to fetch at the same time. Higher values finish large sitemap runs faster; lower values are gentler. Applies to keyword and sitemap modes.",
+      "editor": "number",
+      "maximum": 10,
+      "minimum": 1,
+      "prefill": 1,
+      "title": "Parallel profile requests",
+      "type": "integer"
+    },
+    "maxExits": {
+      "description": "Only investors with at most this many published exits. Investors without a published count are excluded when this is set.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Maximum exits",
+      "type": "integer"
+    },
+    "maxInvestments": {
+      "description": "Only investors with at most this many published investments. Investors without a published count are excluded when this is set.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Maximum total investments",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 3,
-      "description": "Maximum number of investor records to return. Ignored when profileUrls are provided (all URLs are always processed).",
+      "description": "Upper limit on investor records returned in keyword and sitemap modes. Direct-URL runs process every listed URL.",
       "editor": "number",
       "maximum": 100000,
       "minimum": 1,
-      "prefill": 3,
-      "title": "Max Items",
+      "prefill": 1,
+      "title": "Maximum investors",
+      "type": "integer"
+    },
+    "minActivePortfolio": {
+      "description": "Only investors with at least this many active portfolio companies. Investors without a published count are excluded when this is set.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Minimum active portfolio",
+      "type": "integer"
+    },
+    "minExits": {
+      "description": "Only investors with at least this many published exits. Investors without a published count are excluded when this is set.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Minimum exits",
+      "type": "integer"
+    },
+    "minInvestments": {
+      "description": "Only investors with at least this many published investments. Investors without a published count are excluded when this is set.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Minimum total investments",
       "type": "integer"
     },
     "profileUrls": {
-      "description": "Direct PitchBook investor profile URLs or bare IDs (e.g. https://pitchbook.com/profiles/investor/11295-73 or 11295-73). When provided, searchQuery is ignored.",
+      "description": "PitchBook investor profile links or bare IDs (for example https://pitchbook.com/profiles/investor/11295-73 or 11295-73). When supplied, every listed investor is processed and the other source fields are ignored.",
       "editor": "stringList",
-      "title": "Profile URLs",
+      "prefill": [
+        "11295-73"
+      ],
+      "sectionCaption": "Investor sources",
+      "sectionDescription": "Choose one source: a list of profiles, a keyword, or the public investor sitemap.",
+      "title": "Investor profile URLs or IDs",
       "type": "array"
     },
-    "proxyConfiguration": {
-      "default": {
-        "apifyProxyGroups": [
-          "RESIDENTIAL"
-        ],
-        "useApifyProxy": true
-      },
-      "description": "Apify proxy configuration. Residential proxy is required for reliable scraping — PitchBook's Cloudflare protection blocks repeated requests from the same IP.",
-      "editor": "proxy",
-      "prefill": {
-        "apifyProxyGroups": [
-          "RESIDENTIAL"
-        ],
-        "useApifyProxy": true
-      },
-      "title": "Proxy Configuration",
-      "type": "object"
-    },
     "searchQuery": {
-      "default": "venture capital",
-      "description": "Text search for investors (e.g. 'venture capital Berlin' or 'sequoia capital'). Used when no profileUrls are provided.",
+      "description": "Investor name or keyword, for example 'sequoia capital', 'growth equity asia' or 'y combinator'. PitchBook's public search is paginated and only investor results are kept. Used only when no profile URLs are supplied.",
       "editor": "textfield",
-      "prefill": "venture capital",
-      "title": "Search Query",
+      "title": "Keyword search",
+      "type": "string"
+    },
+    "searchText": {
+      "description": "Keep investors whose name, description, type, website or location contains all of these words.",
+      "editor": "textfield",
+      "title": "Text filter",
       "type": "string"
     }
   },
   "schemaVersion": 1,
-  "title": "PitchBook Investors Scraper Input",
+  "title": "PitchBook Investor Profiles Input",
   "type": "object"
 }
