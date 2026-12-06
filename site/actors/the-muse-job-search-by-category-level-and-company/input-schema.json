@@ -1,0 +1,118 @@
+{
+  "description": "Search The Muse job listings or fetch specific jobs by ID.",
+  "properties": {
+    "category": {
+      "default": "",
+      "description": "Filter results to a specific job category.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Software Engineering",
+        "Data and Analytics",
+        "Healthcare",
+        "Sales",
+        "Retail",
+        "Management",
+        "Science and Engineering",
+        "Accounting and Finance",
+        "Customer Service",
+        "Product Management",
+        "Real Estate",
+        "Social Services",
+        "Marketing",
+        "Design"
+      ],
+      "enumTitles": [
+        "All categories",
+        "Software Engineering",
+        "Data and Analytics",
+        "Healthcare",
+        "Sales",
+        "Retail",
+        "Management",
+        "Science and Engineering",
+        "Accounting and Finance",
+        "Customer Service",
+        "Product Management",
+        "Real Estate",
+        "Social Services",
+        "Marketing",
+        "Design"
+      ],
+      "prefill": "",
+      "title": "Category",
+      "type": "string"
+    },
+    "company": {
+      "description": "Filter by company slug (e.g. 'google', 'microsoft', 'amazon'). Use the company short_name from The Muse URL.",
+      "editor": "textfield",
+      "title": "Company slug",
+      "type": "string"
+    },
+    "jobIds": {
+      "description": "List of The Muse job IDs to fetch individually. Only used in getJob mode.",
+      "editor": "stringList",
+      "title": "Job IDs (mode=getJob)",
+      "type": "array"
+    },
+    "level": {
+      "default": "",
+      "description": "Filter by experience level.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Internship",
+        "Entry Level",
+        "Mid Level",
+        "Senior Level"
+      ],
+      "enumTitles": [
+        "All levels",
+        "Internship",
+        "Entry Level",
+        "Mid Level",
+        "Senior Level"
+      ],
+      "prefill": "",
+      "title": "Experience Level",
+      "type": "string"
+    },
+    "location": {
+      "description": "Filter by city or region (e.g. 'New York City, NY', 'San Francisco, CA', 'Remote'). Must match The Muse location names exactly.",
+      "editor": "textfield",
+      "title": "Location",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Maximum number of job records to emit.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 5,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "Select what to fetch: search jobs with filters, or get specific jobs by ID.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "getJob"
+      ],
+      "enumTitles": [
+        "Search jobs (by category, level, location, or company)",
+        "Get job by ID (fetch one or more specific job IDs)"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "The Muse Jobs Scraper Input",
+  "type": "object"
+}

@@ -1,0 +1,130 @@
+{
+  "description": "Search SmartCustomer businesses, get reviews, or fetch full business profiles.",
+  "properties": {
+    "businessDomains": {
+      "description": "List of business domain slugs for getReviews or getBusinessDetails mode. E.g. ['amazon.com', 'walmart.com'].",
+      "editor": "stringList",
+      "title": "Business domains",
+      "type": "array"
+    },
+    "category": {
+      "description": "Filter businesses by category slug (mode=searchBusinesses). E.g. 'shopping', 'food-drink', 'travel'.",
+      "editor": "select",
+      "enum": [
+        "",
+        "art-design",
+        "beauty",
+        "clothing-fashion",
+        "computers-technology",
+        "cryptocurrency",
+        "education",
+        "electronics",
+        "finance",
+        "food-drink",
+        "gambling",
+        "gaming",
+        "health",
+        "home-garden",
+        "jobs-employment",
+        "legal",
+        "news",
+        "pets",
+        "real-estate",
+        "reference",
+        "relationships",
+        "restaurants",
+        "shopping",
+        "sports",
+        "travel"
+      ],
+      "enumTitles": [
+        "All categories",
+        "Art & Design",
+        "Beauty",
+        "Clothing & Fashion",
+        "Computers & Technology",
+        "Cryptocurrency",
+        "Education",
+        "Electronics",
+        "Finance",
+        "Food & Drink",
+        "Gambling",
+        "Gaming",
+        "Health",
+        "Home & Garden",
+        "Jobs & Employment",
+        "Legal",
+        "News",
+        "Pets",
+        "Real Estate",
+        "Reference",
+        "Relationships",
+        "Restaurants",
+        "Shopping",
+        "Sports",
+        "Travel"
+      ],
+      "title": "Category filter",
+      "type": "string"
+    },
+    "city": {
+      "description": "Filter businesses by city name (mode=searchBusinesses). E.g. 'New York', 'Los Angeles'.",
+      "editor": "textfield",
+      "title": "City filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Maximum number of records to emit.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 100,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minRating": {
+      "description": "Only include results with an overall rating at or above this value (1-5).",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Minimum rating",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchBusinesses",
+      "description": "What to scrape: search for businesses by name/category/city, get reviews for specific business domains, or fetch full business profiles.",
+      "editor": "select",
+      "enum": [
+        "searchBusinesses",
+        "getReviews",
+        "getBusinessDetails"
+      ],
+      "enumTitles": [
+        "Search businesses by keyword, category, or city",
+        "Get reviews for specific business domains",
+        "Get full business profile by domain"
+      ],
+      "prefill": "searchBusinesses",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "description": "Keyword to search for (mode=searchBusinesses). E.g. 'restaurant', 'plumber', 'amazon'. Leave empty to browse by category only.",
+      "editor": "textfield",
+      "prefill": "restaurant",
+      "title": "Search query",
+      "type": "string"
+    },
+    "state": {
+      "description": "Filter businesses by state name (mode=searchBusinesses). E.g. 'California', 'Texas'.",
+      "editor": "textfield",
+      "title": "State filter",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "SmartCustomer Reviews Scraper Input",
+  "type": "object"
+}

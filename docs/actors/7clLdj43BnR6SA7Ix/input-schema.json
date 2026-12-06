@@ -1,0 +1,83 @@
+{
+  "description": "Scrape all job offers for one or more Recruitee-hosted companies, or fetch a single offer by slug. No login, key, cookie, or proxy required.",
+  "properties": {
+    "companies": {
+      "default": [
+        "bunq"
+      ],
+      "description": "Recruitee company subdomain slugs, e.g. `bunq`, `channable`, `nmbrs`. A full careers URL like `https://bunq.recruitee.com` is also accepted — the slug is extracted automatically.",
+      "editor": "stringList",
+      "prefill": [
+        "bunq"
+      ],
+      "title": "Companies (mode=byCompany)",
+      "type": "array"
+    },
+    "company": {
+      "default": "bunq",
+      "description": "Single Recruitee company subdomain slug for the offer you want (e.g. `bunq`).",
+      "editor": "textfield",
+      "prefill": "bunq",
+      "title": "Company (mode=offerDetail)",
+      "type": "string"
+    },
+    "department": {
+      "description": "Keep only offers whose department contains this text (case-insensitive), e.g. `Technology`. Leave empty for all departments.",
+      "editor": "textfield",
+      "title": "Filter: department contains (mode=byCompany)",
+      "type": "string"
+    },
+    "location": {
+      "description": "Keep only offers whose city / location / country contains this text (case-insensitive), e.g. `Amsterdam`. Leave empty for all locations.",
+      "editor": "textfield",
+      "title": "Filter: location contains (mode=byCompany)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Hard cap on the number of offer records emitted.",
+      "maximum": 2000,
+      "minimum": 1,
+      "prefill": 100,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "byCompany",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "byCompany",
+        "offerDetail"
+      ],
+      "enumTitles": [
+        "All offers for a company (or companies)",
+        "A single offer by slug"
+      ],
+      "prefill": "byCompany",
+      "title": "Mode",
+      "type": "string"
+    },
+    "offerSlug": {
+      "default": "reporting-expert",
+      "description": "The offer's slug from its careers URL (the part after `/o/`), e.g. `reporting-expert`. Its numeric offer ID also works.",
+      "editor": "textfield",
+      "prefill": "reporting-expert",
+      "title": "Offer slug or ID (mode=offerDetail)",
+      "type": "string"
+    },
+    "remoteOnly": {
+      "default": false,
+      "description": "Keep only offers explicitly flagged as fully remote.",
+      "prefill": false,
+      "title": "Filter: remote offers only (mode=byCompany)",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Recruitee Jobs Scraper Input",
+  "type": "object"
+}

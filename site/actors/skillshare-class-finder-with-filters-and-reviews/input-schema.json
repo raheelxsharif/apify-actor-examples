@@ -1,0 +1,310 @@
+{
+  "description": "Scrape Skillshare classes. Search classes with level/length/rating/language filters, browse categories, fetch class details by SKU, or list all categories.",
+  "properties": {
+    "category": {
+      "default": "",
+      "description": "Category slug, e.g. `art-illustration`, `design`, `photography`, `music-audio`. Use mode=listCategories to enumerate.",
+      "editor": "select",
+      "enum": [
+        "",
+        "ai-innovation",
+        "animation-3d",
+        "art-illustration",
+        "crafts-diy",
+        "creative-career",
+        "creativity-inspiration",
+        "design",
+        "development",
+        "film-video",
+        "home-lifestyle",
+        "marketing-business",
+        "music-audio",
+        "personal-development",
+        "photography",
+        "productivity",
+        "writing-publishing"
+      ],
+      "enumTitles": [
+        "(none — pick a category)",
+        "AI & Innovation",
+        "Animation & 3D",
+        "Art & Illustration",
+        "Crafts & DIY",
+        "Creative Career",
+        "Creativity & Inspiration",
+        "Design",
+        "Development",
+        "Film & Video",
+        "Home & Lifestyle",
+        "Marketing & Business",
+        "Music & Audio",
+        "Personal Development",
+        "Photography",
+        "Productivity",
+        "Writing & Publishing"
+      ],
+      "prefill": "art-illustration",
+      "title": "Category (mode=byCategory)",
+      "type": "string"
+    },
+    "categoryRow": {
+      "default": "featured",
+      "description": "Which curated row to fetch for the category.",
+      "editor": "select",
+      "enum": [
+        "featured",
+        "popular",
+        "trending",
+        "free"
+      ],
+      "enumTitles": [
+        "Featured classes",
+        "Popular classes",
+        "Trending classes",
+        "Free classes"
+      ],
+      "prefill": "featured",
+      "title": "Category row (mode=byCategory)",
+      "type": "string"
+    },
+    "classLength": {
+      "default": "",
+      "description": "Restrict by class duration.",
+      "editor": "select",
+      "enum": [
+        "",
+        "short",
+        "shorter",
+        "medium",
+        "long"
+      ],
+      "enumTitles": [
+        "(any)",
+        "Short",
+        "Shorter",
+        "Medium",
+        "Long"
+      ],
+      "prefill": "",
+      "title": "Class length",
+      "type": "string"
+    },
+    "classRating": {
+      "default": "",
+      "description": "Minimum aggregate star rating bucket.",
+      "editor": "select",
+      "enum": [
+        "",
+        "fourStar",
+        "threeStar",
+        "twoStar",
+        "belowTwoStar"
+      ],
+      "enumTitles": [
+        "(any)",
+        "4 stars and up",
+        "3 stars and up",
+        "2 stars and up",
+        "Below 2 stars"
+      ],
+      "prefill": "",
+      "title": "Class rating",
+      "type": "string"
+    },
+    "containsKeyword": {
+      "description": "Client-side filter: only emit classes whose title or description contains this text.",
+      "editor": "textfield",
+      "title": "Contains keyword",
+      "type": "string"
+    },
+    "includeReviews": {
+      "default": false,
+      "description": "Also emit paginated student reviews for each class.",
+      "prefill": false,
+      "title": "Include reviews (mode=bySku)",
+      "type": "boolean"
+    },
+    "isStaffPick": {
+      "default": false,
+      "description": "Only emit Skillshare staff-pick classes.",
+      "prefill": false,
+      "title": "Staff picks only",
+      "type": "boolean"
+    },
+    "isTopTeacher": {
+      "default": false,
+      "description": "Only emit classes from top-rated teachers.",
+      "prefill": false,
+      "title": "Top teachers only",
+      "type": "boolean"
+    },
+    "language": {
+      "default": "",
+      "description": "Restrict to classes originally taught in this language.",
+      "editor": "select",
+      "enum": [
+        "",
+        "en",
+        "de",
+        "pt",
+        "es",
+        "fr"
+      ],
+      "enumTitles": [
+        "(any)",
+        "English",
+        "German",
+        "Portuguese",
+        "Spanish",
+        "French"
+      ],
+      "prefill": "",
+      "title": "Original language",
+      "type": "string"
+    },
+    "level": {
+      "default": "",
+      "description": "Restrict to a class level.",
+      "editor": "select",
+      "enum": [
+        "",
+        "allLevels",
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "enumTitles": [
+        "(any)",
+        "All levels",
+        "Beginner",
+        "Intermediate",
+        "Advanced"
+      ],
+      "prefill": "",
+      "title": "Level",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxReviewsPerClass": {
+      "default": 10,
+      "description": "Hard cap on reviews emitted per class (mode=bySku + includeReviews).",
+      "maximum": 200,
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Max reviews per class",
+      "type": "integer"
+    },
+    "minRating": {
+      "description": "Client-side filter: drop classes rated below this (0-4).",
+      "maximum": 4,
+      "minimum": 0,
+      "title": "Min rating",
+      "type": "number"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byCategory",
+        "bySku",
+        "listCategories"
+      ],
+      "enumTitles": [
+        "Search classes",
+        "Browse category rows",
+        "Fetch class detail by SKU",
+        "List all categories"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "onlyHighQualityClasses": {
+      "default": true,
+      "description": "Filter to Skillshare's high-quality class pool (default on).",
+      "prefill": true,
+      "title": "Only high-quality classes",
+      "type": "boolean"
+    },
+    "publishTime": {
+      "default": "",
+      "description": "Restrict to classes published within this window.",
+      "editor": "select",
+      "enum": [
+        "",
+        "pastYear",
+        "past3Months",
+        "pastMonth",
+        "past2Weeks",
+        "pastWeek"
+      ],
+      "enumTitles": [
+        "(any)",
+        "Past year",
+        "Past 3 months",
+        "Past month",
+        "Past 2 weeks",
+        "Past week"
+      ],
+      "prefill": "",
+      "title": "Published within",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "drawing",
+      "description": "Free-text class query, e.g. `drawing`, `watercolor`, `python`.",
+      "editor": "textfield",
+      "prefill": "drawing",
+      "title": "Search query (mode=search)",
+      "type": "string"
+    },
+    "skus": {
+      "default": [],
+      "description": "Skillshare class SKUs or full class URLs, e.g. `637385311` or `https://www.skillshare.com/en/classes/basic-skills-getting-started-with-drawing/637385311`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Class SKUs (mode=bySku)",
+      "type": "array"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Search result ordering.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "studentCount",
+        "publishTime"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Most students",
+        "Recently published"
+      ],
+      "prefill": "relevance",
+      "title": "Sort by",
+      "type": "string"
+    },
+    "tag": {
+      "description": "Restrict to classes with this skill tag, e.g. `Procreate`, `Watercolor Paint`, `Character Design & Illustration`.",
+      "editor": "textfield",
+      "title": "Skill tag",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Skillshare Scraper Input",
+  "type": "object"
+}
