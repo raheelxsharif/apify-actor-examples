@@ -4,106 +4,158 @@
 
 # Recruitee Careers Site Bulk Offer Extractor
 
-Scrape job openings from any company that hosts its careers site on **Recruitee**. Pull every published vacancy for one or more companies, or fetch a single offer by slug. HTTP-only via the public Recruitee Careers Site API — **no login, no API key, no cookies, no proxy**.
+Scrape job openings from any company that hosts its careers site on **Recruitee**. Pull every published vacancy for one or more companies, fetch single offers by URL, slug, or ID, and track what is new, updated, or closed between runs. HTTP-only via the public Recruitee Careers Site API — **no login, no API key, no cookies, no proxy**.
 
 ## What this actor does
 
-- **Two modes:** `byCompany` (all offers for one or more companies) and `offerDetail` (a single offer by slug or ID)
-- **Global coverage:** works for any `{company}.recruitee.com` careers site
-- **Rich fields:** title, department, location, employment type, experience/education level, remote/hybrid flags, working hours, tags, salary, apply links, and full descriptions
-- **Clean text + raw HTML:** descriptions and requirements are provided both as raw HTML and as plain, whitespace-collapsed text
-- **Client-side filters:** department, location, and remote-only
-- **Empty fields are omitted** — every record contains only fields that actually have data
-- **Typed error records** for unknown companies, so one bad company never stops the rest
+- **Three modes:** all offers for one or more companies, one offer by company and slug/ID, or any mix of careers-site and offer URLs
+- **Custom domains:** accepts `acme.recruitee.com`, `careers.acme.com`, and any other domain that proxies the Recruitee careers API; when a custom domain does not proxy the API, the actor resolves its Recruitee subdomain automatically
+- **Global coverage:** works for any `{company}.recruitee.com` careers site, in every country and language the company publishes
+- **Rich fields:** title, department, every assigned location, employment type, experience/education level, remote/hybrid/on-site flags, working hours, tags, salary, deadlines, apply links, cover/sharing images, and full descriptions
+- **Language-aware:** choose a language code to localise the main text fields, or include every translation the company published
+- **Application details:** optionally include the CV/cover-letter/phone requirements, screening questions, and custom fields configured on each offer
+- **Filters and sorting:** department, location, remote-only, keyword, excluded keywords, tags, employment type, country, published date range, salary availability, salary currency, annual-salary minimum, and six sort orders
+- **Change tracking:** annotate every offer as new/updated/unchanged, return only what changed, and optionally emit closed-offer rows
+- **Token-free fallback:** if Recruitee's JSON API starts requiring a careers-site token, the actor automatically uses the public XML offer feed instead
+- **Clean output:** empty fields are omitted at every depth — no nulls, no empty strings, no sentinels
+- **Typed error records** for unknown companies and missing offers, so one bad input never stops the rest
 
-## Output per job
+## Modes
 
-- `id`, `title`, `slug`
-- `department`
-- `location`, `city`, `country`, `countryCode`
-- `employmentTypeCode` (e.g. `fulltime_permanent`, `fulltime_fixed_term`)
-- `categoryCode`, `experienceCode`, `educationCode`
-- `remote`, `hybrid`, `onSite` — boolean work-arrangement flags
-- `minHours`, `maxHours` — contracted weekly hours
-- `tags[]`
-- `company` (the Recruitee subdomain), `companyName`
-- `createdAt`, `publishedAt`, `updatedAt`, `status`
-- `careersUrl`, `careersApplyUrl`
-- `descriptionHtml` — the offer description as raw HTML
-- `description` — the description as plain text (tags stripped, entities decoded, whitespace collapsed)
-- `requirements` — the requirements section as plain text
-- `salary` — `{ min, max, period, currency }` when the company publishes it
-- `recordType: "job"`, `scrapedAt`
+| Mode | What it returns |
+|---|---|
+| `byCompany` | Every published offer for each company in `companies`, after filters and sorting |
+| `offerDetail` | One offer resolved from `company` + `offerSlug`, or from an offer URL |
+| `byUrl` | A mix of company board URLs and individual offer URLs, in one run |
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `byCompany` | `byCompany` or `offerDetail` |
-| `companies` | array | `["bunq"]` | Company subdomain slugs (mode=byCompany) |
-| `company` | string | `bunq` | Single company subdomain slug (mode=offerDetail) |
-| `offerSlug` | string | `reporting-expert` | Offer slug or numeric ID (mode=offerDetail) |
+| `mode` | string | `byCompany` | `byCompany`, `offerDetail`, or `byUrl` |
+| `companies` | array | `["bunq"]` | Company subdomains or careers-site URLs |
+| `company` | string | `bunq` | Single company for `offerDetail` |
+| `offerSlug` | string | `product-owner-reporting` | Offer slug, numeric ID, short guid, or full URL |
+| `urls` | array | – | Company board or offer URLs for `byUrl` |
 | `department` | string | – | Keep offers whose department contains this text |
-| `location` | string | – | Keep offers whose city/location/country contains this text |
+| `location` | string | – | Keep offers whose location/city/state/country contains this text |
 | `remoteOnly` | bool | `false` | Keep only fully-remote offers |
-| `maxItems` | int | `100` | Hard cap on emitted records (1–2000) |
+| `search` | string | – | Keyword across title, department, tags, location, and description |
+| `excludeKeywords` | array | – | Drop offers containing any of these words |
+| `tags` | array | – | Keep offers carrying at least one of these tags |
+| `employmentTypes` | array | – | Keep offers with any of these employment type codes |
+| `countries` | array | – | Keep offers in these countries, by name or ISO code |
+| `postedAfter` | date | – | Keep offers published on or after this date |
+| `postedBefore` | date | – | Keep offers published on or before this date |
+| `hasSalary` | bool | `false` | Keep only offers with a published salary |
+| `salaryCurrency` | string | `any` | Keep offers paying in this currency |
+| `minAnnualSalary` | int | – | Keep offers whose published pay annualises to at least this amount |
+| `sortBy` | string | `board` | `board`, `newest`, `oldest`, `titleAZ`, `companyAZ`, `salaryDesc` |
+| `language` | string | – | ISO code (`en`, `de`, `nl`, …) used for the main text fields |
+| `includeTranslations` | bool | `false` | Add every language version to a `translations` object |
+| `includeApplicationDetails` | bool | `false` | Add application options, screening questions, and custom fields |
+| `changeTracking` | string | `off` | `off`, `annotate`, or `changesOnly` |
+| `stateKey` | string | – | Optional name for a tracked search; derived from the inputs when empty |
+| `includeClosed` | bool | `false` | With change tracking, emit closed-offer rows |
+| `maxItems` | int | `100` | Hard cap on emitted records (1–10,000) |
 
-### Example: all offers for several companies
+### Example: all Engineering roles in the Netherlands, newest first
 
 ```json
 {
   "mode": "byCompany",
-  "companies": ["bunq", "channable", "nmbrs"],
-  "maxItems": 200
+  "companies": ["channable"],
+  "department": "Engineering",
+  "countries": ["NL"],
+  "sortBy": "newest",
+  "maxItems": 100
 }
 ```
 
-### Example: only the Technology roles in Amsterdam
+### Example: localise a Dutch board and include every translation
+
+```json
+{
+  "mode": "byCompany",
+  "companies": ["vandebron"],
+  "language": "en",
+  "includeTranslations": true
+}
+```
+
+### Example: one offer from a custom careers domain
+
+```json
+{
+  "mode": "byUrl",
+  "urls": ["https://werkenbij.vandebron.nl/o/office-kitchen-employee"]
+}
+```
+
+### Example: only new or closed offers since the last run
 
 ```json
 {
   "mode": "byCompany",
   "companies": ["bunq"],
-  "department": "Technology",
-  "location": "Amsterdam"
+  "changeTracking": "changesOnly",
+  "includeClosed": true
 }
 ```
 
-### Example: one specific offer
+## Output per job
 
-```json
-{
-  "mode": "offerDetail",
-  "company": "bunq",
-  "offerSlug": "reporting-expert"
-}
-```
-
-## Use cases
-
-- **Job boards & aggregators** — ingest fresh vacancies from Recruitee-powered career sites
-- **Recruitment intelligence** — track which roles a competitor is hiring for, and where
-- **ATS integrations** — sync open positions into your own systems
-- **Market research** — analyze departments, seniority, and locations companies are hiring across
-- **Salary benchmarking** — collect published salary ranges by role and region
-- **Talent CRM** — surface relevant openings to candidates in your pipeline
+- `id`, `guid`, `title`, `slug`
+- `department`
+- `location`, `city`, `country`, `countryCode`, `stateCode`, `stateName`, `postalCode`
+- `locations[]` — every assigned location (`name`, `city`, `state`, `stateCode`, `country`, `countryCode`, `postalCode`, `street`, `note`)
+- `employmentTypeCode`, `categoryCode`, `experienceCode`, `educationCode`
+- `remote`, `hybrid`, `onSite` — boolean work-arrangement flags
+- `minHours`, `maxHours`, `minHoursPerWeek`, `maxHoursPerWeek`
+- `tags[]`
+- `company` (the subdomain or custom host), `companyName`
+- `createdAt`, `publishedAt`, `updatedAt`, `closesAt` — the source strings, unchanged
+- `createdAtIso`, `publishedAtIso`, `updatedAtIso`, `closesAtIso` — ISO 8601 versions
+- `status`
+- `careersUrl`, `careersApplyUrl`
+- `coverImage`, `sharingImage`, `sharingTitle`, `sharingDescription`
+- `highlight`, `highlightHtml`
+- `descriptionHtml` — the offer description as raw HTML
+- `description` — the description as plain text (tags stripped, entities decoded, whitespace collapsed)
+- `requirements` — the requirements section as plain text
+- `salary` — `{ min, max, period, currency }` when the company publishes it
+- `salaryAnnualMin`, `salaryAnnualMax` — annualised equivalents when the period is known (12/52/260/2080 multipliers; no currency conversion)
+- `availableLanguages`, optional `languageUsed`, optional `translations`
+- Optional `applicationOptions`, `openQuestions`, `dynamicFields`
+- `recordType: "job"`, `scrapedAt`
+- With change tracking: `changeType` (`new`, `updated`, `unchanged`, or `closed`)
+- Closed-offer rows: `recordType: "closed"`, `company`, `slug`, `id`, `title`, `careersUrl`, `lastSeenAt`, `closedAt`
 
 ## How to find a company's Recruitee slug
 
-Open the company's careers page. If a job link looks like `https://acme.recruitee.com/o/some-role`, the slug is `acme`. Many companies use a custom domain (e.g. `careers.acme.com`) that still runs on Recruitee — try the subdomain form `acme.recruitee.com/api/offers/` in a browser; if it returns JSON, that slug works.
+Open the company's careers page. If a job link looks like `https://acme.recruitee.com/o/some-role`, the slug is `acme`. Many companies use a custom domain (for example `careers.acme.com`) that still runs on Recruitee. You can paste that custom URL directly — the actor accepts it and resolves the Recruitee subdomain when needed.
 
 ## FAQ
 
-**What is Recruitee?**  Recruitee is a popular hiring / applicant-tracking platform. Thousands of companies publish their vacancies on a Recruitee-hosted careers site, each exposed at `{company}.recruitee.com`.
+**What is Recruitee?**  Recruitee is a hiring and applicant-tracking platform used by thousands of companies. Each customer gets a careers site at `{company}.recruitee.com`, often behind a custom domain.
 
-**Do I need an API key or login?**  No. The careers-site offer API is public. This actor uses no key, cookie, or proxy.
+**Do I need an API key or login?**  No. The careers-site offer API is public today, and the XML offer feed is explicitly token-free. If Recruitee's JSON API begins requiring a token, this actor automatically switches to the public XML feed.
 
-**What happens if I enter a company that isn't on Recruitee?**  You get a single typed error record for that company (`recordType: "error"`), and the actor continues with the remaining companies.
+**What happens if I enter a company that is not on Recruitee?**  You get one typed error record for that company (`recordType: "error"`) and the actor continues with the remaining inputs.
 
-**What's the difference between `remote`, `hybrid`, and `onSite`?**  They are the work-arrangement flags Recruitee stores per offer. `remoteOnly` keeps only offers explicitly flagged fully remote.
+**Why is `salary` sometimes missing?**  Recruitee returns salary only when the company chooses to publish it. When every salary value is null, the field is omitted rather than emitted empty.
 
-**Why is `salary` sometimes missing?**  Recruitee only returns salary when the company chooses to publish it. When absent, the field is omitted rather than emitted empty.
+**Why are some fields missing on some jobs?**  The actor omits any field the company left blank, so every record contains only populated data — no nulls and no empty strings.
 
-**Why are some fields missing on some jobs?**  The actor omits any field the company left blank, so every record contains only populated data — no nulls, no empty strings.
+**Why does an offer URL from a custom domain take longer?**  If the custom domain does not proxy the Recruitee API, the actor fetches the page once to discover the underlying `{company}.recruitee.com` host, then continues normally. Subsequent runs use the resolved API directly.
+
+**How does change tracking work?**  The actor keeps a small state record in an Apify key-value store, keyed by the mode, companies/URLs, and filters. `annotate` labels every current offer; `changesOnly` returns only new or updated ones. With `includeClosed`, offers that disappeared since the last run are emitted as `recordType: "closed"` rows. Use `stateKey` to run several independent campaigns on the same board.
 
 **How fresh is the data?**  Live. Each run reads the company's current published offers directly from Recruitee.
+
+## Limitations
+
+- **No server-side pagination.** Recruitee returns a company's whole board in one response; `maxItems` only caps the records emitted, not the download. Very large boards therefore produce a large response, but every published offer is available.
+- **Salary is conditional.** Many European employers leave Recruitee's salary fields empty. Use `hasSalary` to keep only offers with published pay; the actor does not fabricate ranges from description text. `minAnnualSalary` and `salaryCurrency` only compare published salary objects and never convert currencies.
+- **Application details are optional and off by default.** CV/cover-letter requirements, screening questions, and custom fields are application-form plumbing, not core job data, so they are only fetched into the output when `includeApplicationDetails` is on.
+- **A future token requirement is covered by the XML feed.** Recruitee has announced a February 2027 deadline for careers-site tokens on the JSON API. The public XML feed is outside that requirement and is used automatically, so the actor keeps working without user credentials.

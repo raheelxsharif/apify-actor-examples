@@ -4,100 +4,126 @@
 
 # SeLoger Listings with DPE Energy Class and Amenities
 
-SeLoger is France's largest property portal, listing apartments, houses, and land for sale or rent across every French region. This actor takes the search URLs you'd otherwise browse by hand — a city, a department, a price band — and turns the listings on those result pages into structured records, including listings syndicated out to SeLoger's sibling sites (selogerneuf.com for new-build programmes, bellesdemeures.com for premium properties).
+SeLoger is France's largest property portal. This actor turns SeLoger searches — or a list of listing URLs/IDs — into clean, structured property records: price, €/m², living and land area, rooms, floor, address and GPS, DPE and GES energy classes with their values, amenities, photos and floor plans, the agency and its contact details, and the legal identifiers published on the listing.
+
+It reads the same server-rendered data SeLoger's own pages use, so no browser, no cookie, no login and no API key are needed. SeLoger uses DataDome; the actor chooses its proxy automatically and needs no proxy setup from you.
 
 ## What this actor does
 
-- Follows one or more SeLoger search URLs (sale, rental, land, or any other search you've configured on the site) and extracts every listing found on them.
-- Combines each listing's JSON-LD metadata with its page content to build one clean record per property.
-- Reports energy diagnosis (DPE) and greenhouse-gas (GES) classes, price per square metre, and room/floor counts when the listing states them.
-- Reports amenities (balcony, terrace, garden, parking, cellar, elevator, air conditioning, swimming pool) as `true`/`false` only when the listing explicitly says a property has or lacks that feature.
-- Deduplicates listing IDs across every search URL in the same run, and omits any field a listing page doesn't actually provide.
+It reads SeLoger's own server-rendered listing data for the searches you choose, and returns one clean row per property with the fields below.
 
-## Output per listing
+## What you can scrape
 
-- `id` — SeLoger listing ID
-- `url` — canonical listing URL
-- `title` — listing title
-- `price`, `priceCurrency` — price and currency (`EUR`)
-- `pricePerSqm` — price per square metre, computed from price and surface
-- `surface` — usable surface in m²
-- `rooms`, `bedrooms`, `bathrooms` — room counts
-- `propertyType` — `APARTMENT`, `HOUSE`, `PARKING`, etc.
-- `contractType` — `achat` (for sale) or `location` (for rent)
-- `address`, `postcode`, `city`, `arrondissement` — location details, as published
-- `latitude`, `longitude` — GPS coordinates, when the listing exposes them
-- `floorNumber`, `floorsTotal` — the property's floor and the building's total floors
-- `energyClass` / `dpe` — DPE energy class (A–G); `dpe` is an alias of `energyClass`
-- `ges` — greenhouse-gas emission class (A–G)
-- `heatingType` — heating system description, e.g. "individuel électrique"
-- `hasBalcony`, `hasTerrace`, `hasGarden`, `hasParking`, `hasCellar`, `hasElevator`, `hasAirConditioning`, `hasSwimmingPool` — `true`/`false` only when the listing explicitly states presence or absence
-- `condominiumFees` — annual co-ownership charges (EUR)
-- `renovationYear`, `yearBuilt` — renovation and construction year, when stated
-- `images` — photo URLs
-- `features` — amenities/tags as listed by the seller
-- `agency` — agency or listing contact's name
-- `publishedAt` — when the listing was first published
-- `scrapedAt` — ISO 8601 UTC timestamp of extraction
+- **Search URLs** — paste a result page from seloger.com (buy or rent, any place and filters). Old `/immobilier/...`, current `/recherche/...` and `/classified-search?...` URLs all work.
+- **Listing URLs or IDs** — pass specific listings when you already know them.
+- **Search builder** — give one or more SeLoger place IDs (e.g. `AD08FR31096` for Paris) plus buy/rent, property type, price, area, rooms, bedrooms, DPE class and must-have features.
 
-Listings hosted directly on seloger.com return the richest field set; listings syndicated to sibling sites (selogerneuf.com, bellesdemeures.com) return a smaller but equally real subset, since those page templates expose fewer structured fields.
+Filters are applied on top of pasted URLs too. The actor follows pagination until `maxItems`, the end of the source, or the source's per-search limit.
+
+## Output
+
+Each row is one property. Fields are omitted when the listing does not publish them — there are no nulls, empty strings or placeholder rows.
+
+- Identity and dates: `id`, `legacyId`, `url`, `portal`, `title`, `headline`, `description`, `publishedAt`, `updatedAt`, `scrapedAt`.
+- Price: `price`, `priceCurrency`, `pricePeriod`, `priceNote`, `chargesIncluded`, `pricePerSqm`, `deposit`, `agencyFees`, `notaryFees`, `estimatedProjectCost`, `priceMax` (new-build ranges).
+- Property: `surface`, `landSurface`, `rooms`, `bedrooms`, `bathrooms`, `showerRooms`, `propertyType`, `propertyTypeLabel`, `propertySubtype`, `contractType`, `transactionType`, `floorNumber`, `floorsTotal`, `yearBuilt`, `renovationYear`, `buildingState`.
+- Location: `address` (when published), `postcode`, `city`, `district`, `arrondissement`, `latitude`, `longitude`.
+- Energy: `energyClass`/`dpe`, `ges`, `energyConsumption` and its numeric value, `greenhouseGasEmissions` and its numeric value, `estimatedEnergyCost`, `energyCertificateDate`, `heatingType`, `energySource`.
+- Amenities: `hasBalcony`, `hasTerrace`, `hasGarden`, `hasParking`, `hasCellar`, `hasElevator`, `hasAirConditioning`, `hasSwimmingPool`, `hasFireplace`, `hasAlarm`, `hasIntercom`, `hasDigicode`, `isAccessible`, `isFurnished`, `isExclusive`, `has3DVisit`, `hasBrokerageFee`, `isNew`, `isNewBuild`, `hasVirtualTour`, plus the seller's `features` list.
+- Agency: `agency`, `contactName`, `agencyPhone`, `agencyPhoneNumbers`, `agencyAddress`, `agencyUrl`, `agencyFeeUrl`, `agencyLegalInformations`, `agencySiret`, `agencyRcs`, `publisherType`, `isPrivateOwner`.
+- Media and local context: `images`, `imageCount`, `floorplans`, `transport`, `schools`.
+- Co-ownership: `condominiumFees`, `numberOfLots`, `condominiumProcedures`.
+
+Search cards from SeLoger's sister portals Belles Demeures (luxury), SeLoger Neuf (new builds) and SeLoger Bureaux & Commerces (offices, shops and business premises) already carry their full card data and are returned in the same format. Full listing-page enrichment is read from seloger.com pages; for the sister portals the search card is the source of truth.
 
 ## Input
 
-| Field | Type | Default | Description |
+| Field | Type | Default | Purpose |
 | --- | --- | --- | --- |
-| `searchUrls` | array of strings | `["https://www.seloger.com/immobilier/achat/immo-paris-75/"]` | SeLoger search URLs. Configure filters (city, price, surface, type) on seloger.com, then paste the resulting URL. |
-| `maxItems` | integer | `3` | Max listings to return across all search URLs (1–500). |
-| `proxyConfiguration` | object | RESIDENTIAL, country `FR` | Proxy used to fetch pages. A French residential proxy is required — SeLoger blocks requests from datacenter IPs at the Cloudflare layer. |
+| `searchUrls` | string list | — (prefill: Paris sale search) | Result-page URLs. Listing URLs pasted here are detected and scraped as listings. |
+| `listingUrls` | string list | — | Listing URLs or IDs. |
+| `locations` | string list | — | SeLoger place IDs for the builder. |
+| `transactionType` | buy / rent | — (buy when used with Locations) | Builder only. |
+| `propertyTypes` | multi-select | all | Builder only: apartment, house, land, parking, building, office. |
+| `newBuildOnly` | boolean | false | New-build/off-plan only. |
+| `minPrice` / `maxPrice` | integer | — | Buy price or monthly rent, EUR. |
+| `minSurface` / `maxSurface` | integer | — | Living area, m². |
+| `minRooms` / `maxRooms` | integer | — | Number of rooms. |
+| `minBedrooms` / `maxBedrooms` | integer | — | Number of bedrooms. |
+| `energyClasses` | multi-select | — | DPE classes A–G. |
+| `features` | multi-select | — | Balcony or terrace, elevator, garden, cellar. |
+| `sort` | select | SeLoger default | Newest, price ascending/descending. |
+| `includeDetails` | boolean | true | Read full listing pages (GPS, DPE/GES values, fees, description). Turn off for the fastest run. |
+| `maxItems` | integer | 3 | 1–10,000 listings per run. |
 
-### Example: buy apartments in Paris
+### Example: buy apartments in Paris with a DPE filter
 
 ```json
 {
-  "searchUrls": ["https://www.seloger.com/immobilier/achat/immo-paris-75/"],
+  "searchUrls": ["https://www.seloger.com/classified-search?distributionTypes=Buy&estateTypes=Apartment&locations=AD08FR31096"],
+  "energyClasses": ["A", "B", "C"],
+  "maxItems": 100
+}
+```
+
+### Example: build a search from a place ID
+
+```json
+{
+  "locations": ["AD08FR31096"],
+  "transactionType": "rent",
+  "propertyTypes": ["apartment"],
+  "maxPrice": 1500,
+  "minRooms": 2,
   "maxItems": 50
 }
 ```
 
-### Example: rentals across several search pages
+### Example: known listings
 
 ```json
 {
-  "searchUrls": [
-    "https://www.seloger.com/immobilier/locations/immo-lyon-69/",
-    "https://www.seloger.com/immobilier/locations/immo-marseille-13/"
+  "listingUrls": [
+    "https://www.seloger.com/annonce/location/auvergne-rhone-alpes/rhone-69/lyon-69000/26ZXR3SQ7717",
+    "26QS3V62SKX5"
   ],
-  "maxItems": 100
+  "includeDetails": true
 }
 ```
 
 ## Use cases
 
-- **Market research** — track asking prices and price-per-m² across neighborhoods or cities.
-- **Property sourcing** — pull fresh listings matching a buy-side mandate's city, price and surface filters.
-- **Energy-efficiency screening** — filter a city's listings by DPE/GES class for retrofit or compliance analysis.
-- **Portal and app building** — feed structured French property data into a search or comparison tool.
-- **Agency monitoring** — track which agencies are listing in a given area and how pricing compares.
+- **Market research** — compare asking prices and €/m² across cities, districts and property types.
+- **Property sourcing** — pull listings that match a buy-side mandate, including DPE and amenity constraints.
+- **Energy screening** — find poorly rated homes for retrofit, compliance or valuation work.
+- **Lead generation** — export agency, contact and legal identifiers with each property.
+- **Portal and app data** — feed structured SeLoger data into a search, monitoring or CRM tool.
+
+## Limits worth knowing
+
+- SeLoger serves at most 9,990 results (333 pages of 30) for one search. When you need more, split the search by price range, place or property type, or pass several search URLs.
+- Some sellers hide the exact address; `address` is omitted then, while `city`, `postcode`, `district` and GPS (when published) remain.
+- DPE/GES, heating, year built and co-ownership details are only present when the seller published them.
+- Belles Demeures, SeLoger Neuf and SeLoger Bureaux & Commerces cards are rich but use their own page templates; the actor returns their card data rather than inventing fields.
+- Feature filters are applied by SeLoger itself. The individual `has*` fields appear only when a listing page states them, so a filtered row may not show the flag.
+- `includeDetails` increases run time because it reads one extra page per listing. The search card alone already contains price, area, rooms, address, agency, energy class and photos.
 
 ## FAQ
 
-**Why does this need a residential French proxy?**
-SeLoger fronts its pages with Cloudflare and blocks most datacenter IP ranges. A French residential IP clears that challenge reliably, which is why the proxy input defaults to it.
+**Do I need a proxy or cookies?**
+No. The actor selects a working connection automatically. You do not need an Apify proxy group, a login or cookies.
 
-**Can I scrape both sales and rentals?**
-Yes — any SeLoger search URL works, including `/immobilier/achat/...` for sales and `/immobilier/locations/...` for rentals, as well as land and commercial searches.
+**Can I mix buy and rent in one run?**
+Yes — use separate search URLs, or one builder search per run. A pasted URL's own buy/rent setting is kept.
+
+**What is a place ID?**
+SeLoger's internal location identifier, for example `AD08FR31096` for Paris. Open any SeLoger search and copy the value after `locations=` in the address bar.
+
+**Why is a field missing on one listing?**
+Because that listing does not publish it. The actor never fills gaps with guesses or sentinels.
 
 **Are duplicate listings removed?**
-Yes, within a single run — if the same listing ID appears across more than one of your search URLs, it's only counted once.
-
-**Why are some address or amenity fields missing on certain listings?**
-A field only appears when the listing page states it. Listings syndicated to SeLoger's sibling sites (selogerneuf.com, bellesdemeures.com) use different page templates that expose fewer structured fields than seloger.com's own listings.
-
-**What happens if SeLoger blocks every request during a run?**
-If the proxy session can't get past Cloudflare for an entire run, the actor pushes a single status record describing the block instead of failing outright, so you can see what happened rather than getting an empty dataset with no explanation.
+Yes, by SeLoger listing ID across every search and listing URL in the run.
 
 **Is this affiliated with SeLoger?**
-No. This actor independently reads SeLoger's publicly viewable listing pages and has no affiliation with SeLoger or its parent group.
-
-**How current is the data?**
-Each run fetches listings live from SeLoger's search and listing pages at request time.
+No. It reads publicly viewable pages and is not affiliated with SeLoger or AVIV Group.

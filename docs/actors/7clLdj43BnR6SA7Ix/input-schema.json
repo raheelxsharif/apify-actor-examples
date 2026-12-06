@@ -1,77 +1,284 @@
 {
-  "description": "Scrape all job offers for one or more Recruitee-hosted companies, or fetch a single offer by slug. No login, key, cookie, or proxy required.",
+  "description": "Scrape every published job offer for one or more Recruitee-hosted companies, or fetch single offers by URL, slug, or ID. No login, key, cookie, or proxy required.",
   "properties": {
+    "changeTracking": {
+      "default": "off",
+      "description": "Remember each offer between runs. `Annotate` adds a `changeType` to every current offer; `Only new/updated` returns just the offers that changed. State is stored automatically.",
+      "editor": "select",
+      "enum": [
+        "off",
+        "annotate",
+        "changesOnly"
+      ],
+      "enumTitles": [
+        "Off",
+        "Annotate every offer",
+        "Only new or updated offers"
+      ],
+      "prefill": "off",
+      "title": "Change tracking",
+      "type": "string"
+    },
     "companies": {
       "default": [
         "bunq"
       ],
-      "description": "Recruitee company subdomain slugs, e.g. `bunq`, `channable`, `nmbrs`. A full careers URL like `https://bunq.recruitee.com` is also accepted — the slug is extracted automatically.",
+      "description": "Recruitee company subdomains, e.g. `bunq`, `channable`, `nmbrs`, or full careers-site URLs. Custom domains that run on Recruitee are accepted too.",
       "editor": "stringList",
       "prefill": [
         "bunq"
       ],
-      "title": "Companies (mode=byCompany)",
+      "title": "Companies",
       "type": "array"
     },
     "company": {
       "default": "bunq",
-      "description": "Single Recruitee company subdomain slug for the offer you want (e.g. `bunq`).",
+      "description": "Single company subdomain or careers URL for the offer you want (mode=offerDetail).",
       "editor": "textfield",
       "prefill": "bunq",
-      "title": "Company (mode=offerDetail)",
+      "title": "Company (one-offer mode)",
       "type": "string"
     },
+    "countries": {
+      "description": "Keep offers in any of these countries, by name or ISO code, e.g. `Netherlands`, `NL`, `Germany`, `DE`.",
+      "editor": "stringList",
+      "title": "Filter: countries",
+      "type": "array"
+    },
     "department": {
-      "description": "Keep only offers whose department contains this text (case-insensitive), e.g. `Technology`. Leave empty for all departments.",
+      "description": "Keep only offers whose department contains this text (case-insensitive), e.g. `Engineering`. Leave empty for all departments.",
       "editor": "textfield",
-      "title": "Filter: department contains (mode=byCompany)",
+      "title": "Filter: department contains",
+      "type": "string"
+    },
+    "employmentTypes": {
+      "description": "Keep offers with any of these Recruitee employment type codes, e.g. `fulltime_permanent`, `fulltime_fixed_term`, `parttime`, `internship`.",
+      "editor": "stringList",
+      "title": "Filter: employment type codes",
+      "type": "array"
+    },
+    "excludeKeywords": {
+      "description": "Drop offers whose title, department, tags, location, description, or requirements contain any of these words (case-insensitive).",
+      "editor": "stringList",
+      "title": "Filter: exclude keywords",
+      "type": "array"
+    },
+    "hasSalary": {
+      "default": false,
+      "description": "Keep only offers where the company published a salary minimum or maximum.",
+      "prefill": false,
+      "title": "Filter: published salary only",
+      "type": "boolean"
+    },
+    "includeApplicationDetails": {
+      "default": false,
+      "description": "Add the application form options (CV, cover letter, phone), screening questions, and custom fields configured for each offer.",
+      "prefill": false,
+      "title": "Include application-form details",
+      "type": "boolean"
+    },
+    "includeClosed": {
+      "default": false,
+      "description": "With change tracking on, also emit a `recordType: closed` row for each tracked offer that has disappeared from the board.",
+      "prefill": false,
+      "title": "Include closed offers",
+      "type": "boolean"
+    },
+    "includeTranslations": {
+      "default": false,
+      "description": "Add a `translations` object with every language version of the title, description, requirements, highlight, and sharing text.",
+      "prefill": false,
+      "title": "Include all translations",
+      "type": "boolean"
+    },
+    "language": {
+      "description": "Optional ISO language code such as `en`, `de`, or `nl`. When the offer has that translation, the title, description, requirements, highlight, and sharing fields use it. Leave empty to use the company board's default language.",
+      "editor": "textfield",
+      "title": "Preferred language code",
       "type": "string"
     },
     "location": {
-      "description": "Keep only offers whose city / location / country contains this text (case-insensitive), e.g. `Amsterdam`. Leave empty for all locations.",
+      "description": "Keep only offers whose location, city, state, country, or any assigned location contains this text (case-insensitive), e.g. `Amsterdam`.",
       "editor": "textfield",
-      "title": "Filter: location contains (mode=byCompany)",
+      "title": "Filter: location contains",
       "type": "string"
     },
     "maxItems": {
       "default": 100,
-      "description": "Hard cap on the number of offer records emitted.",
-      "maximum": 2000,
+      "description": "Hard cap on the number of records emitted.",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 100,
+      "prefill": 3,
       "title": "Max items",
+      "type": "integer"
+    },
+    "minAnnualSalary": {
+      "description": "Only keep offers whose published pay reaches at least this yearly amount. Monthly, weekly, daily, and hourly ranges are annualised (12, 52, 260, 2080). Currency is not converted.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Filter: minimum annual salary",
       "type": "integer"
     },
     "mode": {
       "default": "byCompany",
-      "description": "What to fetch.",
+      "description": "What to fetch: every offer for one or more companies, one offer by company and slug/ID, or any mix of careers-site and offer URLs.",
       "editor": "select",
       "enum": [
         "byCompany",
-        "offerDetail"
+        "offerDetail",
+        "byUrl"
       ],
       "enumTitles": [
-        "All offers for a company (or companies)",
-        "A single offer by slug"
+        "All offers for companies",
+        "One offer by company + slug/ID",
+        "Careers-site or offer URLs"
       ],
       "prefill": "byCompany",
       "title": "Mode",
       "type": "string"
     },
     "offerSlug": {
-      "default": "reporting-expert",
-      "description": "The offer's slug from its careers URL (the part after `/o/`), e.g. `reporting-expert`. Its numeric offer ID also works.",
+      "default": "product-owner-reporting",
+      "description": "The offer's slug from its careers URL (the part after `/o/`), its numeric offer ID, or its short guid. A full offer URL also works.",
       "editor": "textfield",
-      "prefill": "reporting-expert",
-      "title": "Offer slug or ID (mode=offerDetail)",
+      "prefill": "product-owner-reporting",
+      "title": "Offer slug or ID (one-offer mode)",
+      "type": "string"
+    },
+    "postedAfter": {
+      "description": "Keep offers first published on or after this date (YYYY-MM-DD).",
+      "editor": "datepicker",
+      "title": "Filter: published on or after",
+      "type": "string"
+    },
+    "postedBefore": {
+      "description": "Keep offers first published on or before this date (YYYY-MM-DD).",
+      "editor": "datepicker",
+      "title": "Filter: published on or before",
       "type": "string"
     },
     "remoteOnly": {
       "default": false,
       "description": "Keep only offers explicitly flagged as fully remote.",
       "prefill": false,
-      "title": "Filter: remote offers only (mode=byCompany)",
+      "title": "Filter: remote offers only",
       "type": "boolean"
+    },
+    "salaryCurrency": {
+      "default": "any",
+      "description": "Only keep offers with published pay in this currency. Use Any to ignore currency.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "EUR",
+        "USD",
+        "GBP",
+        "CAD",
+        "AUD",
+        "CHF",
+        "SEK",
+        "NOK",
+        "DKK",
+        "PLN",
+        "CZK",
+        "HUF",
+        "RON",
+        "BRL",
+        "MXN",
+        "INR",
+        "JPY",
+        "CNY",
+        "SGD",
+        "ZAR",
+        "AED",
+        "TRY",
+        "ILS",
+        "KRW",
+        "TWD",
+        "HKD",
+        "NZD"
+      ],
+      "enumTitles": [
+        "Any",
+        "EUR",
+        "USD",
+        "GBP",
+        "CAD",
+        "AUD",
+        "CHF",
+        "SEK",
+        "NOK",
+        "DKK",
+        "PLN",
+        "CZK",
+        "HUF",
+        "RON",
+        "BRL",
+        "MXN",
+        "INR",
+        "JPY",
+        "CNY",
+        "SGD",
+        "ZAR",
+        "AED",
+        "TRY",
+        "ILS",
+        "KRW",
+        "TWD",
+        "HKD",
+        "NZD"
+      ],
+      "prefill": "any",
+      "title": "Filter: salary currency",
+      "type": "string"
+    },
+    "search": {
+      "description": "Keep offers whose title, department, tags, location, description, or requirements contain this text (case-insensitive).",
+      "editor": "textfield",
+      "title": "Filter: keyword",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "board",
+      "description": "Result order after filtering.",
+      "editor": "select",
+      "enum": [
+        "board",
+        "newest",
+        "oldest",
+        "titleAZ",
+        "companyAZ",
+        "salaryDesc"
+      ],
+      "enumTitles": [
+        "Company board order",
+        "Newest published",
+        "Oldest published",
+        "Title A-Z",
+        "Company A-Z",
+        "Highest salary first"
+      ],
+      "prefill": "board",
+      "title": "Sort results",
+      "type": "string"
+    },
+    "stateKey": {
+      "description": "Optional name for a tracked search. Leave empty to derive it from the mode, companies/URLs, and filters. Use different names to track the same board with different filters independently.",
+      "editor": "textfield",
+      "title": "Change-tracking campaign name",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Keep offers carrying at least one of these tags (case-insensitive, exact match). Example: `Data`, `Tether`.",
+      "editor": "stringList",
+      "title": "Filter: tags (any)",
+      "type": "array"
+    },
+    "urls": {
+      "description": "Company board URLs or individual offer URLs. Recruitee subdomains and custom careers domains are both accepted. Offer URLs contain `/o/<slug>`.",
+      "editor": "stringList",
+      "title": "Careers or offer URLs (URL mode)",
+      "type": "array"
     }
   },
   "required": [

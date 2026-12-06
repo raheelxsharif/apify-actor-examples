@@ -1,52 +1,213 @@
 {
   "properties": {
-    "maxItems": {
-      "default": 3,
-      "description": "Maximum number of property listings to return across all search URLs.",
-      "editor": "number",
-      "maximum": 500,
-      "minimum": 1,
-      "prefill": 3,
-      "title": "Max Items",
+    "energyClasses": {
+      "description": "Keep only listings whose DPE class is one of these letters. Listings without a published DPE are excluded when this filter is set.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "enumTitles": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "type": "string"
+      },
+      "title": "DPE energy classes",
+      "type": "array"
+    },
+    "features": {
+      "description": "Keep only listings that explicitly have every selected feature. Detail pages are read automatically so the feature can be verified.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "balconyTerrace",
+          "elevator",
+          "garden",
+          "cellar"
+        ],
+        "enumTitles": [
+          "Balcony or terrace",
+          "Elevator",
+          "Garden",
+          "Cellar"
+        ],
+        "type": "string"
+      },
+      "title": "Must-have features",
+      "type": "array"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Adds the full description, precise GPS, DPE/GES values, heating, year built, fee breakdown and agency legal details. Turn off for the fastest run; search cards already carry price, surface, rooms, address, agency and photos.",
+      "prefill": false,
+      "sectionCaption": "Output",
+      "title": "Fetch full listing pages",
+      "type": "boolean"
+    },
+    "listingUrls": {
+      "description": "Optional. Direct listing URLs or SeLoger listing IDs (for example 268H9RN719DJ), one per line. Use this instead of a search when you already know the properties you want.",
+      "editor": "stringList",
+      "title": "Listing URLs or IDs",
+      "type": "array"
+    },
+    "locations": {
+      "description": "Optional search builder. One or more SeLoger place IDs, e.g. AD08FR31096 for Paris. Copy the locations= value from any seloger.com search URL. Combine with the filters below instead of pasting a URL.",
+      "editor": "stringList",
+      "title": "Locations (place IDs)",
+      "type": "array"
+    },
+    "maxBedrooms": {
+      "description": "Maximum number of bedrooms.",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Maximum bedrooms",
       "type": "integer"
     },
-    "proxyConfiguration": {
-      "default": {
-        "apifyProxyCountry": "FR",
-        "apifyProxyGroups": [
-          "RESIDENTIAL"
+    "maxItems": {
+      "default": 3,
+      "description": "Maximum number of listings to return across all URLs and locations.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Maximum listings",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Maximum buy price or monthly rent.",
+      "minimum": 0,
+      "title": "Maximum price (EUR)",
+      "type": "integer"
+    },
+    "maxRooms": {
+      "description": "Maximum number of rooms (pièces).",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Maximum rooms",
+      "type": "integer"
+    },
+    "maxSurface": {
+      "description": "Maximum living area. Land uses its plot size instead.",
+      "minimum": 0,
+      "title": "Maximum living area (m²)",
+      "type": "integer"
+    },
+    "minBedrooms": {
+      "description": "Minimum number of bedrooms.",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Minimum bedrooms",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Minimum buy price or monthly rent.",
+      "minimum": 0,
+      "sectionCaption": "Filters (applied to pasted URLs and the builder)",
+      "title": "Minimum price (EUR)",
+      "type": "integer"
+    },
+    "minRooms": {
+      "description": "Minimum number of rooms (pièces).",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Minimum rooms",
+      "type": "integer"
+    },
+    "minSurface": {
+      "description": "Minimum living area. Land uses its plot size instead.",
+      "minimum": 0,
+      "title": "Minimum living area (m²)",
+      "type": "integer"
+    },
+    "newBuildOnly": {
+      "default": false,
+      "description": "Keep only new-build or off-plan properties.",
+      "prefill": false,
+      "title": "New builds only",
+      "type": "boolean"
+    },
+    "propertyTypes": {
+      "description": "Used with Locations. Leave empty for every property type.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "apartment",
+          "house",
+          "land",
+          "parking",
+          "building",
+          "office"
         ],
-        "useApifyProxy": true
-      },
-      "description": "Apify RESIDENTIAL FR proxy is REQUIRED — SeLoger blocks datacenter IPs at the Cloudflare layer. Do not change these settings.",
-      "editor": "proxy",
-      "prefill": {
-        "apifyProxyCountry": "FR",
-        "apifyProxyGroups": [
-          "RESIDENTIAL"
+        "enumTitles": [
+          "Apartment",
+          "House",
+          "Land",
+          "Parking",
+          "Building",
+          "Office"
         ],
-        "useApifyProxy": true
+        "type": "string"
       },
-      "title": "Proxy Configuration",
-      "type": "object"
+      "title": "Property types (builder)",
+      "type": "array"
     },
     "searchUrls": {
-      "default": [
-        "https://www.seloger.com/immobilier/achat/immo-paris-75/"
-      ],
-      "description": "SeLoger search URLs (e.g. https://www.seloger.com/immobilier/achat/immo-paris-75/). Each URL defines a search (city, property type, price, surface filters — configure these directly on seloger.com, then paste the resulting URL here).",
+      "description": "Paste one or more SeLoger search-result URLs (copy the address bar after choosing buy/rent, a place and any filters). The current /classified-search?..., /recherche/... and /immobilier/... shapes are all accepted. You can also paste listing URLs here.",
       "editor": "stringList",
       "prefill": [
         "https://www.seloger.com/immobilier/achat/immo-paris-75/"
       ],
+      "sectionCaption": "What to scrape",
       "title": "Search URLs",
       "type": "array"
+    },
+    "sort": {
+      "default": "default",
+      "description": "Order of the returned rows. Default keeps SeLoger's order.",
+      "editor": "select",
+      "enum": [
+        "default",
+        "dateDesc",
+        "priceAsc",
+        "priceDesc"
+      ],
+      "enumTitles": [
+        "SeLoger default",
+        "Newest first",
+        "Price: low to high",
+        "Price: high to low"
+      ],
+      "title": "Result order",
+      "type": "string"
+    },
+    "transactionType": {
+      "description": "Used with Locations. Ignored when you only paste search URLs.",
+      "editor": "select",
+      "enum": [
+        "buy",
+        "rent"
+      ],
+      "enumTitles": [
+        "Buy",
+        "Rent"
+      ],
+      "title": "Buy or rent (builder)",
+      "type": "string"
     }
   },
-  "required": [
-    "searchUrls"
-  ],
   "schemaVersion": 1,
-  "title": "SeLoger French Real Estate Scraper Input",
+  "title": "SeLoger French Property Scraper",
   "type": "object"
 }
