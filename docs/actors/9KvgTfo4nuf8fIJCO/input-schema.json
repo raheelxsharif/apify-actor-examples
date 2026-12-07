@@ -1,21 +1,35 @@
 {
-  "description": "Browse a department/category on acehardware.com, or fetch specific products by ID or URL.",
+  "description": "Search acehardware.com by keyword, browse a department/category, or fetch specific products by ID or URL.",
   "properties": {
     "brand": {
-      "description": "Only keep products whose brand contains this text (case-insensitive), e.g. `Milwaukee`, `DeWalt`, `Ace`.",
+      "description": "Only keep products whose brand contains this text (case-insensitive), for example `Milwaukee`, `DeWalt`, or `Ace`.",
       "editor": "textfield",
       "title": "Brand filter",
       "type": "string"
     },
+    "categoryIds": {
+      "default": [],
+      "description": "Optional: Ace category IDs (numbers) to browse directly, for example `28` for Tools. Combined with `categoryUrl`/`categoryUrls`.",
+      "editor": "stringList",
+      "title": "Category IDs (mode=byCategory, advanced)",
+      "type": "array"
+    },
     "categoryUrl": {
-      "description": "Optional: paste any acehardware.com department or sub-category page URL (e.g. `https://www.acehardware.com/departments/tools/power-tools/powered-screwdrivers`) to browse a specific sub-category instead of a whole top-level department. Overrides `department` when set.",
+      "description": "Optional: paste any acehardware.com department or sub-category page URL (for example `https://www.acehardware.com/departments/tools/power-tools/powered-screwdrivers`). Overrides `department` when set.",
       "editor": "textfield",
-      "title": "Category/sub-category URL (mode=byCategory, advanced)",
+      "title": "Category URL (mode=byCategory, advanced)",
       "type": "string"
+    },
+    "categoryUrls": {
+      "default": [],
+      "description": "Optional: several acehardware.com category page URLs to browse in one run. Combined with `categoryUrl` and `categoryIds`.",
+      "editor": "stringList",
+      "title": "Category URLs (mode=byCategory, advanced)",
+      "type": "array"
     },
     "department": {
       "default": "tools",
-      "description": "Top-level department to browse. Ignored if `categoryUrl` is set.",
+      "description": "Top-level department to browse. Ignored when `categoryUrl`, `categoryUrls`, or `categoryIds` is set.",
       "editor": "select",
       "enum": [
         "tools",
@@ -62,18 +76,25 @@
       "title": "In stock only",
       "type": "boolean"
     },
+    "includeDetails": {
+      "default": false,
+      "description": "Also open each product page to add feature bullets and merge any fields the search API omits. Slower, but useful for catalog enrichment.",
+      "prefill": false,
+      "title": "Fetch extra product-page details",
+      "type": "boolean"
+    },
     "keyword": {
-      "description": "Only keep products whose title, description, brand, or category contains this text (case-insensitive). Filters within the selected department/category — acehardware.com's sitewide search page is Cloudflare-protected and not reliably reachable, so this narrows the browse results instead. See README Limitations.",
+      "description": "Only keep products whose title, description, brand, or category contains this text (case-insensitive). With `mode=byKeyword`, this narrows the search results further.",
       "editor": "textfield",
-      "title": "Keyword filter (mode=byCategory)",
+      "title": "Keyword filter (all modes)",
       "type": "string"
     },
     "maxItems": {
       "default": 20,
-      "description": "Hard cap on emitted product records.",
-      "maximum": 500,
+      "description": "Hard cap on emitted product records. Each page returns up to 100 products.",
+      "maximum": 5000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
@@ -100,14 +121,16 @@
     },
     "mode": {
       "default": "byCategory",
-      "description": "What to fetch.",
+      "description": "What to fetch: a sitewide keyword search, a department/category browse, or specific products by ID or URL.",
       "editor": "select",
       "enum": [
+        "byKeyword",
         "byCategory",
         "byProductIds",
         "byProductUrls"
       ],
       "enumTitles": [
+        "Search by keyword",
         "Browse a department/category",
         "Lookup by product ID",
         "Lookup by product URL"
@@ -125,7 +148,7 @@
     },
     "productIds": {
       "default": [],
-      "description": "Ace Hardware numeric product/item codes, e.g. `2192375`.",
+      "description": "Ace Hardware numeric product/item codes, for example `2192375`.",
       "editor": "stringList",
       "prefill": [],
       "title": "Product IDs (mode=byProductIds)",
@@ -138,6 +161,39 @@
       "prefill": [],
       "title": "Product URLs (mode=byProductUrls)",
       "type": "array"
+    },
+    "searchQueries": {
+      "default": [],
+      "description": "One or more searches, exactly as you would type them into Ace Hardware's search bar, for example `cordless drill` or `paint roller`. Each query runs separately and its results are added to the same dataset.",
+      "editor": "stringList",
+      "title": "Search keywords (mode=byKeyword)",
+      "type": "array"
+    },
+    "sortBy": {
+      "default": "",
+      "description": "Order applied by the site before results are collected.",
+      "editor": "select",
+      "enum": [
+        "",
+        "price asc",
+        "price desc",
+        "productName asc",
+        "productName desc",
+        "createDate desc",
+        "createDate asc"
+      ],
+      "enumTitles": [
+        "Default (relevance)",
+        "Price: low to high",
+        "Price: high to low",
+        "Name: A-Z",
+        "Name: Z-A",
+        "Newest first",
+        "Oldest first"
+      ],
+      "prefill": "",
+      "title": "Sort order (keyword/category modes)",
+      "type": "string"
     }
   },
   "required": [

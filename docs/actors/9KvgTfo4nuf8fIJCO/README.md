@@ -4,32 +4,46 @@
 
 # Ace Hardware Department Browser and Product Lookup
 
-Scrape [Ace Hardware](https://www.acehardware.com) — one of the largest hardware and home-improvement retail chains in the US. Browse any department (Tools, Lawn & Garden, Paint, Plumbing, Hardware, and more) or look up specific products by ID or URL. Get title, price, brand, category, description, images, customer rating/reviews, and stock availability — no login, cookies, or API key required.
+Scrape [Ace Hardware](https://www.acehardware.com) by keyword, by department or sub-category, or by product ID/URL. Get clean product records with title, brand, category, description, price and sale pricing, stock, UPC and part number, rating and review count, package measurements, specifications, images and feature bullets. No login, cookies or API key is required.
 
 ## What this actor does
 
-- **Three modes:** browse a department/category, look up products by ID, or look up products by URL
-- **15 top-level departments** exposed as a dropdown, plus an advanced free-text sub-category URL override for granular browsing (e.g. "Power Tools > Cordless Drills")
+- **Four modes:** sitewide keyword search, department/category browse, product-ID lookup, product-URL lookup
+- **Keyword search:** run one or many queries exactly as you would type them into the Ace Hardware search bar
+- **15 departments** plus advanced category IDs and category URLs, including multi-category runs
+- **Sorting:** relevance, price low/high, name A-Z/Z-A, newest or oldest
 - **Filters:** keyword, price range, minimum rating, brand, in-stock only, on-sale only
-- **Real pricing:** current price, original list price, sale flag, and discount %
-- **Empty fields are omitted** — every field in the output actually has data
+- **Structured specifications** from the product's own attribute set, with internal merchandising flags removed
+- **Optional detail pass** (`includeDetails`) to add feature bullets from the product page
+- **Empty fields are omitted** — every field that appears in a record has real data
+
+## Modes
+
+| Mode | What it does |
+|---|---|
+| `byKeyword` | Search the whole catalog by one or more keyword phrases |
+| `byCategory` | Browse a department, category ID, or any Ace category URL |
+| `byProductIds` | Fetch specific Ace item numbers, for example `2192375` |
+| `byProductUrls` | Fetch specific Ace product page URLs |
 
 ## Output per product
 
-- `productId` — Ace Hardware's internal product/item code
+- `productId` — Ace Hardware's item code
 - `title`, `description`, `shortDescription`
-- `brand`
-- `department`, `category`, `categoryBreadcrumb[]`
-- `price`, `currency`, `onSale`, `listPrice`, `discountPercent` (when on sale)
-- `inStock`, `availability` (`In Stock` / `Out of Stock`)
+- `brand`, `productType`
+- `department`, `category`, `categoryId`, `categoryBreadcrumb[]`
+- `price`, `currency`, `onSale`, `listPrice`, `discountPercent` (when discounted)
+- `inStock`, `availability`, `fulfillmentTypes[]`, `supportsDelivery`, `supportsInStorePickup`
+- `inStockStoreCount`, `inStockStores[]` (store codes when a manageable list)
 - `upc`, `manufacturerPartNumber`
-- `supportsDelivery`, `supportsInStorePickup`
-- `rating` (0–5), `reviewCount`
-- `countryOfOrigin` — ISO country code (e.g. `US`, `CN`, `VN`)
-- `whatsInTheBox` — box-contents description, for kits/bundles
-- `packageDimensions` (`length`/`width`/`height`/`unit`), `packageWeight` (`value`/`unit`) — shipping measurements
+- `rating` (0-5), `reviewCount`
+- `countryOfOrigin` (ISO code), `whatsInTheBox`
+- `packageDimensions` (`length`/`width`/`height`/`unit`), `packageWeight` (`value`/`unit`)
+- `specifications` — named product attributes such as voltage, color or material
+- `variationCount`, `optionCount` when the product has variants
 - `images[]`, `mainImage`
-- `features[]` — marketing bullet points
+- `features[]` — feature bullets (with `includeDetails`)
+- `dateFirstAvailable`
 - `sourceUrl`, `productUrl`
 - `recordType: "product"`, `scrapedAt`
 
@@ -37,29 +51,43 @@ Scrape [Ace Hardware](https://www.acehardware.com) — one of the largest hardwa
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `byCategory` | `byCategory` / `byProductIds` / `byProductUrls` |
-| `department` | string | `tools` | Top-level department to browse (mode=byCategory) |
-| `categoryUrl` | string | – | Advanced: any acehardware.com department/sub-category URL, overrides `department` |
-| `keyword` | string | – | Only keep products whose title/description/brand/category contains this text |
-| `productIds` | array | – | Numeric product IDs (mode=byProductIds) |
-| `productUrls` | array | – | Full product page URLs (mode=byProductUrls) |
+| `mode` | string | `byCategory` | `byKeyword` / `byCategory` / `byProductIds` / `byProductUrls` |
+| `searchQueries` | array | – | Keyword searches for `byKeyword` |
+| `department` | string | `tools` | Top-level department for `byCategory` |
+| `categoryUrl` / `categoryUrls` | string / array | – | Any Ace department or sub-category URL, overrides `department` |
+| `categoryIds` | array | – | Ace category IDs, combined with category URLs |
+| `keyword` | string | – | Keep only products whose title/description/brand/category contains this text |
+| `sortBy` | string | relevance | `price asc`, `price desc`, `productName asc`, `productName desc`, `createDate desc`, `createDate asc` |
+| `productIds` | array | – | Ace item numbers for `byProductIds` |
+| `productUrls` | array | – | Product page URLs for `byProductUrls` |
 | `minPrice` / `maxPrice` | number | – | Price range in USD |
-| `minRating` | number | – | Minimum customer rating (0–5); drops unrated products |
-| `inStockOnly` | boolean | `false` | Only emit purchasable/in-stock products |
-| `onSaleOnly` | boolean | `false` | Only emit products currently discounted below list price |
-| `brand` | string | – | Only keep products from a matching brand |
-| `maxItems` | integer | `20` | Hard cap on emitted records (1–500) |
+| `minRating` | number | – | Minimum customer rating (0-5); drops unrated products |
+| `inStockOnly` | boolean | `false` | Only in-stock products |
+| `onSaleOnly` | boolean | `false` | Only products discounted below list price |
+| `brand` | string | – | Brand text match, for example `Milwaukee` |
+| `includeDetails` | boolean | `false` | Open each product page for feature bullets and extra fields |
+| `maxItems` | integer | `20` | Hard cap on records (1-5,000) |
 
-### Example: browse Tools, cordless items only, under $300, in stock
+### Example: keyword search, sorted by price
+
+```json
+{
+  "mode": "byKeyword",
+  "searchQueries": ["cordless drill", "paint roller"],
+  "sortBy": "price asc",
+  "maxItems": 100
+}
+```
+
+### Example: browse a department, only Milwaukee products in stock
 
 ```json
 {
   "mode": "byCategory",
   "department": "tools",
-  "keyword": "cordless",
-  "maxPrice": 300,
+  "brand": "Milwaukee",
   "inStockOnly": true,
-  "maxItems": 50
+  "maxItems": 100
 }
 ```
 
@@ -69,11 +97,11 @@ Scrape [Ace Hardware](https://www.acehardware.com) — one of the largest hardwa
 {
   "mode": "byCategory",
   "categoryUrl": "https://www.acehardware.com/departments/tools/power-tools/powered-screwdrivers",
-  "maxItems": 30
+  "maxItems": 50
 }
 ```
 
-### Example: lookup by product ID
+### Example: look up products by ID
 
 ```json
 {
@@ -84,30 +112,32 @@ Scrape [Ace Hardware](https://www.acehardware.com) — one of the largest hardwa
 
 ## Use cases
 
-- **Price monitoring** — track price and discount changes for specific SKUs over time
+- **Price monitoring** — track price and discount changes for a keyword, category or SKU list
 - **Assortment research** — see which brands and products a department carries
-- **Market research** — compare hardware/home-improvement pricing across retailers
-- **Inventory alerts** — filter `inStockOnly` to catch back-in-stock items
-- **Catalog enrichment** — pull structured product data (images, specs, ratings) for a set of known product IDs
+- **Market research** — compare hardware and home-improvement pricing across retailers
+- **Inventory alerts** — use `inStockOnly` to catch back-in-stock items
+- **Catalog enrichment** — pull descriptions, specs, measurements and images for known product IDs
 
 ## FAQ
 
-**Do I need to log in or provide cookies?**  No. Every field is scraped from public, unauthenticated pages.
+**Do I need to log in or provide cookies?** No. Every field comes from public product data.
 
-**Does this cost extra for proxies?**  No. The actor runs without any proxy configuration on Apify's free datacenter access.
+**Does this cost extra for proxies?** No configuration is needed. The actor selects its own access path automatically.
 
-**Can I search acehardware.com by free-text keyword sitewide?**  Not directly — see Limitations below. Use the `keyword` filter together with `mode=byCategory` to search within a department, or use `byProductIds`/`byProductUrls` if you already know the products.
+**Can I search the whole site by keyword?** Yes. Use `mode=byKeyword` and put one or more phrases in `searchQueries`.
 
-**Why is `discountPercent` missing on some products?**  It's only included when the product is actually on sale (current price below the list price). Full-price products correctly omit it rather than showing `0`.
+**Why is `discountPercent` missing on some products?** It appears only when the current price is below the list price. Full-price products omit it rather than showing `0`.
 
-**Why is `rating` missing on some products?**  Not every product has customer reviews yet. Fields that can't be populated with real data are omitted rather than filled with placeholders.
+**Why is `rating` missing on some products?** Not every product has reviews yet. Missing values are omitted, never replaced with placeholders.
 
-**What departments are available?**  Tools; Lawn & Garden; Outdoor Power Equipment; Paint & Supplies; Plumbing; Hardware; Lighting & Electrical; Heating & Cooling; Home & Decor; Building Supplies; Storage & Organization; Outdoor Living; Automotive, RV & Marine; Grills & Smokers; Ace YardRx.
+**Can I browse more than one category in a run?** Yes. Use `categoryUrls` or `categoryIds`; results are deduplicated.
 
-**Can I browse a narrower sub-category than the top-level department?**  Yes — paste any acehardware.com category page URL into `categoryUrl` (advanced field), and the actor resolves it automatically.
+**Can I get more than 5,000 products?** Split the work by keyword or category and run the actor again. The source has more results than a single run is designed to carry.
 
 ## Limitations
 
-- **Sitewide free-text search is not supported.** acehardware.com's `/search` page is disallowed in `robots.txt` and is protected by a Cloudflare Turnstile challenge that blocks every zero-cost access method (plain HTTP and browser-impersonation requests alike). Category browsing (with the in-category `keyword` filter) and direct product ID/URL lookup are used instead, and reliably return full pricing and product data.
+- **Online prices, not in-store shelf prices.** Ace stores are independently operated, and the public catalog does not expose a store-specific price. Store IDs and ZIP codes do not change the price returned here.
+- **No review text or reviewer names.** Review content is rendered by a third-party widget that does not expose a public server-side feed. Ratings and review counts are included.
+- **Keyword search normally reaches thousands of products.** If the search API is unavailable for an entire run, the actor falls back to the public search page, which returns the first 30 results; use category browsing or a narrower query in that case.
 - Only products currently listed on acehardware.com are returned; discontinued/delisted items are not available.
-- Pricing, availability, and ratings reflect the online storefront at scrape time and may differ from in-store pricing at a specific Ace location.
+- Availability and ratings reflect the online storefront at scrape time.
