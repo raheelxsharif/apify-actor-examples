@@ -4,103 +4,208 @@
 
 # Website Technology Signature Scanner
 
-Every website leaks clues about what it's built on — a script URL that names a CDN, a meta tag that names a page builder, a response header that names a web server. This actor fetches each domain you give it once and matches those clues against a curated library of technology signatures, returning what CMS, framework, hosting, analytics, and other tools power the site.
+Every website leaves fingerprints: a script URL that names a CDN, a generator tag that names a CMS, a response header that names a web server, a DNS record that names an email provider. This actor reads those fingerprints for a whole list of domains or specific page URLs and returns one clean record per target — the technology stack, the evidence behind every match, and the public domain signals that round out a technical profile.
 
-## What this actor does
+No login, cookies, API key, or proxy configuration is required.
 
-- Profiles a list of domains in parallel, fetching each one once.
-- Matches the page against signatures for CMS, frameworks, analytics, CDN, hosting, eCommerce, payment processors, customer support tools, and more.
-- Surfaces quick "top of stack" shortcuts (`cmsName`, `frameworkName`, `cdnProvider`, `webServer`, `hostingProvider`) alongside the full technology list.
-- Optionally pulls page title, meta description, Open Graph, and Twitter Card tags from the same fetch.
-- Omits any field it has no data for — a domain with no detected CMS simply has no `cmsName` key.
+## What you get
 
-## Output per domain
+- **650+ technology signatures** across 38 categories, matched against response headers, cookies, HTML, script URLs, meta tags, and JavaScript globals.
+- **Evidence for every detection** — e.g. `script:googletagmanager.com/gtm.js`, `header:x-vercel-id`, `meta:generator`, `implied by WooCommerce` — so a match can be audited instead of trusted blindly.
+- **Stack shortcuts** for spreadsheets and CRM enrichment: CMS, e-commerce platform, JavaScript framework, CDN, hosting, web server, email provider, DNS provider, payment processors, analytics, tag managers, chat, CRM, marketing automation, consent managers, reviews, search, forms, scheduling and more.
+- **Homepage plus inner pages** (optional): follow same-site contact/about/pricing/product links to catch tools that only load away from the homepage.
+- **DNS and email security**: MX, nameservers, SPF, DMARC policy, DKIM selectors, sending providers, and domain-verification TXT records.
+- **TLS certificate**: issuer, validity dates, days until expiry, protocol, cipher, and SAN count.
+- **Security headers**: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and cross-origin policies, with a 0–8 score.
+- **RDAP registration data**: registration date, expiry date, domain age, registrar and status flags where the registry publishes them.
+- **AI-readiness check**: whether the domain publishes `/llms.txt`, plus its title.
+- **Page metadata**: title, description, canonical URL, language, charset, generator, favicon, H1, Open Graph and Twitter Card tags.
+- **Public contacts**: emails, phone links and social profile URLs found on the fetched pages.
+- **Lead-list filters**: keep only domains that use (or avoid) named technologies.
+- **Custom signatures**: add your own regex rules for an internal platform or a vendor the built-in library does not cover.
 
-- `domain` — normalized hostname (lowercase, no scheme, no `www`)
-- `url` — final URL after following redirects
-- `httpStatus` — HTTP status code returned
-- `responseTimeMs` — fetch round-trip time in milliseconds
-- `title`, `description` — page `<title>` and meta description (when `extractMetaTags` is on)
-- `metaTags` — nested block with `title`, `description`, `ogTags`, `twitterTags` (when `extractMetaTags` is on)
-- `technologies` — array of `{name, category, categories[], confidence, website, version?}`, one entry per detected technology
-- `technologyCount` — number of technologies detected
-- `categoriesDetected` — distinct category labels among the detections (e.g. `CMS`, `CDN`, `Analytics`)
-- `categoryCount` — number of distinct categories detected
-- `cmsName` — first detected CMS, e.g. `WordPress`, `Shopify`, `Webflow`
-- `frameworkName` — first detected framework, e.g. `Next.js`, `Nuxt.js`, `Astro`
-- `cdnProvider` — first detected CDN, e.g. `Cloudflare`, `Amazon CloudFront`, `Fastly`
-- `webServer` — first detected web server, e.g. `nginx`, `Apache`
-- `hostingProvider` — first detected hosting platform, e.g. `Vercel`, `Netlify`, `Heroku`
-- `analyticsTools` — every analytics tool detected (e.g. `["Google Analytics", "Hotjar"]`)
-- `error` — present only when the domain couldn't be reached (DNS failure, timeout, etc.), in place of the technology fields
-- `scrapedAt` — ISO 8601 UTC timestamp
+## Output per target
+
+| Field | Description |
+|---|---|
+| `domain` | Normalised hostname (lowercase, no scheme, no leading `www`) |
+| `input` | Original domain or URL you supplied |
+| `url` | Final URL after redirects |
+| `reachable` | Whether the server returned an HTTP response |
+| `httpStatus` | Final HTTP status code |
+| `responseTimeMs` | Total fetch time in milliseconds |
+| `protocol` | `https` or `http` |
+| `fetchAttempts` | Number of HTTP attempts used |
+| `redirects` | Array of `{url, statusCode, location}` redirect steps |
+| `redirectCount` | Number of redirects followed |
+| `pagesScanned` | Number of pages fetched for this target |
+| `pageUrls` | URLs of extra pages, when `maxPagesPerDomain` > 1 |
+| `pages` | Per-page `{url, statusCode}` list, when extra pages were fetched |
+| `error` | Present only when no HTTP response was received |
+| `title`, `description` | Page title and meta/OG description |
+| `metaTags` | Nested `title`, `description`, `ogTags`, `twitterTags` |
+| `canonicalUrl`, `language`, `charset`, `viewport`, `generator`, `faviconUrl`, `h1`, `ogImage`, `twitterCard` | Additional page metadata |
+| `technologies` | Array of `{name, slug, category, categories, confidence, website, evidence, version?}` |
+| `technologyNames`, `technologySlugs` | Flat arrays for spreadsheets |
+| `technologyCount` | Number of detected technologies |
+| `byCategory` | Object mapping friendly category groups to detected names |
+| `categoriesDetected`, `categoryCount` | Distinct category groups and their count |
+| `cmsName`, `ecommercePlatform`, `frameworkName`, `cdnProvider`, `webServer`, `hostingProvider` | Headline stack values |
+| `analyticsTools`, `tagManagers`, `advertisingNetworks`, `paymentProcessors`, `liveChatTools`, `marketingAutomationTools`, `crmTools`, `emailMarketingTools`, `abTestingTools`, `consentManagers`, `reviewPlatforms`, `searchEngines`, `securityTools`, `performanceTools`, `forms`, `schedulingTools`, `javascriptFrameworks`, `webFrameworks`, `uiFrameworks`, `pageBuilders`, `programmingLanguages`, `databases`, `cdnProviders`, `hostingProviders`, `webServers` | Category arrays (omitted when empty) |
+| `emailProvider`, `emailProviders`, `mxRecords` | Mail provider from MX records |
+| `dnsProvider`, `nameServers` | Authoritative DNS provider |
+| `spfRecord`, `spfIncludes`, `emailSendingProviders` | SPF record and the sending services it names |
+| `dmarcRecord`, `dmarcPresent`, `dmarcPolicy`, `dmarcReportingAddresses` | DMARC state and policy |
+| `dkimSelectorsFound` | DKIM selectors that answered with a key |
+| `domainVerifications` | Services verified by TXT records (Google, Meta, Apple, Microsoft, Stripe, …) |
+| `tlsIssuer`, `tlsIssuerOrganization`, `tlsSubject`, `tlsValid`, `tlsValidFrom`, `tlsValidTo`, `tlsDaysUntilExpiry`, `tlsProtocol`, `tlsCipher`, `tlsSanCount` | HTTPS certificate details |
+| `securityHeaders`, `securityScore`, `missingSecurityHeaders` | Security-header presence and 0–8 score |
+| `hasLlmsTxt`, `llmsTxtUrl`, `llmsTxtTitle` | `/llms.txt` availability |
+| `domainRegisteredAt`, `domainExpiresAt`, `domainUpdatedAt`, `domainAgeDays`, `registrar`, `domainStatus` | RDAP registration data |
+| `emails`, `phones`, `socialProfiles` | Public contact signals from the fetched pages |
+| `rawSignals` | Optional raw headers, script URLs and cookie names |
+| `scrapedAt` | ISO 8601 UTC timestamp |
+
+Empty fields are omitted, never set to `null`.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `domains` | array of strings | – | Domains to profile. Accepts bare hostnames (`apify.com`) or full URLs (`https://apify.com/about`); the registrable domain is extracted automatically. |
-| `concurrency` | integer | `5` | Number of domains fetched in parallel (1–20) |
-| `extractMetaTags` | boolean | `true` | Also pull page title, meta description, Open Graph, and Twitter Card tags |
-| `categoryFilter` | array | `[]` | Restrict detection to specific categories, e.g. `CMS`, `CDN`, `eCommerce`. Empty means all categories. |
-| `userAgent` | string | – | Custom identification string to send with each request, if a target site needs a specific one |
+| `domains` | array of strings | – | Bare domains or full URLs. A domain is profiled on its homepage; a URL keeps its path. |
+| `startUrls` | array of `{url}` | `[]` | Profile exact URLs (paths preserved). Combined with `domains`. |
+| `maxPagesPerDomain` | integer (1–5) | `1` | Homepage plus same-site contact/about/pricing/product links. |
+| `categoryFilter` | array of enums | `[]` | Restrict detection to selected categories. Empty = all. |
+| `customSignatures` | array of objects | `[]` | Your own `{name, category, html/scripts/js/headers/cookies/meta, implies, confidence}` rules. |
+| `mustUseTechnologies` | array of strings | `[]` | Only emit targets where a detected technology matches one of these names or slugs. |
+| `mustNotUseTechnologies` | array of strings | `[]` | Drop targets where a detected technology matches one of these names or slugs. |
+| `includeDns` | boolean | `true` | MX/NS/SPF/DMARC/DKIM/verification checks. |
+| `dkimSelectors` | array of strings | `[]` | Extra DKIM selector names beyond the common six. |
+| `includeTls` | boolean | `true` | TLS certificate details. |
+| `includeSecurityHeaders` | boolean | `true` | Security-header score. |
+| `includeLlmsTxt` | boolean | `true` | `/llms.txt` check. |
+| `includeContacts` | boolean | `true` | Public emails, phones and social profiles. |
+| `includeRawSignals` | boolean | `false` | Raw headers, script URLs and cookie names for debugging. |
+| `concurrency` | integer (1–20) | `5` | Targets processed in parallel. |
+| `requestTimeoutSecs` | integer (5–60) | `20` | Per-request timeout. |
+| `maxRetries` | integer (0–3) | `1` | Retries for timeouts, 429/5xx and 401/403 blocks; rotates browser profile and may fall back to HTTP. |
+| `extractMetaTags` | boolean | `true` | Page title, description, canonical, language, charset, generator, favicon, H1, OG and Twitter tags. |
+| `userAgent` | string | – | Override the default Chrome 131 User-Agent. |
 
-### Example: profile a handful of named sites
-
-```json
-{
-  "domains": ["apify.com", "shopify.com", "github.com"],
-  "concurrency": 5,
-  "extractMetaTags": true
-}
-```
-
-### Example: CMS and eCommerce platforms only
-
-```json
-{
-  "domains": ["apify.com", "shopify.com"],
-  "categoryFilter": ["CMS", "eCommerce"]
-}
-```
-
-### Example: larger batch, higher parallelism
+### Profile a handful of domains
 
 ```json
 {
-  "domains": ["apify.com", "stripe.com", "notion.so", "vercel.com"],
-  "concurrency": 10,
-  "extractMetaTags": false
+  "domains": ["apify.com", "shopify.com", "github.com"]
 }
 ```
+
+### Profile specific pages, including inner-page tools
+
+```json
+{
+  "domains": ["wordpress.org"],
+  "startUrls": [{"url": "https://www.shopify.com/pricing"}],
+  "maxPagesPerDomain": 3
+}
+```
+
+### Build a lead list: Shopify stores that do not use Klaviyo
+
+```json
+{
+  "domains": ["allbirds.com", "gymshark.com", "example-shop.com"],
+  "mustUseTechnologies": ["Shopify"],
+  "mustNotUseTechnologies": ["Klaviyo"]
+}
+```
+
+### CMS and e-commerce only, with DNS and TLS checks
+
+```json
+{
+  "domains": ["example.com"],
+  "categoryFilter": ["CMS", "eCommerce"],
+  "includeDns": true,
+  "includeTls": true
+}
+```
+
+### Add an internal platform signature
+
+```json
+{
+  "domains": ["internal.example.com"],
+  "customSignatures": [
+    {
+      "name": "Acme Console",
+      "category": ["Other"],
+      "website": "https://acme.example",
+      "html": ["acme-console-root", "cdn\\.acme\\.example"],
+      "headers": {"x-acme-platform": ".*"}
+    }
+  ]
+}
+```
+
+## How detection works
+
+1. Each target is fetched once over HTTPS with a Chrome TLS profile. Redirects are followed and recorded. If HTTPS fails, HTTP is tried.
+2. The response headers, `Set-Cookie` values, HTML, `<script src>` URLs, meta tags and inline JS globals are collected into one evidence set.
+3. Every signature is matched against that evidence. A match requires a vendor-specific asset URL, header, cookie, generator tag, meta tag or JS global — not a mention in prose.
+4. If `maxPagesPerDomain` is greater than 1, up to four same-site pages are fetched and their evidence is merged.
+5. Detections that imply another technology (e.g. WooCommerce implies WordPress, GA4 implies Google Analytics) are added with an `implied by` evidence string.
+6. DNS, TLS, RDAP, `llms.txt`, security-header, metadata and contact checks run in parallel and are attached to the same record.
 
 ## Use cases
 
-- **Lead enrichment** — fingerprint a list of company domains for CRM enrichment (which CMS, hosting, or payment processor each one runs).
-- **Competitive research** — pull the tech stack for every competitor in a market in one run.
-- **Sales targeting** — find every domain in a list running a specific platform, like Shopify or WordPress.
-- **Migration audits** — confirm a site is still running its expected stack after a deploy or vendor switch.
-- **Adoption sampling** — profile a batch of domains to estimate CMS or framework market share within that set.
+- **Lead qualification** — filter a domain list by CMS, e-commerce platform, chat widget, payment processor or marketing automation.
+- **Competitive research** — compare the stacks of every competitor in a market in one run.
+- **Migration audits** — confirm a site still runs its expected stack, and whether its certificate and email security are in order.
+- **Agency prospecting** — find sites on WordPress or Shopify that lack analytics, a consent manager, DMARC, or `llms.txt`.
+- **Security and IT inventory** — track certificate expiry, missing security headers, DNS providers and domain ages across a portfolio.
+- **CRM enrichment** — append technographic and domain-intelligence columns to an existing company list.
 
 ## FAQ
 
 **Is this the official Wappalyzer or BuiltWith product?**
-No. This actor is an independent tool that detects technology signatures using its own curated pattern library; it isn't affiliated with Wappalyzer or BuiltWith.
+No. This is an independent tool with its own curated signature library. It is not affiliated with Wappalyzer or BuiltWith.
 
-**Does this need a proxy, login, or API key?**
-No. Every domain is profiled directly, with no authentication or proxy configuration involved.
+**Does this need a proxy, login or API key?**
+No. The actor fetches public pages directly and uses public DNS-over-HTTPS and RDAP endpoints. There is no proxy or credential field to configure.
 
-**Why are some technologies not detected on a site I know uses them?**
-The actor only sees the page as initially served — its HTML and response headers. A single-page app that renders its content with client-side JavaScript after load won't expose those technologies to a one-shot fetch.
+**How accurate are the detections?**
+The library is precision-first. Each signature requires an explicit vendor signal, and every detection includes the evidence that matched. A technology mentioned only in page text does not trigger a match. The trade-off is that a very obscure technology outside the built-in library may be missed — add a custom signature for it.
 
-**How accurate is the `version` field on a technology?**
-Version numbers are only included when they're confidently extractable from a header, a generator meta tag, or a similarly explicit signal. Many detections will have a `name` and `category` but no `version`.
+**Why are some technologies missing on a site I know uses them?**
+The actor reads the page as initially served. A single-page app that injects its stack only after client-side JavaScript runs can hide some HTML-level signals (headers, cookies and script URLs still work). `maxPagesPerDomain` catches tools loaded on inner pages. Full browser rendering is intentionally not used, which keeps runs fast and cheap; this is the main known limitation.
 
-**What happens when a domain can't be reached?**
-That domain's record gets an `error` field describing the failure (e.g. a DNS or timeout error) instead of technology data, and the run continues with the rest of the domains.
+**What happens when a domain is unreachable or blocks the request?**
+The record still includes the domain, final URL, status/error, DNS, TLS, RDAP, `llms.txt` and security-header data where available. Technology fields are simply absent. Bot-protected sites may return a challenge page; `maxRetries` rotates the browser profile and may fall back to HTTP, but no proxy is used.
 
-**How are duplicate domains handled?**
-Domains are deduplicated by their normalized hostname — `https://apify.com/about` and `WWW.APIFY.COM` both collapse to the same `apify.com` record.
+**Why does a domain have a different technology count than another scanner?**
+Signature libraries differ. This actor ships 650+ precision-first signatures and lets you extend them with `customSignatures`; other tools may count more low-confidence matches or include browser-only detections.
 
-**Why does a domain show only one or two technologies when I expected more?**
-Common causes are a site blocking the request before it returns real content, a client-rendered app whose markup is mostly empty until JavaScript runs, or a simple static page that genuinely uses very few detectable technologies.
+**How do the technology filters work?**
+`mustUseTechnologies` and `mustNotUseTechnologies` compare case-insensitively against every detected technology's name and slug. If either list is set, non-matching targets are not pushed to the dataset. The run status message reports how many were filtered.
+
+**Are the contacts always complete?**
+No. The actor only returns what the fetched pages expose: `mailto:` and `tel:` links, visible email addresses, and social profile links. It does not guess addresses or crawl third-party databases.
+
+**Which DKIM selectors are checked?**
+The common selectors `default`, `google`, `selector1`, `selector2`, `k1` and `s1`, plus anything you add in `dkimSelectors`. A domain using a non-standard selector that is not listed will show no DKIM key.
+
+**Why is `dmarcPresent` false for a domain that has DMARC?**
+The check reads the `_dmarc.<domain>` TXT record from public DNS. A missing record, a record on a parent domain, or a temporary DNS failure can produce `false`. Re-run or verify the record manually if it matters.
+
+## Limitations
+
+- **No full browser rendering.** Technologies that only appear after client-side JavaScript execution may be missed. `maxPagesPerDomain` and script/header/cookie signals cover many cases, not all.
+- **Curated signature library.** 650+ high-confidence signatures cover the common CMS, e-commerce, framework, analytics, marketing, payment, hosting and infrastructure vendors. The long tail is handled through `customSignatures`.
+- **Bot-protected sites.** Some sites refuse datacenter requests. The actor reports what it can (DNS, TLS, RDAP, headers) and does not use a paid proxy by default.
+- **Registry coverage.** RDAP and DKIM results depend on the registry and selector being publicly queryable; unsupported TLDs simply omit those fields.
+- **One record per target.** If you need several pages of the same site, set `maxPagesPerDomain` or submit the pages through `startUrls`.
+
+## Data source
+
+All data comes from the public web response, public DNS-over-HTTPS resolvers, public RDAP registries and the site's own `/llms.txt`. No account, cookie or private endpoint is used.

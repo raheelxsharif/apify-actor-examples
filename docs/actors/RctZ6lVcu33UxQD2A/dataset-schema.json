@@ -1,6 +1,6 @@
 {
   "actorSpecification": 1,
-  "title": "Domain tech profiles",
+  "title": "Domain technology profiles",
   "views": {
     "overview": {
       "display": {
@@ -9,10 +9,6 @@
           "categoriesDetected": {
             "format": "array",
             "label": "Categories"
-          },
-          "categoryCount": {
-            "format": "number",
-            "label": "Cats"
           },
           "cdnProvider": {
             "format": "text",
@@ -26,9 +22,25 @@
             "format": "text",
             "label": "Domain"
           },
+          "ecommercePlatform": {
+            "format": "text",
+            "label": "eCommerce"
+          },
+          "emailProvider": {
+            "format": "text",
+            "label": "Email"
+          },
           "frameworkName": {
             "format": "text",
             "label": "Framework"
+          },
+          "hostingProvider": {
+            "format": "text",
+            "label": "Hosting"
+          },
+          "technologyCount": {
+            "format": "number",
+            "label": "Techs"
           },
           "title": {
             "format": "text",
@@ -47,10 +59,147 @@
           "url",
           "title",
           "cmsName",
+          "ecommercePlatform",
           "frameworkName",
           "cdnProvider",
-          "categoryCount",
+          "hostingProvider",
+          "emailProvider",
+          "technologyCount",
           "categoriesDetected"
+        ]
+      }
+    },
+    "security": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": {
+            "format": "text",
+            "label": "Domain"
+          },
+          "domainAgeDays": {
+            "format": "number",
+            "label": "Age (days)"
+          },
+          "domainRegisteredAt": {
+            "format": "text",
+            "label": "Registered"
+          },
+          "error": {
+            "format": "text",
+            "label": "Error"
+          },
+          "missingSecurityHeaders": {
+            "format": "array",
+            "label": "Missing headers"
+          },
+          "reachable": {
+            "format": "boolean",
+            "label": "Reachable"
+          },
+          "registrar": {
+            "format": "text",
+            "label": "Registrar"
+          },
+          "securityScore": {
+            "format": "number",
+            "label": "Security score"
+          },
+          "tlsDaysUntilExpiry": {
+            "format": "number",
+            "label": "Days left"
+          },
+          "tlsIssuer": {
+            "format": "text",
+            "label": "TLS issuer"
+          },
+          "tlsProtocol": {
+            "format": "text",
+            "label": "TLS protocol"
+          },
+          "tlsValidTo": {
+            "format": "text",
+            "label": "TLS valid to"
+          }
+        }
+      },
+      "title": "TLS + security",
+      "transformation": {
+        "fields": [
+          "domain",
+          "tlsIssuer",
+          "tlsValidTo",
+          "tlsDaysUntilExpiry",
+          "tlsProtocol",
+          "securityScore",
+          "missingSecurityHeaders",
+          "domainRegisteredAt",
+          "domainAgeDays",
+          "registrar",
+          "reachable",
+          "error"
+        ]
+      }
+    },
+    "stack": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "byCategory": {
+            "format": "object",
+            "label": "By category"
+          },
+          "dmarcPolicy": {
+            "format": "text",
+            "label": "DMARC"
+          },
+          "dnsProvider": {
+            "format": "text",
+            "label": "DNS"
+          },
+          "domain": {
+            "format": "text",
+            "label": "Domain"
+          },
+          "domainVerifications": {
+            "format": "array",
+            "label": "Verifications"
+          },
+          "emailSendingProviders": {
+            "format": "array",
+            "label": "Senders"
+          },
+          "hasLlmsTxt": {
+            "format": "boolean",
+            "label": "llms.txt"
+          },
+          "nameServers": {
+            "format": "array",
+            "label": "Nameservers"
+          },
+          "spfRecord": {
+            "format": "text",
+            "label": "SPF"
+          },
+          "technologyNames": {
+            "format": "array",
+            "label": "Technologies"
+          }
+        }
+      },
+      "title": "Stack + DNS",
+      "transformation": {
+        "fields": [
+          "domain",
+          "technologyNames",
+          "byCategory",
+          "dnsProvider",
+          "nameServers",
+          "spfRecord",
+          "dmarcPolicy",
+          "emailSendingProviders",
+          "domainVerifications",
+          "hasLlmsTxt"
         ]
       }
     }

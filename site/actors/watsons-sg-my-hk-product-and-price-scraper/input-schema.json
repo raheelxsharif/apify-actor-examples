@@ -1,25 +1,53 @@
 {
-  "description": "Search Watsons, browse by category, or fetch by product code across Singapore, Malaysia, and Hong Kong.",
+  "description": "Search Watsons, browse categories or brands, or fetch products by code or URL across Singapore, Malaysia, Hong Kong, the Philippines, Taiwan and Thailand.",
   "properties": {
-    "categorySlug": {
-      "description": "Watsons category code (numeric), e.g. `2002000` (Skincare), `2100000` (Health), `2110000` (Vitamins & Supplements), `2003000` (Makeup). From the `category:XXXXX` filter in Watsons search URLs.",
+    "brandCodes": {
+      "default": [],
+      "description": "Brand codes from an /all-brands/b/<code>/ URL, or the full brand URL (mode=bybrand).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Brand codes or brand URLs",
+      "type": "array"
+    },
+    "categoryCode": {
+      "description": "A Watsons category code (the number in /c/<code>, e.g. 2002000 for Singapore Skincare) or a full category URL (mode=bycategory). Codes differ by market.",
       "editor": "textfield",
-      "title": "Category code (mode=byCategory)",
+      "title": "Category or category URL",
       "type": "string"
+    },
+    "inStockOnly": {
+      "default": false,
+      "description": "Skip products the storefront marks as out of stock.",
+      "prefill": false,
+      "title": "Only in-stock products",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": false,
+      "description": "For search, category and brand modes, fetch each product's detail page to add description, warnings, usage and variant data. Slower and more requests; off by default.",
+      "prefill": false,
+      "title": "Fetch full product details",
+      "type": "boolean"
     },
     "market": {
       "default": "sg",
-      "description": "Watsons regional website to scrape.",
+      "description": "Watsons regional storefront to scrape.",
       "editor": "select",
       "enum": [
         "sg",
         "my",
-        "hk"
+        "hk",
+        "ph",
+        "tw",
+        "th"
       ],
       "enumTitles": [
         "Singapore (watsons.com.sg)",
         "Malaysia (watsons.com.my)",
-        "Hong Kong (watsons.com.hk)"
+        "Hong Kong (watsons.com.hk)",
+        "Philippines (watsons.com.ph)",
+        "Taiwan (watsons.com.tw)",
+        "Thailand (watsons.co.th)"
       ],
       "prefill": "sg",
       "title": "Market",
@@ -27,15 +55,15 @@
     },
     "maxItems": {
       "default": 50,
-      "description": "Hard cap on emitted records.",
-      "maximum": 1000,
+      "description": "Hard cap on emitted products. Pagination stops at this number or when the source is exhausted.",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 50,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
     "minRating": {
-      "description": "Only emit products with averageRating >= this value.",
+      "description": "Only emit products with a customer rating at or above this value. Products with no rating are kept.",
       "maximum": 5,
       "minimum": 0,
       "title": "Minimum rating",
@@ -43,19 +71,21 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch from Watsons.",
+      "description": "What to collect from Watsons.",
       "editor": "select",
       "enum": [
         "search",
         "bycategory",
         "byproductcodes",
-        "byurl"
+        "byurl",
+        "bybrand"
       ],
       "enumTitles": [
         "Search products by keyword",
-        "Browse products by category",
-        "Fetch by product code(s)",
-        "Fetch from product URL(s)"
+        "Browse a category",
+        "Look up product codes",
+        "Scrape product, category, brand or search URLs",
+        "Browse a brand"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -63,23 +93,27 @@
     },
     "productCodes": {
       "default": [],
-      "description": "Watsons product codes, e.g. `BP_88725`. Found in the URL of each product page.",
+      "description": "Watsons product codes, e.g. BP_88725 or 88725. Found in a product URL after /p/ (mode=byproductcodes).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Product codes (mode=byProductCodes)",
+      "title": "Product codes",
       "type": "array"
     },
-    "searchQuery": {
-      "default": "vitamin c",
-      "description": "Product keyword to search for (mode=search).",
-      "editor": "textfield",
-      "prefill": "vitamin c",
-      "title": "Search query",
-      "type": "string"
+    "searchQueries": {
+      "default": [
+        "vitamin c"
+      ],
+      "description": "One or more product keywords (mode=search). Each query is paginated until maxItems is reached.",
+      "editor": "stringList",
+      "prefill": [
+        "vitamin c"
+      ],
+      "title": "Search queries",
+      "type": "array"
     },
     "sortBy": {
       "default": "mostRelevant",
-      "description": "How to sort search and category results.",
+      "description": "Result order. Unsupported values fall back to Most Relevant on markets that do not offer them.",
       "editor": "select",
       "enum": [
         "mostRelevant",
@@ -87,7 +121,8 @@
         "topRated",
         "new",
         "price-asc",
-        "price-desc"
+        "price-desc",
+        "brand"
       ],
       "enumTitles": [
         "Most Relevant",
@@ -95,7 +130,8 @@
         "Top Rated",
         "New Arrivals",
         "Price: Low to High",
-        "Price: High to Low"
+        "Price: High to Low",
+        "Brand name"
       ],
       "prefill": "mostRelevant",
       "title": "Sort results by",
@@ -103,10 +139,10 @@
     },
     "startUrls": {
       "default": [],
-      "description": "Watsons product or search page URLs. E.g. https://www.watsons.com.sg/search?text=serum",
+      "description": "Product (/p/), category (/c/), brand (/all-brands/b/) or search (?text=) URLs. The market is detected from each URL (mode=byurl).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Start URLs (mode=byUrl)",
+      "title": "Start URLs",
       "type": "array"
     }
   },

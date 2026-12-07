@@ -1,50 +1,207 @@
 {
-  "description": "Detect web technologies on a list of domains. Each domain is fetched once; signatures match against HTML, headers, cookies, script URLs, and meta tags.",
+  "description": "Profile any list of domains or URLs: detect the CMS, frameworks, analytics, CDN, hosting, payments, e-commerce and other technologies a site runs, with evidence, plus DNS, TLS, RDAP, security-header, llms.txt, metadata and contact checks. Cookieless, no proxy required.",
   "properties": {
     "categoryFilter": {
       "default": [],
-      "description": "Restrict detection to specific categories. Empty = all categories.",
+      "description": "Restrict technology detection to the selected categories. Empty means every category.",
       "editor": "select",
       "items": {
         "enum": [
           "CMS",
-          "Framework",
+          "Page Builder",
+          "eCommerce",
           "JavaScript Framework",
+          "Framework",
+          "UI Framework",
           "Analytics",
           "Tag Manager",
           "Advertising",
           "CDN",
           "Hosting",
+          "PaaS",
           "Web Server",
           "Programming Language",
           "Database",
           "Search Engine",
           "Marketing Automation",
-          "Customer Support",
-          "Payment Processor",
-          "eCommerce",
-          "Live Chat",
-          "A/B Testing",
+          "CRM",
           "Email Marketing",
+          "A/B Testing",
+          "Customer Support",
+          "Live Chat",
+          "Community",
+          "Scheduling",
+          "Payment Processor",
+          "Subscription",
+          "Loyalty",
+          "Reviews",
+          "Forms",
+          "Cookie Compliance",
+          "Security",
+          "Performance",
+          "Issue Tracker",
           "Font Script",
-          "UI Framework"
+          "Comments",
+          "SEO",
+          "Media",
+          "Video"
+        ],
+        "enumTitles": [
+          "CMS",
+          "Page Builder",
+          "eCommerce",
+          "JavaScript Framework",
+          "Framework",
+          "UI Framework",
+          "Analytics",
+          "Tag Manager",
+          "Advertising",
+          "CDN",
+          "Hosting",
+          "PaaS",
+          "Web Server",
+          "Programming Language",
+          "Database",
+          "Search Engine",
+          "Marketing Automation",
+          "CRM",
+          "Email Marketing",
+          "A/B Testing",
+          "Customer Support",
+          "Live Chat",
+          "Community",
+          "Scheduling",
+          "Payment Processor",
+          "Subscription",
+          "Loyalty",
+          "Reviews",
+          "Forms",
+          "Cookie Compliance",
+          "Security",
+          "Performance",
+          "Issue Tracker",
+          "Font Script",
+          "Comments",
+          "SEO",
+          "Media",
+          "Video"
         ],
         "type": "string"
       },
-      "title": "Category filter",
+      "prefill": [],
+      "title": "Only these categories",
       "type": "array",
       "uniqueItems": true
     },
     "concurrency": {
       "default": 5,
-      "description": "Number of domains fetched in parallel.",
+      "description": "Number of targets processed in parallel.",
       "maximum": 20,
       "minimum": 1,
+      "prefill": 5,
+      "sectionCaption": "⚙️ Advanced",
       "title": "Concurrency",
       "type": "integer"
     },
+    "customSignatures": {
+      "default": [],
+      "description": "Add your own technology signatures. Each object needs `name` and at least one matcher: `html` (regex list), `scripts` (regex list), `js` (identifier list), `headers` ({name: regex}), `cookies` ({name: regex}) or `meta` ({name: regex}). Optional `category`, `website`, `implies`, `confidence`.",
+      "editor": "json",
+      "items": {
+        "properties": {
+          "category": {
+            "description": "Category label, or a list of labels.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Category",
+            "type": "array"
+          },
+          "confidence": {
+            "description": "Base confidence from 1 to 100.",
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Confidence",
+            "type": "integer"
+          },
+          "cookies": {
+            "additionalProperties": true,
+            "description": "Map of cookie name to regex matched against Set-Cookie.",
+            "title": "Cookie patterns",
+            "type": "object"
+          },
+          "headers": {
+            "additionalProperties": true,
+            "description": "Map of lowercase header name to regex matched against the header value.",
+            "title": "Header patterns",
+            "type": "object"
+          },
+          "html": {
+            "description": "Regex patterns matched against page HTML.",
+            "items": {
+              "type": "string"
+            },
+            "title": "HTML patterns",
+            "type": "array"
+          },
+          "implies": {
+            "description": "Names of technologies this signature implies.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Implies",
+            "type": "array"
+          },
+          "js": {
+            "description": "Literal JavaScript identifiers matched as window.X/var X.",
+            "items": {
+              "type": "string"
+            },
+            "title": "JS identifiers",
+            "type": "array"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "description": "Map of meta name to regex matched against the meta content.",
+            "title": "Meta patterns",
+            "type": "object"
+          },
+          "name": {
+            "description": "Display name of the technology (required).",
+            "title": "Name",
+            "type": "string"
+          },
+          "scripts": {
+            "description": "Regex patterns matched against script src URLs.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Script patterns",
+            "type": "array"
+          },
+          "website": {
+            "description": "Vendor or project URL.",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "title": "Custom signatures (advanced)",
+      "type": "array"
+    },
+    "dkimSelectors": {
+      "default": [],
+      "description": "Additional DKIM selector names to query alongside the common ones (default, google, selector1, selector2, k1, s1).",
+      "editor": "stringList",
+      "title": "Extra DKIM selectors",
+      "type": "array"
+    },
     "domains": {
-      "description": "List of domains. Accepts bare hostnames (`apify.com`) or full URLs (`https://apify.com/about`). The actor extracts the registrable domain.",
+      "description": "Bare domains or full URLs, one per item. A domain is profiled on its homepage (`apify.com` -> `https://apify.com/`). URLs may include a path. Duplicates are removed.",
       "editor": "stringList",
       "prefill": [
         "apify.com"
@@ -54,21 +211,122 @@
     },
     "extractMetaTags": {
       "default": true,
-      "description": "Also pull page title, meta description, Open Graph tags, and Twitter Cards.",
-      "title": "Extract meta tags",
+      "description": "Pull page title, description, canonical URL, language, charset, generator, favicon, H1, Open Graph and Twitter Card tags.",
+      "prefill": true,
+      "title": "Extract page metadata",
       "type": "boolean"
     },
+    "includeContacts": {
+      "default": true,
+      "description": "Extract public emails, phone links and social profile URLs from the fetched pages.",
+      "prefill": true,
+      "title": "Contacts and social profiles",
+      "type": "boolean"
+    },
+    "includeDns": {
+      "default": true,
+      "description": "Look up MX, NS, SPF, DMARC, DKIM and domain-verification TXT records from public DNS-over-HTTPS. Adds email provider, DNS provider, sending providers and verification tags.",
+      "prefill": true,
+      "sectionCaption": "🧾 Domain checks",
+      "title": "DNS, email security and verification checks",
+      "type": "boolean"
+    },
+    "includeLlmsTxt": {
+      "default": true,
+      "description": "Check whether the domain publishes an `/llms.txt` file and capture its title.",
+      "prefill": true,
+      "title": "llms.txt check",
+      "type": "boolean"
+    },
+    "includeRawSignals": {
+      "default": false,
+      "description": "Add raw response headers, script URLs and cookie names to each record for debugging. Off by default to keep datasets small.",
+      "prefill": false,
+      "title": "Include raw signals",
+      "type": "boolean"
+    },
+    "includeSecurityHeaders": {
+      "default": true,
+      "description": "Score the presence of HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and cross-origin policies.",
+      "prefill": true,
+      "title": "Security-header check",
+      "type": "boolean"
+    },
+    "includeTls": {
+      "default": true,
+      "description": "Read the HTTPS certificate: issuer, validity dates, days until expiry, protocol and cipher.",
+      "prefill": true,
+      "title": "TLS certificate check",
+      "type": "boolean"
+    },
+    "maxPagesPerDomain": {
+      "default": 1,
+      "description": "Homepage plus this many pages in total. Extra pages are chosen from same-site contact/about/pricing/product links to catch tools loaded only on inner pages. 1 = homepage only.",
+      "maximum": 5,
+      "minimum": 1,
+      "prefill": 1,
+      "sectionCaption": "🔎 Detection",
+      "title": "Pages per domain",
+      "type": "integer"
+    },
+    "maxRetries": {
+      "default": 1,
+      "description": "Retry count for timeouts, 429/5xx responses and bot-blocked 401/403 responses. Each retry rotates the browser profile and may fall back to HTTP.",
+      "maximum": 3,
+      "minimum": 0,
+      "prefill": 1,
+      "title": "Retries per request",
+      "type": "integer"
+    },
+    "mustNotUseTechnologies": {
+      "default": [],
+      "description": "Drop domains where any detected technology matches one of these names or slugs (case-insensitive). Combine with `mustUseTechnologies` to build lead lists.",
+      "editor": "stringList",
+      "title": "Must not use technologies",
+      "type": "array"
+    },
+    "mustUseTechnologies": {
+      "default": [],
+      "description": "Only emit domains where at least one detected technology matches one of these names or slugs (case-insensitive). Example: `Shopify`, `WordPress`, `Next.js`.",
+      "editor": "stringList",
+      "title": "Must use technologies",
+      "type": "array"
+    },
+    "requestTimeoutSecs": {
+      "default": 20,
+      "description": "Maximum time to wait for each HTTP request.",
+      "maximum": 60,
+      "minimum": 5,
+      "prefill": 20,
+      "title": "Request timeout (seconds)",
+      "type": "integer"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "Profile these exact URLs (paths preserved). Use this when you want a specific page rather than the homepage. Combined with `domains`.",
+      "editor": "requestListSources",
+      "items": {
+        "properties": {
+          "url": {
+            "description": "URL to profile, e.g. https://example.com/pricing.",
+            "title": "URL",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "title": "Start URLs (specific pages)",
+      "type": "array"
+    },
     "userAgent": {
-      "description": "Override the default Chrome 131 User-Agent. Only needed if a target site filters on UA.",
+      "description": "Override the default Chrome 131 User-Agent. Only needed if a target filters on UA.",
       "editor": "textfield",
       "title": "User-Agent (optional)",
       "type": "string"
     }
   },
-  "required": [
-    "domains"
-  ],
+  "required": [],
   "schemaVersion": 1,
-  "title": "Wappalyzer Tech Profiler Input",
+  "title": "Website Technology Signature Scanner",
   "type": "object"
 }
