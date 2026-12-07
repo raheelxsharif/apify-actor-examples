@@ -4,112 +4,119 @@
 
 # SmartCustomer Business Profile and Review Lookup
 
-SmartCustomer.com (formerly Sitejabber) hosts customer reviews and ratings for hundreds of thousands of businesses, from major online retailers to local shops. This actor searches that catalog, pulls a business's full review history, or fetches a business's profile summary — all from publicly viewable pages.
+SmartCustomer (formerly Sitejabber) publishes customer reviews and business profiles for online shops, services, and local companies. This actor reads SmartCustomer's public data feed, so it can return complete business profiles, up to 100 reviews per request, and reviewer, reply, photo, and rating-detail fields that the rendered page hides.
 
-## What this actor does
+## What you can do
 
-- Searches SmartCustomer's business directory by keyword or category.
-- Pulls the review history for one or more businesses, identified by their domain.
-- Fetches a business's profile summary — rating, review count, categories, website, and logo — by domain.
-- Filters search and profile results to a minimum overall rating when requested.
-- Leaves a field out of a record whenever the source page doesn't actually publish it.
-
-## Output per record
-
-### Business records (`recordType: "business"`)
-
-- `slug` — business domain slug (e.g. `amazon.com`)
-- `name` — business name
-- `website` — business's own website URL
-- `logoUrl` — logo image URL
-- `overallRating` — average rating (0–5)
-- `reviewCount` — total number of reviews
-- `categories` — business category labels
-- `sourceUrl` — the SmartCustomer page the record was read from
-- `scrapedAt` — UTC ISO timestamp
-
-### Review records (`recordType: "review"`)
-
-- `reviewId` — SmartCustomer's internal review ID
-- `businessSlug` — domain slug of the business being reviewed
-- `rating` — star rating given in the review (1–5)
-- `title` — review headline
-- `body` — review text
-- `datePublished` — date the review was published
-- `authorName`, `authorUsername`, `authorUrl` — reviewer display name, SmartCustomer username, and profile link
-- `sourceUrl` — the review's page URL
-- `scrapedAt` — UTC ISO timestamp
+- **Find businesses** by keyword, domain, or one of SmartCustomer's 28 top-level categories.
+- **Collect a business's reviews** by domain or by pasting a SmartCustomer/Sitejabber review URL. Sort newest, oldest, highest/lowest rated, or most helpful; filter by star rating, verified status, media, or language.
+- **Fetch full profiles** with rating and sentiment distributions, category paths, social links, review-collection context, trust warnings, and an AI review summary.
+- **Cap the volume** per business or per run, and de-duplicate automatically.
+- **Export clean records** with no null fields: a field appears only when the source actually publishes it.
 
 ## Input
 
-| Field | Type | Default | Description |
+| Field | Type | Default | What it does |
 |---|---|---|---|
 | `mode` | string | `searchBusinesses` | `searchBusinesses`, `getReviews`, or `getBusinessDetails` |
-| `query` | string | – | Keyword to search for (mode=`searchBusinesses`), e.g. `restaurant`, `plumber` |
-| `category` | string | – | Category slug filter (mode=`searchBusinesses`), e.g. `food-drink`, `travel` |
-| `city` | string | – | Reserved for a city filter; has no effect on current results (mode=`searchBusinesses`) |
-| `state` | string | – | Reserved for a state filter; has no effect on current results (mode=`searchBusinesses`) |
-| `businessDomains` | array | – | Business domain slugs for `getReviews` / `getBusinessDetails`, e.g. `["amazon.com"]` |
-| `minRating` | integer | – | Only keep results rated at or above this value (1–5) |
-| `maxItems` | integer | `100` | Maximum number of records to emit (1–10000) |
+| `query` | string | – | Keyword search (search mode). Takes precedence over `category` |
+| `category` | string | – | Browse one of 28 top-level categories (search mode) |
+| `minRating` | integer | – | Minimum business rating 1–5; in review mode, a minimum review rating |
+| `sortBy` | string | `relevance` | `relevance`, `mostReviews`, `mostPopular`, `highestRated` (search mode) |
+| `businessDomains` | array | – | Domains or SmartCustomer/Sitejabber review URLs (review/profile modes) |
+| `reviewRatings` | array | – | Keep only these star ratings, e.g. `[1, 2]` (review mode) |
+| `reviewSort` | string | `recent` | `recent`, `oldest`, `highestRated`, `lowestRated`, `mostHelpful` |
+| `verifiedOnly` | boolean | `false` | Keep verified reviews only |
+| `withPhotosOnly` | boolean | `false` | Keep reviews that contain photos or videos |
+| `englishOnly` | boolean | `false` | Keep English-language reviews only |
+| `publishedWithin` | string | `all` | Review time window: `all`, `pastWeek`, `pastMonth`, `past6Months`, `pastYear` |
+| `maxItemsPerBusiness` | integer | – | Per-business review cap (review mode) |
+| `maxItems` | integer | `100` | Total record cap (1–10000) |
 
-### Example: search restaurants by keyword
+### Examples
+
+Search businesses by keyword:
 
 ```json
 {
   "mode": "searchBusinesses",
-  "query": "restaurant",
-  "maxItems": 20
+  "query": "coffee subscription",
+  "minRating": 4,
+  "maxItems": 25
 }
 ```
 
-### Example: pull reviews for a named business
+Browse a category and sort by review volume:
+
+```json
+{
+  "mode": "searchBusinesses",
+  "category": "shopping",
+  "sortBy": "mostReviews",
+  "maxItems": 50
+}
+```
+
+Collect low-rated verified reviews for a business:
 
 ```json
 {
   "mode": "getReviews",
   "businessDomains": ["amazon.com"],
-  "maxItems": 50
+  "reviewRatings": [1, 2],
+  "reviewSort": "recent",
+  "verifiedOnly": true,
+  "maxItemsPerBusiness": 500
 }
 ```
 
-### Example: compare profile summaries for several businesses
+Fetch profiles for several businesses using pasted URLs:
 
 ```json
 {
   "mode": "getBusinessDetails",
-  "businessDomains": ["amazon.com", "walmart.com", "target.com"],
-  "minRating": 3
+  "businessDomains": [
+    "https://www.smartcustomer.com/reviews/amazon.com",
+    "https://www.sitejabber.com/reviews/walmart.com"
+  ]
 }
 ```
 
-## Use cases
+## Output
 
-- **Reputation monitoring** — track a business's rating and review volume over time.
-- **Competitor benchmarking** — compare ratings and review counts across a set of named competitors.
-- **Lead qualification** — surface low-rated businesses in a category as outreach targets for reputation services.
-- **Sentiment research** — collect full review text for a business to analyze recurring complaints or praise.
-- **Category discovery** — browse a category to see which businesses have the most reviews or highest ratings.
+Every record has `recordType` (`business` or `review`) and `scrapedAt` (UTC ISO timestamp).
+
+### Business records
+
+Core fields: `slug`, `domain`, `businessId`, `name`, `pageTitle`, `website`, `logoUrl`, `overallRating`, `reviewCount`, `nativeReviewCount`, `shortReviewCount`, `instantFeedbackCount`, `instantFeedbackRating`, `viewsCount`, `positiveReviewCount`, `questionCount`, `categories`, `categorySlugs`, `breadcrumbs`, `topCategory`, `subRatings`, `socialLinks`, `sourceUrl`.
+
+Profile extras when the source has them: `description`, `aiSummary`, `subindustry`, `founded`, `history`, `ratingMethods`, `reviewSourceBreakdown`, `verifiedReviewStats`, `reviewCollection`, `sentimentDistribution`, `starRatingDistribution`, `reviewTopics`, `popularReviewTerms`, `reviewAiSummary` (detailed summary, strengths, concerns, tips with evidence quotes), `warningType`, `warningDate`, `isClaimed`.
+
+### Review records
+
+Core fields: `reviewId` (public review number), `internalReviewId`, `businessSlug`, `rating`, `title`, `body`, `tip`, `datePublished`, `publishedAt`, `experienceDate`, `authorName`, `authorUsername`, `authorUrl`, `authorId`, `authorReviewCount`, `authorAvatarUrl`, `authorLocation`, `verified`, `verificationLabel`, `verificationTitle`, `helpfulVotes`, `negativeVotes`, `commentCount`, `viewCount`, `invitationType`, `sourceUrl`.
+
+Review extras when present: `subRatings` (service, value, shipping, returns, quality with reasons), `purchaseAttributes`, `productsUsed`, `answers`, `photos`, `videos`, `businessResponse` (owner reply with date and author), `businessName`, `businessOverallRating`, `businessReviewCount`.
+
+## Notes and limits
+
+- SmartCustomer's keyword search returns at most 1,000 businesses. Browse a category (3,000+ in large categories) when you need exhaustive coverage.
+- The feed returns at most 100 reviews per request; the actor pages through it automatically, and `publishedWithin` applies SmartCustomer's own time windows.
+- `reviewCount` is the review total SmartCustomer displays. `nativeReviewCount` is the feed's separate count; they can differ when short or instant-feedback entries are included. `sortBy=mostReviews` follows SmartCustomer's native review count, and `sortBy=mostPopular` follows its popularity ranking.
+- Verified/media filters are applied while paging. Very sparse filters can reach the page-scan limit; the run status message says when that happens.
+- Owner replies, photos/videos, survey answers, and purchase attributes exist only on some reviews, so those fields are omitted when absent.
+- The actor never needs a login, cookies, or an API key.
 
 ## FAQ
 
+**Can I paste Sitejabber URLs?**
+Yes. SmartCustomer and legacy Sitejabber review URLs are normalized to the same business domain.
+
+**Does the actor return business data with each review?**
+Yes. Review records include the reviewed business's name, overall rating, and review count, so a review export is self-contained.
+
+**Why do I see more or fewer records than a review total?**
+A business's displayed total includes reviews that may be hidden, short, or outside the selected filters. Use `maxItems` and `maxItemsPerBusiness` to control volume.
+
 **Is this affiliated with SmartCustomer?**
-No. This actor reads SmartCustomer's publicly available pages; it is not operated by or connected to SmartCustomer.com.
-
-**Do I need an account or API key?**
-No. Every mode reads pages that are visible without logging in.
-
-**What format should `businessDomains` be in?**
-Use the domain slug exactly as it appears in a SmartCustomer review URL — for `https://www.smartcustomer.com/reviews/amazon.com`, the slug is `amazon.com`.
-
-**Why do search results also include business-profile fields like `overallRating` and `categories`?**
-`searchBusinesses` enriches each result with its profile page, so a search returns the same complete business record as `getBusinessDetails`.
-
-**Why is `reviewCount` sometimes different from the number of review records I got?**
-`reviewCount` reflects the total SmartCustomer reports for that business. The actor returns up to `maxItems` individual review records in `getReviews` mode, which may be fewer than that total.
-
-**Why are some reviewer fields, like `authorUsername`, missing?**
-A reviewer field only appears when SmartCustomer's page for that review actually exposes it — some reviewers don't have a public username or profile link.
-
-**How current is the data?**
-Every run reads SmartCustomer's pages live, so ratings, review counts, and review text reflect what's published at run time.
+No. It reads publicly available pages and is not operated by SmartCustomer.

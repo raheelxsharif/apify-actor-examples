@@ -1,97 +1,128 @@
 {
-  "description": "Search SmartCustomer businesses, get reviews, or fetch full business profiles.",
+  "description": "Search SmartCustomer businesses, collect customer reviews, or fetch full business profiles. Accepts domains and SmartCustomer/Sitejabber review URLs.",
   "properties": {
     "businessDomains": {
-      "description": "List of business domain slugs for getReviews or getBusinessDetails mode. E.g. ['amazon.com', 'walmart.com'].",
+      "description": "Domains or SmartCustomer/Sitejabber review URLs for mode=getReviews or getBusinessDetails, e.g. amazon.com, https://www.smartcustomer.com/reviews/amazon.com, or https://www.sitejabber.com/reviews/amazon.com.",
       "editor": "stringList",
-      "title": "Business domains",
+      "sectionCaption": "Business reviews and profiles",
+      "title": "Businesses",
       "type": "array"
     },
     "category": {
-      "description": "Filter businesses by category slug (mode=searchBusinesses). E.g. 'shopping', 'food-drink', 'travel'.",
+      "description": "Browse one SmartCustomer category (mode=searchBusinesses). Ignored when a search keyword is set.",
       "editor": "select",
       "enum": [
-        "",
         "art-design",
+        "autos-vehicles",
+        "baby-kids",
         "beauty",
-        "clothing-fashion",
+        "black-owned",
+        "business",
+        "clothing-apparel",
+        "society",
         "computers-technology",
         "cryptocurrency",
         "education",
-        "electronics",
+        "entertainment",
         "finance",
         "food-drink",
-        "gambling",
-        "gaming",
         "health",
+        "hobbies-interests",
         "home-garden",
-        "jobs-employment",
-        "legal",
-        "news",
-        "pets",
-        "real-estate",
         "reference",
+        "jobs",
+        "law-government",
+        "news",
+        "pets-animals",
+        "real-estate",
         "relationships",
-        "restaurants",
+        "science",
         "shopping",
         "sports",
-        "travel"
+        "travel",
+        "clothing-fashion",
+        "jobs-employment",
+        "electronics",
+        "gambling",
+        "gaming",
+        "legal",
+        "pets",
+        "restaurants"
       ],
       "enumTitles": [
-        "All categories",
         "Art & Design",
-        "Beauty",
-        "Clothing & Fashion",
+        "Autos & Vehicles",
+        "Baby & Kids",
+        "Beauty & Personal Care",
+        "Black-Owned",
+        "Business",
+        "Clothing & Apparel",
+        "Community Organizations & Services",
         "Computers & Technology",
         "Cryptocurrency",
         "Education",
-        "Electronics",
-        "Finance",
-        "Food & Drink",
-        "Gambling",
-        "Gaming",
-        "Health",
+        "Entertainment & Events",
+        "Finance & Financial Services",
+        "Food & Beverage",
+        "Health & Wellness",
+        "Hobby & Interests",
         "Home & Garden",
-        "Jobs & Employment",
-        "Legal",
-        "News",
-        "Pets",
+        "Information & Reviews",
+        "Jobs",
+        "Law & Government",
+        "News & Media",
+        "Pets & Animals",
         "Real Estate",
-        "Reference",
         "Relationships",
-        "Restaurants",
-        "Shopping",
-        "Sports",
-        "Travel"
+        "Science & Scholarly Research",
+        "Shopping & Retail",
+        "Sports & Outdoor Recreation",
+        "Travel",
+        "Clothing & Apparel (legacy alias)",
+        "Jobs (legacy alias)",
+        "Electronics",
+        "Gambling & Casinos",
+        "Gaming",
+        "Legal",
+        "Pets",
+        "Restaurants"
       ],
-      "title": "Category filter",
+      "title": "Category",
       "type": "string"
     },
-    "city": {
-      "description": "Filter businesses by city name (mode=searchBusinesses). E.g. 'New York', 'Los Angeles'.",
-      "editor": "textfield",
-      "title": "City filter",
-      "type": "string"
+    "englishOnly": {
+      "default": false,
+      "description": "Only collect reviews written in English (mode=getReviews).",
+      "title": "English reviews only",
+      "type": "boolean"
     },
     "maxItems": {
       "default": 100,
-      "description": "Maximum number of records to emit.",
+      "description": "Maximum number of records to emit in total.",
       "maximum": 10000,
       "minimum": 1,
-      "prefill": 100,
+      "prefill": 3,
+      "sectionCaption": "Output",
       "title": "Max items",
       "type": "integer"
     },
+    "maxItemsPerBusiness": {
+      "description": "Cap the number of review records collected for each business (mode=getReviews). Leave empty for no per-business cap.",
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Max reviews per business",
+      "type": "integer"
+    },
     "minRating": {
-      "description": "Only include results with an overall rating at or above this value (1-5).",
+      "description": "Only keep businesses rated at or above this value (1-5) in search and profile modes. In reviews mode it acts as a minimum review rating when no specific review ratings are selected.",
       "maximum": 5,
       "minimum": 1,
-      "title": "Minimum rating",
+      "title": "Minimum business rating",
       "type": "integer"
     },
     "mode": {
       "default": "searchBusinesses",
-      "description": "What to scrape: search for businesses by name/category/city, get reviews for specific business domains, or fetch full business profiles.",
+      "description": "Search for businesses by keyword or category, collect reviews for specific businesses, or fetch full business profiles.",
       "editor": "select",
       "enum": [
         "searchBusinesses",
@@ -99,32 +130,127 @@
         "getBusinessDetails"
       ],
       "enumTitles": [
-        "Search businesses by keyword, category, or city",
-        "Get reviews for specific business domains",
-        "Get full business profile by domain"
+        "Search businesses by keyword or category",
+        "Get reviews for specific businesses",
+        "Get full business profiles"
       ],
       "prefill": "searchBusinesses",
+      "sectionCaption": "What to scrape",
       "title": "Mode",
       "type": "string"
     },
-    "query": {
-      "description": "Keyword to search for (mode=searchBusinesses). E.g. 'restaurant', 'plumber', 'amazon'. Leave empty to browse by category only.",
-      "editor": "textfield",
-      "prefill": "restaurant",
-      "title": "Search query",
+    "publishedWithin": {
+      "default": "all",
+      "description": "Only collect reviews published in this time window (mode=getReviews).",
+      "editor": "select",
+      "enum": [
+        "all",
+        "pastWeek",
+        "pastMonth",
+        "past6Months",
+        "pastYear"
+      ],
+      "enumTitles": [
+        "All time",
+        "Past week",
+        "Past month",
+        "Past 6 months",
+        "Past year"
+      ],
+      "prefill": "all",
+      "title": "Published within",
       "type": "string"
     },
-    "state": {
-      "description": "Filter businesses by state name (mode=searchBusinesses). E.g. 'California', 'Texas'.",
+    "query": {
+      "description": "Keyword to search for (mode=searchBusinesses), such as a business name, website, or product category. Leave empty to browse a category instead.",
       "editor": "textfield",
-      "title": "State filter",
+      "prefill": "restaurant",
+      "sectionCaption": "Search filters",
+      "title": "Search keyword",
       "type": "string"
+    },
+    "reviewRatings": {
+      "description": "Only collect reviews with these star ratings (mode=getReviews). Leave empty for all ratings.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "enumTitles": [
+          "1 star",
+          "2 stars",
+          "3 stars",
+          "4 stars",
+          "5 stars"
+        ],
+        "type": "string"
+      },
+      "title": "Filter by star rating",
+      "type": "array"
+    },
+    "reviewSort": {
+      "default": "recent",
+      "description": "Review order for mode=getReviews.",
+      "editor": "select",
+      "enum": [
+        "recent",
+        "oldest",
+        "highestRated",
+        "lowestRated",
+        "mostHelpful"
+      ],
+      "enumTitles": [
+        "Newest first",
+        "Oldest first",
+        "Highest rated first",
+        "Lowest rated first",
+        "Most helpful first"
+      ],
+      "prefill": "recent",
+      "title": "Sort reviews",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Order search results. 'Most reviews' uses SmartCustomer's native review count; 'Most popular' uses SmartCustomer's popularity ranking; 'Highest rated' uses the average rating. Category browsing uses SmartCustomer's own sort; keyword searches sort the collected result set.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "mostReviews",
+        "mostPopular",
+        "highestRated"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Most reviews",
+        "Most popular",
+        "Highest rated"
+      ],
+      "prefill": "relevance",
+      "title": "Sort search results",
+      "type": "string"
+    },
+    "verifiedOnly": {
+      "default": false,
+      "description": "Only collect reviews marked as verified (mode=getReviews).",
+      "title": "Verified reviews only",
+      "type": "boolean"
+    },
+    "withPhotosOnly": {
+      "default": false,
+      "description": "Only collect reviews that include photos or videos (mode=getReviews).",
+      "title": "With photos or videos only",
+      "type": "boolean"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "SmartCustomer Reviews Scraper Input",
+  "title": "SmartCustomer Business and Review Scraper Input",
   "type": "object"
 }

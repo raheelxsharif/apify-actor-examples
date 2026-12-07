@@ -4,84 +4,105 @@
 
 # Skillshare Class Finder with Filters and Reviews
 
-Scrape **Skillshare** — the online learning platform at [skillshare.com](https://www.skillshare.com). Search classes by keyword with level, length, rating, language, and recency filters; browse category rows (featured / popular / trending / free); fetch full class details and student reviews by SKU; and enumerate the full category tree. No account, login, or proxy input is needed.
+Scrape **Skillshare** — the online learning platform at [skillshare.com](https://www.skillshare.com). Search classes by keyword with level, length, rating, language, software and material filters; walk a full category catalogue; fetch rich class details, lessons, resources and complete review archives by SKU; list every class by a teacher; and enumerate categories and filter facets. No account, login, or proxy input is needed.
 
 ## What this actor does
 
-- **Four modes:** `search`, `byCategory`, `bySku`, `listCategories`
-- **Filters:** level, class length, rating bucket, original language, publish window, skill tag, staff picks, top teachers
+- **Six modes:** `search`, `byCategory`, `bySku`, `byTeacher`, `listCategories`, `listFacets`
+- **Search filters:** level, class length, rating bucket, original language, publish window (including past 24 hours), skill tags, staff picks, top teachers, Skillshare Originals, featured classes, free/paid, downloadable resources, software and materials
+- **Search input:** keyword or Skillshare search-page URLs
 - **Sorting:** relevance, most students, recently published
-- **Class details:** description, teacher profile, rating, review counts, related classes, top projects
-- **Reviews:** student reviews shown on each class page (optional)
+- **Category browsing:** the full category, not just the curated front row, with optional facet filters
+- **Class details:** description, project brief, level, lesson list with durations and subtitle languages, downloadable resources, top student projects, rating/review tag breakdowns, and related classes when the source exposes them
+- **Reviews:** complete public review archives, newest first (not just the page sample), including testimonials, ratings, recommendations, tags, reviewer names and dates
+- **Teacher catalogues:** every published class for one or more teachers
 - **Empty fields are omitted**
 
-## Output per class (mode=search / byCategory)
+## Output per class (mode=search / byCategory / byTeacher)
 
-- `sku` — Skillshare class SKU (e.g. `637385311`)
-- `classId` — Skillshare's internal class ID
-- `title`, `description`, `url`
-- `studentCount`, `durationInSeconds`
-- `level`, `sourceLanguage`, `publishTime`, `lastUpdatedTime`
-- `rating`, `reviewCount`
-- `teacherName`, `teacherId`, `teacherHeadline`, `teacherPictureUrl`, `isTopTeacher`
-- `defaultCoverUrl`
-- `badges[]`, `aspects[]`
-- `sourceUrl`
-- `recordType`, `scrapedAt`
+- `sku`, `classId`, `title`, `description`, `url`
+- `studentCount`, `durationInSeconds`, `durationMinutes`, `lessonCount`
+- `level`, `sourceLanguage`, `publishTime`, `lastUpdatedTime`, `enrollmentType`
+- `rating` (Skillshare's 1–5 scale), `reviewCount`
+- `teacherName`, `teacherId`, `teacherUid`, `teacherUsername`, `teacherVanityUsername`
+- `teacherFirstName`, `teacherLastName`, `teacherHeadline`, `teacherPictureUrl`, `teacherProfileUrl`, `isTopTeacher`
+- `defaultCoverUrl`, `smallCoverUrl`, `largeCoverUrl`
+- `badges[]`, `isStaffPick`, `isSkillshareOriginal`
+- `skills[]` — `{ name, slug }` per skill tag
+- `aspects[]`, `software[]`, `materials[]`
+- `category`, `subcategory` — `{ name, slug }`
+- `projectTitle`
+- `sourceUrl`, `recordType`, `scrapedAt`
 
-### Output per class detail (mode=bySku)
+### Class detail records (mode=bySku)
 
-Class detail records are built from a different page than search/category results, so they carry their own field set rather than the exact fields above:
+Class detail records add:
 
-- `sku`, `title`, `description`, `sourceUrl`
-- `tags[]` — category / skill slugs
-- `level`
-- `studentCount`, `projectCount`
-- `levelingRating`, `reviewCount`
-- `teacherName`, `teacherFirstName`, `teacherHeadline`, `teacherPictureUrl`, `teacherUid`
-- `relatedClasses[]` — other classes linked from the page (title, url)
-- `topProjects[]` — student project highlights (url, numLikes, image)
-- `reviewLikeTags`, `ratingCounts` — aggregate review breakdowns, when shown
-- `sampleReview`, `sampleReviewRating` — one testimonial sample and its rating, when the page embeds one
-- `recordType`, `scrapedAt`
-
-When the fallback lookup resolves the class instead (see Limitations), the record carries a smaller field set: `sku`, `title`, `level`, `description`, `studentCount`, `durationInSeconds`, `publishTime`, `lastUpdatedTime`, `defaultCoverUrl`, `url`, `reviewCount`, `levelingRating`, `teacherName`, `teacherHeadline`, `teacherPictureUrl`, `teacherUid`, `sourceUrl`.
+- `teacherAssignedLevel`, `status`, `customCoverUrl`
+- `lessons[]` — `{ id, title, durationInSeconds, rank, subtitleLanguages[] }`
+- `resources[]` — `{ title, url, fileSize }`
+- `topProjects[]` — `{ title, url, image, numLikes, comments, authorName, authorUrl, createdAt }`
+- `tags[]`, `skills[]`, `category`, `subcategory`, `software[]`, `materials[]`
+- `reviewTags[]` — tag names with counts
+- `projectCount`, `projectDescription`
+- `relatedClasses[]` — `{ title, url, studentCount, reviewCount, durationInSeconds, categorySlug }`
+- `reviewLikeTags`, `reviewImprovementTags`, `ratingCounts`, `ratingPercentages`
+- `sampleReview`, `sampleReviewRating`
 
 ### Review records (mode=bySku + `includeReviews`)
 
-- `id`, `testimonial`, `rating`, `levelingRating`
+- `id`, `testimonial`, `rating`, `overallRating`, `levelingRating`
 - `recommended`, `createdAt`
-- `reviewerName`, `reviewerUrl`, `reviewerAvatar`
-- `positiveTags[]`, `sku`
+- `reviewerName`, `reviewerUsername`, `reviewerUrl`, `reviewerAvatar`
+- `positiveTags[]`, `sku`, `sourceUrl`
 
-When a class resolves through the fallback lookup (see Limitations), review records carry `id`, `levelingRating`, `reviewerName`, `reviewerUsername`, `reviewerUrl`, and `sku` — that fallback's review sample omits the numeric `rating`, `testimonial`, and avatar fields. The primary lookup emits the full field set above when reachable.
+Reviews are emitted newest first, up to `maxReviewsPerClass`. If the review feed is unavailable, the actor falls back to the reviews returned with the class detail.
+
+### Category records (mode=listCategories)
+
+- `slug`, `displayName`, `id`, `classCount`, `followerCount`, `position`
+- `parentSlug`, `childCategories[]` — `{ slug, displayName, classCount }`
+- `sourceUrl`
+
+### Facet records (mode=listFacets)
+
+- `slug`, `displayName`, `id`, `facetType` (`software` or `materials`), `classCount`, `followerCount`
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search` / `byCategory` / `bySku` / `listCategories` |
+| `mode` | string | `search` | `search` / `byCategory` / `bySku` / `byTeacher` / `listCategories` / `listFacets` |
 | `searchQuery` | string | `drawing` | Class keyword (mode=search) |
+| `searchUrls` | array | – | Skillshare search URLs; their `query` value is searched |
 | `category` | string | – | Category slug (mode=byCategory) |
 | `categoryRow` | string | `featured` | `featured` / `popular` / `trending` / `free` |
+| `categoryFacets` | array | – | Facet slugs/names to narrow a category, e.g. `drawing-inking` |
+| `teacherProfiles` | array | – | Profile URLs, usernames or teacher IDs (mode=byTeacher) |
 | `skus` | array | – | Class SKUs or URLs (mode=bySku) |
 | `includeReviews` | bool | `false` | Emit reviews (mode=bySku) |
-| `maxReviewsPerClass` | int | `10` | Reviews cap per class (1–200) |
+| `maxReviewsPerClass` | int | `10` | Reviews per class (1–2000) |
 | `level` | string | – | `allLevels` / `beginner` / `intermediate` / `advanced` |
 | `classLength` | string | – | `short` / `shorter` / `medium` / `long` |
 | `classRating` | string | – | `fourStar` / `threeStar` / `twoStar` / `belowTwoStar` |
 | `language` | string | – | `en` / `de` / `pt` / `es` / `fr` |
-| `publishTime` | string | – | `pastYear` / `past3Months` / `pastMonth` / `past2Weeks` / `pastWeek` |
-| `tag` | string | – | Skill tag, e.g. `Procreate` |
+| `publishTime` | string | – | `pastDay` / `pastWeek` / `past2Weeks` / `pastMonth` / `past3Months` / `pastYear` |
+| `tag` | string | – | Skill tags, comma-separated, e.g. `Procreate, Watercolor Paint` |
 | `isStaffPick` | bool | `false` | Staff picks only |
 | `isTopTeacher` | bool | `false` | Top teachers only |
-| `onlyHighQualityClasses` | bool | `true` | High-quality pool only |
+| `isSkillshareOriginal` | bool | `false` | Skillshare Originals only |
+| `isFeatured` | bool | `false` | Featured classes only |
+| `enrollmentType` | string | – | `free` / `paid` |
+| `classWithResources` | bool | `false` | Downloadable resources only |
+| `software` | array | – | Software filter, e.g. `Procreate`, `Adobe Photoshop` |
+| `materials` | array | – | Material filter, e.g. `iPad`, `Drawing Tablet` |
+| `onlyHighQualityClasses` | bool | `true` | Skillshare's high-quality pool |
 | `sortBy` | string | `relevance` | `relevance` / `studentCount` / `publishTime` |
-| `minRating` | number | – | Client-side min rating (0–4) |
-| `containsKeyword` | string | – | Client-side title/description substring filter |
-| `maxItems` | int | `50` | Hard cap (1–1000) |
+| `minRating` | number | – | Client-side minimum rating (0–5) |
+| `containsKeyword` | string | – | Client-side title/description filter |
+| `maxItems` | int | `50` | Hard cap on emitted records (1–10000) |
 
-### Example: beginner watercolor classes, 4 stars+
+### Example: beginner watercolor classes, 4 stars+, with resources
 
 ```json
 {
@@ -89,66 +110,80 @@ When a class resolves through the fallback lookup (see Limitations), review reco
   "searchQuery": "watercolor",
   "level": "beginner",
   "classRating": "fourStar",
-  "publishTime": "pastYear"
+  "publishTime": "pastYear",
+  "classWithResources": true
 }
 ```
 
-### Example: trending classes in a category
+### Example: a full category, narrowed by a facet
 
 ```json
 {
   "mode": "byCategory",
   "category": "art-illustration",
-  "categoryRow": "trending"
+  "categoryRow": "popular",
+  "categoryFacets": ["drawing-inking"],
+  "maxItems": 500
 }
 ```
 
-### Example: full detail + reviews for a class
+### Example: rich detail + 200 reviews
 
 ```json
 {
   "mode": "bySku",
   "skus": ["637385311"],
   "includeReviews": true,
-  "maxReviewsPerClass": 20
+  "maxReviewsPerClass": 200
 }
 ```
 
-### Example: staff-pick classes by a top teacher
+### Example: every class by a teacher
+
+```json
+{
+  "mode": "byTeacher",
+  "teacherProfiles": ["https://www.skillshare.com/en/user/artandscienceofdrawing"],
+  "maxItems": 100
+}
+```
+
+### Example: classes that use Procreate on an iPad
 
 ```json
 {
   "mode": "search",
   "searchQuery": "illustration",
-  "isStaffPick": true,
-  "isTopTeacher": true,
+  "software": ["Procreate"],
+  "materials": ["iPad"],
   "sortBy": "studentCount"
 }
 ```
 
 ## Use cases
 
-- **Course discovery** — build class catalogs by keyword, level, and skill tag
-- **Creator research** — analyze top teachers, student counts, and ratings
-- **Market intelligence** — track new classes per category over time
-- **Review mining** — aggregate student feedback for popular classes
-- **Recommendation systems** — feed class metadata and ratings into recommenders
+- **Course discovery** — search by keyword, level, language, software or material
+- **Creator and instructor research** — pull each teacher's full catalogue and profile fields
+- **Market intelligence** — track class counts, ratings, prices (free/paid), and new releases per category
+- **Review mining** — collect complete review archives with ratings, tags, dates and reviewer metadata
+- **Course analysis** — lesson counts, lesson durations, subtitle languages and resources
+- **Recommendation systems** — feed class metadata, skills and engagement signals into recommenders
 
 ## FAQ
 
-**Do I need a Skillshare account?** No. Every mode reads data that's publicly visible to a logged-out visitor.
+**Do I need a Skillshare account?** No. Every mode reads data that is publicly visible to a logged-out visitor.
 
-**Is there a rate limit?** Skillshare protects its pages with Cloudflare. The actor paces its requests and retries 429/403 responses with backoff, escalating automatically if a request gets challenged.
+**Is there a rate limit?** Skillshare protects its pages with Cloudflare. The actor paces requests, retries 403/429/5xx responses with backoff, and switches to Apify Proxy automatically if a request is challenged.
 
-**Why does a class page sometimes fail to load directly?** Skillshare's Cloudflare protection occasionally challenges automated requests to the class-page itself, though the page opens normally in a browser and the actor's own lookups work around this automatically. Class cover images on `static.skillshare.com` are always freely accessible.
+**Do I need to configure a proxy?** No. The actor chooses its own network path.
 
 **What are SKUs?** The numeric class IDs in URLs, e.g. `637385311` in `https://www.skillshare.com/en/classes/.../637385311`. Both bare SKUs and full URLs are accepted.
 
-**What do the level values mean?** `allLevels`, `beginner`, `intermediate`, `advanced` — these map directly to Skillshare's search filters.
+**What do the level values mean?** `allLevels`, `beginner`, `intermediate`, `advanced` map directly to Skillshare's search filters. Beginner results can include All Levels classes, as on the site.
 
-**Why are some class records missing `rating`?** Rating appears on classes that have reviews; new or unrated classes omit it. Empty fields are always omitted.
+**Why are some class records missing `rating`?** Rating appears on classes with reviews; new or unrated classes omit it. Empty fields are always omitted.
 
-**What are category rows?** Skillshare's browse pages show curated rows per category: `featured`, `popular`, `trending`, and `free`.
+**How many reviews can I get?** Up to 2,000 per class, newest first, through the public review feed. Popular classes can have more reviews than that; raise `maxReviewsPerClass` if you need the whole archive.
 
 **How fresh is the data?** Live — every run queries Skillshare directly at that moment.
 
@@ -156,7 +191,9 @@ When a class resolves through the fallback lookup (see Limitations), review reco
 
 ## Limitations
 
-- **`bySku` detail lookups occasionally return a reduced field set.** Skillshare's class-detail page is sometimes Cloudflare-challenged for a given request. When that happens, the actor automatically falls back to Skillshare's class-lookup operation, which returns the same core class-detail fields (title, level, description, student count, duration, cover, teacher, rating, review count) plus the embedded review sample, but not every extra field the primary path exposes. Only if both paths fail does the actor report the class as unreachable. The `search`, `byCategory`, and `listCategories` modes aren't affected by this and work consistently.
-- Skillshare's own language filter only exposes `en`, `de`, `pt`, `es`, `fr` (the values their facets return); other languages are not filterable.
-- Category rows return the curated front-page subset (a few dozen classes), not the full category catalog — for full coverage use `search` with a keyword.
-- Reviews are limited to the sample embedded on each class page (typically up to 5); Skillshare's review-load-more endpoint is no longer serving review bodies, so full review archives are not available.
+- **Transcripts are not included.** Skillshare's class-page JSON carries the transcript, but that endpoint returns 403 to Apify datacenter and residential networks. Lesson titles, durations and subtitle languages come from GraphQL and are included.
+- **Teacher catalogues are limited by the source's single-call ceiling.** Skillshare's teacher class list has no cursor in its public API, so very large catalogues may return fewer classes than the teacher has. The actor asks for up to 1,000 and reports the source total when it is larger.
+- **Category row ordering is fixed.** Skillshare returns a 502 when a sort parameter is sent for category listings, so `sortBy` applies to keyword search and teacher catalogues, not `byCategory`.
+- **Archived reviews are not available.** Skillshare's archived review collection returns an empty list publicly; only the live review feed is used.
+- **Some class-page extras are best-effort.** Related classes, aggregate rating splits and the sample review come from Skillshare's class-page JSON. When that page is challenged from the actor's network, those optional fields are omitted; the GraphQL detail record (lessons, resources, projects, skills, badges, reviews) is unaffected.
+- **Learning paths and digital products are out of scope.** This actor covers classes, teachers, categories and reviews. Skillshare's separate learning-path and digital-product catalogues are not included.

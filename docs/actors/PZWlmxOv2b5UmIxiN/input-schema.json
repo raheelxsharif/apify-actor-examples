@@ -1,9 +1,9 @@
 {
-  "description": "Scrape Skillshare classes. Search classes with level/length/rating/language filters, browse categories, fetch class details by SKU, or list all categories.",
+  "description": "Scrape Skillshare classes. Search by keyword with level/length/rating/language/software filters, browse full category results, fetch rich class details and review archives by SKU, list every category or filter facet, or list every class by teacher.",
   "properties": {
     "category": {
       "default": "",
-      "description": "Category slug, e.g. `art-illustration`, `design`, `photography`, `music-audio`. Use mode=listCategories to enumerate.",
+      "description": "Category slug, e.g. `art-illustration`, `design`, `photography`, `music-audio`. Use mode=listCategories to enumerate every slug.",
       "editor": "select",
       "enum": [
         "",
@@ -47,9 +47,17 @@
       "title": "Category (mode=byCategory)",
       "type": "string"
     },
+    "categoryFacets": {
+      "default": [],
+      "description": "Optional facet slugs or display names to narrow a category, e.g. `drawing-inking`, `watercolor-paint`, `Procreate`. Use mode=listFacets to enumerate software and material facets.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Category facets (mode=byCategory)",
+      "type": "array"
+    },
     "categoryRow": {
       "default": "featured",
-      "description": "Which curated row to fetch for the category.",
+      "description": "Which ordering of the category to walk. The full category is paginated either way.",
       "editor": "select",
       "enum": [
         "featured",
@@ -111,17 +119,56 @@
       "title": "Class rating",
       "type": "string"
     },
+    "classWithResources": {
+      "default": false,
+      "description": "Only emit classes that include downloadable resources.",
+      "prefill": false,
+      "title": "With downloadable resources",
+      "type": "boolean"
+    },
     "containsKeyword": {
       "description": "Client-side filter: only emit classes whose title or description contains this text.",
       "editor": "textfield",
       "title": "Contains keyword",
       "type": "string"
     },
+    "enrollmentType": {
+      "default": "",
+      "description": "Restrict to free or paid classes.",
+      "editor": "select",
+      "enum": [
+        "",
+        "free",
+        "paid"
+      ],
+      "enumTitles": [
+        "(any)",
+        "Free classes",
+        "Paid classes"
+      ],
+      "prefill": "",
+      "title": "Enrollment type",
+      "type": "string"
+    },
     "includeReviews": {
       "default": false,
-      "description": "Also emit paginated student reviews for each class.",
+      "description": "Also emit student reviews (newest first) for each class.",
       "prefill": false,
       "title": "Include reviews (mode=bySku)",
+      "type": "boolean"
+    },
+    "isFeatured": {
+      "default": false,
+      "description": "Only emit classes that Skillshare has featured.",
+      "prefill": false,
+      "title": "Featured classes only",
+      "type": "boolean"
+    },
+    "isSkillshareOriginal": {
+      "default": false,
+      "description": "Only emit classes produced by Skillshare.",
+      "prefill": false,
+      "title": "Skillshare Originals only",
       "type": "boolean"
     },
     "isStaffPick": {
@@ -184,10 +231,18 @@
       "title": "Level",
       "type": "string"
     },
+    "materials": {
+      "default": [],
+      "description": "Only classes that use these materials, e.g. `iPad`, `Drawing Tablet`, `Watercolor Paint`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Materials used",
+      "type": "array"
+    },
     "maxItems": {
       "default": 50,
       "description": "Hard cap on emitted records.",
-      "maximum": 1000,
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 50,
       "title": "Max items",
@@ -196,15 +251,15 @@
     "maxReviewsPerClass": {
       "default": 10,
       "description": "Hard cap on reviews emitted per class (mode=bySku + includeReviews).",
-      "maximum": 200,
+      "maximum": 2000,
       "minimum": 1,
       "prefill": 10,
       "title": "Max reviews per class",
       "type": "integer"
     },
     "minRating": {
-      "description": "Client-side filter: drop classes rated below this (0-4).",
-      "maximum": 4,
+      "description": "Client-side filter: drop classes rated below this (0-5, Skillshare's 1-5 rating scale).",
+      "maximum": 5,
       "minimum": 0,
       "title": "Min rating",
       "type": "number"
@@ -217,13 +272,17 @@
         "search",
         "byCategory",
         "bySku",
-        "listCategories"
+        "byTeacher",
+        "listCategories",
+        "listFacets"
       ],
       "enumTitles": [
         "Search classes",
-        "Browse category rows",
-        "Fetch class detail by SKU",
-        "List all categories"
+        "Browse a category",
+        "Fetch class details by SKU",
+        "List classes by teacher",
+        "List all categories",
+        "List software and material facets"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -242,19 +301,21 @@
       "editor": "select",
       "enum": [
         "",
-        "pastYear",
-        "past3Months",
-        "pastMonth",
+        "pastDay",
+        "pastWeek",
         "past2Weeks",
-        "pastWeek"
+        "pastMonth",
+        "past3Months",
+        "pastYear"
       ],
       "enumTitles": [
         "(any)",
-        "Past year",
-        "Past 3 months",
-        "Past month",
+        "Past 24 hours",
+        "Past week",
         "Past 2 weeks",
-        "Past week"
+        "Past month",
+        "Past 3 months",
+        "Past year"
       ],
       "prefill": "",
       "title": "Published within",
@@ -262,11 +323,19 @@
     },
     "searchQuery": {
       "default": "drawing",
-      "description": "Free-text class query, e.g. `drawing`, `watercolor`, `python`.",
+      "description": "Free-text class query, e.g. `drawing`, `watercolor`, `python`. Ignored when `searchUrls` is set.",
       "editor": "textfield",
       "prefill": "drawing",
       "title": "Search query (mode=search)",
       "type": "string"
+    },
+    "searchUrls": {
+      "default": [],
+      "description": "Skillshare search page URLs, e.g. `https://www.skillshare.com/en/search?query=watercolor`. Each URL's `query` parameter is searched with the filters below and results are de-duplicated.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Search page URLs (mode=search)",
+      "type": "array"
     },
     "skus": {
       "default": [],
@@ -276,9 +345,17 @@
       "title": "Class SKUs (mode=bySku)",
       "type": "array"
     },
+    "software": {
+      "default": [],
+      "description": "Only classes that use these software tools, e.g. `Procreate`, `Adobe Photoshop`, `Affinity Designer`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Software used",
+      "type": "array"
+    },
     "sortBy": {
       "default": "relevance",
-      "description": "Search result ordering.",
+      "description": "Result ordering where the source supports it (search; most students also works for byTeacher).",
       "editor": "select",
       "enum": [
         "relevance",
@@ -295,16 +372,24 @@
       "type": "string"
     },
     "tag": {
-      "description": "Restrict to classes with this skill tag, e.g. `Procreate`, `Watercolor Paint`, `Character Design & Illustration`.",
+      "description": "Restrict to classes with these skill tags, comma-separated, e.g. `Procreate, Watercolor Paint, Character Design & Illustration`.",
       "editor": "textfield",
-      "title": "Skill tag",
+      "title": "Skill tags",
       "type": "string"
+    },
+    "teacherProfiles": {
+      "default": [],
+      "description": "Teacher profile URLs, vanity usernames, numeric usernames, or teacher IDs, e.g. `https://www.skillshare.com/en/user/artandscienceofdrawing`, `bydylanm`, `2782080`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Teachers (mode=byTeacher)",
+      "type": "array"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Skillshare Scraper Input",
+  "title": "Skillshare Class Finder Input",
   "type": "object"
 }
