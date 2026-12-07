@@ -1,112 +1,175 @@
 {
-  "description": "Search The Muse job listings or fetch specific jobs by ID.",
+  "description": "Search The Muse job listings with server-side filters, or fetch specific jobs by UUID or URL.",
   "properties": {
-    "category": {
-      "default": "",
-      "description": "Filter results to a specific job category.",
+    "categories": {
+      "description": "One or more job categories. The Muse only exposes a job's category while filtering or when 'Include categories' is enabled.",
       "editor": "select",
-      "enum": [
-        "",
-        "Software Engineering",
-        "Data and Analytics",
-        "Healthcare",
-        "Sales",
-        "Retail",
-        "Management",
-        "Science and Engineering",
-        "Accounting and Finance",
-        "Customer Service",
-        "Product Management",
-        "Real Estate",
-        "Social Services",
-        "Marketing",
-        "Design"
-      ],
-      "enumTitles": [
-        "All categories",
-        "Software Engineering",
-        "Data and Analytics",
-        "Healthcare",
-        "Sales",
-        "Retail",
-        "Management",
-        "Science and Engineering",
-        "Accounting and Finance",
-        "Customer Service",
-        "Product Management",
-        "Real Estate",
-        "Social Services",
-        "Marketing",
-        "Design"
-      ],
-      "prefill": "",
-      "title": "Category",
-      "type": "string"
-    },
-    "company": {
-      "description": "Filter by company slug (e.g. 'google', 'microsoft', 'amazon'). Use the company short_name from The Muse URL.",
-      "editor": "textfield",
-      "title": "Company slug",
-      "type": "string"
-    },
-    "jobIds": {
-      "description": "List of The Muse job IDs to fetch individually. Only used in getJob mode.",
-      "editor": "stringList",
-      "title": "Job IDs (mode=getJob)",
+      "items": {
+        "enum": [
+          "software-engineering",
+          "science-engineering",
+          "retail",
+          "sales",
+          "finance",
+          "management",
+          "operations",
+          "education",
+          "manufacturing-warehouse",
+          "data-science",
+          "account-management",
+          "product-management",
+          "marketing",
+          "customer-service",
+          "healthcare",
+          "construction",
+          "people-and-hr",
+          "transportation-logistics",
+          "installation-maintenance-repairs",
+          "design",
+          "writing-editing",
+          "media-pr-communications",
+          "administration-office",
+          "cleaning-facilities",
+          "food-hospitality",
+          "real-estate",
+          "sports-fitness-recreation",
+          "arts",
+          "entertainment-travel",
+          "animal-care",
+          "farming-outdoors",
+          "energy-generation-mining"
+        ],
+        "enumTitles": [
+          "Software Engineering",
+          "Science and Engineering",
+          "Retail",
+          "Sales",
+          "Finance",
+          "Management",
+          "Operations",
+          "Education",
+          "Manufacturing and Warehouse",
+          "Data Science",
+          "Account Management",
+          "Product Management",
+          "Marketing",
+          "Customer Service",
+          "Healthcare",
+          "Construction",
+          "People & HR",
+          "Transportation and Logistics",
+          "Installation, Maintenance, and Repairs",
+          "Design",
+          "Writing and Editing",
+          "Media, PR, and Communications",
+          "Administration and Office",
+          "Cleaning and Facilities",
+          "Food and Hospitality",
+          "Real Estate",
+          "Sports, Fitness, and Recreation",
+          "Arts",
+          "Entertainment and Travel",
+          "Animal Care",
+          "Farming and Outdoors",
+          "Energy Generation and Mining"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Job categories",
       "type": "array"
     },
-    "level": {
-      "default": "",
-      "description": "Filter by experience level.",
-      "editor": "select",
-      "enum": [
-        "",
-        "Internship",
-        "Entry Level",
-        "Mid Level",
-        "Senior Level"
-      ],
-      "enumTitles": [
-        "All levels",
-        "Internship",
-        "Entry Level",
-        "Mid Level",
-        "Senior Level"
-      ],
+    "company": {
+      "description": "Company slug or name from The Muse, e.g. 'uber' or 'Uber'.",
+      "editor": "textfield",
       "prefill": "",
-      "title": "Experience Level",
+      "title": "Company",
       "type": "string"
     },
+    "includeCategories": {
+      "default": false,
+      "description": "Fetch each job's category from its quick-view preview. This adds one extra page request per job; category filters already fill it for free.",
+      "prefill": false,
+      "title": "Include categories",
+      "type": "boolean"
+    },
+    "jobIds": {
+      "description": "The Muse job UUIDs (e.g. 'd4f2db15-7eb9-469c-aeb8-d25611721066') or full job URLs. Legacy numeric IDs no longer exist on The Muse.",
+      "editor": "stringList",
+      "prefill": [],
+      "sectionCaption": "Job lookup",
+      "sectionDescription": "Used only in 'Get jobs by ID or URL' mode.",
+      "title": "Job IDs or URLs (mode=getJob)",
+      "type": "array"
+    },
     "location": {
-      "description": "Filter by city or region (e.g. 'New York City, NY', 'San Francisco, CA', 'Remote'). Must match The Muse location names exactly.",
+      "description": "City, state, country, or 'Remote' (e.g. 'New York, NY', 'Germany', 'Remote').",
       "editor": "textfield",
+      "prefill": "",
       "title": "Location",
       "type": "string"
     },
     "maxItems": {
       "default": 100,
-      "description": "Maximum number of job records to emit.",
+      "description": "Maximum number of jobs to save. The Muse exposes at most 2,000 results per search query; the actor says so when it hits that ceiling.",
       "maximum": 10000,
       "minimum": 1,
-      "prefill": 5,
+      "prefill": 3,
+      "sectionCaption": "Limits",
       "title": "Max items",
       "type": "integer"
     },
     "mode": {
       "default": "search",
-      "description": "Select what to fetch: search jobs with filters, or get specific jobs by ID.",
+      "description": "Search the job board, or fetch specific jobs by UUID or The Muse job URL.",
       "editor": "select",
       "enum": [
         "search",
         "getJob"
       ],
       "enumTitles": [
-        "Search jobs (by category, level, location, or company)",
-        "Get job by ID (fetch one or more specific job IDs)"
+        "Search jobs (keyword, category, location, company, recency, remote)",
+        "Get jobs by ID or URL (one or more UUIDs or job links)"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
+    },
+    "postedWithin": {
+      "default": "",
+      "description": "Only return jobs posted inside this window.",
+      "editor": "select",
+      "enum": [
+        "",
+        "1",
+        "7",
+        "30"
+      ],
+      "enumTitles": [
+        "Any time",
+        "Last 24 hours",
+        "Last 7 days",
+        "Last 30 days"
+      ],
+      "prefill": "",
+      "title": "Date posted",
+      "type": "string"
+    },
+    "query": {
+      "description": "Words matched against the job title, company, and description. Leave empty to browse all jobs.",
+      "editor": "textfield",
+      "prefill": "",
+      "sectionCaption": "Search filters",
+      "sectionDescription": "Filters are applied by The Muse itself. Leave any field empty to skip that filter.",
+      "title": "Keywords",
+      "type": "string"
+    },
+    "remoteOnly": {
+      "default": false,
+      "description": "Return only jobs The Muse marks as remote or flexible.",
+      "prefill": false,
+      "title": "Remote / flexible only",
+      "type": "boolean"
     }
   },
   "required": [
