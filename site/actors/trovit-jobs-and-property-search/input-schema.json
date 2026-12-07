@@ -1,0 +1,58 @@
+{
+  "description": "Search job listings or property listings on Trovit aggregator.",
+  "properties": {
+    "country": {
+      "description": "Country code or name to scope results (optional). E.g. 'es', 'uk', 'de'.",
+      "editor": "textfield",
+      "title": "Country",
+      "type": "string"
+    },
+    "location": {
+      "default": "Madrid",
+      "description": "City or region to filter results. E.g. 'Madrid', 'London', 'Barcelona'.",
+      "editor": "textfield",
+      "prefill": "Madrid",
+      "title": "Location",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "searchJobs",
+      "description": "What type of listing to search.",
+      "editor": "select",
+      "enum": [
+        "searchJobs",
+        "searchProperties"
+      ],
+      "enumTitles": [
+        "Search job listings",
+        "Search property listings"
+      ],
+      "prefill": "searchJobs",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "default": "developer",
+      "description": "Job title, skill, or property type to search for. E.g. 'developer', 'apartment'.",
+      "editor": "textfield",
+      "prefill": "developer",
+      "title": "Search query",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Trovit Scraper Input",
+  "type": "object"
+}

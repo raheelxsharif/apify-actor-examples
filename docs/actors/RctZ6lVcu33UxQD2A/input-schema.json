@@ -1,0 +1,74 @@
+{
+  "description": "Detect web technologies on a list of domains. Each domain is fetched once; signatures match against HTML, headers, cookies, script URLs, and meta tags.",
+  "properties": {
+    "categoryFilter": {
+      "default": [],
+      "description": "Restrict detection to specific categories. Empty = all categories.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "CMS",
+          "Framework",
+          "JavaScript Framework",
+          "Analytics",
+          "Tag Manager",
+          "Advertising",
+          "CDN",
+          "Hosting",
+          "Web Server",
+          "Programming Language",
+          "Database",
+          "Search Engine",
+          "Marketing Automation",
+          "Customer Support",
+          "Payment Processor",
+          "eCommerce",
+          "Live Chat",
+          "A/B Testing",
+          "Email Marketing",
+          "Font Script",
+          "UI Framework"
+        ],
+        "type": "string"
+      },
+      "title": "Category filter",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "concurrency": {
+      "default": 5,
+      "description": "Number of domains fetched in parallel.",
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Concurrency",
+      "type": "integer"
+    },
+    "domains": {
+      "description": "List of domains. Accepts bare hostnames (`apify.com`) or full URLs (`https://apify.com/about`). The actor extracts the registrable domain.",
+      "editor": "stringList",
+      "prefill": [
+        "apify.com"
+      ],
+      "title": "Domains",
+      "type": "array"
+    },
+    "extractMetaTags": {
+      "default": true,
+      "description": "Also pull page title, meta description, Open Graph tags, and Twitter Cards.",
+      "title": "Extract meta tags",
+      "type": "boolean"
+    },
+    "userAgent": {
+      "description": "Override the default Chrome 131 User-Agent. Only needed if a target site filters on UA.",
+      "editor": "textfield",
+      "title": "User-Agent (optional)",
+      "type": "string"
+    }
+  },
+  "required": [
+    "domains"
+  ],
+  "schemaVersion": 1,
+  "title": "Wappalyzer Tech Profiler Input",
+  "type": "object"
+}

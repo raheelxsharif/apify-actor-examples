@@ -1,0 +1,149 @@
+{
+  "description": "Browse a department/category on acehardware.com, or fetch specific products by ID or URL.",
+  "properties": {
+    "brand": {
+      "description": "Only keep products whose brand contains this text (case-insensitive), e.g. `Milwaukee`, `DeWalt`, `Ace`.",
+      "editor": "textfield",
+      "title": "Brand filter",
+      "type": "string"
+    },
+    "categoryUrl": {
+      "description": "Optional: paste any acehardware.com department or sub-category page URL (e.g. `https://www.acehardware.com/departments/tools/power-tools/powered-screwdrivers`) to browse a specific sub-category instead of a whole top-level department. Overrides `department` when set.",
+      "editor": "textfield",
+      "title": "Category/sub-category URL (mode=byCategory, advanced)",
+      "type": "string"
+    },
+    "department": {
+      "default": "tools",
+      "description": "Top-level department to browse. Ignored if `categoryUrl` is set.",
+      "editor": "select",
+      "enum": [
+        "tools",
+        "lawn-and-garden",
+        "outdoor-power-equipment",
+        "paint-and-supplies",
+        "plumbing",
+        "hardware",
+        "lighting-and-electrical",
+        "heating-and-cooling",
+        "home-and-decor",
+        "building-supplies",
+        "storage-and-organization",
+        "outdoor-living",
+        "automotive-rv-and-marine",
+        "grills-smokers",
+        "ace-yardrx"
+      ],
+      "enumTitles": [
+        "Tools",
+        "Lawn & Garden",
+        "Outdoor Power Equipment",
+        "Paint & Supplies",
+        "Plumbing",
+        "Hardware",
+        "Lighting & Electrical",
+        "Heating & Cooling",
+        "Home & Decor",
+        "Building Supplies",
+        "Storage & Organization",
+        "Outdoor Living",
+        "Automotive, RV & Marine",
+        "Grills & Smokers",
+        "Ace YardRx (Lawn Care Program)"
+      ],
+      "prefill": "tools",
+      "title": "Department (mode=byCategory)",
+      "type": "string"
+    },
+    "inStockOnly": {
+      "default": false,
+      "description": "Only emit products currently purchasable/in stock online.",
+      "prefill": false,
+      "title": "In stock only",
+      "type": "boolean"
+    },
+    "keyword": {
+      "description": "Only keep products whose title, description, brand, or category contains this text (case-insensitive). Filters within the selected department/category — acehardware.com's sitewide search page is Cloudflare-protected and not reliably reachable, so this narrows the browse results instead. See README Limitations.",
+      "editor": "textfield",
+      "title": "Keyword filter (mode=byCategory)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Hard cap on emitted product records.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Drop products priced above this amount.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Max price (USD)",
+      "type": "number"
+    },
+    "minPrice": {
+      "description": "Drop products priced below this amount.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Min price (USD)",
+      "type": "number"
+    },
+    "minRating": {
+      "description": "Drop products with a customer rating below this value, or with no rating yet.",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Min rating (0-5)",
+      "type": "number"
+    },
+    "mode": {
+      "default": "byCategory",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "byCategory",
+        "byProductIds",
+        "byProductUrls"
+      ],
+      "enumTitles": [
+        "Browse a department/category",
+        "Lookup by product ID",
+        "Lookup by product URL"
+      ],
+      "prefill": "byCategory",
+      "title": "Mode",
+      "type": "string"
+    },
+    "onSaleOnly": {
+      "default": false,
+      "description": "Only emit products currently discounted below their list price.",
+      "prefill": false,
+      "title": "On sale only",
+      "type": "boolean"
+    },
+    "productIds": {
+      "default": [],
+      "description": "Ace Hardware numeric product/item codes, e.g. `2192375`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product IDs (mode=byProductIds)",
+      "type": "array"
+    },
+    "productUrls": {
+      "default": [],
+      "description": "Full acehardware.com product page URLs, or short `https://www.acehardware.com/product/<id>` links.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product URLs (mode=byProductUrls)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Ace Hardware Scraper Input",
+  "type": "object"
+}

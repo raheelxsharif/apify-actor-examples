@@ -1,0 +1,119 @@
+{
+  "description": "Search Watsons, browse by category, or fetch by product code across Singapore, Malaysia, and Hong Kong.",
+  "properties": {
+    "categorySlug": {
+      "description": "Watsons category code (numeric), e.g. `2002000` (Skincare), `2100000` (Health), `2110000` (Vitamins & Supplements), `2003000` (Makeup). From the `category:XXXXX` filter in Watsons search URLs.",
+      "editor": "textfield",
+      "title": "Category code (mode=byCategory)",
+      "type": "string"
+    },
+    "market": {
+      "default": "sg",
+      "description": "Watsons regional website to scrape.",
+      "editor": "select",
+      "enum": [
+        "sg",
+        "my",
+        "hk"
+      ],
+      "enumTitles": [
+        "Singapore (watsons.com.sg)",
+        "Malaysia (watsons.com.my)",
+        "Hong Kong (watsons.com.hk)"
+      ],
+      "prefill": "sg",
+      "title": "Market",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minRating": {
+      "description": "Only emit products with averageRating >= this value.",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Minimum rating",
+      "type": "number"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch from Watsons.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "bycategory",
+        "byproductcodes",
+        "byurl"
+      ],
+      "enumTitles": [
+        "Search products by keyword",
+        "Browse products by category",
+        "Fetch by product code(s)",
+        "Fetch from product URL(s)"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "productCodes": {
+      "default": [],
+      "description": "Watsons product codes, e.g. `BP_88725`. Found in the URL of each product page.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product codes (mode=byProductCodes)",
+      "type": "array"
+    },
+    "searchQuery": {
+      "default": "vitamin c",
+      "description": "Product keyword to search for (mode=search).",
+      "editor": "textfield",
+      "prefill": "vitamin c",
+      "title": "Search query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "mostRelevant",
+      "description": "How to sort search and category results.",
+      "editor": "select",
+      "enum": [
+        "mostRelevant",
+        "bestSeller",
+        "topRated",
+        "new",
+        "price-asc",
+        "price-desc"
+      ],
+      "enumTitles": [
+        "Most Relevant",
+        "Best Seller",
+        "Top Rated",
+        "New Arrivals",
+        "Price: Low to High",
+        "Price: High to Low"
+      ],
+      "prefill": "mostRelevant",
+      "title": "Sort results by",
+      "type": "string"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "Watsons product or search page URLs. E.g. https://www.watsons.com.sg/search?text=serum",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Start URLs (mode=byUrl)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Watsons Health & Beauty Scraper Input",
+  "type": "object"
+}
