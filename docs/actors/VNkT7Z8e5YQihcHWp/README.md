@@ -60,7 +60,7 @@ For a post:
 For a keyword that gave no posts:
 
 - `no_results` – Instagram's search returned no posts for the keyword.
-- `cookies_unusable` – Instagram did not accept the cookies used for the search, so the keyword could not be searched.
+- `cookies_unusable` – Instagram stopped accepting the cookies during the run, so the keyword could not be searched.
 - `blocked` – Instagram kept refusing the search requests; run it again later.
 - `error` – the search could not be completed; run it again later.
 
@@ -121,6 +121,8 @@ Instagram's keyword search only works for signed-in visitors, so this actor need
 2. **Leave the cookies field blank:** the actor will automatically use a managed pool of shared Instagram sessions. This is the recommended option for most users.
 
 Collecting the details of each post, the second step after posts are found, does not need cookies. If your cookies expire mid-run, export them again from your browser and restart the actor.
+
+**When no cookie works:** if the cookies you added cannot be used and no managed session is available, the actor does not stop. It searches for posts that match your keywords on Search Platforms instead and reads each post the same way, so the records have the same fields. These posts come from search results rather than from Instagram's own search, so they can be older and match the keyword less exactly. The run log says "found on Search Platforms" for such a keyword.
 
 ## Free plan
 
@@ -190,6 +192,9 @@ Search results are made of what real people chose to post, and a public caption,
 
 ### Do I need an Instagram account?
 No. If you leave the cookies field empty, the actor uses a managed session for the search. You can paste your own cookies instead if you prefer to search from your own account.
+
+### What happens if no cookie works?
+The run goes on. The actor searches for posts that match your keywords on Search Platforms and reads each post as usual, so you still get records instead of a list of failed keywords. The posts come from search results, which means they are not ranked the way Instagram ranks them and a few may be loosely related to the keyword.
 
 ### Does it work with hashtags?
 Yes. Enter a word with or without the leading `#` (for example `#nature`) or a multi-word phrase. Each entry is searched as you typed it, so try both forms if you want to compare what comes back.

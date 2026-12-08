@@ -4,106 +4,93 @@
 
 # NY Attorney General Charities Bureau Registry Scraper
 
-Look up the **New York Attorney General's Charities Bureau** public registry. Search registered organizations by name, registration number, EIN, city, or state; look up dissolution and merger transactions; or pull multi-year fundraising campaign reports from Pennies for Charity. Returns registration status/category, EIN, full address, and direct links to registration documents, annual filings, and financial reports. No login required.
+Look up the **New York Attorney General's Charities Bureau** public registry in one run: registered organizations, OAG-approved dissolution and asset-transfer transactions, and year-by-year fundraising results from the Pennies for Charity database. Records include registration status, EIN, full address, website, county, and document metadata for registration statements, annual filings, and other filed reports. No login, cookies, API key, or proxy setup required.
 
-## What this actor does
+## Why this actor
 
-- **Three modes:** `registrySearch` (organizations), `transactionSearch` (dissolutions & mergers), `penniesForCharity` (fundraising campaign financials)
-- **Full detail enrichment:** every `registrySearch` match is enriched with address, county, website, and categorized document links from its registry detail page
-- **Financial enrichment:** every `penniesForCharity` match is enriched with gross receipts, net to charity, uncollected pledges, and percent to charity from that filing's detail record
-- **Document links:** direct download URLs for registration statements, annual filings, IRS reports, and transaction filings, where the Bureau makes them downloadable
-- **Empty fields are omitted** — a record only contains fields the Bureau actually published for that organization/transaction/report
+The Charities Bureau is the official New York register of nonprofits, trusts, and professional-fundraising campaigns. Unlike IRS-990-only tools, it carries the state registration record itself — including cancelled/delinquent status and the actual OAG filing documents — plus transactions the Attorney General approved and campaign-level fundraising economics.
 
-## Output: per organization (mode = `registrySearch`)
+## Modes
 
-- `orgName` — registered organization name
-- `orgID` — Charities Bureau registration number (format `NN-NN-NN`)
-- `ein` — Federal tax ID
+| Mode | What it returns |
+|---|---|
+| `registrySearch` | One record per registered organization, with detail-page enrichment |
+| `transactionSearch` | One record per approved dissolution or NPCL 510/511 asset transaction |
+| `penniesForCharity` | One record per organization/fundraiser/year campaign filing |
+
+## What is automatic
+
+- **Verification** — the OAG search API now requires a short-lived reCAPTCHA v3 token. The actor completes that check in a headless browser loaded from the public Charities search page and refreshes the token during the run. You never see a CAPTCHA, log in, or supply a token.
+- **Detail enrichment** — each registry match is fetched individually for registration category, county, website, registration status, and the document list.
+- **Campaign financials** — each Pennies for Charity match is paired with its filing detail for gross receipts, net to charity, uncollected pledges, and percent to charity.
+- **Deduplication and resumability** — a mid-run platform restart does not re-emit rows or exceed `maxItems`.
+
+## Output: organization (`registrySearch`)
+
+- `orgName`, `orgID` (registration number `NN-NN-NN`), `ein`
 - `regType` — `CLT` / `CRT` / `Estates` / `NFP`
 - `regStatute` — registration category (e.g. `Exempt`, `EPTL`, `Article 7-A`, `Dual`)
-- `address`, `address2`, `city`, `state`, `zip`, `country`
-- `county`
-- `website`
-- `registrationDocuments[]` — `{ displayName, received, downloadUrl }`
-- `otherFiledDocuments[]` — `{ displayName, received, downloadUrl }`
-- `annualFilingDocuments[]` — `{ displayName, fiscalYearEnd, received, downloadUrl }`
-- `sourceUrl` — canonical registry detail-page URL
-- `recordType: "charityOrganization"`, `scrapedAt`
+- `orgStatus` — `Open`, `Delinquent`, or `Cancelled`
+- `address`, `address2`, `city`, `state`, `zip`, `country`, `county`, `website`
+- `registrationDocuments[]`, `otherFiledDocuments[]`, `annualFilingDocuments[]` — each document has `displayName`, `received`, optional `fiscalYearEnd`, `documentGuid`, `downloadable`, and (with `includeDocuments`) `downloadUrl`, `downloadUrlOriginal`, `fileSizeBytes`, `contentType`
+- `sourceUrl`, `recordType: "charityOrganization"`, `scrapedAt`
 
-## Output: per transaction (mode = `transactionSearch`)
+## Output: transaction (`transactionSearch`)
 
 - `transactionType` — `Dissolution` or `NPCL 510/511`
-- `oagNumber` — Office of the Attorney General case number
-- `orgName`
-- `address` — submitting attorney/firm address
-- `approvalDate`
-- `submittedBy` — filing attorney
-- `documentUrl` — direct link to the filed document, when available
-- `sourceUrl`
-- `recordType: "charityTransaction"`, `scrapedAt`
+- `oagNumber`, `orgName`, `address`, `approvalDate`, `submittedBy`
+- `documentGuid`; with `includeDocuments`: `documentUrl`, `documentUrlOriginal`, `fileSizeBytes`, `contentType`
+- `sourceUrl` (the OAG transaction search page), `recordType: "charityTransaction"`, `scrapedAt`
 
-## Output: per fundraising report (mode = `penniesForCharity`)
+## Output: fundraiser campaign (`penniesForCharity`)
 
-- `orgId` — Charities Bureau registration number
-- `orgName`
-- `fundraiserName` — professional fundraiser conducting the campaign
-- `fundraiserOrgId`
-- `filingYear`
-- `reportType` — e.g. `Interim`, `Closing`
-- `geoArea`, `geoAreaName` — New York region code and name
-- `grossReceipts`, `netToCharity`, `uncollectedPledges` — USD
-- `percentToCharity`
-- `campaignReport` — campaign label (e.g. `All Campaigns`, `Telemarketing`)
-- `sourceUrl`
-- `recordType: "penniesForCharityReport"`, `scrapedAt`
+- `orgId`, `orgName`, `fundraiserName`, `fundraiserOrgId`
+- `filingYear`, `reportType` (e.g. `Interim`, `Closing`), `geoArea`, `geoAreaName`
+- `grossReceipts`, `netToCharity`, `uncollectedPledges` (USD), `percentToCharity`
+- `campaignReport`, `sourceUrl`, `recordType: "penniesForCharityReport"`, `scrapedAt`
+
+Empty values are omitted at every depth — a record only contains fields the Bureau actually published.
 
 ## Input
 
-| Field | Type | Default | Description |
+| Field | Type | Default | Notes |
 |---|---|---|---|
-| `mode` | string (select) | `registrySearch` | `registrySearch` / `transactionSearch` / `penniesForCharity` |
-| `orgName` | string | – | Organization name, partial match (modes: registrySearch, transactionSearch). If mode=registrySearch and every filter is left empty, falls back to a demo name (`red cross`) |
-| `orgId` | string | – | Registration number `NN-NN-NN` (mode=registrySearch) |
-| `ein` | string | – | EIN digits (mode=registrySearch) |
-| `regType` | string (select) | – | `CLT` / `CRT` / `Estates` / `NFP` (mode=registrySearch) |
-| `city` | string | – | Registered city (mode=registrySearch) |
-| `state` | string (select) | – | Registered state (mode=registrySearch) |
-| `oagNumber` | string | – | OAG case number (mode=transactionSearch) |
-| `transactionType` | string (select) | – | `Dissolution` / `NPCL 510/511` (mode=transactionSearch) |
-| `approvalDateFrom` / `approvalDateTo` | string (date) | – | ISO date range (mode=transactionSearch) |
-| `pfcOrgName` | string | – | Organization name, partial match (mode=penniesForCharity) |
-| `pfcFundraiserName` | string | – | Fundraiser name, partial match (mode=penniesForCharity) |
-| `pfcFilingYear` | string | – | 4-digit year (mode=penniesForCharity) |
-| `pfcGeoArea` | string (select) | – | New York region 1–7 (mode=penniesForCharity) |
-| `maxItems` | integer | `20` | Hard cap on emitted records (1–300) |
+| `mode` | select | `registrySearch` | `registrySearch` / `transactionSearch` / `penniesForCharity` |
+| `orgName` | string | — | Organization name, partial match (registry and transaction modes) |
+| `orgId` | string | — | Registration number `NN-NN-NN` (registry mode) |
+| `ein` | string | — | EIN digits (registry mode) |
+| `regType` | select | — | `CLT` / `CRT` / `Estates` / `NFP` (registry mode) |
+| `city` | string | — | Registered city (registry mode) |
+| `state` | select | — | Registered state (registry mode) |
+| `oagNumber` | string | — | OAG case number (transaction mode) |
+| `transactionType` | select | — | `Dissolution` / `NPCL 510/511` (transaction mode) |
+| `approvalDateFrom` / `approvalDateTo` | date | — | ISO date range (transaction mode) |
+| `pfcOrgName` | string | — | Nonprofit name, partial match (fundraiser mode) |
+| `pfcFundraiserName` | string | — | Professional fundraiser name, partial match (fundraiser mode) |
+| `pfcFilingYear` | string | — | Four-digit filing year (fundraiser mode) |
+| `pfcGeoArea` | select | — | New York region 1–7 (fundraiser mode) |
+| `maxItems` | integer | `20` | Hard cap, 1–5,000 |
+| `includeDocuments` | boolean | `false` | Rehost downloadable PDFs into the run's key-value store and return public links |
 
-At least one filter field must be supplied per mode. `orgName` and `pfcFilingYear` show an example value in the input form for convenience, but leaving them blank does not silently narrow your search — omit them entirely to search by your other filters alone (e.g. `state` + `regType` with no `orgName`).
+At least one filter must be supplied per mode (registry searches with no filter fall back to a demo name so the daily test still returns data). Partial names are case-insensitive in all three modes.
 
-### Example: registry search by organization name
-
-```json
-{
-  "mode": "registrySearch",
-  "orgName": "red cross",
-  "maxItems": 10
-}
-```
-
-### Example: registry search by EIN
+### Registry: organizations by name
 
 ```json
-{
-  "mode": "registrySearch",
-  "ein": "530196605"
-}
+{ "mode": "registrySearch", "orgName": "red cross", "maxItems": 10 }
 ```
 
-### Example: dissolutions approved in a date range, for organizations matching a name
+### Registry: one organization by EIN
+
+```json
+{ "mode": "registrySearch", "ein": "530196605" }
+```
+
+### Transactions: dissolutions approved in a date range
 
 ```json
 {
   "mode": "transactionSearch",
-  "orgName": "foundation",
   "transactionType": "Dissolution",
   "approvalDateFrom": "2020-01-01",
   "approvalDateTo": "2020-12-31",
@@ -111,7 +98,7 @@ At least one filter field must be supplied per mode. `orgName` and `pfcFilingYea
 }
 ```
 
-### Example: Pennies for Charity report by filing year and region
+### Fundraising campaigns: 2024 reports for New York City
 
 ```json
 {
@@ -122,33 +109,47 @@ At least one filter field must be supplied per mode. `orgName` and `pfcFilingYea
 }
 ```
 
+### Download the filing PDFs too
+
+```json
+{
+  "mode": "registrySearch",
+  "orgName": "Academy of General Dentistry",
+  "includeDocuments": true,
+  "maxItems": 1
+}
+```
+
 ## Use cases
 
-- **Donor due diligence** — verify a charity's registration status, EIN, and address before donating
-- **Compliance / grants administration** — confirm a grantee's Charities Bureau registration and filing history
-- **Fundraising oversight** — analyze professional fundraiser campaigns and the percentage of funds reaching charities
-- **Legal / regulatory research** — track charity dissolutions and asset-transfer transactions over time
-- **Nonprofit sector analysis** — build regional or category-level datasets of registered New York charities
+- **Donor due diligence** — check registration status, EIN, address, and filing history before giving
+- **Grants and compliance** — confirm a grantee is registered and not cancelled or delinquent
+- **Fundraising oversight** — compare what campaigns raised with what reached the charity
+- **Legal and regulatory research** — track dissolutions and asset transfers approved by the OAG
+- **Nonprofit market research** — build regional or category datasets of New York charities
+
+## Limits and data notes
+
+- **300 registry matches per search.** The Bureau's registry endpoint returns at most 300 organizations for any query. Narrow by name, city, state, or registrant type to reach the rest; transaction and fundraiser searches are not capped.
+- **Documents need the run's verification token.** The PDF endpoint is token-gated, so a bare upstream URL cannot be opened later. Set `includeDocuments: true` to rehost files (up to 100 per run, 25 MB each) and get public key-value-store links; otherwise the actor still returns each document's name, date, GUID, and downloadability.
+- **Financial reports cover roughly the last five years** in the online registry. Older reports require a FOIL request to the OAG.
+- **Registration is not tax exemption.** Charities Bureau registration is separate from IRS 501(c)(3) status; the IRS determines federal tax exemption.
+- **Transactions are approved transactions only** — pending applications are not part of this dataset.
+- **Religious organizations may be absent** because many are exempt from registering.
 
 ## FAQ
 
-**What is the data source?**
-The actor calls the public JSON API behind charities-search.ag.ny.gov, operated by the New York State Office of the Attorney General, Charities Bureau. It is not affiliated with the OAG.
-
-**Does registration in this database mean an organization is IRS tax-exempt?**
-No. Registration with the Charities Bureau is separate from federal tax-exempt status, which is determined by the IRS. The Bureau's own portal carries this same disclaimer.
-
-**Does `penniesForCharity` support partial organization/fundraiser names?**
-Yes — `pfcOrgName` and `pfcFundraiserName` perform the same case-insensitive substring match as `orgName` in the other two modes (e.g. `pfcOrgName: "American Cancer"` matches "American Cancer Society Inc"). All three modes behave the same way here; this mirrors the upstream API's own matching behavior in every mode, not a limitation added by this actor.
+**Does this actor need cookies, a login, or a proxy?**
+No. Verification is completed automatically from the public page, and the actor connects directly to the Bureau's public API. Every user gets real data with zero credentials.
 
 **Why do some organizations have no address, county, or website?**
-The Charities Bureau only publishes what the organization itself filed. Trusts and estates in particular often have minimal address data on file.
+The Bureau only publishes what each organization filed. Trusts and estates often carry minimal address data.
 
-**How far back does Pennies for Charity data go?**
-The Bureau's dataset generally covers fundraising campaigns from the mid-2000s onward; pre-2017 reports are limited to telemarketing campaigns, which the source itself documents.
+**Does a cancelled registration mean the organization no longer exists?**
+No. `orgStatus: "Cancelled"` means its New York registration was cancelled, typically for failing to file required annual reports; it may still exist and may re-register.
 
-**Does this actor need a login, cookies, or proxy?**
-No. The Charities Bureau search API is fully public and needs none of those to return data.
+**Can I get more than 300 registry results for one query?**
+Run several narrower searches (for example one per state or city) and combine the datasets. The 300-row ceiling is enforced by the Bureau's API, not by this actor.
 
-**Why does `transactionSearch` sometimes return 0 results even when I know a match exists?**
-The Charities Bureau's own search applies stricter filtering to "browse all" `transactionSearch` queries that have no `orgName` filter (e.g. `transactionType` and/or a date range alone) — it can return an empty result for these broad queries even when matching transactions exist. This is a restriction on the upstream source's side. **Always pair `transactionType`/date-range filters with `orgName`** for reliable results; narrow organization-based lookups are unaffected.
+**Are document links permanent?**
+Links returned with `includeDocuments` point to this run's Apify key-value store and remain available according to the run's storage retention. The upstream API URL is included as `downloadUrlOriginal` for traceability.

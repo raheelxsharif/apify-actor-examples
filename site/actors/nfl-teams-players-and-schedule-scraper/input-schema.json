@@ -1,78 +1,171 @@
 {
-  "description": "Scrape NFL teams, players, and game results from TheSportsDB free API.",
+  "description": "Pick a mode, then narrow by season, week, or team. All data comes from ESPN's public NFL feed with no key, login, or proxy required.",
   "properties": {
+    "eventId": {
+      "description": "ESPN game ID or URL for Single game details mode. Get IDs from Season schedule records. Example: 401772510.",
+      "editor": "textfield",
+      "title": "Game ID or game URL",
+      "type": "string"
+    },
     "maxItems": {
-      "default": 20,
-      "description": "Maximum records to return.",
-      "maximum": 200,
+      "default": 50,
+      "description": "Maximum records to return. A full regular season is 272 games; a full roster is about 80 players.",
+      "editor": "number",
+      "maximum": 1000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 1,
       "title": "Max items",
       "type": "integer"
     },
     "mode": {
       "default": "players",
-      "description": "What data to fetch.",
+      "description": "What to collect: the full team directory, a player-name search, one player's profile and season stats, a team roster, a season schedule, league standings, or one game's details.",
       "editor": "select",
       "enum": [
         "teams",
         "players",
+        "player",
+        "roster",
         "games",
-        "season"
+        "season",
+        "standings",
+        "event"
       ],
       "enumTitles": [
-        "NFL Teams",
-        "Player Search",
-        "Season Games",
-        "Season Schedule"
+        "NFL teams",
+        "Search players",
+        "Player profile & stats",
+        "Team roster",
+        "Season schedule",
+        "Season schedule (alias of Games)",
+        "League standings",
+        "Single game details"
       ],
       "prefill": "players",
       "title": "Mode",
       "type": "string"
     },
+    "playerId": {
+      "description": "Optional ESPN player ID or player URL for Player mode. Used instead of Player name when set. Example: 3139477.",
+      "editor": "textfield",
+      "title": "Player ID or profile URL",
+      "type": "string"
+    },
     "searchQuery": {
       "default": "Patrick Mahomes",
-      "description": "Player name for players mode.",
+      "description": "Player name to look up in Players mode or Player mode. Examples: Patrick Mahomes, Travis Kelce.",
       "editor": "textfield",
       "prefill": "Patrick Mahomes",
-      "title": "Search query",
+      "title": "Player name",
       "type": "string"
     },
     "season": {
-      "default": "2024",
-      "description": "NFL season year.",
+      "default": "2026",
+      "description": "NFL season year, 1999-2026. ESPN labels a season by its starting year (2025 covers the 2025-26 season). Used for team records, schedules, player stats, and standings.",
       "editor": "select",
       "enum": [
+        "1999",
+        "2000",
+        "2001",
+        "2002",
+        "2003",
+        "2004",
+        "2005",
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
         "2019",
         "2020",
         "2021",
         "2022",
         "2023",
-        "2024"
+        "2024",
+        "2025",
+        "2026"
       ],
       "enumTitles": [
+        "1999",
+        "2000",
+        "2001",
+        "2002",
+        "2003",
+        "2004",
+        "2005",
+        "2006",
+        "2007",
+        "2008",
+        "2009",
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
         "2019",
         "2020",
         "2021",
         "2022",
         "2023",
-        "2024"
+        "2024",
+        "2025",
+        "2026"
       ],
-      "prefill": "2024",
+      "prefill": "2026",
       "title": "Season year",
       "type": "string"
     },
-    "teamId": {
-      "description": "Filter games by team name.",
-      "editor": "textfield",
-      "title": "Filter by team",
+    "seasonType": {
+      "default": "regular",
+      "description": "Which part of the season to return in Games/Season mode. Regular is the 18-week, 272-game slate.",
+      "editor": "select",
+      "enum": [
+        "regular",
+        "postseason",
+        "preseason",
+        "all"
+      ],
+      "enumTitles": [
+        "Regular season",
+        "Playoffs",
+        "Preseason",
+        "All season types"
+      ],
+      "prefill": "regular",
+      "title": "Season type",
       "type": "string"
+    },
+    "teamId": {
+      "description": "Optional team filter for Teams, Roster, and Games/Season modes. Accepts a team name, nickname, abbreviation, ESPN ID, or team URL. Examples: Kansas City Chiefs, KC, 12.",
+      "editor": "textfield",
+      "title": "Team",
+      "type": "string"
+    },
+    "week": {
+      "description": "Optional week number for Games/Season mode. Leave empty to pull the whole season. Regular season uses weeks 1-18; playoffs use weeks 1-5.",
+      "editor": "number",
+      "maximum": 25,
+      "minimum": 1,
+      "title": "Week",
+      "type": "integer"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "NFL Games Scraper Input",
+  "title": "NFL Teams, Players & Schedule Scraper Input",
   "type": "object"
 }

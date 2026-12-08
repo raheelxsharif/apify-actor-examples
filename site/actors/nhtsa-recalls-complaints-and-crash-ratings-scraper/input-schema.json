@@ -1,8 +1,44 @@
 {
-  "description": "Scrape NHTSA safety ratings, consumer complaints, recalls, or decode VINs. No API key or proxy required.",
+  "description": "Pull NHTSA recalls, consumer complaints, NCAP crash ratings, vehicle profiles, VIN decodes and the VPIC catalog. No API key, cookie or proxy required.",
   "properties": {
+    "campaignNumbers": {
+      "default": [],
+      "description": "Direct campaign lookups for mode=recalls, e.g. [\"23V865000\"]. Returns every vehicle the campaign covers.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Recall Campaign Numbers",
+      "type": "array"
+    },
+    "component": {
+      "description": "Keep only recalls/complaints whose component matches this text, e.g. AIR BAGS, FUEL SYSTEM, POWER TRAIN. Case and spacing insensitive.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Component Filter",
+      "type": "string"
+    },
+    "dateFrom": {
+      "description": "Earliest complaint filing date or recall report date to keep (YYYY-MM-DD). Leave empty for no lower bound.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Date From",
+      "type": "string"
+    },
+    "dateTo": {
+      "description": "Latest complaint filing date or recall report date to keep (YYYY-MM-DD). Leave empty for no upper bound.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Date To",
+      "type": "string"
+    },
+    "includeSafetyIssues": {
+      "default": false,
+      "description": "vehicleProfile only: attach the complete recall, complaint and investigation records to every profile. Larger and slower output; counts and ratings are always included.",
+      "prefill": false,
+      "title": "Include Full Safety Issues",
+      "type": "boolean"
+    },
     "make": {
-      "description": "Vehicle manufacturer name (e.g. Toyota, Ford, Honda). Used for safetyRatings, complaints, and recalls modes.",
+      "description": "Vehicle manufacturer, e.g. Toyota, Ford, Honda. Required for vehicleProfile, safetyRatings, complaints, recalls, vehicleModels and vehicleTypes.",
       "editor": "textfield",
       "prefill": "Toyota",
       "title": "Make",
@@ -10,63 +46,93 @@
     },
     "maxItems": {
       "default": 100,
-      "description": "Maximum number of records to emit. For vehicleMakes this caps the 12,000+ entry list.",
+      "description": "Maximum records to emit across all years and model spellings (1-5000).",
       "maximum": 5000,
       "minimum": 1,
-      "prefill": 10,
+      "prefill": 3,
       "title": "Max Items",
       "type": "integer"
     },
     "mode": {
       "default": "safetyRatings",
-      "description": "What data to fetch from NHTSA.",
+      "description": "Choose the NHTSA dataset to collect.",
       "editor": "select",
       "enum": [
+        "vehicleProfile",
         "safetyRatings",
         "complaints",
         "recalls",
         "decodeVin",
-        "vehicleMakes"
+        "vehicleMakes",
+        "vehicleModels",
+        "vehicleTypes"
       ],
       "enumTitles": [
-        "Safety Ratings — NCAP crash test star ratings for a vehicle",
-        "Consumer Complaints — driver-reported safety issues by make/model/year",
-        "Recalls — NHTSA official recalls by make/model/year",
-        "Decode VIN — full vehicle specs from a Vehicle Identification Number",
-        "Vehicle Makes — all makes in the NHTSA VPIC database"
+        "Vehicle Profile — one record per variant with ratings, counts and optional issues",
+        "Safety Ratings — NCAP crash-test stars, media and related counts",
+        "Complaints — owner-filed ODI complaints",
+        "Recalls — official recall campaigns",
+        "Decode VIN — factory specs for one or many VINs",
+        "Vehicle Makes — every make in the VPIC catalog",
+        "Vehicle Models — models for a make (optionally one model year)",
+        "Vehicle Types — body types for a make"
       ],
       "prefill": "complaints",
       "title": "Mode",
       "type": "string"
     },
     "model": {
-      "description": "Vehicle model name (e.g. Camry, F-150, Civic). Used for safetyRatings, complaints, and recalls modes.",
+      "description": "Vehicle model, e.g. Camry, F-150, Civic. Optional for safetyRatings, complaints and recalls (omit it to cover every model for the make/year). Required for vehicleProfile.",
       "editor": "textfield",
       "prefill": "Camry",
       "title": "Model",
       "type": "string"
     },
     "modelYear": {
-      "description": "Four-digit model year (e.g. 2020). Used for safetyRatings, complaints, and recalls modes.",
+      "description": "Four-digit model year, e.g. 2020. Used by vehicleProfile, safetyRatings, complaints, recalls and as a VIN decode hint. Optional for vehicleModels.",
       "maximum": 2027,
       "minimum": 1950,
       "prefill": 2020,
       "title": "Model Year",
       "type": "integer"
     },
+    "modelYears": {
+      "default": [],
+      "description": "Additional model years to collect, e.g. [\"2018\", \"2019\", \"2020\"]. Combined with Model Year. Each year costs one source query per model name.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Model Years (multiple)",
+      "type": "array"
+    },
+    "odiNumbers": {
+      "default": [],
+      "description": "Direct complaint lookups for mode=complaints, e.g. [\"11782334\"].",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Complaint ODI Numbers",
+      "type": "array"
+    },
+    "vehicleIds": {
+      "default": [],
+      "description": "Direct NCAP rating lookups for mode=safetyRatings, e.g. [\"14720\"]. Takes precedence over make/model.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "NCAP Vehicle IDs",
+      "type": "array"
+    },
     "vin": {
-      "description": "17-character Vehicle Identification Number to decode (mode=decodeVin with a single VIN).",
+      "description": "One Vehicle Identification Number (17 characters). Used by decodeVin and, for vehicleProfile/complaints/recalls, to derive the vehicle's make, model and year.",
       "editor": "textfield",
-      "prefill": "1HGBH41JXMN109186",
+      "prefill": "1HGCM82633A004352",
       "title": "VIN",
       "type": "string"
     },
     "vins": {
       "default": [],
-      "description": "List of VINs to decode in batch (mode=decodeVin). When provided, takes precedence over the single VIN field.",
+      "description": "List of VINs for batch decode (50 per API call) or vehicle-driven recalls/complaints/profile. Takes precedence over the single VIN field.",
       "editor": "stringList",
       "prefill": [],
-      "title": "VINs (batch decode)",
+      "title": "VINs (batch)",
       "type": "array"
     }
   },

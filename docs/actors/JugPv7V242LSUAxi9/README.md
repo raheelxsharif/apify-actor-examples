@@ -4,112 +4,114 @@
 
 # NFL Teams, Players & Schedule Scraper
 
-Pull structured NFL data without touching the NFL's own site: franchise profiles, a player-name search across current and historical rosters, or a season's game-by-game schedule with scores. Built on the public TheSportsDB sports database rather than a league-run source, so there is nothing to log into and no blackout windows.
+NFL data without a key, login, or proxy: every franchise profile, full team rosters, player lookups with season stats, complete season schedules with scores, league standings, and single-game breakdowns. The actor reads ESPN's public NFL feed and gives you clean, omit-empty records you can load straight into a spreadsheet, database, or fantasy tool.
 
 ## What this actor does
 
-- **Teams mode** returns NFL franchise listings with stadium, home city and founding year, whatever the data source currently has on file.
-- **Players mode** searches by player name and returns position, physical stats, nationality and a short bio.
-- **Games / season mode** returns whatever games the data source has published for that season, with home/away teams, scores, venue and match status (the two modes pull the same schedule data, just named differently).
-- **Team filter** narrows a schedule to games involving one named team.
-- Fields the source has no value for are left out of the record rather than written as empty or null.
-
-## Output per record
-
-Fields present depend on `mode`.
-
-**Teams** (`recordType: "nfl_team"`):
-- `teamId`, `teamName`, `shortName` — team identifiers and short name
-- `city` — home city/market
-- `stadium` — home venue name
-- `formedYear` — franchise founding year
-- `website` — official team website
-- `logoUrl` — team badge/logo image
-- `teamUrl` — TheSportsDB team page
-
-**Players** (`recordType: "nfl_player"`):
-- `playerId`, `playerName`
-- `team` — current team name
-- `nationality`, `position`, `height`, `weight`, `birthDate`
-- `description` — short bio excerpt
-- `imageUrl` — player photo or cutout
-- `profileUrl` — TheSportsDB player page
-
-**Games / season** (`recordType: "nfl_game"`):
-- `eventId`, `eventName`
-- `homeTeam`, `awayTeam`, `homeScore`, `awayScore`
-- `season`, `matchDate`, `venue`, `status`
-- `eventUrl` — TheSportsDB event page
-
-Every record also includes `scrapedAt`, the UTC timestamp when it was collected.
+- **Eight modes** cover the whole NFL reference surface: `teams`, `players`, `player`, `roster`, `games`, `season`, `standings`, and `event`.
+- **Teams** returns all 32 clubs with conference, division, venue details, current record, standing summary, colors, logos, official club website, and the next scheduled game.
+- **Players** searches ESPN's athlete index by name and enriches each match with team, position, jersey, height, weight, college, draft, headshot, and current-season stat highlights.
+- **Player** pulls one athlete by ESPN ID or profile URL, adding birth details, experience, draft slots, awards, team history, and a full season stat line by category.
+- **Roster** returns a team's complete active roster plus injured-reserve and practice-squad groups, with physical details and roster status.
+- **Games / Season** pulls a whole season week by week. Filter to one team, one week, or one season type. A full regular season is 272 games with scores, records, venues, broadcasts, and headlines.
+- **Standings** returns every team's rank, record, points for/against, differential, streak, clinch code, and division/conference records.
+- **Event** expands one game: officials, weather, attendance, TV listings, odds, team stat lines, scoring plays, and headlines.
+- **Omit-empty output:** if ESPN has no value for a field on a record, the field is left out rather than written as `null` or an empty string.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `players` | `teams` / `players` / `games` / `season` |
-| `searchQuery` | string | `Patrick Mahomes` | Player name to search (mode=players) |
-| `season` | string | `2024` | NFL season year, 2019–2024 (mode=games or season) |
-| `teamId` | string | – | Keep only games where this team name appears as home or away (mode=games or season) |
-| `maxItems` | integer | `20` | Maximum records to return (1–200) |
+| `mode` | select | `players` | `teams`, `players`, `player`, `roster`, `games`, `season`, `standings`, or `event` |
+| `searchQuery` | string | `Patrick Mahomes` | Player name for `players` / `player` modes |
+| `playerId` | string | – | ESPN player ID or profile URL for `player` mode (overrides the name) |
+| `eventId` | string | – | ESPN game ID or game URL for `event` mode |
+| `season` | select | `2026` | Season year, 1999–2026. ESPN labels a season by its starting year |
+| `seasonType` | select | `regular` | `regular`, `postseason`, `preseason`, or `all` |
+| `week` | integer | – | Optional week 1–25 for `games` / `season` |
+| `teamId` | string | – | Team name, nickname, abbreviation, ESPN ID, or team URL |
+| `maxItems` | integer | `50` | Record cap, 1–1000. A full regular season is 272 games |
 
-### Example: NFL franchise listings
+`games` and `season` are the same mode with two names, kept for compatibility.
 
-```json
-{
-  "mode": "teams",
-  "maxItems": 32
-}
-```
-
-### Example: search a player
-
-```json
-{
-  "mode": "players",
-  "searchQuery": "Travis Kelce",
-  "maxItems": 5
-}
-```
-
-### Example: one team's 2023 schedule
+### Example: full Chiefs season schedule
 
 ```json
 {
   "mode": "games",
-  "season": "2023",
+  "season": "2025",
+  "seasonType": "regular",
   "teamId": "Kansas City Chiefs",
-  "maxItems": 20
+  "maxItems": 100
 }
 ```
 
+### Example: one player's 2025 stat line
+
+```json
+{
+  "mode": "player",
+  "playerId": "3139477",
+  "season": "2025"
+}
+```
+
+### Example: a single game breakdown
+
+```json
+{
+  "mode": "event",
+  "eventId": "401772510"
+}
+```
+
+## Output
+
+Every record includes `recordType` and `scrapedAt` (UTC ISO timestamp). IDs are ESPN IDs.
+
+**Team** (`recordType: "nfl_team"`): `teamId`, `teamName`, `shortName`, `abbreviation`, `nickname`, `slug`, `city`, `conference`, `division`, `standingSummary`, `season`, `stadium`, `venueId`, `venueCity`, `venueState`, `venueCountry`, `venueIndoor`, `venueGrass`, `venueImageUrl`, `formedYear`, `website`, `color`, `alternateColor`, `logoUrl`, `logoDarkUrl`, `teamUrl`, `wins`, `losses`, `ties`, `winPercent`, `pointsFor`, `pointsAgainst`, `pointDifferential`, `streak`, `clinch`, `playoffSeed`, `gamesBehind`, `divisionRecord`, `conferenceRecord`, `homeRecord`, `awayRecord`, `overallRecord`, `nextEventId`, `nextEventDate`, `nextEventName`, `nextHomeTeam`, `nextAwayTeam`.
+
+**Player** (`recordType: "nfl_player"`): `playerId`, `playerName`, `firstName`, `lastName`, `shortName`, `slug`, `team`, `teamId`, `teamAbbreviation`, `teamLogoUrl`, `position`, `positionAbbreviation`, `positionGroup`, `jerseyNumber`, `height`, `heightInches`, `weight`, `weightLbs`, `age`, `birthDate`, `birthPlaceCity`, `birthPlaceState`, `nationality`, `college`, `experienceYears`, `debutYear`, `draft`, `draftYear`, `draftRound`, `draftPick`, `status`, `rosterGroup`, `injuryStatus`, `injuryDetail`, `imageUrl`, `profileUrl`, `statsSummary`, `seasonStats`, `statsSeason`, `awards`, `teamHistory`.
+
+**Game** (`recordType: "nfl_game"`): `eventId`, `eventName`, `shortName`, `homeTeam`, `awayTeam`, `homeTeamId`, `awayTeamId`, `homeTeamAbbreviation`, `awayTeamAbbreviation`, `homeLogoUrl`, `awayLogoUrl`, `homeScore`, `awayScore`, `homeRecord`, `awayRecord`, `homePeriodScores`, `awayPeriodScores`, `winner`, `season`, `seasonType`, `seasonTypeId`, `week`, `weekText`, `matchDate`, `matchDateTime`, `venue`, `venueCity`, `venueState`, `venueCountry`, `venueIndoor`, `attendance`, `neutralSite`, `status`, `statusDetail`, `statusState`, `completed`, `broadcast`, `headline`, `eventUrl`, `odds`.
+
+`event` mode adds `officials`, `weather`, `broadcasts`, `teamStats` (home/away stat lines), `scoringPlays`, `headlines`, and `playByPlayAvailable`.
+
+**Standing** (`recordType: "nfl_standing"`): `teamId`, `teamName`, `shortName`, `abbreviation`, `conference`, `division`, `season`, `logoUrl`, `teamUrl`, `wins`, `losses`, `ties`, `winPercent`, `pointsFor`, `pointsAgainst`, `pointDifferential`, `streak`, `clinch`, `playoffSeed`, `gamesBehind`, `divisionRecord`, `conferenceRecord`, `homeRecord`, `awayRecord`, `overallRecord`.
+
 ## Use cases
 
-- **Fantasy football tools** — look up a player's bio and current team before building a roster.
-- **Sports content sites** — pull a season's schedule and scores to build recap pages.
-- **Fan apps** — show franchise info such as stadium and founding year for teams in the directory.
-- **Betting and stats research** — track one team's results across a season using the team filter.
-- **Data pipelines** — feed structured NFL records into a warehouse without screen-scraping league pages.
+- Fantasy football research: pull a player's season stat line, award history, and current team in one call.
+- Sports content: build week-by-week scoreboards and game recaps with venue, broadcast, and scoring plays.
+- Data pipelines: load all 32 franchises, complete rosters, and full 272-game schedules into a warehouse.
+- Betting analysis: combine schedule results with the odds attached to each game.
+- Newsroom dashboards: track division races from the standings feed.
 
 ## FAQ
 
-**Where does this data come from?**
-TheSportsDB, a community-maintained sports database. It is not operated by or affiliated with the NFL.
+**Where does the data come from?**
+ESPN's public NFL API. No API key, account, cookie, or proxy is used.
 
-**What seasons are available?**
-2019 through 2024 for the games/season modes. The underlying free data source publishes only a limited sample of games per season rather than the full slate, so expect a handful of games back rather than a complete schedule.
+**Does the actor work without any setup?**
+Yes. Every mode runs with the default zero-credential configuration.
 
-**Does teams mode return all 32 NFL franchises?**
-It returns whatever the data source's team directory for the league currently has on file, which can be a partial list rather than the full 32-team league.
+**What is the difference between Games and Season?**
+Nothing. Both run the same schedule collector; the two names are kept so existing saved tasks keep working.
 
-**What's the difference between "games" and "season" mode?**
-None — both return the same season schedule records. They're offered as separate options because people search for either term.
+**How complete is a season?**
+The regular season is complete: 272 games across 18 weeks. Postseason covers Wild Card through the Super Bowl (the postseason feed also includes the Pro Bowl showcase). Preseason games appear when ESPN publishes them.
 
-**Why does the team filter sometimes return nothing?**
-`teamId` matches against the team name as it appears in TheSportsDB's schedule data (e.g. "Kansas City Chiefs"), not an internal numeric ID. Partial matches work, but a misspelled or non-NFL name returns zero rows.
+**Can I pull more than 100 player search results?**
+Player search returns up to 200 matches per query (ESPN's search ceiling). For a complete team, use `roster` mode, which returns all active, injured-reserve, and practice-squad players.
 
-**Why are some player fields missing?**
-Not every player in TheSportsDB has complete biography data. Fields such as `height`, `weight` or `imageUrl` are omitted when the source has no value, rather than returned as blank.
+**Why are some fields missing?**
+ESPN does not publish every field for every record. Omit-empty applies, so a missing value is simply absent. For example, ESPN's free feed has no free-text player biography, so `description` is not emitted.
 
-**Is this affiliated with the NFL or TheSportsDB?**
-No. This is an independent, third-party actor that reads TheSportsDB's public data.
+**Are historical rosters supported?**
+The roster endpoint returns the current roster. Schedules, standings, player season stats, and team records work for earlier seasons.
+
+**Are team IDs stable?**
+Team IDs are ESPN IDs and are stable. The actor also accepts team names, nicknames, abbreviations, and URLs everywhere a team is accepted.
+
+**Is this affiliated with the NFL or ESPN?**
+No. This is an independent, third-party actor that reads ESPN's public data.

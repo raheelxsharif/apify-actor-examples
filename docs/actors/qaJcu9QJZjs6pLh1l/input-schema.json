@@ -1,9 +1,69 @@
 {
-  "description": "Search AllTrails for hiking, biking, and running trails; fetch full detail by URL; browse by park, city, or country.",
+  "description": "Search AllTrails trails by keyword, place, park, city, state, country or GPS coordinates; fetch full trail detail by URL or ID; browse areas; and collect review text, photo galleries and route geometry.",
   "properties": {
+    "activities": {
+      "default": [],
+      "description": "Keep trails tagged with any of these activities.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "hiking",
+          "trail-running",
+          "running",
+          "mountain-biking",
+          "biking",
+          "road-biking",
+          "walking",
+          "backpacking",
+          "camping",
+          "rock-climbing",
+          "via-ferrata",
+          "horseback-riding",
+          "snowshoeing",
+          "cross-country-skiing",
+          "skiing",
+          "fishing",
+          "birding",
+          "off-road-driving",
+          "scenic-driving",
+          "paddle-sports",
+          "nature-trips",
+          "bike-touring"
+        ],
+        "enumTitles": [
+          "Hiking",
+          "Trail running",
+          "Running",
+          "Mountain biking",
+          "Biking",
+          "Road biking",
+          "Walking",
+          "Backpacking",
+          "Camping",
+          "Rock climbing",
+          "Via ferrata",
+          "Horseback riding",
+          "Snowshoeing",
+          "Cross-country skiing",
+          "Skiing",
+          "Fishing",
+          "Birding",
+          "Off-road driving",
+          "Scenic driving",
+          "Paddle sports",
+          "Nature trips",
+          "Bike touring"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Activities",
+      "type": "array",
+      "uniqueItems": true
+    },
     "activity": {
       "default": "",
-      "description": "Filter by primary activity. Trails matching this activity in their `activities` array pass.",
+      "description": "Keep one primary activity. Prefer `activities` for a multi-select.",
       "editor": "select",
       "enum": [
         "",
@@ -55,26 +115,32 @@
         "Nature trips",
         "Bike touring"
       ],
-      "title": "Activity",
+      "title": "Activity (single)",
       "type": "string"
     },
     "autoEscalateOnBlock": {
       "default": true,
-      "description": "If direct fetches return 403/429/Cloudflare-challenge, retry through Apify (residential first) proxy automatically.",
+      "description": "If direct fetches return a block, retry through Apify proxy automatically.",
       "editor": "checkbox",
       "prefill": true,
       "title": "Auto-escalate to proxy on block",
       "type": "boolean"
     },
-    "city": {
-      "description": "City slug (e.g. `san-francisco`, `los-angeles`).",
+    "boundingBox": {
+      "description": "Optional map rectangle for search/nearby modes: `south,west,north,east` decimal degrees. Takes priority over radius when set.",
       "editor": "textfield",
-      "title": "City slug (mode=byCity)",
+      "title": "Bounding box",
+      "type": "string"
+    },
+    "city": {
+      "description": "City slug or name (e.g. `san-francisco`, `denver`). Used by mode=byCity.",
+      "editor": "textfield",
+      "title": "City",
       "type": "string"
     },
     "country": {
       "default": "us",
-      "description": "Country slug used by AllTrails URLs and for search index selection. `us` is the default.",
+      "description": "Country slug used to build URLs and pick AllTrails' localized search index. Countries without their own index fall back to English.",
       "editor": "select",
       "enum": [
         "us",
@@ -177,76 +243,240 @@
         "China"
       ],
       "prefill": "us",
-      "sectionCaption": "Location slugs (mode=byTrail / byPark / byCity / topTrailsByCountry)",
-      "sectionDescription": "Slug-based inputs used to assemble AllTrails URLs when you don't pass a full URL.",
-      "title": "Country",
+      "sectionCaption": "Location slugs",
+      "sectionDescription": "Build AllTrails URLs when you don't pass a full URL. Slugs and names are accepted for park, city and trail.",
+      "title": "Country / search language",
       "type": "string"
+    },
+    "difficulties": {
+      "default": [],
+      "description": "Keep trails at any of these difficulty levels. Leave empty for all.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "easy",
+          "moderate",
+          "hard",
+          "strenuous"
+        ],
+        "enumTitles": [
+          "Easy",
+          "Moderate",
+          "Hard",
+          "Strenuous"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Difficulties",
+      "type": "array",
+      "uniqueItems": true
     },
     "difficulty": {
       "default": "",
-      "description": "Filter by AllTrails difficulty band.",
+      "description": "Keep one AllTrails difficulty level. Prefer `difficulties` for a multi-select.",
       "editor": "select",
       "enum": [
         "",
         "easy",
         "moderate",
-        "hard"
+        "hard",
+        "strenuous"
       ],
       "enumTitles": [
         "Any",
         "Easy",
         "Moderate",
-        "Hard"
+        "Hard",
+        "Strenuous"
       ],
       "sectionCaption": "Result filters",
-      "sectionDescription": "Drop trails that don't match these criteria. Applied client-side after the page is fetched.",
-      "title": "Difficulty",
+      "sectionDescription": "Every filter is applied before a record counts toward maxItems. All selected values in a group match any; features must all match.",
+      "title": "Difficulty (single)",
       "type": "string"
+    },
+    "features": {
+      "default": [],
+      "description": "Keep only trails that have ALL of these features.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "ada",
+          "beach",
+          "cave",
+          "dogs",
+          "dogs-leash",
+          "dogs-no",
+          "fee",
+          "forest",
+          "historic-site",
+          "hot-springs",
+          "kids",
+          "lake",
+          "partially-paved",
+          "paved",
+          "river",
+          "strollers",
+          "views",
+          "waterfall",
+          "wild-flowers",
+          "wildlife"
+        ],
+        "enumTitles": [
+          "ADA accessible",
+          "Beach",
+          "Cave",
+          "Dogs",
+          "Dogs on leash",
+          "Dogs not allowed",
+          "Fee required",
+          "Forests",
+          "Historic site",
+          "Hot springs",
+          "Kid friendly",
+          "Lake",
+          "Partially paved",
+          "Paved",
+          "Rivers",
+          "Stroller friendly",
+          "Views",
+          "Waterfalls",
+          "Wildflowers",
+          "Wildlife"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Trail features",
+      "type": "array",
+      "uniqueItems": true
     },
     "fetchTrailDetails": {
       "default": true,
-      "description": "For listing modes (byPark/byCity/topTrailsByCountry/byUrl-listing), fetch the full trail detail page for every trail. Disable to emit lightweight stubs faster.",
+      "description": "Fetch each trail's full page detail (description, getting there, parking, tips, alerts, highlights, trailheads, points of interest, surface mix). Disable for faster lightweight search records.",
+      "editor": "checkbox",
+      "prefill": false,
+      "sectionCaption": "Output detail",
+      "sectionDescription": "Optional enrichment: photo galleries, review text, route geometry and trail-page content.",
+      "title": "Fetch full trail detail",
+      "type": "boolean"
+    },
+    "includeClosed": {
+      "default": true,
+      "description": "When off, trails AllTrails marks as closed are dropped.",
       "editor": "checkbox",
       "prefill": true,
-      "sectionCaption": "Output detail",
-      "sectionDescription": "Choose between full trail detail (slower) or lightweight slug-only stubs (faster).",
-      "title": "Fetch full trail detail per result",
+      "title": "Include closed trails",
       "type": "boolean"
+    },
+    "includePhotos": {
+      "default": false,
+      "description": "Add a public photo gallery to each trail record.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Include photo gallery",
+      "type": "boolean"
+    },
+    "includeRouteGeometry": {
+      "default": false,
+      "description": "Add the encoded route polyline, bounds, route duration and curated waypoints (one extra request per trail).",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Include route geometry",
+      "type": "boolean"
+    },
+    "latitude": {
+      "description": "Search centre latitude for mode=nearby.",
+      "editor": "number",
+      "maximum": 90,
+      "minimum": -90,
+      "sectionCaption": "GPS search",
+      "sectionDescription": "Find trails around a point. Used by mode=nearby and to bias mode=byCity.",
+      "title": "Latitude",
+      "type": "number"
+    },
+    "location": {
+      "description": "Optional place to bias a keyword search: a park, city, region or country name, e.g. `Yosemite National Park`.",
+      "editor": "textfield",
+      "title": "Search location",
+      "type": "string"
+    },
+    "longitude": {
+      "description": "Search centre longitude for mode=nearby.",
+      "editor": "number",
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Longitude",
+      "type": "number"
+    },
+    "maxElevationGainMeters": {
+      "description": "Drop trails with more elevation gain.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Maximum elevation gain (m)",
+      "type": "number"
     },
     "maxItems": {
       "default": 25,
-      "description": "Hard cap on emitted records.",
+      "description": "Hard cap on emitted records. The actor stops at maxItems or when the source is exhausted.",
       "editor": "number",
-      "maximum": 1000,
+      "maximum": 5000,
       "minimum": 1,
-      "prefill": 25,
+      "prefill": 3,
       "sectionCaption": "Output cap",
       "title": "Max items",
       "type": "integer"
     },
     "maxLengthKm": {
-      "description": "Drop trails longer than this length (km).",
+      "description": "Drop trails longer than this length.",
       "editor": "number",
-      "maximum": 1000,
+      "maximum": 10000,
       "minimum": 0,
       "title": "Maximum length (km)",
       "type": "number"
     },
-    "minLengthKm": {
-      "description": "Drop trails shorter than this length (km).",
+    "maxPhotosPerTrail": {
+      "default": 10,
+      "description": "How many gallery photos to return per trail when photo galleries are enabled.",
       "editor": "number",
-      "maximum": 1000,
+      "maximum": 200,
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Max photos per trail",
+      "type": "integer"
+    },
+    "minElevationGainMeters": {
+      "description": "Drop trails with less elevation gain.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Minimum elevation gain (m)",
+      "type": "number"
+    },
+    "minLengthKm": {
+      "description": "Drop trails shorter than this length.",
+      "editor": "number",
+      "maximum": 10000,
       "minimum": 0,
       "title": "Minimum length (km)",
       "type": "number"
     },
     "minRating": {
-      "description": "Drop trails with avgRating below this (0-5).",
+      "description": "Drop trails with an average rating below this (0-5).",
       "editor": "number",
       "maximum": 5,
       "minimum": 0,
       "title": "Minimum rating",
       "type": "number"
+    },
+    "minReviews": {
+      "description": "Drop trails with fewer reviews than this.",
+      "editor": "number",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum reviews",
+      "type": "integer"
     },
     "mode": {
       "default": "byTrail",
@@ -258,24 +488,32 @@
         "searchTrails",
         "byPark",
         "byCity",
-        "topTrailsByCountry"
+        "byState",
+        "topTrailsByCountry",
+        "nearby",
+        "searchAreas",
+        "reviews"
       ],
       "enumTitles": [
-        "By trail (single trail detail)",
-        "By URL (auto-route alltrails.com URLs)",
-        "Search trails (keyword)",
-        "By park (trails inside a national/state park)",
-        "By city (popular trails near a city)",
-        "Top trails by country (curated list)"
+        "By trail (single trail or a list)",
+        "By URL (auto-route any AllTrails URL)",
+        "Search trails (keyword, optional place)",
+        "By park (full park trail list)",
+        "By city (trails near the city centre)",
+        "By state (state page trail list)",
+        "Top trails by country (curated list)",
+        "Nearby (GPS coordinates + radius)",
+        "Search areas (parks, regions)",
+        "Reviews (paginated review text)"
       ],
-      "prefill": "byTrail",
+      "prefill": "searchTrails",
       "title": "Mode",
       "type": "string"
     },
     "parkSlug": {
-      "description": "Park slug, e.g. `yosemite-national-park`.",
+      "description": "Park slug (e.g. `yosemite-national-park`) or park name, with country and state when available.",
       "editor": "textfield",
-      "title": "Park slug (mode=byPark)",
+      "title": "Park slug or name",
       "type": "string"
     },
     "proxyConfiguration": {
@@ -293,14 +531,51 @@
       "type": "object"
     },
     "query": {
-      "description": "Free-text query, e.g. `yosemite`, `coastal hike california`.",
+      "description": "Free-text keyword search, e.g. `yosemite`, `waterfall loop`, `coastal hike`.",
       "editor": "textfield",
-      "title": "Search query (mode=searchTrails)",
+      "prefill": "yosemite",
+      "title": "Search query",
+      "type": "string"
+    },
+    "radiusKm": {
+      "default": 25,
+      "description": "How far around the centre to search, in kilometres.",
+      "editor": "number",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 25,
+      "title": "Radius (km)",
+      "type": "number"
+    },
+    "reviewsPerTrail": {
+      "default": 0,
+      "description": "Add up to this many review rows to each trail record. Mode=reviews uses 25 when this is 0.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Reviews per trail",
+      "type": "integer"
+    },
+    "reviewsSort": {
+      "default": "recent",
+      "description": "How to order fetched reviews.",
+      "editor": "select",
+      "enum": [
+        "recent",
+        "helpful"
+      ],
+      "enumTitles": [
+        "Most recent",
+        "Most helpful"
+      ],
+      "prefill": "recent",
+      "title": "Review order",
       "type": "string"
     },
     "routeType": {
       "default": "",
-      "description": "Filter by trail route type.",
+      "description": "Keep one route shape. Prefer `routeTypes` for a multi-select.",
       "editor": "select",
       "enum": [
         "",
@@ -314,46 +589,163 @@
         "Loop",
         "Point to point"
       ],
-      "title": "Route type",
+      "title": "Route type (single)",
+      "type": "string"
+    },
+    "routeTypes": {
+      "default": [],
+      "description": "Keep trails with any of these route shapes.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "out_and_back",
+          "loop",
+          "point_to_point"
+        ],
+        "enumTitles": [
+          "Out & back",
+          "Loop",
+          "Point to point"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Route types",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "searchLanguage": {
+      "default": "",
+      "description": "Optional AllTrails locale override. Leave empty to use the country's localized index (English fallback).",
+      "editor": "select",
+      "enum": [
+        "",
+        "en-US",
+        "en-GB",
+        "de-DE",
+        "fr-FR",
+        "es-ES",
+        "es-MX",
+        "it-IT",
+        "nl-NL",
+        "nb-NO",
+        "pl-PL",
+        "pt-BR",
+        "pt-PT",
+        "sv-SE",
+        "da-DK"
+      ],
+      "enumTitles": [
+        "Auto (from country)",
+        "English (US)",
+        "English (UK)",
+        "German",
+        "French",
+        "Spanish (Spain)",
+        "Spanish (Mexico)",
+        "Italian",
+        "Dutch",
+        "Norwegian",
+        "Polish",
+        "Portuguese (Brazil)",
+        "Portuguese (Portugal)",
+        "Swedish",
+        "Danish"
+      ],
+      "prefill": "",
+      "title": "Search language",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Order the retrieved matches. Relevance keeps AllTrails' own ranking; numeric sorts apply to the retrieved candidate set.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "popularity",
+        "rating",
+        "length",
+        "elevationGain"
+      ],
+      "enumTitles": [
+        "Relevance (AllTrails ranking)",
+        "Popularity",
+        "Rating",
+        "Length (shortest first)",
+        "Elevation gain (lowest first)"
+      ],
+      "prefill": "relevance",
+      "title": "Sort results",
       "type": "string"
     },
     "state": {
-      "description": "State slug (e.g. `california`, `new-york`). Used with byPark/byCity/byTrail.",
+      "description": "State or region slug or name (e.g. `california`, `new-york`, `cumbria`).",
       "editor": "textfield",
-      "title": "State / region slug",
+      "title": "State / region",
       "type": "string"
     },
+    "trailIds": {
+      "description": "AllTrails numeric trail IDs, e.g. 10005585. Works in mode=byTrail and mode=reviews.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Trail IDs",
+      "type": "array"
+    },
     "trailSlug": {
-      "description": "Trail slug — the part after the state in the URL.",
+      "description": "Trail slug or last URL segment (e.g. `half-dome-trail`), with country and state.",
       "editor": "textfield",
-      "title": "Trail slug (mode=byTrail)",
+      "title": "Trail slug",
       "type": "string"
     },
     "url": {
-      "description": "An alltrails.com URL — trail, park, city, or country page. Used by mode=byTrail/byPark/byCity/byUrl/topTrailsByCountry.",
+      "description": "One alltrails.com URL: a trail, park, city, state, country or search page. Auto-routed by mode=byUrl and used by mode=byTrail.",
       "editor": "textfield",
       "prefill": "https://www.alltrails.com/trail/us/california/half-dome-trail",
-      "sectionCaption": "URL & search inputs",
-      "sectionDescription": "URLs (single or batch) plus the keyword used by mode=searchTrails.",
+      "sectionCaption": "Trail & URL inputs",
+      "sectionDescription": "Single and batch targets: AllTrails URLs, trail IDs, slugs, keywords and place names.",
       "title": "URL",
       "type": "string"
     },
     "urls": {
-      "description": "Multiple alltrails.com URLs. Trail/park/city/country URLs are auto-routed.",
+      "description": "Multiple AllTrails URLs. Trail, park, city, state, country and search URLs are auto-routed in mode=byUrl; trail URLs are used in mode=byTrail and mode=reviews.",
       "editor": "stringList",
       "prefill": [],
-      "title": "URLs (mode=byUrl, batch)",
+      "title": "URLs (batch)",
       "type": "array"
     },
     "useProxy": {
       "default": false,
-      "description": "Route requests through Apify proxy. AllTrails works without a proxy in most cases; auto-escalation handles 403/429 transparently.",
+      "description": "Route requests through Apify proxy from the start. AllTrails works without a proxy in most cases; auto-escalation handles blocks transparently.",
       "editor": "checkbox",
       "prefill": false,
       "sectionCaption": "Proxy & escalation",
-      "sectionDescription": "Apify proxy controls. Auto-escalation routes through residential proxy when AllTrails' Cloudflare edge serves a 403/429 / challenge.",
+      "sectionDescription": "Direct first; proxy only on a real block, with residential as the last resort.",
       "title": "Use Apify proxy",
       "type": "boolean"
+    },
+    "visitorUsage": {
+      "default": [],
+      "description": "Keep trails at any of these AllTrails traffic levels (1 = lightest, 4 = busiest).",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "enumTitles": [
+          "Light traffic",
+          "Moderate traffic",
+          "Heavy traffic",
+          "Very heavy traffic"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Traffic level",
+      "type": "array",
+      "uniqueItems": true
     }
   },
   "required": [
