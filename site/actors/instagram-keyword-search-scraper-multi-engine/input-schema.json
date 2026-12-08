@@ -1,0 +1,33 @@
+{
+  "properties": {
+    "keywords": {
+      "description": "Keywords or phrases to search. Each entry can be a word, a multi-word phrase, or a hashtag. Duplicates are removed. Every keyword is searched on all the Search Platforms.",
+      "editor": "stringList",
+      "example": [
+        "coffee shop",
+        "home workout",
+        "#streetfood"
+      ],
+      "prefill": [
+        "art"
+      ],
+      "title": "Keywords",
+      "type": "array"
+    },
+    "maxPostsPerKeyword": {
+      "default": 100,
+      "description": "Target number of posts to collect per keyword from the Search Platforms, with duplicates removed. You get up to this many records per keyword, and every one is accounted for: typically 2-5% are posts that turned out to be unavailable (deleted, private or age restricted), and they appear with a clear status instead of silently disappearing. If you need an exact number of fully scraped posts, enter a slightly higher number as a safety margin. The lowest value is 1.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max posts per keyword",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "keywords"
+  ],
+  "schemaVersion": 1,
+  "title": "Instagram Keyword Search Scraper – Multi-Engine",
+  "type": "object"
+}

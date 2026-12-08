@@ -1,0 +1,288 @@
+{
+  "description": "Search the NY Charities Bureau registry, dissolution/merger transactions, or Pennies for Charity fundraising reports.",
+  "properties": {
+    "approvalDateFrom": {
+      "description": "ISO date `YYYY-MM-DD`. Filters transactions approved on/after this date.",
+      "editor": "datepicker",
+      "title": "Approval date from (mode=transactionSearch)",
+      "type": "string"
+    },
+    "approvalDateTo": {
+      "description": "ISO date `YYYY-MM-DD`. Filters transactions approved on/before this date.",
+      "editor": "datepicker",
+      "title": "Approval date to (mode=transactionSearch)",
+      "type": "string"
+    },
+    "city": {
+      "description": "Filter by the organization's registered city.",
+      "editor": "textfield",
+      "title": "City (mode=registrySearch)",
+      "type": "string"
+    },
+    "ein": {
+      "description": "Federal tax ID, digits only (e.g. `530196605`).",
+      "editor": "textfield",
+      "title": "EIN (mode=registrySearch)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Hard cap on emitted records. registrySearch and penniesForCharity fetch one detail page per result, so keep this modest for broad searches.",
+      "maximum": 300,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "registrySearch",
+      "description": "Which Charities Bureau dataset to search.",
+      "editor": "select",
+      "enum": [
+        "registrySearch",
+        "transactionSearch",
+        "penniesForCharity"
+      ],
+      "enumTitles": [
+        "Registry search (organizations)",
+        "Dissolution / merger transaction search",
+        "Pennies for Charity (fundraising campaign reports)"
+      ],
+      "prefill": "registrySearch",
+      "title": "Mode",
+      "type": "string"
+    },
+    "oagNumber": {
+      "description": "Office of the Attorney General case/matter number (e.g. `OAG-AL-2020-305`).",
+      "editor": "textfield",
+      "title": "OAG number (mode=transactionSearch)",
+      "type": "string"
+    },
+    "orgId": {
+      "description": "NY Charities Bureau registration number, format `NN-NN-NN` (e.g. `11-30-97`).",
+      "editor": "textfield",
+      "title": "Registration number / Organization ID (mode=registrySearch)",
+      "type": "string"
+    },
+    "orgName": {
+      "default": "",
+      "description": "Partial/substring match, case-insensitive. Leave empty to search by other filters only (e.g. state, city, regType) without narrowing by name. For mode=transactionSearch specifically, the upstream API applies stricter anti-scraping filtering to broad queries with no `orgName` at all (e.g. transactionType/date-range alone) and may return 0 results even when matches exist -- pairing with `orgName` is recommended for reliable results in that mode. If mode=registrySearch and every filter is left empty, the actor falls back to a demo name (\"red cross\") so the daily test run still returns data.",
+      "editor": "textfield",
+      "prefill": "red cross",
+      "title": "Organization name (mode=registrySearch/transactionSearch)",
+      "type": "string"
+    },
+    "pfcFilingYear": {
+      "default": "",
+      "description": "4-digit calendar year (e.g. `2024`). Leave empty to search by other filters only (e.g. organization or fundraiser name) without narrowing by year.",
+      "editor": "textfield",
+      "prefill": "2024",
+      "title": "Filing year (mode=penniesForCharity)",
+      "type": "string"
+    },
+    "pfcFundraiserName": {
+      "description": "Case-insensitive substring match.",
+      "editor": "textfield",
+      "title": "Professional fundraiser name (mode=penniesForCharity)",
+      "type": "string"
+    },
+    "pfcGeoArea": {
+      "default": "",
+      "description": "Filter by New York region.",
+      "editor": "select",
+      "enum": [
+        "",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "enumTitles": [
+        "Any region",
+        "Western New York",
+        "Rochester and surrounding regions",
+        "Central New York and Western Adirondacks",
+        "Capital Region and Eastern Adirondacks",
+        "Lower Hudson Valley",
+        "New York City",
+        "Long Island"
+      ],
+      "prefill": "",
+      "title": "Region (mode=penniesForCharity)",
+      "type": "string"
+    },
+    "pfcOrgName": {
+      "description": "Case-insensitive substring match (e.g. `American Cancer` matches `American Cancer Society Inc`).",
+      "editor": "textfield",
+      "title": "Nonprofit organization name (mode=penniesForCharity)",
+      "type": "string"
+    },
+    "regType": {
+      "default": "",
+      "description": "Filter by registration category.",
+      "editor": "select",
+      "enum": [
+        "",
+        "CLT",
+        "CRT",
+        "Estates",
+        "NFP"
+      ],
+      "enumTitles": [
+        "Any type",
+        "CLT (Charitable Lead Trust)",
+        "CRT (Charitable Remainder Trust)",
+        "Estates",
+        "NFP (Not-for-Profit)"
+      ],
+      "prefill": "",
+      "title": "Registrant type (mode=registrySearch)",
+      "type": "string"
+    },
+    "state": {
+      "default": "",
+      "description": "Filter by the organization's registered state.",
+      "editor": "select",
+      "enum": [
+        "",
+        "AL",
+        "AK",
+        "AZ",
+        "AR",
+        "CA",
+        "CO",
+        "CT",
+        "DE",
+        "DC",
+        "FL",
+        "GA",
+        "HI",
+        "ID",
+        "IL",
+        "IN",
+        "IA",
+        "KS",
+        "KY",
+        "LA",
+        "ME",
+        "MD",
+        "MA",
+        "MI",
+        "MN",
+        "MS",
+        "MO",
+        "MT",
+        "NE",
+        "NV",
+        "NH",
+        "NJ",
+        "NM",
+        "NY",
+        "NC",
+        "ND",
+        "OH",
+        "OK",
+        "OR",
+        "PA",
+        "PR",
+        "RI",
+        "SC",
+        "SD",
+        "TN",
+        "TX",
+        "UT",
+        "VT",
+        "VA",
+        "WA",
+        "WV",
+        "WI",
+        "WY"
+      ],
+      "enumTitles": [
+        "Any state",
+        "AL",
+        "AK",
+        "AZ",
+        "AR",
+        "CA",
+        "CO",
+        "CT",
+        "DE",
+        "DC",
+        "FL",
+        "GA",
+        "HI",
+        "ID",
+        "IL",
+        "IN",
+        "IA",
+        "KS",
+        "KY",
+        "LA",
+        "ME",
+        "MD",
+        "MA",
+        "MI",
+        "MN",
+        "MS",
+        "MO",
+        "MT",
+        "NE",
+        "NV",
+        "NH",
+        "NJ",
+        "NM",
+        "NY",
+        "NC",
+        "ND",
+        "OH",
+        "OK",
+        "OR",
+        "PA",
+        "PR",
+        "RI",
+        "SC",
+        "SD",
+        "TN",
+        "TX",
+        "UT",
+        "VT",
+        "VA",
+        "WA",
+        "WV",
+        "WI",
+        "WY"
+      ],
+      "prefill": "",
+      "title": "State (mode=registrySearch)",
+      "type": "string"
+    },
+    "transactionType": {
+      "default": "",
+      "description": "Filter by transaction category.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Dissolution",
+        "NPCL 510/511"
+      ],
+      "enumTitles": [
+        "Any type",
+        "Dissolution",
+        "NPCL 510/511 (asset sale/transfer)"
+      ],
+      "prefill": "",
+      "title": "Transaction type (mode=transactionSearch)",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "NY Attorney General Charities Bureau Registry Scraper Input",
+  "type": "object"
+}

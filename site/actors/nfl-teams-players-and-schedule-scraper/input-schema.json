@@ -1,0 +1,78 @@
+{
+  "description": "Scrape NFL teams, players, and game results from TheSportsDB free API.",
+  "properties": {
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum records to return.",
+      "maximum": 200,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "players",
+      "description": "What data to fetch.",
+      "editor": "select",
+      "enum": [
+        "teams",
+        "players",
+        "games",
+        "season"
+      ],
+      "enumTitles": [
+        "NFL Teams",
+        "Player Search",
+        "Season Games",
+        "Season Schedule"
+      ],
+      "prefill": "players",
+      "title": "Mode",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "Patrick Mahomes",
+      "description": "Player name for players mode.",
+      "editor": "textfield",
+      "prefill": "Patrick Mahomes",
+      "title": "Search query",
+      "type": "string"
+    },
+    "season": {
+      "default": "2024",
+      "description": "NFL season year.",
+      "editor": "select",
+      "enum": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "enumTitles": [
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "prefill": "2024",
+      "title": "Season year",
+      "type": "string"
+    },
+    "teamId": {
+      "description": "Filter games by team name.",
+      "editor": "textfield",
+      "title": "Filter by team",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "NFL Games Scraper Input",
+  "type": "object"
+}
