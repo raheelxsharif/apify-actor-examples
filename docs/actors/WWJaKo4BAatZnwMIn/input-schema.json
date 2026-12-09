@@ -1,0 +1,267 @@
+{
+  "description": "Get weather forecasts, historical data, air quality, and marine conditions from Open-Meteo — free and no API key required.",
+  "properties": {
+    "cityName": {
+      "description": "City name to search for coordinates. Required for geocode mode.",
+      "editor": "textfield",
+      "title": "City name (mode=geocode)",
+      "type": "string"
+    },
+    "climateModel": {
+      "default": "EC_Earth3P_HR",
+      "description": "Climate model for projections. EC_Earth3P_HR is high-resolution. Use startDate/endDate to limit the range (default: 1990–2050).",
+      "editor": "select",
+      "enum": [
+        "EC_Earth3P_HR",
+        "CMCC_CM2_VHR4",
+        "MPI_ESM1_2_XR",
+        "NICAM16_8S"
+      ],
+      "enumTitles": [
+        "EC-Earth3P-HR (Europe, high-res, recommended)",
+        "CMCC-CM2-VHR4 (Italy, very high-res)",
+        "MPI-ESM1-2-XR (Germany, extended range)",
+        "NICAM16-8S (Japan, global)"
+      ],
+      "prefill": "EC_Earth3P_HR",
+      "title": "Climate model (mode=climateData)",
+      "type": "string"
+    },
+    "country": {
+      "description": "Optional country to narrow geocode search (e.g. 'US', 'Germany').",
+      "editor": "textfield",
+      "title": "Country filter (mode=geocode)",
+      "type": "string"
+    },
+    "dailyVars": {
+      "description": "Daily weather summary variables to include.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "temperature_2m_max",
+          "temperature_2m_min",
+          "apparent_temperature_max",
+          "apparent_temperature_min",
+          "precipitation_sum",
+          "rain_sum",
+          "snowfall_sum",
+          "precipitation_hours",
+          "weathercode",
+          "sunrise",
+          "sunset",
+          "windspeed_10m_max",
+          "windgusts_10m_max",
+          "winddirection_10m_dominant",
+          "shortwave_radiation_sum",
+          "et0_fao_evapotranspiration",
+          "uv_index_max",
+          "uv_index_clear_sky_max"
+        ],
+        "type": "string"
+      },
+      "title": "Daily variables",
+      "type": "array"
+    },
+    "endDate": {
+      "description": "End date for historical data in YYYY-MM-DD format (e.g. '2023-12-31'). Required for historical mode.",
+      "editor": "textfield",
+      "title": "End date (mode=historical)",
+      "type": "string"
+    },
+    "forecastDays": {
+      "default": 7,
+      "description": "Number of days to forecast (1–16). Defaults to 7.",
+      "maximum": 16,
+      "minimum": 1,
+      "prefill": 7,
+      "title": "Forecast days (mode=forecast)",
+      "type": "integer"
+    },
+    "hourlyVars": {
+      "description": "Hourly weather variables to include (forecast and historical modes).",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "temperature_2m",
+          "relativehumidity_2m",
+          "dewpoint_2m",
+          "apparent_temperature",
+          "precipitation",
+          "rain",
+          "snowfall",
+          "weathercode",
+          "pressure_msl",
+          "surface_pressure",
+          "cloudcover",
+          "visibility",
+          "windspeed_10m",
+          "winddirection_10m",
+          "windgusts_10m",
+          "uv_index",
+          "uv_index_clear_sky",
+          "is_day",
+          "shortwave_radiation",
+          "diffuse_radiation",
+          "direct_radiation"
+        ],
+        "type": "string"
+      },
+      "title": "Hourly variables",
+      "type": "array"
+    },
+    "latitude": {
+      "description": "Geographic latitude (-90 to 90). Overrides location field if provided.",
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Latitude",
+      "type": "number"
+    },
+    "location": {
+      "description": "City name to look up automatically (e.g. 'Berlin', 'New York', 'Tokyo'). If provided, geocoding is performed automatically. Ignored if latitude/longitude are set.",
+      "editor": "textfield",
+      "prefill": "Berlin",
+      "title": "Location (city name)",
+      "type": "string"
+    },
+    "longitude": {
+      "description": "Geographic longitude (-180 to 180). Overrides location field if provided.",
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Longitude",
+      "type": "number"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Maximum number of records to return.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 100,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "forecast",
+      "description": "What weather data to fetch.",
+      "editor": "select",
+      "enum": [
+        "forecast",
+        "historical",
+        "airQuality",
+        "marine",
+        "climateData",
+        "geocode"
+      ],
+      "enumTitles": [
+        "Forecast — weather forecast up to 16 days",
+        "Historical — past weather data for any date range",
+        "Air Quality — PM2.5, PM10, CO, NO2, ozone index",
+        "Marine — ocean wave heights, sea temperature, currents",
+        "Climate Data — long-range climate projections (1950–2050)",
+        "Geocode — find coordinates for a city name"
+      ],
+      "prefill": "forecast",
+      "title": "Mode",
+      "type": "string"
+    },
+    "startDate": {
+      "description": "Start date for historical data in YYYY-MM-DD format (e.g. '2023-01-01'). Required for historical mode.",
+      "editor": "textfield",
+      "title": "Start date (mode=historical)",
+      "type": "string"
+    },
+    "timezone": {
+      "default": "auto",
+      "description": "Timezone for returned data. Use 'auto' to detect automatically from coordinates.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "UTC",
+        "America/New_York",
+        "America/Chicago",
+        "America/Denver",
+        "America/Los_Angeles",
+        "America/Toronto",
+        "America/Vancouver",
+        "America/Sao_Paulo",
+        "America/Mexico_City",
+        "America/Buenos_Aires",
+        "Europe/London",
+        "Europe/Berlin",
+        "Europe/Paris",
+        "Europe/Madrid",
+        "Europe/Rome",
+        "Europe/Amsterdam",
+        "Europe/Stockholm",
+        "Europe/Warsaw",
+        "Europe/Istanbul",
+        "Europe/Moscow",
+        "Asia/Tokyo",
+        "Asia/Shanghai",
+        "Asia/Kolkata",
+        "Asia/Dubai",
+        "Asia/Singapore",
+        "Asia/Seoul",
+        "Asia/Bangkok",
+        "Asia/Jakarta",
+        "Asia/Karachi",
+        "Africa/Cairo",
+        "Africa/Lagos",
+        "Africa/Nairobi",
+        "Africa/Johannesburg",
+        "Australia/Sydney",
+        "Australia/Melbourne",
+        "Pacific/Auckland",
+        "Pacific/Honolulu"
+      ],
+      "enumTitles": [
+        "Auto (detect from coordinates)",
+        "UTC",
+        "America/New_York (Eastern)",
+        "America/Chicago (Central)",
+        "America/Denver (Mountain)",
+        "America/Los_Angeles (Pacific)",
+        "America/Toronto",
+        "America/Vancouver",
+        "America/Sao_Paulo",
+        "America/Mexico_City",
+        "America/Buenos_Aires",
+        "Europe/London",
+        "Europe/Berlin",
+        "Europe/Paris",
+        "Europe/Madrid",
+        "Europe/Rome",
+        "Europe/Amsterdam",
+        "Europe/Stockholm",
+        "Europe/Warsaw",
+        "Europe/Istanbul",
+        "Europe/Moscow",
+        "Asia/Tokyo",
+        "Asia/Shanghai",
+        "Asia/Kolkata",
+        "Asia/Dubai",
+        "Asia/Singapore",
+        "Asia/Seoul",
+        "Asia/Bangkok",
+        "Asia/Jakarta",
+        "Asia/Karachi",
+        "Africa/Cairo",
+        "Africa/Lagos",
+        "Africa/Nairobi",
+        "Africa/Johannesburg",
+        "Australia/Sydney",
+        "Australia/Melbourne",
+        "Pacific/Auckland",
+        "Pacific/Honolulu"
+      ],
+      "prefill": "auto",
+      "title": "Timezone",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Open-Meteo Weather Scraper Input",
+  "type": "object"
+}

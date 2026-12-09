@@ -1,0 +1,84 @@
+{
+  "description": "Search legal entities in the Global LEI (Legal Entity Identifier) database by GLEIF, or fetch specific entities by LEI code. Free, no authentication required.",
+  "properties": {
+    "filterCountry": {
+      "description": "Only return entities registered in this country. Use 2-letter ISO code, e.g. 'US', 'DE', 'GB', 'JP'.",
+      "editor": "textfield",
+      "title": "Filter by country (ISO 2-letter code)",
+      "type": "string"
+    },
+    "filterStatus": {
+      "default": "",
+      "description": "Only return entities with this registration status (leave blank for all).",
+      "editor": "select",
+      "enum": [
+        "",
+        "ISSUED",
+        "LAPSED",
+        "RETIRED",
+        "DUPLICATE",
+        "ANNULLED",
+        "TRANSFERRED",
+        "PENDING_TRANSFER",
+        "PENDING_ARCHIVAL"
+      ],
+      "enumTitles": [
+        "All statuses",
+        "ISSUED (active/current)",
+        "LAPSED (expired renewal)",
+        "RETIRED",
+        "DUPLICATE",
+        "ANNULLED",
+        "TRANSFERRED",
+        "PENDING_TRANSFER",
+        "PENDING_ARCHIVAL"
+      ],
+      "title": "Filter by registration status",
+      "type": "string"
+    },
+    "leiCodes": {
+      "description": "List of 20-character LEI codes to fetch (mode=getByLEI). E.g. ['HWUPKR0MPOU8FGXBT394'].",
+      "editor": "stringList",
+      "title": "LEI codes (mode=getByLEI)",
+      "type": "array"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of entity records to return.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch from GLEIF.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "getByLEI"
+      ],
+      "enumTitles": [
+        "Search entities (by name / keyword)",
+        "Get by LEI code (specific entities)"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "description": "Company name or keyword to search (mode=search). E.g. 'apple', 'deutsche bank', 'Goldman Sachs'.",
+      "editor": "textfield",
+      "prefill": "apple",
+      "title": "Search query",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "GLEIF LEI Scraper Input",
+  "type": "object"
+}

@@ -1,0 +1,135 @@
+{
+  "description": "Search or download the US Treasury OFAC Specially Designated Nationals list. Filter by name, program, type, or country. All data is publicly available — no API key required.",
+  "properties": {
+    "filterCountry": {
+      "description": "Only return entries with a nationality or address in this country (case-insensitive partial match). Example: 'Russia', 'Iran', 'Syria'.",
+      "editor": "textfield",
+      "title": "Filter by country",
+      "type": "string"
+    },
+    "filterType": {
+      "default": "",
+      "description": "Only return entries of this type.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Individual",
+        "Entity",
+        "Vessel",
+        "Aircraft"
+      ],
+      "enumTitles": [
+        "All types",
+        "Individual",
+        "Entity",
+        "Vessel",
+        "Aircraft"
+      ],
+      "prefill": "",
+      "title": "Filter by SDN type",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Hard cap on emitted records.",
+      "maximum": 25000,
+      "minimum": 1,
+      "prefill": 100,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch from the OFAC SDN list.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byProgram",
+        "all"
+      ],
+      "enumTitles": [
+        "Search — filter by name, type, country",
+        "By program — get all entries for a sanctions program",
+        "All — download the entire SDN list"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "program": {
+      "default": "",
+      "description": "Sanctions program code to filter by. Examples: SDGT, IRAN, UKRAINE-EO13685, CUBA, DPRK, SYRIA. Case-insensitive.",
+      "editor": "select",
+      "enum": [
+        "",
+        "SDGT",
+        "IRAN",
+        "UKRAINE-EO13685",
+        "CUBA",
+        "DPRK",
+        "SYRIA",
+        "VENEZUELA",
+        "GLOBAL-MAGNITSKY",
+        "GLOMAG",
+        "BELARUS",
+        "MYANMAR",
+        "ETHIOPIA",
+        "SOMALIA",
+        "MALI",
+        "ZIMBABWE",
+        "SUDAN",
+        "IRAQ",
+        "LIBYA",
+        "NICARAGUA",
+        "BURUNDI",
+        "CENTRAL-AFRICA",
+        "CAR",
+        "TCO",
+        "NPWMD"
+      ],
+      "enumTitles": [
+        "All programs",
+        "SDGT — Global Terrorism",
+        "IRAN — Iran sanctions",
+        "UKRAINE-EO13685 — Ukraine-related (EO 13685)",
+        "CUBA — Cuba sanctions",
+        "DPRK — North Korea",
+        "SYRIA — Syria sanctions",
+        "VENEZUELA — Venezuela sanctions",
+        "GLOBAL-MAGNITSKY — Global Magnitsky",
+        "GLOMAG — Global Magnitsky (alt code)",
+        "BELARUS — Belarus sanctions",
+        "MYANMAR — Myanmar sanctions",
+        "ETHIOPIA — Ethiopia sanctions",
+        "SOMALIA — Somalia sanctions",
+        "MALI — Mali sanctions",
+        "ZIMBABWE — Zimbabwe sanctions",
+        "SUDAN — Sudan sanctions",
+        "IRAQ — Iraq sanctions",
+        "LIBYA — Libya sanctions",
+        "NICARAGUA — Nicaragua sanctions",
+        "BURUNDI — Burundi sanctions",
+        "CENTRAL-AFRICA — Central Africa",
+        "CAR — Central African Republic",
+        "TCO — Transnational Criminal Organizations",
+        "NPWMD — WMD Proliferators"
+      ],
+      "prefill": "",
+      "title": "Sanctions program (mode=byProgram)",
+      "type": "string"
+    },
+    "searchQuery": {
+      "description": "Case-insensitive substring match against full name and aliases (mode=search). Example: 'Putin', 'Al-Qaeda', 'Sberbank'.",
+      "editor": "textfield",
+      "prefill": "Al-Qaeda",
+      "title": "Name search query",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "OFAC SDN List Scraper Input",
+  "type": "object"
+}
