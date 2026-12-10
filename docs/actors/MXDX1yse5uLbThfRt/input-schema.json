@@ -1,0 +1,159 @@
+{
+  "description": "Search Petco.com for pet products by keyword, browse by category, or scrape specific product URLs.",
+  "properties": {
+    "category": {
+      "default": "dog-food",
+      "description": "Product category to browse (used in `byCategory` mode).",
+      "editor": "select",
+      "enum": [
+        "dog-food",
+        "dog-treats",
+        "dog-toys",
+        "dog-supplies",
+        "cat-food",
+        "cat-treats",
+        "cat-toys",
+        "cat-supplies",
+        "fish-aquatic",
+        "bird-supplies",
+        "reptile-supplies",
+        "small-animal-supplies",
+        "farm-ranch-supplies",
+        "pharmacy"
+      ],
+      "enumTitles": [
+        "Dog Food",
+        "Dog Treats",
+        "Dog Toys",
+        "Dog Supplies",
+        "Cat Food",
+        "Cat Treats",
+        "Cat Toys",
+        "Cat Supplies",
+        "Fish & Aquatic",
+        "Bird Supplies",
+        "Reptile Supplies",
+        "Small Animal Supplies",
+        "Farm & Ranch Supplies",
+        "Pharmacy & Health"
+      ],
+      "prefill": "dog-food",
+      "title": "Category",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of products to extract.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max Items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to scrape. `search` — keyword search; `byCategory` — browse category; `byProductUrls` — enrich specific product URLs.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byCategory",
+        "byProductUrls"
+      ],
+      "enumTitles": [
+        "Search — keyword text search",
+        "By Category — browse a pet category",
+        "By Product URLs — enrich provided product URLs"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "petType": {
+      "default": "all",
+      "description": "Filter search results by pet type (used in `search` mode).",
+      "editor": "select",
+      "enum": [
+        "all",
+        "dog",
+        "cat",
+        "fish",
+        "bird",
+        "reptile",
+        "small-animal"
+      ],
+      "enumTitles": [
+        "All Pets",
+        "Dog",
+        "Cat",
+        "Fish",
+        "Bird",
+        "Reptile",
+        "Small Animal"
+      ],
+      "prefill": "all",
+      "title": "Pet Type Filter",
+      "type": "string"
+    },
+    "proxyConfiguration": {
+      "description": "Proxy settings. Petco uses DataDome anti-bot — Apify Residential proxy is required for reliable access.",
+      "editor": "proxy",
+      "prefill": {
+        "apifyProxyGroups": [
+          "RESIDENTIAL"
+        ],
+        "useApifyProxy": true
+      },
+      "title": "Proxy Configuration",
+      "type": "object"
+    },
+    "searchQuery": {
+      "description": "Search term for products (used in `search` mode). Example: `dog food`, `cat toy`, `fish tank`.",
+      "editor": "textfield",
+      "prefill": "dog food",
+      "title": "Search Query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "best-match",
+      "description": "Sort order for results.",
+      "editor": "select",
+      "enum": [
+        "best-match",
+        "most-popular",
+        "top-rated",
+        "price-low-high",
+        "price-high-low",
+        "newest",
+        "name-a-z",
+        "name-z-a"
+      ],
+      "enumTitles": [
+        "Best Match (Relevance)",
+        "Most Popular",
+        "Top Rated",
+        "Price: Low to High",
+        "Price: High to Low",
+        "Newest",
+        "Name: A to Z",
+        "Name: Z to A"
+      ],
+      "prefill": "best-match",
+      "title": "Sort By",
+      "type": "string"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "List of Petco product URLs to enrich. Used in `byProductUrls` mode.",
+      "editor": "requestListSources",
+      "prefill": [],
+      "title": "Start URLs (mode=byProductUrls)",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Petco Product Scraper Input",
+  "type": "object"
+}

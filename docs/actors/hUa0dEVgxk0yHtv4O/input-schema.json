@@ -1,0 +1,112 @@
+{
+  "description": "Search PetSmart.com for pet supplies by keyword, browse by category, or enrich specific product URLs.",
+  "properties": {
+    "categoryUrl": {
+      "description": "Category path for mode=byCategory. Use a relative path (e.g. /dog/food/) or full URL (e.g. https://www.petsmart.com/dog/food/).",
+      "editor": "textfield",
+      "title": "Category URL Path",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of products to return.",
+      "maximum": 2000,
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Max Items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "How to scrape products: keyword search, category browse, or enrich specific product URLs.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byCategory",
+        "byProductUrls"
+      ],
+      "enumTitles": [
+        "Keyword Search — search products by term",
+        "By Category — browse a category URL path (e.g. /dog/food/)",
+        "By Product URLs — enrich specific product page URLs"
+      ],
+      "prefill": "search",
+      "title": "Scraping Mode",
+      "type": "string"
+    },
+    "petType": {
+      "default": "all",
+      "description": "Filter search results by pet type. Choose 'all' to include all pet types.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "dog",
+        "cat",
+        "fish",
+        "bird",
+        "reptile",
+        "small-pet",
+        "farm-animal"
+      ],
+      "enumTitles": [
+        "All pet types",
+        "Dog",
+        "Cat",
+        "Fish",
+        "Bird",
+        "Reptile",
+        "Small Pet (hamster, rabbit, guinea pig, etc.)",
+        "Farm Animal"
+      ],
+      "prefill": "dog",
+      "title": "Pet Type Filter",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "dog food",
+      "description": "Keyword to search for (mode=search). Examples: 'dog food', 'cat litter', 'fish tank'.",
+      "editor": "textfield",
+      "prefill": "dog food",
+      "title": "Search Query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "How to sort search results.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "top-rated",
+        "best-sellers",
+        "price-asc",
+        "price-desc",
+        "newest"
+      ],
+      "enumTitles": [
+        "Relevance (default)",
+        "Top Rated",
+        "Best Sellers",
+        "Price: Low to High",
+        "Price: High to Low",
+        "Newest"
+      ],
+      "prefill": "relevance",
+      "title": "Sort Order",
+      "type": "string"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "List of PetSmart product page URLs to scrape (mode=byProductUrls).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product URLs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "PetSmart Product Scraper Input",
+  "type": "object"
+}

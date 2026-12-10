@@ -1,0 +1,238 @@
+{
+  "description": "Search Preply tutors by language and filters, or fetch individual tutor profiles by URL or ID.",
+  "properties": {
+    "availabilityDay": {
+      "default": "",
+      "description": "Filter tutors available on a specific weekday.",
+      "editor": "select",
+      "enum": [
+        "",
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "enumTitles": [
+        "Any day",
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
+      "prefill": "",
+      "title": "Availability day",
+      "type": "string"
+    },
+    "language": {
+      "default": "spanish",
+      "description": "Language to search tutors for (mode=searchTutors).",
+      "editor": "select",
+      "enum": [
+        "english",
+        "spanish",
+        "french",
+        "german",
+        "italian",
+        "portuguese",
+        "chinese",
+        "japanese",
+        "korean",
+        "russian",
+        "arabic",
+        "dutch",
+        "polish",
+        "turkish",
+        "swedish",
+        "norwegian",
+        "danish",
+        "finnish",
+        "hebrew",
+        "hindi",
+        "ukrainian",
+        "greek",
+        "romanian",
+        "czech",
+        "hungarian",
+        "catalan",
+        "thai",
+        "vietnamese",
+        "indonesian",
+        "malay",
+        "persian",
+        "tagalog",
+        "urdu",
+        "bengali",
+        "swahili"
+      ],
+      "enumTitles": [
+        "English",
+        "Spanish",
+        "French",
+        "German",
+        "Italian",
+        "Portuguese",
+        "Chinese (Mandarin)",
+        "Japanese",
+        "Korean",
+        "Russian",
+        "Arabic",
+        "Dutch",
+        "Polish",
+        "Turkish",
+        "Swedish",
+        "Norwegian",
+        "Danish",
+        "Finnish",
+        "Hebrew",
+        "Hindi",
+        "Ukrainian",
+        "Greek",
+        "Romanian",
+        "Czech",
+        "Hungarian",
+        "Catalan",
+        "Thai",
+        "Vietnamese",
+        "Indonesian",
+        "Malay",
+        "Persian (Farsi)",
+        "Tagalog",
+        "Urdu",
+        "Bengali",
+        "Swahili"
+      ],
+      "prefill": "spanish",
+      "title": "Language",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of tutor profiles to return.",
+      "maximum": 5000,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Only return tutors with hourly rate at or below this value.",
+      "maximum": 1000,
+      "minimum": 0,
+      "title": "Max hourly price (USD)",
+      "type": "number"
+    },
+    "minPrice": {
+      "description": "Only return tutors with hourly rate at or above this value.",
+      "maximum": 1000,
+      "minimum": 0,
+      "title": "Min hourly price (USD)",
+      "type": "number"
+    },
+    "minRating": {
+      "description": "Only return tutors with average rating at or above this value (0–5).",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Min rating",
+      "type": "number"
+    },
+    "mode": {
+      "default": "searchTutors",
+      "description": "What to fetch: search tutors by language/filters, or retrieve specific tutor profiles by URL or ID.",
+      "editor": "select",
+      "enum": [
+        "searchTutors",
+        "getTutor"
+      ],
+      "enumTitles": [
+        "Search tutors by language and filters",
+        "Get tutor profiles by URL or ID"
+      ],
+      "prefill": "searchTutors",
+      "title": "Mode",
+      "type": "string"
+    },
+    "nativeOnly": {
+      "default": false,
+      "description": "If true, only return tutors who are native speakers of the selected language.",
+      "prefill": false,
+      "title": "Native speakers only",
+      "type": "boolean"
+    },
+    "proOnly": {
+      "default": false,
+      "description": "If true, only return certified/professional tutors.",
+      "prefill": false,
+      "title": "Professional tutors only",
+      "type": "boolean"
+    },
+    "sortBy": {
+      "default": "popularity",
+      "description": "How to order search results.",
+      "editor": "select",
+      "enum": [
+        "popularity",
+        "rating",
+        "reviews",
+        "price_lowest",
+        "price_highest"
+      ],
+      "enumTitles": [
+        "Most popular",
+        "Highest rated",
+        "Most reviewed",
+        "Lowest price first",
+        "Highest price first"
+      ],
+      "prefill": "popularity",
+      "title": "Sort By",
+      "type": "string"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "List of Preply tutor profile URLs (e.g. https://preply.com/en/tutor/12345). Used in mode=getTutor.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Tutor URLs (mode=getTutor)",
+      "type": "array"
+    },
+    "subject": {
+      "description": "Optional subject or specialty to filter tutors (e.g. 'Business English', 'IELTS', 'Conversation').",
+      "editor": "textfield",
+      "title": "Subject / Specialty",
+      "type": "string"
+    },
+    "tutorCountry": {
+      "description": "Optional comma-separated ISO country codes to filter tutors by their country (e.g. 'US', 'GB,US,CA').",
+      "editor": "textfield",
+      "title": "Tutor country filter",
+      "type": "string"
+    },
+    "tutorIds": {
+      "default": [],
+      "description": "List of Preply tutor numeric IDs. Used in mode=getTutor.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Tutor IDs (mode=getTutor)",
+      "type": "array"
+    },
+    "useProxy": {
+      "default": true,
+      "description": "Use Apify residential proxy to bypass Cloudflare protection. Recommended.",
+      "prefill": true,
+      "title": "Use residential proxy",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Preply Tutor Profiles Scraper Input",
+  "type": "object"
+}

@@ -1,0 +1,120 @@
+{
+  "description": "Search Creative Commons licensed images from OpenVerse (Flickr, Wikimedia, museums).",
+  "properties": {
+    "imageType": {
+      "description": "Filter by image category.",
+      "editor": "select",
+      "enum": [
+        "",
+        "photograph",
+        "illustration",
+        "digitized_artwork"
+      ],
+      "enumTitles": [
+        "Any",
+        "Photograph",
+        "Illustration",
+        "Digitized artwork"
+      ],
+      "title": "Image category",
+      "type": "string"
+    },
+    "licenseType": {
+      "description": "Filter by Creative Commons license type.",
+      "editor": "select",
+      "enum": [
+        "",
+        "cc0",
+        "by",
+        "by-sa",
+        "by-nd",
+        "by-nc",
+        "by-nc-sa",
+        "by-nc-nd",
+        "pdm"
+      ],
+      "enumTitles": [
+        "Any",
+        "CC0 (Public Domain)",
+        "CC BY",
+        "CC BY-SA",
+        "CC BY-ND",
+        "CC BY-NC",
+        "CC BY-NC-SA",
+        "CC BY-NC-ND",
+        "Public Domain Mark"
+      ],
+      "title": "License type",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 10,
+      "description": "Maximum number of images to return.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "Select what data to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "popular"
+      ],
+      "enumTitles": [
+        "Search by keyword",
+        "Popular/trending images"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "nature",
+      "description": "Search keywords to find images.",
+      "editor": "textfield",
+      "prefill": "nature",
+      "title": "Search query",
+      "type": "string"
+    },
+    "source": {
+      "description": "Filter by image source provider.",
+      "editor": "select",
+      "enum": [
+        "",
+        "flickr",
+        "wikimedia",
+        "smithsonian",
+        "museumsvictoria",
+        "met",
+        "europeana",
+        "clevelandmuseum",
+        "thingiverse",
+        "deviantart"
+      ],
+      "enumTitles": [
+        "Any",
+        "Flickr",
+        "Wikimedia Commons",
+        "Smithsonian",
+        "Museums Victoria",
+        "Metropolitan Museum of Art",
+        "Europeana",
+        "Cleveland Museum of Art",
+        "Thingiverse",
+        "DeviantArt"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "OpenVerse Image Scraper Input",
+  "type": "object"
+}
