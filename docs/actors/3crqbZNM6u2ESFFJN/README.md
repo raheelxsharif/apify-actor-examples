@@ -4,87 +4,88 @@
 
 # OpenTable & Resy Restaurant Search & Availability
 
-Query two reservation platforms through one input form: OpenTable's broad, mostly-US-and-global directory and Resy's curated fine-dining and Hospitality Society roster. Search by city and cuisine, pull a specific restaurant by its page URL, and — on Resy — pull live open reservation slots for a date and party size. Neither platform requires a login to read this data.
+One actor for restaurant discovery across the two biggest US reservation platforms. Search OpenTable's global directory, browse Resy's curated fine-dining roster, or run both together and get one interleaved dataset. Pull full venue profiles, reviews, editorial copy, contact details, external place ids and — on Resy — live open reservation slots for a date and party size. No login is needed for either source.
 
 ## What this actor does
 
-- **Platform switch** — one `platform` input (`opentable` or `resy`) picks which site to query; everything else works the same way across both.
-- **Five modes per platform** — `search` (city + cuisine + filters), `byRestaurant` (one or more specific venues by URL); `byCuisine` and `byCity` run the same search as `search` (just pass `cuisine` or `city` alone), and `byUrl` runs the same lookup as `byRestaurant`.
-- **Cross-platform fields** — every record carries a unified `entityId` alongside the platform's own ID, so OpenTable and Resy rows can be joined downstream.
-- **Resy live availability** — optionally append open reservation slots for a chosen day and party size when looking up a specific Resy venue.
-- **Country, price-range and minimum-rating filters** apply to search results on both platforms.
-- Fields a venue's page doesn't provide are left out of the record.
+- **Pick one platform or both** — `platform` accepts `opentable`, `resy`, or `both`. `both` interleaves OpenTable and Resy rows in the same dataset.
+- **Five lookup styles** — `search` (city + cuisine + filters), `byRestaurant` (slug, URL or numeric id), `byCuisine`, `byCity`, and `byUrl`.
+- **Deep discovery** — OpenTable results page 50 at a time and Resy results page 50 at a time, both walked until `maxItems` or the source runs out.
+- **Cookieless detail lookups** — OpenTable slugs resolve through search to the numeric profile page, so `byRestaurant` no longer depends on a residential proxy. Resy detail comes from the public venue endpoint.
+- **Cross-platform fields** — every row carries `platform`, `entityId`, `name`, `url`, `primaryCuisine`, `neighborhood`, `priceLabel`, `overallRating`, `totalReviews`, `address`, `coordinates`, `recordType: "restaurant"` and `scrapedAt`.
+- **Resy live availability** — `includeAvailability` appends open slots for a chosen day and party size, in search and direct modes. A confirmed sold-out day is `slotCount: 0`, never a missing field.
+- **Filters** — country, price range and minimum rating. Filters apply to known values; a source that omits a value does not get guessed.
+- **Omit-empty output** — fields the venue does not publish are left out, never set to `null`.
 
 ## Output per restaurant
 
-Fields differ by platform and mode; only fields the source page actually has are included. Both platforms share `platform`, `entityId`, `name`, `url`, `primaryCuisine`, `neighborhood`, `priceLabel`, `overallRating`, `totalReviews`, `address`, `coordinates`, `recordType: "restaurant"`, `scrapedAt`.
+Only fields the source actually returns are included. Common fields are listed above; the rest depend on platform and mode.
 
-**OpenTable, `search`/`byCity`/`byCuisine` mode** additionally includes:
-- `restaurantId`, `priceBand`, `priceBandId`, `currencySymbol`, `description`, `diningStyle`
-- `isPromoted`, `isInstantBookable`, `isPinned`, `hasPrivateDining`, `coverImageUrl`
-- `recentReservationCount`, `features` (`{bar, counter, highTop, outdoor, maxPartySize}`)
+**OpenTable search / byCity / byCuisine**
+`restaurantId`, `priceBand`, `priceBandId`, `currencySymbol`, `description`, `diningStyle`, `topReview`, `contact`, `awards`, `premiumMarketplaceAwards`, `isPromoted`, `isInstantBookable`, `isPinned`, `hasPrivateDining`, `inPremiumMarketplace`, `hasTakeout`, `orderOnlineLink`, `facebookUrl`, `deliveryPartners`, `justAdded`, `imageUrls`, `coverImageUrl`, `recentReservationCount`, `features` (`bar`, `counter`, `highTop`, `outdoor`, `maxPartySize`).
 
-**OpenTable, `byRestaurant`/`byUrl` mode** additionally includes:
-- `restaurantId`, `priceBand`, `priceBandId`, `currencySymbol`, `description`, `diningStyle`
-- `executiveChef`, `entertainment`, `cateringDetails`, `website`, `publicTransit`
-- `parkingDetails`, `parkingInfo`, `dressCode`, `crossStreet`, `additionalDetails`, `paymentOptions`
-- `contact` (`{phoneNumber, formattedPhoneNumber, email}`), `metroName`, `metroId`
-- `cuisines[]`, `timeZone` or `timeZoneOffsetMinutes`, `hoursOfOperation[]`, `profilePhotoUrl`
-- `mostRecentReview`, `reviewsSummary`, `recentReviews[]` (each with `rating`, `user`, `helpfulness`, `text`, `submittedDateTime`, `dinedDateTime`, `type`)
-- If the detail page can't be fetched or parsed, a `recordType: "error"` record with `url` and `reason` is pushed instead
+**OpenTable byRestaurant / byUrl**
+Everything above plus `restaurantId`, `executiveChef`, `entertainment`, `cateringDetails`, `website`, `publicTransit`, `parkingDetails`, `parkingInfo`, `dressCode`, `crossStreet`, `additionalDetails`, `paymentOptions`, `metroName`, `metroId`, `cuisines[]`, `timeZone`/`timeZoneCode`/`timeZoneOffsetMinutes`, `hoursOfOperationText`, `profilePhotoUrl`, `countryCode`.
 
-**Resy, `search`/`byCity`/`byCuisine` mode** additionally includes:
-- `venueId`, `urlSlug`, `cuisine[]`, `locality`, `region`, `country`, `priceRangeId`, `currencySymbol`, `maxPartySize`
-- `rating` (`{average, count}`), `isGlobalDiningAccess`, `images[]`, `coverImageUrl`
+Also: `reviewSummaryText`, `reviewsSummary` (`rating`, `food`, `service`, `ambience`, `value`, `noise`, `totalReviews`, `recentReviewCount`, `ratingBasedOn`), `mostRecentReview`, `recentReviews[]` (rating, user, helpfulness, text, submitted/dined dates, type), `popularDishes[]`, `diningAreas[]`, and `privateDining` (`description`, `largestCapacity`, `formattedPhone`).
 
-**Resy, `byRestaurant`/`byUrl` mode** additionally includes:
-- `venueId`, `urlSlug`, `crossStreet`, `priceRangeId`, `currencySymbol`
-- `contact` (`{phoneNumber, website, menuUrl}`), `ratings[]` (`{name, score, scale, total}`), `content[]` (`{name, title, body}`)
-- `isGlobalDiningAccess`, `isResySelect`, `images[]`, `coverImageUrl`
-- When `includeAvailability: true`: `availability` (`{day, partySize, slotCount, slots[]}`)
-- If the venue can't be fetched or parsed, a `recordType: "error"` record with `urlSlug` and `reason` is pushed instead
+**Resy search / byCity / byCuisine**
+`venueId`, `urlSlug`, `type`, `cuisine[]`, `locality`, `region`, `country`, `neighborhood`, `priceRangeId`, `currencyCode`, `currencySymbol`, `maxPartySize`, `rating` (`average`, `count`), `isGlobalDiningAccess`, `isTockInventory`, `waitlistAvailable`, `reopenDate`, `collections[]`, `whyWeLikeIt`, `needToKnow`, `about`, `tagline`, `images[]`, `coverImageUrl`, `contact`.
 
-Note: `overallRating`/`totalReviews`, availability slot counts, and review counts reflect each platform's data at the moment of the run — expect small drift between runs as new reviews or bookings come in.
+**Resy byRestaurant / byUrl**
+Everything above plus `minPartySize`, `maxPartySize`, `largePartyMessage`, `timeZone`, `description`, `keywords[]`, `googlePlaceId`, `foursquareId`, `facebookPixelId`, `website`, `menuUrl`, `socialLinks[]`, `bookingUrl`, `deepLink`, `averageSpend`, `averageSpendDisplay`, `awards[]`, `venueGroupName`, `venueGroupId`, `content[]`, and `ratings[]`.
+
+With `includeAvailability: true`, every Resy row can carry `availability` (`day`, `partySize`, `slotCount`, `slots[]` where each slot has `start`, `end`, `type`, `id`, `minSize`, `maxSize`).
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `platform` | string | `opentable` | `opentable` or `resy` |
+| `platform` | string | `opentable` | `opentable`, `resy`, or `both` |
 | `mode` | string | `search` | `search` / `byRestaurant` / `byCuisine` / `byCity` / `byUrl` |
-| `city` | string | `New York` | City name (mode=search/byCuisine/byCity) |
-| `metroId` | integer | – | Advanced: override OpenTable's own city-to-metro resolution |
-| `cuisine` | string | – | Cuisine from a 50-entry taxonomy (mode=search/byCuisine) |
-| `query` | string | – | Free-text search term, combined with `cuisine` (mode=search) |
-| `urls` | array | `[]` | Restaurant URLs or slugs to look up directly (mode=byRestaurant/byUrl) |
-| `country` | string | – | ISO 3166-1 alpha-2 country filter |
+| `city` | string | `New York` | City name; OpenTable resolves metros, Resy resolves coordinates |
+| `metroId` | integer | – | Advanced: override OpenTable's city-to-metro resolution |
+| `cuisine` | string | – | Cuisine from the taxonomy (used by search/byCuisine) |
+| `query` | string | – | Free-text search term, combined with cuisine |
+| `urls` | array | `[]` | Venue URLs, slugs or numeric OpenTable ids |
+| `country` | string | – | ISO 3166-1 alpha-2 filter (when the source supplies a country) |
 | `priceRange` | string | – | `$` / `$$` / `$$$` / `$$$$` |
 | `minRating` | integer | – | Drop restaurants rated below this (1–5) |
-| `partySize` | integer | `2` | Party size for availability scoring/lookup |
-| `dateTime` | string | – | ISO datetime for OpenTable search; defaults to ~2 weeks out at 19:00 |
-| `day` | string | – | `YYYY-MM-DD` for Resy availability lookup; defaults to ~2 weeks out |
-| `latitude` / `longitude` | string | – | Advanced: override Resy's geo lookup |
-| `includeAvailability` | boolean | `false` | Append live Resy reservation slots (mode=byRestaurant on Resy) |
-| `enrichDetailPages` | boolean | `false` | Fetch each OpenTable search hit's detail page for reviews/hours/contact info |
-| `resyApiKey` | string | – | Advanced: override the bundled Resy widget key |
+| `partySize` | integer | `2` | OpenTable covers and Resy availability |
+| `dateTime` | string | – | OpenTable search datetime; defaults to ~2 weeks out at 19:00 |
+| `day` | string | – | `YYYY-MM-DD` for Resy availability; defaults to ~2 weeks out |
+| `latitude` / `longitude` | string | – | Advanced: override Resy geo lookup |
+| `includeAvailability` | boolean | `false` | Resy only: add live slots for the day/party size |
+| `enrichDetailPages` | boolean | `false` | Fetch each search hit's detail record (OT profile / Resy venue) |
+| `resyApiKey` | string | – | Advanced override for the public Resy widget key |
 | `maxItems` | integer | `10` | Hard cap on emitted records (1–1000) |
-| `autoEscalateOnBlock` | boolean | `true` | Automatically retry through Apify Proxy if blocked |
-| `proxyGroups` | array | `[]` | Proxy groups to use if auto-escalation triggers |
+| `autoEscalateOnBlock` | boolean | `true` | Retry through Apify Proxy if an IP block is hit |
+| `proxyGroups` | array | `[]` | Proxy groups used when escalation triggers |
 
-### Example: search OpenTable by city and cuisine
+### Example: both platforms, one dataset
 
 ```json
 {
-  "platform": "opentable",
+  "platform": "both",
   "mode": "search",
   "city": "New York",
   "cuisine": "italian",
   "partySize": 2,
-  "maxItems": 10
+  "maxItems": 20
 }
 ```
 
-### Example: look up a Resy venue with live availability
+### Example: OpenTable direct lookup by slug or numeric id
+
+```json
+{
+  "platform": "opentable",
+  "mode": "byRestaurant",
+  "urls": ["sistina", "https://www.opentable.com/restaurant/profile/1014574"]
+}
+```
+
+### Example: Resy venue with live availability
 
 ```json
 {
@@ -92,52 +93,58 @@ Note: `overallRating`/`totalReviews`, availability slot counts, and review count
   "mode": "byRestaurant",
   "urls": ["https://resy.com/cities/ny/venues/carbone"],
   "includeAvailability": true,
-  "day": "2026-07-15"
+  "day": "2026-12-20",
+  "partySize": 2
 }
 ```
 
-### Example: browse a city's fine-dining Resy venues
+### Example: OpenTable market scan, paginated
 
 ```json
 {
-  "platform": "resy",
-  "mode": "byCity",
-  "city": "London",
+  "platform": "opentable",
+  "mode": "search",
+  "city": "Chicago",
+  "cuisine": "steakhouse",
   "priceRange": "$$$$",
-  "maxItems": 20
+  "minRating": 4,
+  "maxItems": 200
 }
 ```
 
 ## Use cases
 
-- **Reservation apps** — show restaurant details and real-time Resy availability for a chosen date.
-- **Dining guides and blogs** — pull ratings, cuisine and neighborhood data to build city guides.
-- **Competitive research** — compare price bands and ratings across restaurants in a market.
-- **Hospitality lead generation** — identify restaurants by cuisine and city for outreach.
-- **Review aggregation** — pull OpenTable's review text and rating counts for a set of venues.
+- **Reservation monitoring** — track Resy slots for a shortlist of venues and a chosen date.
+- **Dining guides** — build city/cuisine guides from ratings, price bands, neighborhoods and editorial copy.
+- **Competitive pricing** — compare price bands and average spend across a market.
+- **Restaurant lead lists** — collect venues, contacts and websites by cuisine and city.
+- **Review intelligence** — pull OpenTable review summaries and recent review text for a set of venues.
 
 ## FAQ
 
-**Do I need login cookies for either platform?**
-No. Both OpenTable and Resy serve the data this actor reads without any login.
+**Do I need login cookies or an API key?**
+No. Both platforms serve this data anonymously. The Resy widget key is a public web-client key; the override field exists only for future key rotation.
 
-**Can I search both platforms in a single run?**
-Not in one call — `platform` picks one source per run. Run the actor twice (once per platform) and combine the datasets if you need both.
+**Can I search both platforms at once?**
+Yes — set `platform` to `both`. Discovery splits `maxItems` evenly and interleaves the rows; direct lookups route each URL by host.
 
-**Which countries does each platform cover?**
-OpenTable spans 25+ countries including the US, Canada, UK, France, Germany, Italy, Spain, Australia and Mexico. Resy's footprint is narrower — US, UK, Mexico, Australia, France and a handful of other markets. Use `country` to scope results to one market.
+**Why doesn't OpenTable return live reservation slots?**
+OpenTable's availability GraphQL endpoint sits behind Akamai and rejects anonymous HTTP and real browser sessions alike; its mobile API requires an authenticated bearer token. This actor reports OpenTable profile and search data only. Use a dedicated availability actor if you need OpenTable slots.
 
-**Why don't Resy records include full review text?**
-Resy's public data only exposes an aggregate rating and review count, not individual review text. Use OpenTable (with `enrichDetailPages` or `byRestaurant` mode) for full review text.
+**Why does Resy availability sometimes show `slotCount: 0`?**
+That means the venue answered for that day and party size but had no bookable table. It is different from a failed lookup, which is reported separately.
 
-**Why would a run return fewer restaurants than `maxItems`?**
-A single OpenTable search page returns roughly 50 results; very narrow city/cuisine combinations may simply have fewer matching restaurants than requested.
+**Why does `maxItems` produce fewer rows than requested?**
+The source ran out of matching venues, or the per-page walk reached its safety limit (20 OpenTable pages). Broadening the city/cuisine or adding a query helps.
 
-**What happens if Resy availability has no open slots?**
-`availability.slotCount` will be `0` and `slots` empty for that day/party-size combination — it means the venue has nothing available, not that the lookup failed.
+**Why is `country` sometimes not filtering?**
+OpenTable search cards often omit the address country. The filter drops rows whose country is known and mismatched; use `enrichDetailPages` or `byRestaurant` for country-complete records.
+
+**Does `enrichDetailPages` work on Resy too?**
+Yes. It fetches the full Resy venue record for each search hit and adds external ids, website, social links, editorial copy and average spend.
 
 **Is this legal to use?**
-This actor reads only public, unauthenticated restaurant directory data — the same information any visitor sees on the website. It doesn't place reservations or collect user data. You're responsible for complying with each platform's terms in your jurisdiction.
+This actor reads only public, unauthenticated restaurant data — the same information any visitor sees. It does not book tables or collect user data. You are responsible for complying with each platform's terms in your jurisdiction.
 
 **Is this affiliated with OpenTable or Resy?**
 No. This is an independent, third-party actor that reads each platform's public restaurant data.

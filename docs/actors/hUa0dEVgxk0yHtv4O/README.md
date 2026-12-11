@@ -4,56 +4,70 @@
 
 # PetSmart Catalog Search & Price Tracker
 
-Pull structured product data out of PetSmart.com without reading pages by hand: search by keyword, browse a category path, or feed in specific product URLs, and get back price, rating, brand and stock status for dog, cat, fish, bird, reptile, small-pet and farm-animal supplies.
+Turn PetSmart.com into a structured product feed. Search by keyword, browse a category, or hand in product URLs, then get back clean JSON with current and regular prices, per-size price ladders, UPCs, ratings, promotions, fulfillment options and nutrition facts for dog, cat, fish, bird, reptile, small-pet, farm-animal and horse supplies.
 
 ## What this actor does
 
-- **Keyword search** across the full PetSmart catalog for any term, e.g. "dog food", "cat litter", "fish tank filter".
-- **Category browsing** by path, e.g. `/dog/food/` or `/cat/toys/`.
-- **Product URL enrichment** — pass specific PetSmart product page URLs to pull their full detail.
-- **Pet-type filter and sort order** narrow and reorder search results.
-- Fields a listing doesn't have (no discount, no flavor, no size) are left out of the record.
+- **Keyword search** across the PetSmart catalog, e.g. "dog food", "cat litter", "fish tank filter". Leave the query empty to browse the catalog with filters only.
+- **Category browsing** by path or full URL, e.g. `/dog/food/dry-food/` or `/cat/litter-and-waste-disposal/`.
+- **Product enrichment** from product page URLs or bare product ids.
+- **Filters** for pet type, one or more brands, price range, minimum rating and sale-only results.
+- **Sorting** by relevance, best sellers, top rated, newest, price low-to-high or price high-to-low.
+- **Rich records** including UPCs, image galleries, size/flavor variants with their own prices, discount percentage, promotions, in-store/pickup flags and ingredient/guaranteed-analysis sections when the source provides them.
 
 ## Output per product
 
-- `productId`, `masterProductId`, `sku` — PetSmart's own identifiers
-- `name` — full product name
-- `url` — product page URL
-- `imageUrl` — product image
-- `brand` — manufacturer/brand name
-- `price` — current selling price (USD)
-- `originalPrice` — pre-discount price, present only when the item is on sale
-- `category`, `categoryId` — PetSmart's catalog category
-- `description` — product description text (up to 1000 characters)
-- `rating` — average customer rating (0.0–5.0)
-- `reviewCount` — number of customer reviews
-- `size`, `flavor` — when the product variant specifies them
-- `petType` — target pet type resolved from PetSmart's own taxonomy
-- `isAvailable` — whether the product is currently purchasable
-- `subscriptionEligible` — present and `true` when the product supports recurring/auto-ship orders
-- `recordType: "petSmartProduct"`, `scrapedAt`
+**Identifiers and catalog**
+- `productId`, `masterProductId`, `sku`, `upc`, `upcs`, `gtin`
+- `name`, `brand`, `url`, `imageUrl`, `imageUrls`
+- `category`, `categoryId`, `categoryPath`
+- `petType`, `petTypes`, `series`
+
+**Pricing**
+- `price`, `originalPrice`, `priceCurrency`, `discountPercent`
+- `priceDisplayType`, `lowestPrice`, `highestPrice`, `lowestOriginalPrice`, `highestOriginalPrice`
+- `variants` — one entry per size/flavor with its own `price`, `originalPrice` and `availableSince`
+- `availableSizes`, `availableFlavors`
+
+**Content and ratings**
+- `description`, `ingredients`, `caloricContent`, `guaranteedAnalysis`, `feedingGuidelines`, `nutritionalInformation`
+- `rating`, `reviewCount`
+- `promotions` — marketing text with optional `startsAt` / `endsAt`
+- `foodCategory`, `foodForms`, `lifestages`, `healthConsiderations`, `nutritionalOptions`, `breedSizes`
+
+**Availability**
+- `isAvailable`, `inStoreAvailable`, `inStoreStock`, `storesStockingCount`, `inStorePickupAvailable`, `inStoreOnly`, `shipsToHome`, `availabilityLocations`, `subscriptionEligible`
+- `lastUpdated`, `recordType`, `scrapedAt`
+
+Fields the source does not provide for a given product are omitted, never set to `null`.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search` / `byCategory` / `byProductUrls` |
-| `searchQuery` | string | `dog food` | Keyword to search for (mode=search) |
-| `petType` | string | `all` | `all` / `dog` / `cat` / `fish` / `bird` / `reptile` / `small-pet` / `farm-animal` |
-| `sortBy` | string | `relevance` | `relevance` / `top-rated` / `best-sellers` / `price-asc` / `price-desc` / `newest` |
-| `categoryUrl` | string | – | Category path or full URL, e.g. `/dog/food/` (mode=byCategory) |
-| `startUrls` | array | `[]` | Product page URLs to enrich (mode=byProductUrls) |
+| `mode` | string | `search` | `search`, `byCategory` or `byProductUrls` |
+| `searchQuery` | string | `dog food` | Keyword for search mode; empty = whole catalog plus filters |
+| `petType` | string | `all` | `all`, `dog`, `cat`, `fish`, `bird`, `reptile`, `small-pet`, `farm-animal`, `horse` |
+| `sortBy` | string | `relevance` | `relevance`, `top-rated`, `best-sellers`, `price-asc`, `price-desc`, `newest` |
+| `brands` | array | `[]` | Exact brand names; multiple brands are combined with OR |
+| `minPrice` / `maxPrice` | number | – | USD price range |
+| `minRating` | string | `any` | `any`, `3`, `3.5`, `4`, `4.5` |
+| `onSaleOnly` | boolean | `false` | Only products discounted from their regular price |
+| `categoryUrl` | string | – | Category path or full URL for `byCategory` |
+| `startUrls` | array | `[]` | Product page URLs or numeric ids for `byProductUrls` |
 | `maxItems` | integer | `50` | Maximum products to return (1–2000) |
 
-### Example: keyword search for dog food
+### Example: discounted dog food, best rated first
 
 ```json
 {
   "mode": "search",
   "searchQuery": "dog food",
   "petType": "dog",
+  "minRating": "4.5",
+  "onSaleOnly": true,
   "sortBy": "top-rated",
-  "maxItems": 50
+  "maxItems": 100
 }
 ```
 
@@ -62,53 +76,63 @@ Pull structured product data out of PetSmart.com without reading pages by hand: 
 ```json
 {
   "mode": "byCategory",
-  "categoryUrl": "/cat/food/",
+  "categoryUrl": "/dog/food/dry-food/",
   "sortBy": "price-asc",
   "maxItems": 100
 }
 ```
 
-### Example: enrich specific product URLs
+### Example: enrich product pages
 
 ```json
 {
   "mode": "byProductUrls",
   "startUrls": [
-    "https://www.petsmart.com/dog/food/dry-food/purina-pro-plan-adult-dry-dog-food-6776539.html"
+    "https://www.petsmart.com/dog/food/dry-food/purina-pro-plan-sensitive-skin-and-stomach-dry-dog-food-5252900.html",
+    "5255963"
   ]
 }
 ```
 
 ## Use cases
 
-- **Price monitoring** — track price and discount changes across a category over time.
-- **Competitor benchmarking** — compare PetSmart pricing against other pet retailers.
-- **Market research** — study rating and review-count patterns by brand or pet type.
-- **Catalog enrichment** — pull full product detail for a list of URLs gathered elsewhere.
-- **Inventory checks** — bulk-verify stock status for a watchlist of products.
+- **Price monitoring** — compare current versus regular prices and track per-size pricing over time.
+- **Competitive benchmarking** — compare PetSmart prices, ratings and promotions with other retailers.
+- **Catalog enrichment** — add UPCs, descriptions, ingredients and images to an internal catalog.
+- **Merchandising research** — study brand share, rating patterns and promotion cadence by category.
+- **Availability checks** — bulk-verify which products are sold online, in store or for pickup.
+
+## Limitations
+
+- Search and category results reflect PetSmart's **online catalog** (SKUs available to buy online). `storesStockingCount` is the number of stores whose catalog carries the SKU, not a live per-store quantity; per-store pickup counts are not exposed publicly.
+- Prices are in **USD** for the US store.
+- Search results are one record per SKU, so a product family with several sizes may appear more than once.
+- Customer review **text** is not part of the catalog feed; ratings and review counts are.
+- `byProductUrls` reports stock status when the product page exposes it and omits it otherwise.
+- A single run returns at most 2,000 products; split broad categories by brand, price band or subcategory to cover more.
 
 ## FAQ
 
-**Does this require a PetSmart account or API key?**
-No. PetSmart's product listings are publicly accessible without authentication.
+**Do I need a PetSmart account, cookie or API key?**
+No. The actor reads public product data and needs no login or credentials.
 
-**Can I scrape an entire category?**
-Yes — use `mode=byCategory` with a category path and set `maxItems` to the count you want, up to 2000.
+**Do I need to configure a proxy?**
+No. No proxy setup is required.
 
 **How do I find a category path?**
-Browse PetSmart.com and copy the URL path after the domain, e.g. `/dog/treats/` or `/cat/litter/`.
+Browse PetSmart.com and copy the path after the domain, for example `/cat/litter-and-waste-disposal/`.
 
-**What pet types are covered?**
-Dog, cat, fish, bird, reptile, small pets (hamsters, rabbits, guinea pigs) and farm animals.
+**Why is `originalPrice` missing on some products?**
+It is only included when the product is discounted; full-price products omit it.
 
-**Why is `originalPrice` missing from most records?**
-It's only included when a product is currently discounted from its regular price; full-price items simply omit it.
+**Why do some records have `variants` and others do not?**
+Only products sold in multiple sizes or flavors have a variant price ladder.
 
-**What does `subscriptionEligible` mean?**
-It's set to `true` when PetSmart offers that product for recurring/auto-ship ordering; it's left off the record for products that don't support it.
+**Can I filter by several brands at once?**
+Yes — add each exact brand name to `brands`; results include any of them.
 
-**Is a proxy required?**
-No. PetSmart's catalog is reachable without a proxy.
+**What does `storesStockingCount` mean?**
+It is the number of PetSmart stores that carry the SKU according to the public catalog. It is not a live count of units on a shelf.
 
 **Is this affiliated with PetSmart?**
-No. This is an independent, third-party actor that reads PetSmart's public product pages.
+No. This is an independent third-party actor that reads publicly available product pages.

@@ -1,0 +1,70 @@
+{
+  "description": "Scrape Slickdeals.net for hot deals, front page deals, store deals, and deal searches.",
+  "properties": {
+    "maxItems": {
+      "default": 20,
+      "description": "Maximum number of deals to return.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "hotDeals",
+      "description": "What to fetch from Slickdeals.",
+      "editor": "select",
+      "enum": [
+        "hotDeals",
+        "frontPageDeals",
+        "searchDeals",
+        "storeDeals"
+      ],
+      "enumTitles": [
+        "Hot Deals (community voted)",
+        "Front Page Deals (staff picked)",
+        "Search Deals by keyword",
+        "Deals by store name"
+      ],
+      "prefill": "hotDeals",
+      "title": "Mode",
+      "type": "string"
+    },
+    "query": {
+      "description": "Keyword to search deals for (mode=searchDeals).",
+      "editor": "textfield",
+      "title": "Search query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "newest",
+      "description": "Sort order for deals.",
+      "editor": "select",
+      "enum": [
+        "newest",
+        "popular",
+        "trending"
+      ],
+      "enumTitles": [
+        "Newest",
+        "Most Popular",
+        "Trending"
+      ],
+      "prefill": "newest",
+      "title": "Sort by",
+      "type": "string"
+    },
+    "store": {
+      "description": "Store name to filter deals (mode=storeDeals), e.g. Amazon, Walmart, Best Buy.",
+      "editor": "textfield",
+      "title": "Store name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Slickdeals Scraper Input",
+  "type": "object"
+}

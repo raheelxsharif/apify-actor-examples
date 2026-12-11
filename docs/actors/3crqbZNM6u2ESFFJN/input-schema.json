@@ -13,7 +13,7 @@
     },
     "city": {
       "default": "New York",
-      "description": "City name. OpenTable resolves popular cities to a metroId; Resy resolves them to (lat, long). Falls back to free-text on OpenTable, NYC on Resy.",
+      "description": "City name. OpenTable resolves popular cities to a metroId; Resy resolves known markets to coordinates and falls back to its own venue search for other cities.",
       "editor": "textfield",
       "prefill": "New York",
       "sectionCaption": "Search Filters",
@@ -22,7 +22,7 @@
       "type": "string"
     },
     "country": {
-      "description": "Drop records whose address country doesn't match.",
+      "description": "Drop records whose address country is known and does not match. Use enrichDetailPages or byRestaurant for country-complete OpenTable records.",
       "editor": "select",
       "enum": [
         "US",
@@ -196,7 +196,7 @@
       "type": "string"
     },
     "dateTime": {
-      "description": "ISO datetime for OpenTable search (e.g. `2026-06-15T19:00:00`). Defaults to two weeks from today at 19:00.",
+      "description": "OpenTable search datetime (e.g. `2026-06-15T19:00:00` or `2026-06-15`). Defaults to two weeks from today at 19:00.",
       "editor": "textfield",
       "title": "OpenTable reservation datetime (advanced)",
       "type": "string"
@@ -209,7 +209,7 @@
     },
     "enrichDetailPages": {
       "default": false,
-      "description": "After OpenTable search, also fetch each restaurant's detail page (slow). Adds reviews, hours, contact info.",
+      "description": "Fetch each search hit's detail record (OpenTable numeric profile page; Resy venue endpoint) for reviews, hours, contact, external ids and editorial content. Slower but much richer.",
       "editor": "checkbox",
       "prefill": false,
       "title": "Enrich OpenTable search hits with detail pages",
@@ -217,7 +217,7 @@
     },
     "includeAvailability": {
       "default": false,
-      "description": "Add a `/4/find` lookup per venue and append the available reservation slots. Slows the run.",
+      "description": "Resy only: add live reservation slots for the selected day and party size. Works in search, byCity, byCuisine, byRestaurant and byUrl mode; one extra request per venue.",
       "editor": "checkbox",
       "prefill": false,
       "sectionCaption": "Enrichment & Caps",
@@ -239,10 +239,10 @@
     },
     "maxItems": {
       "default": 10,
-      "description": "Hard cap on emitted records.",
+      "description": "Hard cap on emitted records. Searches page until this cap or source exhaustion (OpenTable 50/page, Resy 50/page).",
       "maximum": 1000,
       "minimum": 1,
-      "prefill": 10,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
@@ -262,7 +262,7 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape.",
+      "description": "What to scrape: discovery by city/cuisine/query, or direct venue URLs/slugs.",
       "editor": "select",
       "enum": [
         "search",
@@ -273,7 +273,7 @@
       ],
       "enumTitles": [
         "Search (city + cuisine + filters)",
-        "By restaurant (slug or detail URL)",
+        "By restaurant (slug, id, or detail URL)",
         "By cuisine (cuisine taxonomy)",
         "By city (browse a metro)",
         "By URL (paste full restaurant URLs)"
@@ -284,7 +284,7 @@
     },
     "partySize": {
       "default": 2,
-      "description": "Used for OpenTable search availability scoring and Resy availability lookup.",
+      "description": "Party size for OpenTable search (covers) and Resy availability lookups.",
       "maximum": 12,
       "minimum": 1,
       "prefill": 2,
@@ -295,19 +295,21 @@
     },
     "platform": {
       "default": "opentable",
-      "description": "Which restaurant platform to scrape.",
+      "description": "Which restaurant platform to scrape: OpenTable, Resy, or both in one run.",
       "editor": "select",
       "enum": [
         "opentable",
-        "resy"
+        "resy",
+        "both"
       ],
       "enumTitles": [
-        "OpenTable (broadest market — global, US-heavy)",
-        "Resy (curated US/UK fine dining + Hospitality Society)"
+        "OpenTable (global directory)",
+        "Resy (curated US/UK fine dining)",
+        "Both (interleave OpenTable and Resy results)"
       ],
       "prefill": "opentable",
       "sectionCaption": "Platform & Mode",
-      "sectionDescription": "Pick the source (OpenTable or Resy) and the lookup style (search, byRestaurant, byCity, etc.).",
+      "sectionDescription": "Pick the source and lookup style. Both interleaves OpenTable and Resy rows in one dataset.",
       "title": "Platform",
       "type": "string"
     },
@@ -343,7 +345,7 @@
       "type": "string"
     },
     "resyApiKey": {
-      "description": "Override the bundled Resy widget api_key. Leave blank — actor harvests a fresh key from resy.com on startup if the bundled one breaks.",
+      "description": "Advanced override for the public Resy widget key. Leave blank — the bundled key is used by default and harvest is only a manual fallback.",
       "editor": "textfield",
       "isSecret": true,
       "title": "Resy api_key (advanced override)",

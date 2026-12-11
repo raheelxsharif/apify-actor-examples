@@ -1,0 +1,85 @@
+{
+  "description": "Scrape concerts, artist gigographies, upcoming shows, and artist profiles from Songkick.",
+  "properties": {
+    "artistName": {
+      "description": "Artist name to look up (mode=artistConcerts or artistInfo). Used to find the artist and fetch their page.",
+      "editor": "textfield",
+      "title": "Artist Name",
+      "type": "string"
+    },
+    "artistUrl": {
+      "description": "Direct Songkick artist URL (e.g. https://www.songkick.com/artists/253846-radiohead). Overrides artistName when provided.",
+      "editor": "textfield",
+      "title": "Artist URL",
+      "type": "string"
+    },
+    "concertType": {
+      "default": "gigography",
+      "description": "For artistConcerts: get upcoming (calendar) or past (gigography) concerts.",
+      "editor": "select",
+      "enum": [
+        "gigography",
+        "calendar"
+      ],
+      "enumTitles": [
+        "Past Concerts (Gigography)",
+        "Upcoming Concerts (Calendar)"
+      ],
+      "prefill": "gigography",
+      "title": "Concert Type",
+      "type": "string"
+    },
+    "dateFrom": {
+      "description": "Only include events on or after this date.",
+      "editor": "datepicker",
+      "title": "Date From (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "dateTo": {
+      "description": "Only include events on or before this date.",
+      "editor": "datepicker",
+      "title": "Date To (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of records to emit.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max Items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to scrape. 'search' finds concerts/artists by query. 'artistConcerts' gets all concerts for a specific artist. 'artistInfo' gets artist profile data.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "artistConcerts",
+        "artistInfo"
+      ],
+      "enumTitles": [
+        "Search Concerts / Artists",
+        "Artist Concerts (Gigography)",
+        "Artist Profile Info"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "searchQuery": {
+      "description": "Artist name, band name, or event title to search for (mode=search).",
+      "editor": "textfield",
+      "prefill": "radiohead",
+      "title": "Search Query",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Songkick Scraper Input",
+  "type": "object"
+}

@@ -1,58 +1,188 @@
 {
-  "description": "Search Petco.com for pet products by keyword, browse by category, or scrape specific product URLs.",
+  "description": "Search Petco.com by keyword, browse a category, or look up specific product URLs / product IDs. Optional detail enrichment adds ingredients, specifications, variants, availability and reviews.",
   "properties": {
+    "brands": {
+      "default": [],
+      "description": "Only include these brands (exact names, e.g. `Purina Pro Plan`, `Blue Buffalo`).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Brands",
+      "type": "array"
+    },
+    "categories": {
+      "default": [],
+      "description": "Categories/collections to browse in the same run. When set, these are used instead of Category. Values are the same as Category.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Extra Categories (advanced)",
+      "type": "array"
+    },
     "category": {
-      "default": "dog-food",
-      "description": "Product category to browse (used in `byCategory` mode).",
+      "description": "Petco category or collection to browse (used in byCategory mode).",
       "editor": "select",
       "enum": [
+        "all",
+        "dog",
         "dog-food",
         "dog-treats",
         "dog-toys",
         "dog-supplies",
+        "cat",
         "cat-food",
         "cat-treats",
         "cat-toys",
         "cat-supplies",
-        "fish-aquatic",
-        "bird-supplies",
-        "reptile-supplies",
-        "small-animal-supplies",
-        "farm-ranch-supplies",
-        "pharmacy"
+        "fish",
+        "bird",
+        "reptile",
+        "small-animal",
+        "farm-and-feed",
+        "pet-pharmacy",
+        "top-deals",
+        "same-day-delivery-products",
+        "buy-online-pick-up-in-store-products",
+        "autoship-eligible-products",
+        "holiday-shop",
+        "halloween-shop",
+        "trending-shops",
+        "my-human",
+        "gardening-with-pets",
+        "pet-jerseys-and-sports-gear",
+        "pet-technology"
       ],
       "enumTitles": [
-        "Dog Food",
-        "Dog Treats",
-        "Dog Toys",
+        "All Products",
         "Dog Supplies",
+        "Dog Food",
+        "Dog Treats & Chews",
+        "Dog Toys",
+        "All Dog Supplies",
+        "Cat Supplies",
         "Cat Food",
         "Cat Treats",
         "Cat Toys",
-        "Cat Supplies",
-        "Fish & Aquatic",
+        "All Cat Supplies",
+        "Fish Supplies",
         "Bird Supplies",
         "Reptile Supplies",
         "Small Animal Supplies",
-        "Farm & Ranch Supplies",
-        "Pharmacy & Health"
+        "Farm & Feed",
+        "Pet Pharmacy",
+        "Top Deals",
+        "Same Day Delivery",
+        "Buy Online, Pick Up In Store",
+        "Autoship Eligible",
+        "Holiday Shop",
+        "Halloween Shop",
+        "Trending Shops",
+        "My Human",
+        "Gardening With Pets",
+        "Pet Jerseys & Sports Gear",
+        "Pet Technology"
       ],
       "prefill": "dog-food",
       "title": "Category",
       "type": "string"
     },
+    "categoryUrls": {
+      "default": [],
+      "description": "Paste Petco category URLs to browse, e.g. `https://www.petco.com/category/dog/dog-food`. When set, these are used instead of Category.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Category URLs (advanced)",
+      "type": "array"
+    },
+    "fulfillment": {
+      "default": "any",
+      "description": "Only include products available through the chosen fulfillment method.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "delivery",
+        "autoship",
+        "same-day",
+        "pickup"
+      ],
+      "enumTitles": [
+        "Any",
+        "Standard delivery",
+        "Repeat Delivery / Autoship",
+        "Same Day Delivery",
+        "Free Pickup Today"
+      ],
+      "prefill": "any",
+      "title": "Fulfillment",
+      "type": "string"
+    },
+    "inStockOnly": {
+      "default": false,
+      "description": "Skip products that are not currently purchasable.",
+      "prefill": false,
+      "title": "In Stock Only",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": false,
+      "description": "Fetch each product page to add ingredients, guaranteed analysis, directions, specifications, UPC, dimensions, inventory, breadcrumbs and full availability. Slower and only needed when you want those fields.",
+      "prefill": false,
+      "title": "Include Product Details",
+      "type": "boolean"
+    },
+    "includeReviews": {
+      "default": false,
+      "description": "Add the first page of customer reviews and the total review count from each product page. Requires product-page fetches.",
+      "prefill": false,
+      "title": "Include Reviews",
+      "type": "boolean"
+    },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of products to extract.",
-      "maximum": 1000,
+      "description": "Maximum number of products to extract across the whole run.",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 50,
+      "prefill": 3,
+      "sectionCaption": "Output",
+      "sectionDescription": "Control how many products and how much extra detail to collect.",
       "title": "Max Items",
+      "type": "integer"
+    },
+    "maxItemsPerQuery": {
+      "default": 1000,
+      "description": "Maximum products to take from each search query or category before moving to the next.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max Items Per Query/Category",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Only include products at or below this price.",
+      "minimum": 0,
+      "title": "Maximum Price ($)",
+      "type": "number"
+    },
+    "minPrice": {
+      "description": "Only include products at or above this price.",
+      "minimum": 0,
+      "title": "Minimum Price ($)",
+      "type": "number"
+    },
+    "minRating": {
+      "description": "Only include products rated at or above this value (0–5).",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Minimum Rating",
+      "type": "number"
+    },
+    "minReviews": {
+      "description": "Only include products with at least this many reviews.",
+      "minimum": 0,
+      "title": "Minimum Review Count",
       "type": "integer"
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape. `search` — keyword search; `byCategory` — browse category; `byProductUrls` — enrich specific product URLs.",
+      "description": "What to scrape: keyword search, a category or collection, or specific product URLs / parent product IDs.",
       "editor": "select",
       "enum": [
         "search",
@@ -61,16 +191,18 @@
       ],
       "enumTitles": [
         "Search — keyword text search",
-        "By Category — browse a pet category",
-        "By Product URLs — enrich provided product URLs"
+        "By Category — browse a category or collection",
+        "By Product URLs — look up product URLs or IDs"
       ],
       "prefill": "search",
+      "sectionCaption": "What to scrape",
+      "sectionDescription": "Pick one mode, then fill the fields it uses.",
       "title": "Mode",
       "type": "string"
     },
     "petType": {
       "default": "all",
-      "description": "Filter search results by pet type (used in `search` mode).",
+      "description": "Restrict results to one pet type using Petco's Primary Pet Type facet.",
       "editor": "select",
       "enum": [
         "all",
@@ -82,32 +214,38 @@
         "small-animal"
       ],
       "enumTitles": [
-        "All Pets",
+        "All pets",
         "Dog",
         "Cat",
         "Fish",
         "Bird",
         "Reptile",
-        "Small Animal"
+        "Small animal"
       ],
       "prefill": "all",
-      "title": "Pet Type Filter",
+      "sectionCaption": "Filters",
+      "sectionDescription": "All filters are optional and combine with each other.",
+      "title": "Pet Type",
       "type": "string"
     },
-    "proxyConfiguration": {
-      "description": "Proxy settings. Petco uses DataDome anti-bot — Apify Residential proxy is required for reliable access.",
-      "editor": "proxy",
-      "prefill": {
-        "apifyProxyGroups": [
-          "RESIDENTIAL"
-        ],
-        "useApifyProxy": true
-      },
-      "title": "Proxy Configuration",
-      "type": "object"
+    "productIds": {
+      "default": [],
+      "description": "Parent product IDs to look up (the `productId` values this actor outputs). Added alongside Product URLs.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product IDs (advanced)",
+      "type": "array"
+    },
+    "searchQueries": {
+      "default": [],
+      "description": "Multiple keyword searches in one run. When set, these are used instead of Search Query.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Search Queries (advanced)",
+      "type": "array"
     },
     "searchQuery": {
-      "description": "Search term for products (used in `search` mode). Example: `dog food`, `cat toy`, `fish tank`.",
+      "description": "Keyword search term (used in search mode). Example: `dog food`, `cat litter`, `fish tank`.",
       "editor": "textfield",
       "prefill": "dog food",
       "title": "Search Query",
@@ -115,7 +253,7 @@
     },
     "sortBy": {
       "default": "best-match",
-      "description": "Sort order for results.",
+      "description": "Order of results on Petco's search and category pages.",
       "editor": "select",
       "enum": [
         "best-match",
@@ -143,10 +281,10 @@
     },
     "startUrls": {
       "default": [],
-      "description": "List of Petco product URLs to enrich. Used in `byProductUrls` mode.",
+      "description": "Petco product URLs or parent product IDs (the `productId` values this actor outputs). Used in byProductUrls mode.",
       "editor": "requestListSources",
       "prefill": [],
-      "title": "Start URLs (mode=byProductUrls)",
+      "title": "Product URLs or IDs",
       "type": "array"
     }
   },

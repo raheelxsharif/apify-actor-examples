@@ -4,111 +4,178 @@
 
 # Petco Pet Product Price & Availability Tracker
 
-Pull structured product data from Petco.com's catalog — search by keyword, browse one of 14 pet-category pages, or feed in specific product URLs to enrich. Every record comes back with price, sale price, rating, stock status and brand instead of a page you'd otherwise have to read by hand.
+Turn Petco.com's catalog into clean product rows: current, sale and Repeat Delivery prices, ratings, review counts, brand, variants, fulfillment options and stock status. Search by keyword, browse a category, or resolve a list of product URLs or IDs. Add ingredients, specifications, dimensions, inventory and customer reviews when you need the full product page detail.
 
 ## What this actor does
 
-- **Keyword search** across the full Petco catalog for any term, e.g. "dog food", "cat toy", "fish tank".
-- **Category browsing** across 14 predefined pet categories (dog/cat food, treats, toys and supplies, fish, bird, reptile, small animal, farm & ranch, pharmacy).
-- **Product URL enrichment** — pass specific Petco product page URLs to pull their full detail.
-- **Pet-type and sort filters** narrow search results to one pet type or reorder by price, popularity or rating.
-- Fields a listing doesn't provide (e.g. no sale price, no flavor) are left out of the record.
+- **Keyword search** across the Petco catalog, with multiple queries per run.
+- **Category browsing** across pet departments, food/toy/treat subcategories, deals, seasonal shops and collections.
+- **Product lookup** from product URLs or parent product IDs (the `productId` values this actor outputs).
+- **Server-side filters** for pet type, brand, price range, rating and fulfillment method (standard delivery, Repeat Delivery, Same Day Delivery, in-store pickup).
+- **Eight sort orders**, including price low→high, top rated, newest and name A→Z.
+- **Optional product detail**: ingredients and guaranteed analysis, feeding directions, specifications, UPC, dimensions, package type, warranty/warnings, online inventory and full availability.
+- **Optional reviews**: the first page of customer reviews plus the total review count and Q&A.
+
+Each record is one product row with its size/flavor variants nested alongside it. Fields the source does not provide for a product are omitted, never filled with `null` or a placeholder.
+
+## Data source
+
+Petco's storefront runs on a public product-discovery service. The actor reads that catalog
+endpoint directly for search, category and product listing data — no login, cookies, browser or
+proxy setup. When you turn on detail or review enrichment it reads the public product page's
+embedded page data with a browser session that starts from the Petco homepage.
 
 ## Output per product
 
-- `productId` — Petco's internal product ID
-- `name` — full product name, usually including size/weight
-- `url` — direct product page URL
-- `imageUrl` — main product image
-- `price` — regular list price (USD)
-- `salePrice` — discounted price, when the product is on sale
-- `brand` — product brand/manufacturer
-- `category`, `subcategory` — Petco's own catalog taxonomy
-- `rating` — average customer rating (0–5)
-- `reviewCount` — total customer reviews
-- `inStock` — whether the product is currently purchasable
-- `size` — size/weight parsed from the product name, when present
-- `flavor` — flavor, for pet food products
-- `description` — product description text
-- `recordType: "petcoProduct"`, `scrapedAt`
+Core fields:
+
+| Field | Meaning |
+|---|---|
+| `productId` | Petco parent product ID |
+| `parentProductId`, `partNumber`, `catEntryId` | Related catalog identifiers |
+| `name`, `brand` | Product and brand/manufacturer |
+| `url`, `imageUrl` | Canonical product page and primary image |
+| `price`, `salePrice` | Regular/list price and, when discounted, the sale price |
+| `currentPrice`, `listPrice`, `repeatDeliveryPrice` | Current offer, list price and Repeat Delivery price |
+| `discountPercent` | Active discount percentage, when on sale |
+| `currency` | `USD` |
+| `rating`, `reviewCount` | Average rating and total review count |
+| `inStock` | Whether the product is currently purchasable online |
+| `variants` | Size/flavor variants with their own IDs, URL, price and image |
+| `category`, `subcategory`, `leafCategory`, `taxonomy` | Petco taxonomy |
+| `flavor`, `size`, `weight`, `petTypes` | Product attributes from names/facets |
+| `collections` | Petco collection/deal group IDs |
+| `repeatDeliveryEligible`, `pickupEligible`, `sameDayEligible`, `inStoreOnly`, `prescriptionRequired` | Fulfillment and product flags |
+| `description` | Product description text |
+| `source` | Which query, category or input produced the row |
+| `recordType`, `scrapedAt` | Record metadata |
+
+With **Include Product Details**:
+
+| Field | Meaning |
+|---|---|
+| `sku`, `upc` | Variant SKU and UPC |
+| `ingredients`, `guaranteedAnalysis` | Ingredient list and guaranteed analysis |
+| `directions` | Feeding/usage directions |
+| `highlights`, `specificationTable`, `specifications` | Marketing highlights and product specs |
+| `dimensions`, `packageType`, `warranty`, `warnings`, `prop65Warning` | Physical/legal details |
+| `inventory` | Online inventory status/quantity when exposed |
+| `availability` | Same Day, shipping and in-store-only availability (pickup eligibility is in `pickupEligible`) |
+| `breadcrumbs` | Category path |
+| Product flags such as `isOrganic`, `isGrainFree`, `isHolistic`, `isLimitedIngredients`, `isAllNatural`, `isVegetarian` | Diet/attribute flags when present |
+
+With **Include Reviews**:
+
+| Field | Meaning |
+|---|---|
+| `reviews[]` | Review ID, rating, title, text, author, date, recommendation, helpful votes, photos, pros/cons |
+| `reviewsTotal` | Total review count reported by Petco |
+| `questions[]` | Customer questions with answers, when present |
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `search` | `search` / `byCategory` / `byProductUrls` |
-| `searchQuery` | string | – | Keyword search term (mode=search) |
-| `category` | string | `dog-food` | One of 14 category slugs (mode=byCategory) |
-| `petType` | string | `all` | Filter search results to `dog` / `cat` / `fish` / `bird` / `reptile` / `small-animal` / `all` |
-| `sortBy` | string | `best-match` | `best-match` / `most-popular` / `top-rated` / `price-low-high` / `price-high-low` / `newest` / `name-a-z` / `name-z-a` |
-| `maxItems` | integer | `50` | Maximum products to extract (1–1000) |
-| `startUrls` | array | `[]` | Petco product URLs to enrich (mode=byProductUrls) |
-| `proxyConfiguration` | object | residential | Proxy settings; residential proxy is recommended for reliable access |
+| `mode` | select | `search` | `search`, `byCategory` or `byProductUrls` |
+| `searchQuery` | string | – | Keyword for search mode |
+| `searchQueries` | array | – | Multiple keyword searches; used instead of `searchQuery` when set |
+| `category` | select | – | Category/collection for byCategory mode |
+| `categories` | array | – | Categories to browse; used instead of `category` when set |
+| `categoryUrls` | array | – | Petco category URLs to browse; used instead of `category` when set |
+| `startUrls` | array | – | Petco product URLs for byProductUrls mode |
+| `productIds` | array | – | Parent product IDs for byProductUrls mode |
+| `petType` | select | `all` | `all`, `dog`, `cat`, `fish`, `bird`, `reptile`, `small-animal` |
+| `brands` | array | – | Exact brand names to include |
+| `fulfillment` | select | `any` | `any`, `delivery`, `autoship`, `same-day`, `pickup` |
+| `minPrice`, `maxPrice` | number | – | Price range in USD |
+| `minRating` | number | – | Minimum average rating (0–5) |
+| `minReviews` | integer | – | Minimum review count |
+| `inStockOnly` | boolean | `false` | Skip products that are not purchasable online |
+| `maxItems` | integer | `50` (prefill 3) | Maximum rows for the whole run (1–10,000) |
+| `maxItemsPerQuery` | integer | `1000` (prefill 3) | Maximum rows per query/category |
+| `sortBy` | select | `best-match` | Best match, most popular, top rated, price low→high, price high→low, newest, name A→Z, name Z→A |
+| `includeDetails` | boolean | `false` | Add product-page detail fields |
+| `includeReviews` | boolean | `false` | Add reviews and Q&A (fetches product pages) |
 
-### Example: keyword search
+### Examples
+
+Keyword search with filters:
 
 ```json
 {
   "mode": "search",
-  "searchQuery": "cat litter",
-  "petType": "cat",
-  "sortBy": "top-rated",
-  "maxItems": 40
-}
-```
-
-### Example: browse a category sorted by price
-
-```json
-{
-  "mode": "byCategory",
-  "category": "dog-toys",
+  "searchQueries": ["dog food", "cat litter"],
+  "petType": "dog",
+  "brands": ["Purina Pro Plan"],
+  "maxPrice": 60,
+  "minRating": 4,
+  "fulfillment": "autoship",
   "sortBy": "price-low-high",
   "maxItems": 100
 }
 ```
 
-### Example: enrich specific product URLs
+Browse a category:
+
+```json
+{
+  "mode": "byCategory",
+  "categories": ["dog-food", "cat-food"],
+  "sortBy": "top-rated",
+  "maxItems": 200
+}
+```
+
+Resolve product URLs / IDs with full detail and reviews:
 
 ```json
 {
   "mode": "byProductUrls",
   "startUrls": [
-    "https://www.petco.com/shop/en/petcostore/product/hills-science-diet-adult-light-16-lbs"
-  ]
+    {"url": "https://www.petco.com/product/lafebers-premium-daily-diet-for-parrots"}
+  ],
+  "productIds": ["5043283"],
+  "includeReviews": true,
+  "maxItems": 10
 }
 ```
 
 ## Use cases
 
-- **Price monitoring** — track price and sale-price changes for pet products over time.
-- **Competitor benchmarking** — compare Petco's catalog pricing against other pet retailers.
-- **Market research** — analyze rating and review-count distribution by brand or category.
-- **Inventory checks** — bulk-verify stock status for a list of products.
-- **Catalog enrichment** — pull full product detail for URLs collected elsewhere.
+- **Price monitoring** — schedule runs and diff `currentPrice`, `salePrice` and `repeatDeliveryPrice`.
+- **Brand shelf tracking** — filter by brand, category and availability to watch your own SKUs.
+- **Catalog enrichment** — resolve product URLs/IDs and pull variants, ingredients and specs.
+- **Review and Q&A research** — collect the latest reviews with ratings and photos.
+- **Market research** — compare ratings, review volume and assortment across categories.
 
-## FAQ
+## FAQ and limits
 
-**How many products can I pull per run?**
-Up to 1,000. Petco serves roughly 48 products per results page; pagination is handled automatically up to `maxItems`.
+**Do I need a proxy or a Petco account?** No. Search and category runs need no proxy, cookies or
+login. The actor starts a browser only for opt-in product-detail or review enrichment.
 
-**Do I need a Petco account?**
-No. All data here is publicly visible on Petco.com without logging in.
+**How many products can I get?** Up to 10,000 rows per run. Petco's search service exposes at most
+10,000 results per query; use categories, brands or multiple queries to cover more of the catalog.
 
-**Why does the input recommend a residential proxy?**
-Petco.com runs bot-detection on its storefront, which is more reliable to get past from a residential IP than a datacenter one. The actor will still attempt a run without it, but results may be less reliable.
+**Why did a broad query stop at 10,000?** That is Petco's result window, not an actor limit.
+Narrow the query (category, brand, price, pet type) to reach products beyond the window.
 
-**Does this cover Petco sites outside the US?**
-No, only Petco.com (US) is supported.
+**How many reviews are included?** The product page publishes the first page (about 10) of
+reviews plus the total count. Deeper review pages are not available without a private Petco
+review key, so `reviewsTotal` tells you the full volume.
 
-**Can I get subscription/repeat-delivery pricing?**
-No — only the standard list price and sale price are included in the output.
+**Are all product images included?** The primary catalog image is included. Petco's product page
+does not expose a reliable full gallery in its structured data, so marketing imagery is skipped.
 
-**Can I scrape customer review text?**
-Not currently. `rating` and `reviewCount` are included, but individual review text is not extracted even in `byProductUrls` mode.
+**Does it show per-store stock?** It shows online inventory and fulfillment availability
+(pickup, Same Day, shipping, in-store-only). Per-store quantity by ZIP requires a store session
+and is not part of this actor.
 
-**Why might `salePrice` be missing from a record?**
-It's only included when the product currently has an active discount; full-price items simply omit it.
+**Why do detail/review runs take longer?** Each enriched product loads its public product page.
+For large batches, leave detail/review toggles off and enrich only the products you need.
 
-**Is this affiliated with Petco?**
-No. This is an independent, third-party actor that reads Petco's public product pages.
+**Can I use an old saved task?** Yes. Legacy `searchQuery`, `category` and `startUrls` inputs
+continue to work alongside the new multi-query, multi-category and product-ID fields. A saved
+`proxyConfiguration` is ignored because no proxy is needed.
+
+**Is this affiliated with Petco?** No. This is an independent, third-party actor that reads
+publicly available Petco product information.

@@ -4,115 +4,167 @@
 
 # Preply Tutor Directory & Rate Comparison
 
-Search Preply's online tutor marketplace by language, price and rating, or pull specific tutor profiles directly by URL or ID. Built for comparing hourly rates, ratings and experience across language tutors without opening dozens of profile pages one at a time.
+Compare online tutoring rates on Preply without opening dozens of profile pages. Search the public tutor directory for any subject — languages, math, science, coding, music, business and more — or pull exact tutor profiles by URL or ID. Every record carries the hourly and trial rate, rating, review count, lessons taught, country, languages, badges and activity signals, with optional profile enrichment for education, certificates, work history and student reviews.
 
 ## What this actor does
 
-- **Search mode** finds tutors for a chosen language, filterable by price range, minimum rating, native-speaker status and professional status.
-- **Get-tutor mode** fetches specific tutor profiles directly from their Preply URL or numeric ID.
-- **Sort order** controls whether search results come back by popularity, rating, review count or price.
-- If the direct request is blocked, the actor automatically retries the same page with a headless browser.
-- Fields a tutor's profile doesn't have (no video, no headline) are left out of the record.
+- **Search the directory** by one or more subjects, with Preply's own filters: price range, native speakers, certified tutors, Super Tutors, country of birth, availability days and times, teaching styles, a specialty such as IELTS or Business English, and a free-text keyword.
+- **Sort and resume**: six orderings (relevance, popularity, rating, reviews, price low→high, price high→low) and a `startPage` option for large collections.
+- **Paste Preply search links**: `searchUrls` accepts public search URLs and applies the subject and filters encoded in the link, so a saved Preply search can be replayed directly.
+- **Go deep**: pages the directory through Preply's JSON search API, so it can pass the ~990-tutor limit that browser-based actors hit on a single search.
+- **Fetch exact profiles** with `getTutor`: paste profile URLs or numeric IDs and get the full record, including education, certificates, work experience, response time, availability, rating breakdown, AI summary and reviews with tutor replies.
+- **Enrich search results** with `includeProfileDetails` when you want profile-level fields for a smaller, targeted set.
+- **Never needs a login, API key or proxy setup.** The actor talks to Preply's public search endpoint and public profile pages directly; if an IP is challenged it switches proxy automatically behind the scenes.
 
-## Output per tutor
+## Modes
 
-- `tutorId` — Preply's tutor identifier
-- `name` — tutor's display name
-- `bio`, `headline` — self-description and tagline
-- `country` — tutor's country of origin
-- `languagesTaught[]` — languages/subjects this tutor teaches
-- `languagesSpoken[]` — languages the tutor speaks, with proficiency level where given
-- `hourlyRate`, `currency` — price per lesson hour
-- `rating` — average student rating (0–5)
-- `reviewCount` — number of student reviews
-- `totalLessons` — lessons completed on the platform
-- `activeStudents` — number of currently active students
-- `yearsOfExperience` — years of teaching experience, when stated
-- `profileUrl` — direct link to the tutor's Preply profile
-- `avatarUrl` — profile photo
-- `videoUrl` — introduction video, when the tutor has one
-- `isPro` — true when Preply flags the tutor as professional, certified, or a "super tutor"
-- `recordType: "tutor"`, `scrapedAt`
+| Mode | Use it for |
+|---|---|
+| `searchTutors` | Build a tutor list by subject, keyword, price, rating or any other filter. |
+| `getTutor` | Pull the full profile for specific tutor URLs/IDs. |
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `searchTutors` | `searchTutors` or `getTutor` |
-| `language` | string | `spanish` | Language to search tutors for (mode=searchTutors) |
-| `startUrls` | array | `[]` | Tutor profile URLs, e.g. `https://preply.com/en/tutor/12345` (mode=getTutor) |
-| `tutorIds` | array | `[]` | Numeric tutor IDs (mode=getTutor) |
-| `subject` | string | – | Reserved for future use; has no effect on the current run |
-| `sortBy` | string | `popularity` | `popularity` / `rating` / `reviews` / `price_lowest` / `price_highest` |
-| `minPrice` / `maxPrice` | number | – | Hourly rate range in USD |
-| `minRating` | number | – | Minimum average rating (0–5) |
-| `nativeOnly` | boolean | `false` | Only native speakers of the selected language |
-| `proOnly` | boolean | `false` | Only certified/professional tutors |
-| `tutorCountry` | string | – | Reserved for future use; has no effect on the current run |
-| `availabilityDay` | string | – | Reserved for future use; has no effect on the current run |
-| `useProxy` | boolean | `true` | Reserved for future use; has no effect on the current run |
-| `maxItems` | integer | `20` | Maximum tutor profiles to return (1–5000) |
+| `mode` | select | `searchTutors` | `searchTutors` or `getTutor`. |
+| `subjects` | multi-select | `["spanish"]` | 145 Preply subjects plus **All subjects**. Multi-select searches each in turn and de-duplicates tutors. |
+| `searchQuery` | text | – | Keyword matched by Preply against tutor profiles, e.g. `IELTS`, `conversation`. |
+| `searchUrls` | list | `[]` | Public Preply search links. When provided, only these links are searched; each link's subject and filters override the form values. |
+| `startUrls` | list | `[]` | Tutor profile links for `getTutor`, e.g. `https://preply.com/en/tutor/4066411`. |
+| `tutorIds` | list | `[]` | Numeric tutor IDs for `getTutor`; combined with `startUrls`. |
+| `sortBy` | select | `popularity` | `relevance`, `popularity`, `rating`, `reviews`, `price_lowest`, `price_highest`. |
+| `startPage` | integer | `1` | First directory page (20 tutors per page). Raise it to resume. |
+| `minPrice` / `maxPrice` | number | – | Hourly rate range in USD. |
+| `minRating` | number | – | Minimum average student rating (0–5). Applied while paging. |
+| `nativeOnly` | boolean | `false` | Only native speakers of the selected subject language. |
+| `proOnly` | boolean | `false` | Only tutors with verified teaching credentials (Preply's Professional Tutor filter). |
+| `superTutorOnly` | boolean | `false` | Only Preply Super Tutors. |
+| `tutorCountries` | multi-select | `[]` | Country-of-birth filter (ISO codes; 243 countries). |
+| `availabilityDays` | multi-select | `[]` | Weekdays the tutor must be available. |
+| `availabilityTimes` | multi-select | `[]` | Time bands (9–12, 12–15, 15–18, 18–21, 21–0, 0–3, 3–6, 6–9). |
+| `alsoSpeaks` | multi-select | `[]` | Prioritise tutors who also speak these languages. |
+| `teachingStyles` | multi-select | `[]` | Adaptable, approachable, encouraging, engaging, goal-focused, patient, structured. |
+| `specialty` | text | – | Specialty matched against Preply's own subject filters, e.g. `Business English`, `IELTS`, `DELE`. |
+| `includeProfileDetails` | boolean | `false` | Search mode: open each profile for the full bio, education, credentials, availability and reviews. |
+| `includeReviews` | boolean | `true` | Include student reviews when a profile is opened. |
+| `maxReviewsPerTutor` | integer | `10` | Newest reviews kept per tutor (0–10000; 0 skips). |
+| `maxItems` | integer | `20` | Maximum tutor records across all subjects and URLs (1–10000). |
 
-### Example: search for an affordable, highly-rated tutor
+## Examples
+
+**Compare Spanish tutors under $25 with a 4.5+ rating**
 
 ```json
 {
   "mode": "searchTutors",
-  "language": "japanese",
+  "subjects": ["spanish"],
+  "maxPrice": 25,
   "minRating": 4.5,
-  "maxPrice": 30,
+  "sortBy": "price_lowest",
+  "maxItems": 100
+}
+```
+
+**Find native English tutors for IELTS who teach on Mondays**
+
+```json
+{
+  "mode": "searchTutors",
+  "subjects": ["english"],
+  "specialty": "IELTS",
+  "nativeOnly": true,
+  "availabilityDays": ["mon"],
   "maxItems": 50
 }
 ```
 
-### Example: fetch specific tutor profiles
+**Replay a saved Preply search link**
+
+```json
+{
+  "mode": "searchTutors",
+  "searchUrls": [
+    "https://preply.com/en/online/english-tutors?priceRange=10-30&additional=native&sort=price_lowest"
+  ],
+  "maxItems": 100
+}
+```
+
+**Pull three full tutor profiles with reviews**
 
 ```json
 {
   "mode": "getTutor",
   "startUrls": [
-    "https://preply.com/en/tutor/12345",
-    "https://preply.com/en/tutor/67890"
-  ]
+    "https://preply.com/en/tutor/4066411",
+    "https://preply.com/en/tutor/730701"
+  ],
+  "maxReviewsPerTutor": 50
 }
 ```
 
-### Example: native speakers only, sorted by price
+**Search math tutors in the US or Canada, enriched with credentials**
 
 ```json
 {
   "mode": "searchTutors",
-  "language": "french",
-  "nativeOnly": true,
-  "sortBy": "price_lowest",
-  "maxItems": 30
+  "subjects": ["math"],
+  "tutorCountries": ["US", "CA"],
+  "includeProfileDetails": true,
+  "maxItems": 20
 }
 ```
 
+## Output
+
+One row per tutor (`recordType: "tutor"`). `detailLevel` is `listing` for directory rows and `profile` when the profile was opened.
+
+**Directory fields** — `tutorId`, `name`, `firstName`, `headline`, `bio`, `country`, `countryCode`, `countryFlagUrl`, `subjects`, `subjectSlugs`, `languagesTaught`, `languagesSpoken`, `languages`, `hourlyRate`, `trialLessonPrice`, `currency`, `rating`, `lessonRatingAverage`, `reviewCount`, `totalLessons`, `activeStudents`, `lessonsBookedLast48h`, `yearsOfExperience`, `position`, `badges`, `topLessonsBadge`, `teachingType`, `teachingStyles`, `verifiedTutor`, `isProfessionalTutor`, `isCertified`, `isSuperTutor`, `isPro`, `isOnline`, `lastSeen`, `lastSeenText`, `timezone`, `avatarUrl`, `videoUrl`, `videoThumbnailUrl`, `studentsSay`, `featuredReview`, `profileUrl`, `searchSubject`, `reviewsAvailable`, `detailLevel`, `scrapedAt`.
+
+**Profile additions** — full `bio`, `bioOriginal`, `memberSince`, `responseTimeHours`, `preplyTenureYears`, `hasAvailability`, `educations[]`, `workExperiences[]`, `certificates[]`, `specialties[]`, `ratingDistribution`, `lessonRatings`, `ratedLessonsCount`, `aiSummary`, `reviews[]` (score, text, date, language, edits, reviewer name/ID, reviewer lessons and goal where Preply exposes them, and tutor replies), `reviewsScraped`. If a profile cannot be opened, the row keeps its directory data and adds `detailsError`.
+
+`isPro` is true when Preply marks the tutor professional, certified or a Super Tutor. Empty fields are omitted from the record rather than written as `null`.
+
 ## Use cases
 
-- **Price comparison** — benchmark hourly rates for a language across many tutors.
-- **Tutor discovery** — shortlist tutors by rating, native-speaker status and availability before booking.
-- **Market research** — study the supply and pricing of tutors for a given language or subject.
-- **Lead generation** — build a dataset of tutors for a given language to reach out to for partnerships.
-- **Platform analysis** — track how ratings and review counts shift across a tutor pool over time.
+- **Rate benchmarking** — compare lesson and trial prices for a subject, country or rating band.
+- **Tutor shortlisting** — filter by native speaker, credentials, availability and rating.
+- **Market research** — track tutor supply, demand signals and pricing across subjects.
+- **Credential checks** — read verified education, certificates and work history.
+- **Review analysis** — export review text with replies for quality and sentiment work.
+
+## Data source and reliability
+
+The actor reads Preply's public tutor search endpoint and public tutor profile pages. Requests are cookieless; retries handle transient 429/5xx responses, and a datacenter-IP challenge triggers an automatic proxy fallback. No proxy or login input is required.
+
+Search pages can be read far beyond the first ~990 tutors and past the 100-page HTML limit, because the actor uses the JSON search endpoint rather than scraping listing HTML. If Preply changes its internal endpoint, the actor may need an update.
+
+## Limitations
+
+- **Minimum rating is applied while paging.** Preply's public endpoint has no rating filter, so the actor reads pages and keeps tutors at or above `minRating`. A very high threshold on a huge subject can return fewer rows than `maxItems`; sort by rating to make wide scans efficient.
+- **Prices are USD.** Anonymous Preply responses return USD; the actor does not switch account currency.
+- **Reviews are capped by `maxReviewsPerTutor` (up to 10,000).** The full public review list is embedded in a profile; the actor keeps the newest reviews in that cap. Reviewer lesson count and learning goal are only published for Preply's featured review, which is returned as `featuredReview`.
+- **Profile enrichment costs one profile request per tutor.** Leave `includeProfileDetails` off for large directory runs; use `getTutor` or a small `maxItems` when you need credentials and reviews.
+- **Specialty and keyword are combined by Preply's search**, not intersected: setting both returns the site's combined search ranking, so the total is not additive. Use one when you need a strict filter.
+- **A run returns at most 10,000 tutors.** Continue with `startPage` (same search) or split by subject/search URL; there is no source-side 990-row cap.
 
 ## FAQ
 
-**Do I need a Preply account?**
-No. This actor reads Preply's publicly visible tutor directory and profile pages; no login is required.
+**Do I need a Preply account?** No. Only publicly visible tutor data is read.
 
-**What happens if Preply blocks a request?**
-The actor automatically retries the blocked page with a headless browser before giving up on it.
+**Do I need a proxy?** No. Setup is automatic; the actor starts without one.
 
-**How fresh is the data?**
-Every run reads Preply's live tutor data at request time — rates, ratings and review counts reflect the current state of the platform.
+**How fresh is the data?** Every run reads Preply live at request time. Rates, ratings, reviews and availability reflect that moment.
 
-**How many tutors can I pull per run?**
-Up to 5,000. For larger datasets, run the actor multiple times with different filter combinations.
+**How many tutors can I collect?** Up to 10,000 per run. Use `startPage` to continue where the previous run stopped, or split by subject, filters or search URLs.
 
-**Why are some fields like `videoUrl` or `yearsOfExperience` missing?**
-Not every tutor has recorded an intro video or listed years of experience; those fields are simply left off the record when Preply has nothing to show.
+**Why are some fields missing on a record?** Preply does not publish every field for every tutor (for example, many tutors have no education entries or teaching-style tags). Missing fields are omitted, never filled with placeholder values.
 
-**Is this affiliated with Preply?**
-No. This is an independent, third-party actor that reads Preply's public tutor directory.
+**Why are prices in USD?** The public search endpoint returns USD for anonymous requests. `hourlyRate` and `trialLessonPrice` are in `currency` (`USD` in practice).
+
+**Why does a profile row show `detailsError`?** The directory row was available but the profile page could not be read after retries; the row keeps the directory fields instead of failing the run.
+
+**Can I paste a Preply search URL?** Yes — put it in `searchUrls`. The subject and known filters in the link are used for that search; `startUrls` remains for tutor profile links in `getTutor` mode.
+
+**Is this affiliated with Preply?** No. This is an independent third-party tool that reads publicly available tutor information.
