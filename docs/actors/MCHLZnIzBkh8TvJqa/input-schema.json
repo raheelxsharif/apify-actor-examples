@@ -3,26 +3,24 @@
   "properties": {
     "additionalFacets": {
       "default": [],
-      "description": "Raw REI category facets as `facetKey:value` strings, appended to the category fetch on top of any brand/gender filters (works for Search, Browse by category, and Browse by brand; ignored for Product detail). REI's facet set is genuinely category-specific (hiking boots and tents expose different facets) so this is free text rather than a dropdown — use REI's own category filter sidebar to discover more. IMPORTANT: values are case-sensitive and must match REI's displayed filter label exactly (Title Case, spaces not hyphens) — `features:waterproof` returns nothing, `features:Waterproof` works. Confirmed-real examples: `features:Waterproof`, `features:Vegan`, `features:Top Rated`, `features:Insulated`, `features:New Arrivals` (hiking-boots); `features:Ultralight` (tents); `best-use:Hiking`, `best-use:Backpacking`, `best-use:Trail Running` (hiking-boots); `sustainability:bluesign` (lowercase — intentional), `sustainability:Recycled Materials`.",
+      "description": "Raw REI facets as `facetKey:value` strings, combined with any brand/gender filters (search, browseByCategory, browseByBrand). Values are case-sensitive and must match REI's displayed filter label exactly — `features:waterproof` returns nothing, `features:Waterproof` works. Confirmed examples: `features:Waterproof`, `features:Vegan`, `features:Top Rated`, `features:Insulated`, `features:New Arrivals`, `best-use:Hiking`, `best-use:Backpacking`, `sustainability:bluesign`, `sustainability:Recycled Materials`.",
       "editor": "stringList",
       "prefill": [],
       "title": "Additional REI facets (advanced)",
       "type": "array"
     },
     "brand": {
-      "default": "Patagonia",
-      "description": "Brand name to filter the selected category by, e.g. `Patagonia`, `Merrell`, `The North Face`, `Osprey`. REI does not offer a brand-wide catalog page, so brand browsing is scoped to a category.",
+      "description": "Brand name to filter by. In browseByBrand it scopes the selected category; in search mode it narrows keyword results to this brand (e.g. `Patagonia`, `Merrell`, `The North Face`, `Osprey`). REI has no brand-wide catalog page.",
       "editor": "textfield",
-      "prefill": "Patagonia",
       "title": "Brand (mode=browseByBrand)",
       "type": "string"
     },
     "category": {
-      "default": "hiking-boots",
-      "description": "REI activity/product category to browse. Choose \"Other (type below)\" to enter any of REI's 400+ category slugs not listed here.",
+      "description": "REI activity/product category to browse. Choose \"All products\" for the entire catalog, or \"Other (type below)\" for any of REI's 400+ category slugs not listed here. In search mode, setting a category scopes the keyword search to it.",
       "editor": "select",
       "enum": [
         "Other",
+        "all",
         "hiking-boots",
         "winter-hiking-boots",
         "hiking-backpacks",
@@ -150,6 +148,7 @@
       ],
       "enumTitles": [
         "Other (type below)",
+        "All products (entire catalog)",
         "Hiking boots",
         "Winter hiking boots",
         "Hiking backpacks",
@@ -275,19 +274,18 @@
         "Socks",
         "Dog gear"
       ],
-      "prefill": "hiking-boots",
       "title": "Category (mode=browseByCategory, browseByBrand)",
       "type": "string"
     },
     "categoryOther": {
-      "description": "Any REI category slug not in the dropdown, e.g. `avalanche-safety-gear`, `bivy-sacks`, `camp-hydration`. Find the slug in a REI category page URL: rei.com/c/<slug>.",
+      "description": "Any REI category slug not in the dropdown, e.g. `avalanche-safety-gear`, `bivy-sacks`, `camp-hydration`. Accepts a slug or a full `rei.com/c/<slug>` URL. Find slugs in REI category page URLs.",
       "editor": "textfield",
       "title": "Custom category slug (used when Category = \"Other\")",
       "type": "string"
     },
     "gender": {
       "default": "Any",
-      "description": "Restrict results to a gender/age category. Applied server-side via REI's own `r=gender:<value>` facet (confirmed live to genuinely change the returned product set, e.g. men's vs. women's boots), not just a post-fetch filter — so this also reduces how many pages need to be fetched. Ignored for mode=productDetail (a single product lookup should not be excluded by a facet).",
+      "description": "Restrict results to a gender/age category (works in search, category and brand modes). Applied server-side through REI's own `r=gender:<value>` facet.",
       "editor": "select",
       "enum": [
         "Any",
@@ -311,10 +309,24 @@
       "title": "Gender filter",
       "type": "string"
     },
+    "inStockOnly": {
+      "default": false,
+      "description": "Only emit products REI currently lists as available.",
+      "prefill": false,
+      "title": "In stock only",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": false,
+      "description": "For search and browse modes, enrich every emitted product with full detail: specifications, features, UPC/GTIN, available sizes, gallery images, videos, category path and review histogram. Uses one detail request per 5 products.",
+      "prefill": false,
+      "title": "Include full product details",
+      "type": "boolean"
+    },
     "maxItems": {
       "default": 20,
-      "description": "Hard cap on emitted records.",
-      "maximum": 300,
+      "description": "Hard cap on emitted records. REI's catalog supports up to 1,000 products per run.",
+      "maximum": 1000,
       "minimum": 1,
       "prefill": 20,
       "title": "Max items",
@@ -370,7 +382,7 @@
     },
     "productUrls": {
       "default": [],
-      "description": "REI product page URLs, e.g. `https://www.rei.com/product/237486/merrell-moab-3-mid-waterproof-hiking-boots-womens`.",
+      "description": "REI product URLs or bare numeric product IDs, e.g. `https://www.rei.com/product/237486/merrell-moab-3-mid-waterproof-hiking-boots-womens` or `237486`. Resolved through REI's product-detail API in batches of 5.",
       "editor": "stringList",
       "prefill": [],
       "title": "Product URLs (mode=productDetail)",
@@ -388,9 +400,17 @@
       "title": "Proxy configuration",
       "type": "object"
     },
+    "searchQueries": {
+      "default": [],
+      "description": "Run several keyword searches in one run. Each query is searched site-wide and results are merged and de-duplicated by product ID. The single `searchQuery` above is still honored; both are combined.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Additional search queries (mode=search)",
+      "type": "array"
+    },
     "searchQuery": {
       "default": "hiking boots",
-      "description": "Free-text keyword search, e.g. `hiking boots`, `2-person tent`, `Patagonia jacket`.",
+      "description": "Free-text keyword search across the entire REI catalog, e.g. `hiking boots`, `2-person tent`, `Patagonia jacket`. When `category` is also set, the search is scoped to that category.",
       "editor": "textfield",
       "prefill": "hiking boots",
       "title": "Search query (mode=search)",
@@ -398,7 +418,7 @@
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Result sort order. Most options map to REI's own server-side `sort=` parameter (confirmed live), so REI returns pages already in that order across the whole category — not just a re-shuffle of whatever pages happened to be fetched. Exception: \"Most reviewed\" has no confirmed direct REI server key, so it stays a client-side re-sort of the fetched pages only.",
+      "description": "Result sort order. Most options map to REI's own server-side `sort=` parameter, so REI returns pages already in that order across the whole result set. Exception: \"Most reviewed\" has no confirmed REI server key and is a client-side re-sort of the fetched pages only.",
       "editor": "select",
       "enum": [
         "relevance",

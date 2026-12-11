@@ -1,6 +1,24 @@
 {
   "actorSpecification": 1,
   "views": {
+    "artists": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Artists",
+      "transformation": {
+        "fields": [
+          "recordType",
+          "artistName",
+          "followers",
+          "onTour",
+          "totalConcerts",
+          "upcomingConcerts",
+          "artistUrl"
+        ]
+      }
+    },
     "overview": {
       "display": {
         "component": "table",
@@ -9,12 +27,13 @@
       "title": "Events",
       "transformation": {
         "fields": [
+          "recordType",
+          "eventName",
           "artistName",
           "eventDate",
           "venueName",
           "venueCity",
-          "venueCountry",
-          "ticketStatus",
+          "ticketAvailability",
           "songkickUrl"
         ]
       }

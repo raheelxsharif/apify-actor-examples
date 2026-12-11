@@ -4,100 +4,164 @@
 
 # Slickdeals Hot Deals & Store Price Tracker
 
-Pull deal threads from Slickdeals, the long-running deal-sharing community, without refreshing the forum by hand. Browse the community-voted hot deals list, the staff-picked front page, search by keyword, or filter to one retailer — each deal comes back with its price, discount, vote count and discussion size already attached.
+Slickdeals is where shoppers post, vote on, and discuss deals from thousands of stores. This actor turns those public deal threads into a clean dataset — browse the front page or popular feed, search one or many keywords, follow a store or category, or paste specific deal URLs. Prices, discount depth, community votes, comment counts, views, flags, and links come back in one consistent record.
 
-## What this actor does
+No Slickdeals account, login, cookie, API key, or proxy setup is required.
 
-- **Hot Deals** returns the community-voted deals list, ranked by votes and recency.
-- **Front Page Deals** returns Slickdeals' staff-curated top picks.
-- **Search Deals** matches a keyword against deal titles across the whole site.
-- **Store Deals** filters to deals tagged with one retailer, e.g. Amazon, Walmart, Best Buy.
-- Fields a deal thread doesn't have (no listed discount, no category tag) are left out of the record.
+## Modes
+
+| Mode | What it returns |
+|---|---|
+| `hotDeals` | The community deals feed, newest first by default |
+| `frontPageDeals` | Staff-picked front-page deals |
+| `searchDeals` | One or more keyword searches across Slickdeals |
+| `storeDeals` | Deals from one retailer (name, slug, id, or store URL) |
+| `categoryDeals` | Deals in one category (name, slug, or category URL) |
+| `dealUrls` | One record per deal URL you provide |
+
+`startUrls` accepts any mix of Slickdeals deal, search, store, category, popular, or front-page URLs and keeps the filters already in the URL. It overrides `mode`. Explicit deal URLs are returned as-is: list/search filters (including hide-expired) do not apply to them.
+
+## Filters and sorting
+
+- Deal rating: any, front page, popular, fire, or a star-rating threshold.
+- Posted within: 24 hours up to 3 years.
+- Minimum discount: 10%, 25%, or 50% off.
+- Price range, forum, and hide-expired (on by default).
+- Minimum votes, comments, or views after scraping.
+- Sorts: newest, best match, top voted, last activity, most discounted, price low/high, oldest. Legacy `newest` and `trending` values still work.
+
+Searches are capped by Slickdeals at **1,000 results per query**. Narrow the query or split by category/store to reach older deals; the actor says so when it hits the cap.
 
 ## Output per deal
 
-- `dealId` — Slickdeals thread ID
-- `title` — deal title
-- `price` — sale price as shown on the thread (e.g. `$279.99`)
-- `originalPrice` — price before discount, when listed
-- `discount` — discount text, e.g. `30% off`
-- `store` — retailer name
-- `category` — deal category, when tagged
-- `votes` — community upvote count
-- `comments` — number of comments on the thread
-- `imageUrl` — deal/product image
-- `postedDate` — when the deal was posted
-- `dealUrl` — direct link to the deal thread
-- `recordType: "deal"`, `scrapedAt`
+Identity and pricing:
+`dealId`, `threadId`, `title`, `price`, `priceValue`, `originalPrice`, `originalPriceValue`, `savingsValue`, `discountPercent`, `discount`, `currency`, `couponCode`.
 
-## Input
+Store and taxonomy:
+`store`, `storeId`, `storePageUrl`, `storeLogoUrl`, `brand`, `brandId`, `category`, `categories`, `categoryPaths`, `merchantDomain`, `merchantProductId`.
 
-| Field | Type | Default | Description |
+Community and status:
+`votes`, `comments`, `views`, `author`, `authorProfileUrl`, `authorReputation`, `authorDealsPosted`, `authorVotes`, `authorComments`, `authorJoined`, `authorRank`, `editor`, `editorProfileUrl`, `postedDate`, `lastActivityAt`, `lastPostBy`, `isExpired`, `isFrontpage`, `isPopular`, `isFire`, `isNew`, `hasRebate`, `dealType`, `forumId`, `additionalInfo`.
+
+Links and media:
+`dealUrl`, `outclickUrl`, `imageUrl`, `imageUrls`.
+
+Metadata:
+`source`, `sourceUrl`, `recordType: "deal"`, `scrapedAt`.
+
+With `includeDetails`, the actor also fetches each deal page for the exact price, description, coupon code, images, categories, brand, poster stats, and current votes/comments/views. With `includeComments`, it also saves public comments (`commentDetails`, up to `maxCommentsPerDeal`).
+
+Fields Slickdeals doesn't show for a deal are omitted, never filled with null or a placeholder.
+
+## Input reference
+
+| Input | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `hotDeals` | `hotDeals` / `frontPageDeals` / `searchDeals` / `storeDeals` |
-| `query` | string | – | Search keyword (mode=searchDeals) |
-| `store` | string | – | Store name, e.g. `Amazon`, `Walmart`, `Best Buy` (mode=storeDeals) |
-| `sortBy` | string | `newest` | `newest` / `popular` / `trending` |
-| `maxItems` | integer | `20` | Maximum deals to return (1–500) |
+| `mode` | select | `hotDeals` | What to scrape: hot deals, front page, keyword search, store, category, or deal URLs. |
+| `startUrls` | URL list | – | Slickdeals deal, search, store, category, popular, or front-page URLs; overrides `mode`. |
+| `queries` | string list | – | One or more search keywords (`searchDeals`). |
+| `query` | string | – | Legacy single search keyword. |
+| `store` | string | – | Store name, slug, numeric id, or store URL (`storeDeals`). |
+| `category` | select | – | Category slug (`categoryDeals`). |
+| `dealRating` | select | `any` | Any, front page, popular, fire, or a star-rating threshold. |
+| `postedWithin` | select | `any` | 24 hours through 3 years, or any time. |
+| `minDiscount` | select | `any` | 10%, 25%, or 50% off minimum. |
+| `minPrice` | number | – | Minimum price in USD. |
+| `maxPrice` | number | – | Maximum price in USD. |
+| `forum` | select | `all` | Restrict to one Slickdeals forum. |
+| `hideExpired` | boolean | `true` | Skip expired deals. |
+| `minVotes` | integer | `0` | Minimum community votes after scraping. |
+| `minComments` | integer | `0` | Minimum comments after scraping. |
+| `minViews` | integer | `0` | Minimum views after scraping. |
+| `sortBy` | select | `recent` | Newest, best match, top voted, last activity, discount, price, or oldest. |
+| `includeDetails` | boolean | `false` | Fetch each deal page for description, coupon, exact prices, and metadata. |
+| `includeComments` | boolean | `false` | Save public comments (also turns on details). |
+| `maxCommentsPerDeal` | integer | `20` | Comment cap per deal. |
+| `maxItems` | integer | `20` | Maximum deals to return (1-1,000). |
+| `maxItemsPerQuery` | integer | `0` | Per-query/store/category cap; 0 uses `maxItems`. |
 
-### Example: browse hot deals
+## Examples
+
+Browse the front page:
 
 ```json
-{
-  "mode": "hotDeals",
-  "sortBy": "newest",
-  "maxItems": 20
-}
+{ "mode": "frontPageDeals", "maxItems": 50 }
 ```
 
-### Example: search for a specific product
+Search several keywords with filters:
 
 ```json
 {
   "mode": "searchDeals",
-  "query": "gaming headset",
-  "maxItems": 30
+  "queries": ["airpods", "gaming monitor"],
+  "dealRating": "frontpage",
+  "minDiscount": "25",
+  "minPrice": 50,
+  "maxPrice": 500,
+  "sortBy": "recent",
+  "maxItems": 100
 }
 ```
 
-### Example: deals from one store
+Track one store:
+
+```json
+{ "mode": "storeDeals", "store": "Best Buy", "sortBy": "recent", "maxItems": 100 }
+```
+
+Scrape a category:
+
+```json
+{ "mode": "categoryDeals", "category": "laptop-deals", "maxItems": 100 }
+```
+
+Paste URLs from the site with their filters intact:
 
 ```json
 {
-  "mode": "storeDeals",
-  "store": "Best Buy",
-  "sortBy": "popular",
+  "startUrls": [
+    { "url": "https://slickdeals.net/search?q=lego&sort=recent&filters%5Bdate%5D%5B%5D=30" },
+    { "url": "https://slickdeals.net/f/20513700-ashfly-kids-500x-digital-microscope" }
+  ],
   "maxItems": 50
 }
 ```
 
 ## Use cases
 
-- **Deal aggregator sites** — pull fresh hot deals to republish or feed into a newsletter.
-- **Price-drop alerts** — monitor a store or keyword for new deals as they're posted.
-- **Retail competitive research** — track how often and how deeply a retailer discounts, based on community-reported deals.
-- **Shopping bots** — surface trending deals by vote count for a Slack or Discord feed.
-- **Market sentiment** — use vote and comment counts as a rough signal of a deal's popularity.
+- **Deal feeds and newsletters** — pull fresh front-page or high-vote deals with images, prices, and coupon codes.
+- **Price-drop alerts** — schedule a keyword or store search and compare runs by `threadId`.
+- **Retail and brand research** — measure discount depth, deal volume, and community response by store, category, or brand.
+- **Discord/Telegram bots** — filter by minimum votes or discount and post only deals the community already validated.
+- **Deal archiving** — keep a structured record of posted prices and discussion activity.
 
 ## FAQ
 
-**Can I search for deals on a specific product?**
-Yes — use `mode: "searchDeals"` with `query` set to a term like `"laptop"` or `"gaming headset"`.
+**Do I need a Slickdeals account or proxy?**
+No. The actor reads public deal pages and needs no cookies, login, API key, or proxy configuration.
 
-**What's the difference between Hot Deals and Front Page Deals?**
-Hot Deals are ranked by community votes and recency; Front Page Deals are the subset Slickdeals' own editors have picked out as the top deals.
+**Are prices live retailer prices?**
+No. Prices are what the Slickdeals thread shows at scrape time; the retailer's live price may have changed. Use `includeDetails` for the exact price shown on the deal page.
 
-**How many deals can I pull per run?**
-Up to 500. For ongoing tracking, schedule the actor to run periodically and compare runs.
+**Why did I get fewer deals than `maxItems`?**
+Slickdeals caps each search at 1,000 results, expired deals are hidden by default, and client-side filters (votes/comments/views) can remove rows. The status message says when the cap is hit.
 
-**Are the prices live from the retailer?**
-No — `price` and `originalPrice` reflect what the Slickdeals thread itself shows at scrape time, which may differ from the retailer's current live price if it has changed since the deal was posted.
+**Can I get the direct retailer link?**
+Slickdeals routes outbound clicks through a Cloudflare-protected redirect that rejects Apify datacenter requests. You get `outclickUrl`, `merchantDomain`, and `merchantProductId` when present; opening `outclickUrl` in a normal browser follows the same redirect.
 
-**Can I filter by deal category?**
-There's no dedicated category input — use `mode: "searchDeals"` with a category-like keyword in `query` instead.
+**Can I scrape comments?**
+Yes — turn on `includeComments`. It also turns on deal details and saves up to `maxCommentsPerDeal` public comments per deal.
 
-**Why do some deals have no `discount` or `category`?**
-Not every thread includes a discount percentage or a category tag; those fields are simply omitted when Slickdeals doesn't show them.
+**Does it include expired deals?**
+Only if you turn off `hideExpired`.
 
 **Is this affiliated with Slickdeals?**
-No. This is an independent, third-party actor that reads Slickdeals' public deal pages.
+No. This is an independent, third-party actor that reads public Slickdeals pages.
+
+## Limitations
+
+- **1,000-result search cap.** Slickdeals returns at most 1,000 deals per search. Split by query, store, category, or date range for broader coverage; the actor caps `maxItems` at 1,000 per run.
+- **Offer end date.** Slickdeals does not expose a reliable public end date; it is not included.
+- **Direct retailer URL.** Slickdeals' `/click` redirect blocks datacenter and datacenter-proxy requests (even with the RSS bypass); resolving it needs a residential browser. Use `outclickUrl` and `merchantDomain` instead.
+- **Price changes.** Community deal prices are snapshots; the actor does not re-check retailer carts.
+- **Enrichment cost.** `includeDetails` and `includeComments` add one or more requests per deal; they are off by default.

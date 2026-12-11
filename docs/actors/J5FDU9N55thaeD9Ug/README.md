@@ -4,60 +4,95 @@
 
 # SEC IAPD Investment Adviser Disclosure Scraper
 
-Scrape the SEC's **Investment Adviser Public Disclosure (IAPD)** database — the public, Dodd-Frank-mandated record of every SEC- and state-registered investment adviser firm and individual in the United States. Search by name, employer, or CRD number; browse by state; filter by registration type (Investment Adviser / Broker-Dealer / Dual) or disciplinary status (Expelled/Barred); and pull a full disclosure record with registration history, Form ADV filing data, brochures, exam history, and disciplinary/regulatory disclosure history. No login, no API key, no proxy.
+Scrape the SEC's **Investment Adviser Public Disclosure (IAPD)** database — the public,
+Dodd-Frank-mandated record of SEC- and state-registered investment adviser firms and the
+representatives who work for them. Search by name, employer, city/state, or CRD number;
+browse one or many states; filter by registration type, active status, disciplinary flag, or
+expelled/barred status; and pull the full disclosure record with Form ADV and Form CRS links,
+registration history, notice filings, brochures, employment history, exams, registration
+counts, sanctions, and structured disclosure events. No login, no API key, no proxy.
 
 ## What this actor does
 
 - **Five modes:** `searchFirms`, `searchIndividuals`, `browseByState`, `firmByCrd`, `individualByCrd`
-- **Firm records** — registration status/type (SEC/state, RIA vs Broker-Dealer vs Dual), legal entity type, formation state/date, SEC district office, office address, Form ADV filing date, brochure (Part 2) download links, notice-filing jurisdictions, exempt-reporting-adviser flag
-- **Individual records** — current & previous employments (with branch address), registered states (with scope/status/date), registered SROs, full exam history (Series 65/63/7/etc. with dates), years of industry experience, and structured **disciplinary disclosure events** (event date, type, resolution, disposition)
-- **Filters:** registration type (Investment Adviser / Broker-Dealer / Dual-registered), employer-firm filter (individuals), active-only registration status, disclosure-only, and expelled/barred-only (the SEC/FINRA's strongest disciplinary designation)
-- **Empty fields are omitted** — every record only contains data that's actually on file
+- **Batch search:** multiple names in one run (`searchQueries`) and multiple states in one run (`states`)
+- **Location filters:** state, city + state, multi-state browse, multi-state name search
+- **Registration filters:** Investment Adviser / Broker-Dealer / Dual, active-only,
+  disclosure-only, expelled/barred-only (verified against each record's full detail)
+- **Individual filters:** employer firm (name or CRD), minimum/maximum years of experience,
+  name A-Z sort
+- **Firm records** — registration status/type (SEC/state, RIA vs Broker-Dealer vs Dual), SEC
+  number and type, legal entity type, formation state/date, SEC district office, office address,
+  current Form ADV filing date, Form ADV PDF link, **Form CRS link**, brochure download links,
+  brochure exemption/count, notice-filing jurisdictions and count, registration jurisdiction
+  count, regulator, legacy flag, ADV availability, **expelled date and sanction messages**, and
+  BrokerCheck profile link
+- **Individual records** — full name (first/middle/last/suffix), other names, current and
+  previous employments (with branch address, IA-only flag, SEC numbers, firm expelled date),
+  registered states (scope/status/date), registered SROs, complete exam history (Series 65/63/7/
+  SIE/etc. with dates), years of industry experience, registration counts, permanent-bar status,
+  sanctions, broker/adviser comments flags, disclosure count, **structured disclosure events**
+  (event date, type, resolution, allegations, initiated by, docket numbers, sanction details,
+  damage/settlement/judgment amounts, criminal charges, firm/termination details, broker
+  comment), the SEC detailed-report PDF link, and a BrokerCheck profile link
+- **Empty fields are omitted** at every depth — records only contain data that is actually on file
 
 ## Output per record
 
 **Firms** (`entityType: "firm"`):
 - `crdNumber`, `name`, `otherNames[]`
-- `iaSecNumber`, `bdSecNumber`, `registrationType` (`investmentAdviser` / `brokerDealer` / `dual`)
-- `registrationStatus` (e.g. `ACTIVE`)
+- `iaSecNumber`, `bdSecNumber`, `secNumberType`, `registrationType`
+  (`investmentAdviser` / `brokerDealer` / `dual` / `stateRegisteredOnly`)
+- `registrationStatus`, `brokerCheckScope`
 - `street1`, `street2`, `city`, `state`, `postalCode`, `country`
-- `sourceUrl`, `recordType: "firm"`, `scrapedAt`
-- `hasDisclosure`, `branchesCount`, `finraRegistrationCount` — search modes only
-- `advFilingDate`, `firmStatus`, `firmStatusDate`, `legalEntityType`, `formedState`, `formedDate`, `secDistrict`, `brokerCheckScope`, `finraRegistered` — full lookups only
-- `registrationHistory[]` (jurisdiction, status, effective date) — full lookups only
-- `noticeFilings[]` (state notice-filing jurisdictions) — full lookups only
-- `isSecRegistered`, `isStateRegistered`, `isExemptReportingAdviser` — full lookups only
-- `brochures[]` (name, date submitted, PDF download URL) — full lookups only
-- `fullReportUrl` (official SEC PDF disclosure report) — full lookups only
+- `sourceUrl`, `fullReportUrl`, `brokerCheckUrl`, `recordType: "firm"`, `scrapedAt`
+- `hasDisclosure`, `branchesCount`, `finraRegistrationCount`, `isIaFirm`, `hasAdvPdf`,
+  `brochureExempt`, `brochureCount` — search/details as available
+- `advFilingDate`, `firmStatus`, `firmStatusDate`, `legalEntityType`, `formedState`, `formedDate`,
+  `secDistrict`, `regulator`, `isLegacy`, `finraRegistered`, `expelledDate`, `sanctions[]`
+- `registrationHistory[]` (jurisdiction, status, effective date) +
+  `registrationJurisdictionCount`
+- `noticeFilings[]` (state notice-filing jurisdictions) + `noticeFilingCount`
+- `isSecRegistered`, `isStateRegistered`, `isExemptReportingAdviser`
+- `brochures[]` (name, date submitted, PDF URL); `formCrsUrl` when the firm filed Form CRS
 
 **Individuals** (`entityType: "individual"`):
-- `crdNumber`, `firstName`, `middleName`, `lastName`, `name`, `otherNames[]` — `middleName`/`otherNames` from search modes
-- `brokerCheckScope`, `adviserScope`, `hasDisclosure`
-- `experienceYears` (years in the industry), `finraRegistrationCount`, `employmentsCount` — search modes only
-- `currentEmployments[]` (firm name/ID, branch city/state/zip; full lookups additionally include street address and broker/adviser scope)
-- `previousEmployments[]` (firm name/ID, city/state, start/end dates) — full lookups only
-- `disclosures[]` (event date, disclosure type, resolution, disposition, comment) — full lookups only
-- `registeredStates[]` (state, scope, status, registered date), `registeredSROs[]` (e.g. FINRA, with registration categories) — full lookups only
-- `registrationCounts` (SRO/FINRA/state/IA-state approved-registration tallies, inactive/suspended flags) — full lookups only
-- `examHistory[]` (exam category, name, date taken, scope — e.g. Series 65/63/7), `examsCount` — full lookups only
-- `sourceUrl`, `recordType: "individual"`, `scrapedAt`
+- `crdNumber`, `firstName`, `middleName`, `nameSuffix`, `lastName`, `name`, `otherNames[]`
+- `brokerCheckScope`, `adviserScope`, `hasDisclosure`, `disclosureCount`
+- `experienceYears`, `finraRegistrationCount`, `employmentsCount`, `examsCount`
+- `permanentBar`, `sanctions[]` (category, regulator, messages, capacities, details)
+- `currentEmployments[]`, `previousEmployments[]` (firm name/ID, branch street/city/state/zip/
+  country, start/end dates, broker/adviser scope, IA-only flag, SEC numbers, firm expelled date)
+- `disclosures[]` (event date, type, resolution, allegations, initiated by, resolution text,
+  docket numbers, sanction details, sanctions text, firm name, termination type, damage/
+  settlement/judgment amounts, criminal charges, broker comment)
+- `registeredStates[]`, `registeredSROs[]`, `registrationCounts`
+- `examHistory[]` (category, name, date, scope)
+- `hasBrokerComments`, `hasAdviserComments`
+- `sourceUrl`, `fullReportUrl`, `brokerCheckUrl`, `recordType: "individual"`, `scrapedAt`
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `mode` | string | `searchFirms` | `searchFirms` / `searchIndividuals` / `browseByState` / `firmByCrd` / `individualByCrd` |
-| `searchQuery` | string | `Vanguard` | Firm/individual name — required for `searchFirms`/`searchIndividuals`; ignored for `browseByState` (pure state browse) and CRD lookups |
-| `state` | string | – | Two-letter U.S. state code, all 50 states + DC + territories (required for `browseByState`; optional filter on search modes) |
+| `searchQuery` | string | `Vanguard` | Firm/individual name for search modes |
+| `searchQueries` | array | – | Batch of names; overrides `searchQuery` (up to 50) |
+| `state` | string | – | Two-letter U.S. state; required for `browseByState` unless `states` is set |
+| `states` | array | – | Batch of states for `browseByState` (pass all 50+DC for a national firm sweep) or a multi-state search filter |
+| `city` | string | – | City filter for name searches; requires a state |
 | `entityType` | string | `firm` | `firm` or `individual` (mode=`browseByState`) |
-| `firmType` | string | Any | Restrict firms to `investmentAdviser` (RIA) / `brokerDealer` / `dual` (mode=`searchFirms`/`browseByState` with `entityType=firm`) |
-| `individualType` | string | Any | Restrict individuals to `investmentAdviserRep` / `brokerRep` / `dual` (mode=`searchIndividuals`/`browseByState` with `entityType=individual`) |
-| `employerFirm` | string | – | Only return individuals currently employed by a firm matching this name or CRD (mode=`searchIndividuals`/`browseByState` with `entityType=individual`) |
-| `crdNumbers` | array | – | CRD numbers to look up (mode=`firmByCrd`/`individualByCrd`) |
-| `includeInactive` | boolean | `true` | When off, drops non-`ACTIVE` registrations |
-| `disclosureOnly` | boolean | `false` | When on, only emits records flagged with a disciplinary disclosure |
-| `expelledOrBarredOnly` | boolean | `false` | When on, only emits firms with `Expelled` status or individuals with `Barred` status — search modes only |
-| `maxItems` | integer | `20` | Hard cap on emitted records (1–2000) |
+| `firmType` | string | Any | `investmentAdviser` / `brokerDealer` / `dual` (firm searches) |
+| `individualType` | string | Any | `investmentAdviserRep` / `brokerRep` / `dual` (individual searches) |
+| `employerFirm` | string | – | Only individuals currently employed by this firm name or CRD |
+| `sortBy` | string | `relevance` | `relevance` or `name` (name is individuals-only) |
+| `experienceMinYears` | integer | `0` | Minimum years in the industry (individuals, 0–50) |
+| `experienceMaxYears` | integer | `50` | Maximum years; `50` means 50+ (individuals, 0–50) |
+| `crdNumbers` | array | – | CRD numbers (or profile URLs) for `firmByCrd` / `individualByCrd` |
+| `includeInactive` | boolean | `true` | When off, active registrations only |
+| `disclosureOnly` | boolean | `false` | Only records with a disciplinary disclosure flag |
+| `expelledOrBarredOnly` | boolean | `false` | Only expelled firms / barred individuals; each hit is verified against its full record and enriched with sanction details |
+| `maxItems` | integer | `20` | Hard cap on emitted records (1–100,000; one query slice stops at ~9,000 and is auto-partitioned by state) |
 
 ### Example: search firms by name
 
@@ -65,10 +100,22 @@ Scrape the SEC's **Investment Adviser Public Disclosure (IAPD)** database — th
 { "mode": "searchFirms", "searchQuery": "Vanguard", "maxItems": 25 }
 ```
 
-### Example: browse all active advisers registered in Wyoming
+### Example: batch of names in one run
 
 ```json
-{ "mode": "browseByState", "entityType": "firm", "state": "WY", "includeInactive": false }
+{ "mode": "searchFirms", "searchQueries": ["Vanguard", "Fidelity", "Schwab"], "maxItems": 60 }
+```
+
+### Example: firms in Denver, Colorado
+
+```json
+{ "mode": "searchFirms", "searchQuery": "capital", "city": "Denver", "state": "CO", "maxItems": 25 }
+```
+
+### Example: national firm sweep by state
+
+```json
+{ "mode": "browseByState", "entityType": "firm", "states": ["CA", "NY", "TX"], "maxItems": 5000 }
 ```
 
 ### Example: full disclosure record by CRD
@@ -77,25 +124,26 @@ Scrape the SEC's **Investment Adviser Public Disclosure (IAPD)** database — th
 { "mode": "firmByCrd", "crdNumbers": ["105958", "285052"] }
 ```
 
+### Example: experienced individuals in two states
+
+```json
+{
+  "mode": "searchIndividuals",
+  "searchQuery": "Smith",
+  "states": ["CA", "NY"],
+  "experienceMinYears": 10,
+  "sortBy": "name",
+  "maxItems": 50
+}
+```
+
 ### Example: individuals with disciplinary history
 
 ```json
-{ "mode": "searchIndividuals", "searchQuery": "Smith", "disclosureOnly": true }
+{ "mode": "searchIndividuals", "searchQuery": "Smith", "disclosureOnly": true, "maxItems": 25 }
 ```
 
-### Example: only pure Registered Investment Adviser firms (exclude broker-dealers)
-
-```json
-{ "mode": "searchFirms", "searchQuery": "Capital", "firmType": "investmentAdviser", "maxItems": 25 }
-```
-
-### Example: individuals currently employed by a specific firm
-
-```json
-{ "mode": "searchIndividuals", "searchQuery": "Smith", "employerFirm": "Vanguard", "maxItems": 25 }
-```
-
-### Example: expelled firms / barred individuals (strongest disciplinary flag)
+### Example: expelled firms (verified, with sanction text)
 
 ```json
 { "mode": "searchFirms", "searchQuery": "Capital", "expelledOrBarredOnly": true, "maxItems": 25 }
@@ -103,27 +151,62 @@ Scrape the SEC's **Investment Adviser Public Disclosure (IAPD)** database — th
 
 ## Use cases
 
-- **Due diligence** — verify an adviser's registration status, type, and disciplinary history before doing business
+- **Due diligence** — verify an adviser's registration status, type, and disciplinary history
+  before doing business
 - **Compliance monitoring** — track registration changes and new disclosures for a watchlist of firms
 - **Fintech / robo-advisor vetting** — confirm SEC registration, entity type, and filing recency
 - **Journalism & research** — bulk-analyze disciplinary actions, expulsions, and bars by state or firm
-- **RIA recruiting / M&A** — screen firms by registration scope, type, and branch footprint; find individuals by current employer
-- **Background checks** — pull an adviser's exam history and years of industry experience
+- **RIA recruiting / M&A** — screen firms by registration scope, type, and branch footprint; find
+  individuals by current employer or experience
+- **Background checks** — pull an adviser's exam history, employment history, and years of
+  industry experience
 
 ## FAQ
 
-**What's IAPD?** The SEC's Investment Adviser Public Disclosure system — the public face of Form ADV data that every registered investment adviser firm and its associated individuals must file. It's the same regulatory family as FINRA BrokerCheck, mandated to be freely and publicly searchable.
+**What's IAPD?** The SEC's Investment Adviser Public Disclosure system — the public face of Form
+ADV data that every registered investment adviser firm and its associated individuals must file.
+It is the same regulatory family as FINRA BrokerCheck and is mandated to be freely searchable.
 
-**What's a CRD number?** The Central Registration Depository number — a unique ID assigned to every registered firm and individual across the FINRA/SEC/NASAA regulatory ecosystem.
+**What's a CRD number?** The Central Registration Depository number — a unique ID assigned to
+every registered firm and individual across the FINRA/SEC/NASAA regulatory ecosystem.
 
-**What's the difference between `firmType`/`individualType` and `registrationType` in the output?** `firmType`/`individualType` are input filters (applied by the SEC's own search API) that restrict which records come back. `registrationType` in the output is a lightweight per-record classification derived from which SEC number(s) a firm has on file, so results are self-describing without a separate lookup. The two usually agree; on the rare firm registered as an adviser only at the state level (no SEC number issued), `registrationType` may read `brokerDealer` even though the `dual` filter matched it — a quirk of state-only IA registrations, not a bug.
+**Why do full lookups return more fields than search modes?** The search endpoint returns a
+lightweight summary; the CRD detail endpoint returns the full record (registration history,
+notice filings, brochures, sanctions, employments, disclosures, exams). Use search to discover
+CRDs, then look up the CRD for the full picture.
 
-**What counts as "Expelled" or "Barred"?** These are the SEC/FINRA's most severe registration outcomes — a firm's registration permanently revoked (Expelled) or an individual permanently prohibited from the industry (Barred). `expelledOrBarredOnly` surfaces only these records.
+**Does the actor expose firm-level disciplinary events?** IAPD's firm detail API exposes the
+disclosure flag plus the firm's expelled date and sanction messages; it does not publish the full
+firm disclosure event history as structured JSON. Those details live in the official Form ADV PDF,
+which is linked in `fullReportUrl`. Individual disclosure events are fully structured in
+`disclosures[]`.
 
-**Why do full lookups (`firmByCrd`/`individualByCrd`) return more fields than search modes?** The name-search endpoint returns a lightweight summary record; the CRD-based endpoint returns the full disclosure record (registration history, brochures, disciplinary events, exam history). Use search to discover CRD numbers, then look up the CRD for the full picture.
+**Why do some individual report PDFs return 403?** The SEC only generates the detailed individual
+report for some records. `fullReportUrl` is the official SEC link; `brokerCheckUrl` is always
+available as a public profile page.
 
-**Why don't firm records include structured disciplinary-event details like individuals do?** The SEC only publishes firm-level disciplinary/regulatory events as part of the official PDF disclosure report, not as structured JSON — this is a limitation of the underlying SEC data, not the actor. Search modes flag it with `hasDisclosure`; look up the firm's CRD to get the direct `fullReportUrl` PDF link.
+**Why is a search capped around 9,000 rows?** The IAPD search index serves roughly the first
+9,000 matching rows per query slice. When a query hits that ceiling the actor automatically
+partitions it by state and by registration-type/status slices and dedupes by CRD, so larger
+`maxItems` requests keep going. In a live 10,681-row test this recovered 10,674 rows; the last
+handful have no state or registration-type/status classification and are reachable by narrowing
+the query. For very large
+individual pulls, add a state filter or split the query.
 
-**Is this data official?** Yes — sourced live from `api.adviserinfo.sec.gov`, the API backing the SEC's own adviserinfo.sec.gov site.
+**What about ZIP-only or radius search?** The public JSON API ignores a bare ZIP parameter.
+City + state is the supported location form; the website's own location box resolves ZIP codes
+through an autocomplete/geocoder that is not part of the JSON API. Radius search would require an
+external geocoder and is not part of this actor.
+
+**Why doesn't `sortBy=name` change firm order?** IAPD only honors name sorting for individuals.
+Firm results always use the source's relevance order.
+
+**Is this data official?** Yes — sourced live from `api.adviserinfo.sec.gov`, the API backing the
+SEC's own adviserinfo.sec.gov site.
 
 **How fresh is the data?** Real-time — every request hits the live SEC API.
+
+## Data source
+
+`api.adviserinfo.sec.gov` — the public JSON API behind the SEC's Investment Adviser Public
+Disclosure site. No login, API key, cookie, or proxy is needed.

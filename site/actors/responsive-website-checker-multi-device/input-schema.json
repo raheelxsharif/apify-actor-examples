@@ -1,16 +1,227 @@
 {
+  "description": "Choose the pages, viewports and checks. The actor renders every page in a real browser and returns one row per page, device and orientation.",
   "properties": {
+    "browserEngine": {
+      "default": "chromium",
+      "description": "Rendering engine used for every test. Chromium is Chrome/Edge and Android Chrome; Firefox and WebKit give a second and third engine view.",
+      "editor": "select",
+      "enum": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "enumTitles": [
+        "Chromium (Chrome, Edge, Android)",
+        "Firefox",
+        "WebKit (Safari)"
+      ],
+      "prefill": "chromium",
+      "title": "Browser engine",
+      "type": "string"
+    },
+    "customViewports": {
+      "default": [],
+      "description": "Only for 'Custom viewports'. One size per line in WIDTHxHEIGHT form, e.g. 360x800 or 1024x768. Width 200–3840, height 200–4320.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Custom viewports",
+      "type": "array"
+    },
+    "darkMode": {
+      "default": false,
+      "description": "Tell the page the visitor prefers a dark color scheme, so sites with a dark theme render it.",
+      "prefill": false,
+      "title": "Dark mode",
+      "type": "boolean"
+    },
+    "delaySecs": {
+      "default": 1,
+      "description": "Time for animations and late layout changes to settle before measuring. 0–30 seconds.",
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Extra wait after load (seconds)",
+      "type": "number"
+    },
+    "deviceSet": {
+      "default": "all",
+      "description": "All presets, one category, a standard 320–2560 px breakpoint sweep, your own viewports, or a hand-picked list in 'Devices'.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "phones",
+        "tablets",
+        "desktops",
+        "breakpoints",
+        "custom",
+        "selected"
+      ],
+      "enumTitles": [
+        "All 50 device presets",
+        "Phones only",
+        "Tablets only",
+        "Desktops only",
+        "Standard breakpoints (320–2560 px)",
+        "Custom viewports (enter sizes below)",
+        "Selected devices (enter names below)"
+      ],
+      "prefill": "desktops",
+      "title": "Which devices to test",
+      "type": "string"
+    },
+    "devices": {
+      "default": [],
+      "description": "Only for 'Selected devices'. Names from the device list, e.g. iPhone 16 Pro, Pixel 9, iPad Air, Desktop 1440x900. Unknown names are ignored.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Selected device names",
+      "type": "array"
+    },
+    "fullPage": {
+      "default": true,
+      "description": "Capture the whole scrollable page. Turn off to capture only the visible screen.",
+      "prefill": true,
+      "title": "Full-page screenshots",
+      "type": "boolean"
+    },
+    "hideCookieBanners": {
+      "default": true,
+      "description": "Hides common consent banners and their overlays with CSS before the screenshot only. Nothing is clicked or accepted.",
+      "prefill": true,
+      "title": "Hide cookie banners in screenshots",
+      "type": "boolean"
+    },
+    "ignoreHttpsErrors": {
+      "default": false,
+      "description": "Test staging sites with expired or self-signed certificates.",
+      "prefill": false,
+      "title": "Ignore HTTPS certificate errors",
+      "type": "boolean"
+    },
+    "includeLandscape": {
+      "default": true,
+      "description": "Adds a rotated row for every phone and tablet preset. Desktops are only tested once.",
+      "prefill": true,
+      "title": "Also test mobile and tablet landscape",
+      "type": "boolean"
+    },
+    "includeScreenshots": {
+      "default": true,
+      "description": "Save one image per device test and link it in screenshot_url. Turn off for a faster, lighter audit.",
+      "prefill": true,
+      "title": "Save screenshots",
+      "type": "boolean"
+    },
+    "maxConcurrency": {
+      "default": 3,
+      "description": "How many device contexts run in parallel. Higher is faster and uses more memory. 1–8; non-Chromium engines are capped at 3.",
+      "maximum": 8,
+      "minimum": 1,
+      "title": "Pages tested at the same time",
+      "type": "integer"
+    },
+    "maxPageHeight": {
+      "default": 10000,
+      "description": "Full-page screenshots are cut at this height so endless pages cannot produce broken or giant images. The row reports screenshot_truncated.",
+      "maximum": 30000,
+      "minimum": 1000,
+      "title": "Maximum screenshot height (px)",
+      "type": "integer"
+    },
+    "maxUrls": {
+      "default": 500,
+      "description": "Stop after this many unique pages. The default and maximum is 500.",
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Maximum URLs",
+      "type": "integer"
+    },
+    "proxyConfiguration": {
+      "description": "Optional. Leave empty to load pages directly. Enable Apify Proxy only for sites that block datacenter IP addresses.",
+      "editor": "proxy",
+      "title": "Proxy configuration",
+      "type": "object"
+    },
+    "screenshotFormat": {
+      "default": "png",
+      "description": "PNG is lossless; JPEG is much smaller for long pages and audits with many devices.",
+      "editor": "select",
+      "enum": [
+        "png",
+        "jpeg"
+      ],
+      "enumTitles": [
+        "PNG (lossless)",
+        "JPEG (smaller)"
+      ],
+      "prefill": "png",
+      "title": "Screenshot format",
+      "type": "string"
+    },
+    "screenshotQuality": {
+      "default": 80,
+      "description": "Used only for JPEG screenshots. Higher is sharper and larger.",
+      "maximum": 100,
+      "minimum": 10,
+      "title": "JPEG quality",
+      "type": "integer"
+    },
+    "scrollToBottom": {
+      "default": false,
+      "description": "Scrolls to the bottom and back so lazy-loaded images and sections render before the checks and screenshot. Slower but more complete.",
+      "prefill": false,
+      "title": "Scroll through the page before capture",
+      "type": "boolean"
+    },
+    "timeoutSecs": {
+      "default": 30,
+      "description": "How long one page may take to load. Failed pages get one retry. 5–120 seconds.",
+      "maximum": 120,
+      "minimum": 5,
+      "title": "Page timeout (seconds)",
+      "type": "integer"
+    },
     "urls": {
-      "description": "Website URLs to test for responsiveness",
+      "description": "Pages to test, one per line. A domain is accepted and https:// is added. Up to 500 unique public pages per run.",
       "editor": "stringList",
       "example": [
-        "https://www.example.com"
+        "https://apify.com",
+        "https://www.wikipedia.org"
       ],
       "prefill": [
-        "https://www.example.com"
+        "https://apify.com"
       ],
       "title": "Website URLs",
       "type": "array"
+    },
+    "userAgent": {
+      "description": "Optional. Override the preset user agent for every device. Leave empty to use each device's real mobile or desktop agent.",
+      "editor": "textfield",
+      "title": "Custom user agent",
+      "type": "string"
+    },
+    "waitForSelector": {
+      "description": "Optional. Wait for this element before measuring, e.g. main or #app. If it never appears the test continues after the timeout.",
+      "editor": "textfield",
+      "title": "Wait for a CSS selector",
+      "type": "string"
+    },
+    "waitUntil": {
+      "default": "load",
+      "description": "Load is fast and reliable. DOM ready is faster for pages that never finish loading. Network quiet waits longest for late layouts.",
+      "editor": "select",
+      "enum": [
+        "load",
+        "domcontentloaded",
+        "networkidle"
+      ],
+      "enumTitles": [
+        "Load event",
+        "DOM ready",
+        "Network quiet"
+      ],
+      "prefill": "load",
+      "title": "When a page counts as loaded",
+      "type": "string"
     }
   },
   "required": [

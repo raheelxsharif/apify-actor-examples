@@ -4,154 +4,197 @@
 
 # Songkick Concert Finder & Artist Gigography Scraper
 
-Songkick catalogs who is touring where, down to the venue and ticket link. This actor turns that catalog into structured JSON: search it like a fan would, pull every date on a band's tour calendar or full history, or grab a ready-reference artist profile.
+Songkick is where live music fans track who is playing where. This actor turns its public pages into structured JSON: search by keyword, walk an artist's whole gigography, read an artist's touring statistics, pull a venue or city calendar, follow a festival, or open one event for its lineup, ticket vendors, doors time and venue capacity.
 
-## What this actor does
+No Songkick account, cookie or API key is needed. The actor chooses its own fetch and proxy path and never asks you to configure one.
 
-- Runs a keyword search across Songkick's own lookup index, returning matching artists and events in one pass.
-- Pulls an artist's full gigography (every past show on record) or their forward-looking tour calendar, paging through automatically up to the item cap.
-- Resolves an artist from a plain name or from a direct Songkick artist URL you already have.
-- Builds an artist profile record: follower count, genres, website, latest review snippet, and tour status.
-- Restricts any concert list to a specific date window, and omits any field it could not find on the page rather than sending it as null or blank.
+## Modes
 
-## Output per record
+| Mode | What it does | Main inputs |
+|---|---|---|
+| `search` | Keyword search. Use `searchType` to get all result types, upcoming events, past events, artists, venues or cities. | `searchQuery`, `searchType` |
+| `artistConcerts` | Walk an artist's past gigography or upcoming calendar. | `artistName` / `artistUrl` / `artistId`, `concertType`, `dateFrom`, `dateTo` |
+| `artistInfo` | One artist profile: followers, genres, on-tour status, touring history, most-played cities, distance, popularity rank, collaborators, related artists and reviews. | `artistName` / `artistUrl` / `artistId` |
+| `venueConcerts` | Walk a venue's upcoming calendar or past gigography. | `venueName` / `venueUrl` / `venueId`, `concertType` |
+| `metroConcerts` | Walk a city / metro-area upcoming concert calendar. | `cityName` / `cityCountry` / `cityState` / `metroAreaUrl` / `metroAreaId` |
+| `festivalConcerts` | Every edition of a festival series, or one festival edition. | `festivalUrl` / `festivalId` |
+| `eventDetails` | One concert or festival edition with the full lineup and ticket table. | `eventUrl` / `eventId` |
+| `urls` | A mixed list of artist, venue, metro-area, festival, concert or search links. | `urls` |
 
-Every record starts with `recordType` (`"event"` or `"artist"`) and a `scrapedAt` timestamp. Fields below only appear when Songkick actually published that detail.
+All modes accept `maxItems`, `maxPages`, `fetchDetails`, `dateFrom`, `dateTo` and the incremental/resume options. Search also accepts `startPage`.
 
-### Event record (search and artistConcerts modes)
+## Examples
 
-| Field | Description |
-|---|---|
-| `eventId` | Numeric Songkick concert or festival ID |
-| `eventName` | Concert/show title as listed |
-| `festivalName` | Festival name, only set when `isFestival` is true |
-| `isFestival` | `true` if the listing is a festival rather than a single-venue show |
-| `eventDate` | Date in `YYYY-MM-DD` |
-| `eventTime` | Local start time, `HH:MM:SS` (gigography/calendar pages only) |
-| `startTime` | Full ISO start datetime |
-| `eventStatus` | `scheduled`, `cancelled`, `postponed`, `rescheduled`, or `moved_online` |
-| `attendanceMode` | `in_person`, `online`, or `hybrid` |
-| `artistName` | Headliner name |
-| `support` | Other performers on the bill |
-| `artistUrl` | Songkick page for the headliner |
-| `artistId` | Headliner's numeric Songkick ID |
-| `artistSlug` | URL slug portion of the headliner's artist page |
-| `genres` | Headliner's listed genres |
-| `artistImageUrl` | Headliner image URL |
-| `venueName` | Venue name |
-| `venueId` | Venue's numeric Songkick ID |
-| `venueUrl` | Songkick venue page |
-| `venueCity`, `venueRegion`, `venueCountry` | Venue location |
-| `venueStreet`, `venuePostalCode` | Street address, when published |
-| `venueLatitude`, `venueLongitude` | Venue coordinates |
-| `streamUrl` | Livestream URL, only present for online-only events |
-| `ticketUrl` | Ticket purchase link |
-| `songkickUrl` | Canonical Songkick event page |
-
-Records returned by `search` carry a lighter set of these fields (`eventId`, `eventName`, `venueName`, `venueCity`, `venueCountry`, `eventDate`, `startTime`, `songkickUrl`, `isFestival`) because the search index itself exposes less detail than a full event page.
-
-### Artist record
-
-| Field | Description |
-|---|---|
-| `artistName` | Artist or band name |
-| `artistUrl` | Songkick artist page |
-| `artistId` | Numeric Songkick artist ID |
-| `slug` | URL slug portion of the artist page (artistInfo mode) |
-| `totalConcerts` | Number of concerts on record (search mode only) |
-| `followers` | Songkick follower/fan count (artistInfo mode) |
-| `genres` | Listed genres |
-| `imageUrl` | Artist photo or logo |
-| `websiteUrl` | Artist's own website, when listed separately from Songkick |
-| `latestReview` | Excerpt of the most recent fan review on the artist page |
-| `onTour` | Present and `true` only when the page marks the artist as currently on tour |
-| `upcomingConcerts` | Count of upcoming shows mentioned on the artist page |
-
-## Input
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mode` | Select | `search` | `search` looks up artists/events by keyword, `artistConcerts` returns an artist's gigography or calendar, `artistInfo` returns one artist profile record. |
-| `searchQuery` | String | – | Keyword or artist name to look up. Required for `search`. |
-| `artistName` | String | – | Artist name to resolve for `artistConcerts` / `artistInfo`. |
-| `artistUrl` | String | – | Direct Songkick artist URL; takes priority over `artistName` when both are set. |
-| `concertType` | Select | `gigography` | For `artistConcerts`: `gigography` returns past shows, `calendar` returns upcoming shows. |
-| `dateFrom` | Date | – | Keep only events on or after this date (`YYYY-MM-DD`). |
-| `dateTo` | Date | – | Keep only events on or before this date (`YYYY-MM-DD`). |
-| `maxItems` | Integer | `50` | Maximum number of records the run will emit (1–1000). |
-
-### Example: search
+Upcoming concerts for an artist:
 
 ```json
-{
-  "mode": "search",
-  "searchQuery": "radiohead",
-  "maxItems": 50
-}
+{ "mode": "artistConcerts", "artistName": "Metallica", "concertType": "calendar", "maxItems": 100 }
 ```
 
-### Example: artist gigography with a date window
+A band's full history:
 
 ```json
-{
-  "mode": "artistConcerts",
-  "artistName": "Metallica",
-  "concertType": "gigography",
-  "dateFrom": "2015-01-01",
-  "maxItems": 200
-}
+{ "mode": "artistConcerts", "artistUrl": "https://www.songkick.com/artists/253846-radiohead", "concertType": "gigography", "maxItems": 500 }
 ```
 
-### Example: upcoming tour dates from a direct artist URL
+Artist touring statistics:
+
+```json
+{ "mode": "artistInfo", "artistName": "Radiohead" }
+```
+
+Every upcoming show in London:
+
+```json
+{ "mode": "metroConcerts", "cityName": "London", "cityCountry": "UK", "maxItems": 200 }
+```
+
+A venue calendar with details:
+
+```json
+{ "mode": "venueConcerts", "venueUrl": "https://www.songkick.com/venues/17532-o2", "concertType": "calendar", "fetchDetails": true, "maxItems": 50 }
+```
+
+One event, all details:
+
+```json
+{ "mode": "eventDetails", "eventUrl": "https://www.songkick.com/concerts/43415316-powerman-5000-at-goldfield-trading-post-roseville" }
+```
+
+Mixed links, one run:
+
+Mixed URL mode splits `maxItems` fairly across the links, so the first large calendar cannot starve the later links. Live-stream concert links are treated as events.
 
 ```json
 {
-  "mode": "artistConcerts",
-  "artistUrl": "https://www.songkick.com/artists/253846-radiohead",
-  "concertType": "calendar",
+  "mode": "urls",
+  "urls": [
+    "https://www.songkick.com/artists/253846-radiohead/gigography",
+    "https://www.songkick.com/metro-areas/24426-uk-london",
+    "https://www.songkick.com/concerts/43415316-powerman-5000-at-goldfield-trading-post-roseville"
+  ],
+  "fetchDetails": true,
   "maxItems": 100
 }
 ```
 
-### Example: artist profile lookup
+## Output
 
-```json
-{
-  "mode": "artistInfo",
-  "artistName": "Pearl Jam"
-}
-```
+Every record carries `recordType` (`event`, `artist`, `venue` or `city`) and `scrapedAt`. Empty values are omitted, never written as `null` or `""`.
 
-## Use cases
+### Event records
 
-- **Concert calendar apps** pull an artist's `calendar` to show upcoming local dates with venue and ticket links.
-- **Music journalists and researchers** reconstruct a band's touring history with full `gigography` output for a feature or retrospective.
-- **Ticket resellers and marketers** monitor `search` results for an artist or city to catch newly announced shows early.
-- **Fan communities and setlist sites** cross-reference `artistInfo` follower counts and tour status against other sources.
-- **Festival trackers** use `isFestival` and `festivalName` to separate multi-act festival listings from standard club shows.
+| Field | Description |
+|---|---|
+| `eventId`, `songkickUrl` | Songkick event ID and canonical page |
+| `eventName`, `eventType`, `isFestival`, `festivalName` | Event title and whether it is a festival edition |
+| `festivalSeriesId`, `festivalSeriesUrl`, `festivalSeriesName` | Festival series for festival editions |
+| `eventDate`, `eventEndDate`, `eventTime`, `eventEndTime`, `startTime` | Local date/time values as published |
+| `eventStatus`, `attendanceMode` | Scheduled/cancelled/postponed/rescheduled/moved online; in person/online/hybrid |
+| `description`, `eventImageUrl` | Description and poster/artist image |
+| `organizerName`, `organizerUrl` | Songkick organizer (the headliner, not a promoter contact) |
+| `artistName`, `artistId`, `artistUrl`, `artistSlug`, `artistIds`, `artistImageUrl` | Headliner reference |
+| `performers` | Full lineup, each with `name`, `artistId`, `artistUrl`, `artistSlug`, `genres` |
+| `support` | Support-act names as a simple list |
+| `genres` | Headliner/event genres |
+| `venueName`, `venueId`, `venueUrl`, `venueWebsite`, `venueCapacity`, `venueDescription` | Venue reference |
+| `venueStreet`, `venuePostalCode`, `venueCity`, `venueRegion`, `venueCountry` | Full address |
+| `venueLatitude`, `venueLongitude`, `locationText` | Coordinates and a readable location |
+| `metroAreaId`, `metroAreaName`, `metroAreaUrl` | City / metro area |
+| `ticketAvailability`, `ticketUrl`, `ticketOffers` | Ticket status and the event's ticket offers |
+| `ticketVendors` | Vendors with `vendor`, `saleStatus`, `ticketUrl`, `priceText` |
+| `ticketPriceMin`, `ticketPriceMax`, `ticketPriceCurrency`, `priceText` | Displayed price range and currency |
+| `doorsTime` | Local doors time when published |
+| `tourName` | Tour name when Songkick publishes one (for example The Eras Tour) |
+| `trackingCount` | Songkick users tracking the event (search results) |
+| `lastTimeInCityText` | "Last time in ..." line from the event page |
+| `streamUrl` | Livestream URL for online-only events |
+| `sourceUrl` | Page the record was collected from |
+| `changeType`, `changedFields`, `firstSeenAt`, `lastSeenAt`, `expiredAt` | Incremental mode only |
+
+### Artist records
+
+Existing fields are kept: `artistName`, `artistUrl`, `artistId`, `slug`, `totalConcerts`, `followers`, `genres`, `imageUrl`, `websiteUrl`, `latestReview`, `onTour`, `upcomingConcerts`.
+
+Added fields: `popularity`, `popularityRank`, `touringHistory` (year/count), `mostPlayedCities` (city, metro-area ID/URL, count), `distanceTraveledMiles`, `nextConcertIn`, `appearsMostWith` (artist and count), `relatedArtists`, `reviews` (text/author), `reviewAuthor`.
+
+### Venue and city records
+
+Search results for venues include `venueId`, `venueName`, `venueUrl`, `venueAddress`, `venueCityId`, `venueEventCount`. City results include `cityId`, `cityName`, `cityDisplayName`, `cityFullName`, `cityLatitude`, `cityLongitude`, `cityEventCount`, `cityUpcomingEventCount`, `cityVenueCount`, `cityAliases`, `metroAreaId`, `metroAreaUrl`.
+
+## Pagination and dates
+
+- Artist and venue history pages carry 50 events per page; city calendars carry 50; search pages carry 10. The actor follows the site's own pagination to the end, or stops at `maxPages` / `maxItems`.
+- Calendar mode only returns events whose end date has not passed, so an artist with no future shows returns zero records instead of stale past dates.
+- Multi-day festivals are kept while they are still running.
+- `maxItems` is a hard cap on emitted records. `maxPages=0` means "walk to the end".
+
+## Incremental monitoring and resume
+
+Set `incrementalMode` to true to return only events that are NEW or UPDATED since the previous run with the same settings. `emitUnchanged` also returns UNCHANGED records; `emitExpired` also returns records that disappeared after a complete scan. `stateKey` names a campaign; leave it empty to derive one from the mode and inputs. `ignoreFieldsForChanges` accepts field names or dotted paths such as `performers.url`.
+
+State is compressed into the actor's key-value store. A run that stops early never marks records as expired. Two concurrent runs with the same state key can race, so schedule one run at a time per campaign.
+
+`resumeFromRunId` accepts a previous run or dataset ID. Records already present there are skipped, which makes a long pull restartable without duplicates. Runs of this actor store a small key index in the actor's named key-value store, so resume works even when the platform's limited run token cannot read another run's dataset. Older or public datasets are read through the Apify API instead.
+
+## Limits
+
+- Songkick does not publish a metro-area gigography. A metro-area `/gigography` link is treated as the upcoming calendar; the run status says so.
+- The artist page does not publish a website or a biography. `websiteUrl` is kept for compatibility and only appears when Songkick supplies it in the artist JSON-LD.
+- Tour names are published only on some events. `tourName` is omitted when Songkick does not show one.
+- Venue websites are taken from the event or venue page when available; capacity is read from the event page and falls back to the venue page.
+- The actor is an independent scraping tool, not affiliated with Songkick. Respect Songkick's terms and the laws that apply to your use of the data.
 
 ## FAQ
 
-**Do I need a Songkick account or API key?**
-No. Every mode reads Songkick's public pages and public search endpoint; no login or credentials are involved.
+**Do I need an API key or cookies?**
+No. Every mode reads public pages. The actor uses a browser-impersonated HTTP client and switches automatically to an Apify datacenter proxy session if the site refuses the direct connection.
 
-**What's the difference between `gigography` and `calendar`?**
-`gigography` is the artist's past-show history; `calendar` is their currently scheduled upcoming shows. Both come from the same `artistConcerts` mode — just set `concertType`.
+**Why does an artist calendar return nothing?**
+The artist has no future dates whose end date is today or later. Use `concertType=gigography` for past shows.
 
-**Why does `search` return fewer event fields than `artistConcerts`?**
-Search results come from Songkick's lookup index, which only exposes a short summary per event. Full address, ticket link, lineup and venue coordinates only appear once the actor opens the artist's own event or calendar pages.
+**Why is `ticketPriceMin` missing?**
+Songkick only displays a price for some vendors. The actor never fills a price it cannot see.
 
-**Why is a field like `venueLatitude` or `support` missing from some events?**
-The actor only includes a field when Songkick published that value on the page. Older listings, online-only events, and single-act shows commonly lack coordinates, support acts, or a street address.
+**Can I get past events for a city?**
+Songkick does not expose a city gigography. Use an artist or venue gigography, or search past events by keyword.
 
-**Can I look up an artist I don't have the exact Songkick name for?**
-Yes — `artistName` is resolved through Songkick's own search, so close matches usually work. For an exact match, pass `artistUrl` with the artist's Songkick page instead.
+**What is the cheapest run?**
+`mode=search`, `searchQuery=radiohead`, `searchType=events`, `maxItems=3`, `fetchDetails=false` makes one request and returns three event records. That is the prefilled input.
 
-**What happens if the artist has no events?**
-The run finishes with zero records and a status message noting that nothing was found, instead of failing.
+## Inputs
 
-**Can I scrape several artists in a single run?**
-Each run covers one search query or one artist. Start multiple runs (via the Apify API or Scheduler) to cover several artists in parallel.
-
-**Is this affiliated with Songkick?**
-No. This is an independent data extraction tool and is not operated by, endorsed by, or affiliated with Songkick.
+| Input | Default | Description |
+|---|---|---|
+| `mode` | `"search"` | What to scrape. Search works by keyword; artist, venue, city and festival modes take a name, ID or URL; event details returns one concert; URLs mode accepts a m |
+| `searchQuery` | – | Artist, band, venue, city, festival or event keyword (mode=search). |
+| `searchType` | `"all"` | What the query should find. 'All' returns matching artists, venues, cities, upcoming and past events. Events and past events walk every result page. Artists, ve |
+| `startPage` | `1` | First search result page to read (mode=search). Leave at 1 for the newest results. |
+| `artistName` | – | Artist or band name to resolve for artistConcerts or artistInfo. |
+| `artistUrl` | – | Direct Songkick artist URL or path (for example https://www.songkick.com/artists/253846-radiohead). Takes priority over artistName. |
+| `artistId` | – | Numeric Songkick artist ID (for example 253846). Takes priority over artistName and artistUrl. |
+| `venueName` | – | Venue name to resolve for venueConcerts (for example The O2). |
+| `venueUrl` | – | Direct Songkick venue URL or path (for example https://www.songkick.com/venues/17532-o2). |
+| `venueId` | – | Numeric Songkick venue ID (for example 17532). Takes priority over venueName and venueUrl. |
+| `cityName` | – | City to resolve for metroConcerts (for example London or Toronto). Add a country or state if the name is ambiguous. |
+| `cityCountry` | – | Optional country to disambiguate a city name (for example UK, US or Canada). |
+| `cityState` | – | Optional state or region to disambiguate a city name (for example CA or NY). |
+| `metroAreaUrl` | – | Direct Songkick metro-area URL or path (for example https://www.songkick.com/metro-areas/24426-uk-london). |
+| `metroAreaId` | – | Numeric Songkick metro-area ID (for example 24426). Takes priority over cityName and metroAreaUrl. |
+| `festivalUrl` | – | Songkick festival series or festival-instance URL (for example https://www.songkick.com/festivals/3760879-gaelic-storm). |
+| `festivalId` | – | Numeric Songkick festival series ID. Used when festivalUrl is not set. |
+| `eventUrl` | – | Songkick concert or festival-instance URL for mode=eventDetails. |
+| `eventId` | – | Numeric Songkick concert ID for mode=eventDetails. Used when eventUrl is not set. |
+| `urls` | – | One or more Songkick artist, venue, metro-area, festival, concert or search URLs (mode=urls). Each URL is walked page by page and results are deduplicated acros |
+| `concertType` | `"gigography"` | For artistConcerts and venueConcerts: past concerts (gigography) or upcoming concerts (calendar). Calendar results are limited to events that have not ended yet |
+| `dateFrom` | – | Only include events on or after this date (YYYY-MM-DD). |
+| `dateTo` | – | Only include events on or before this date (YYYY-MM-DD). |
+| `maxItems` | `50` | Maximum number of records to emit. Use a small number for a quick check. |
+| `maxPages` | `0` | Maximum listing pages to walk per artist, venue, city, festival or search. 0 means keep going until the source runs out. |
+| `fetchDetails` | `true` | Open each event page to add the full lineup, venue capacity and website, doors time, place, prices and ticket vendors. Turn off for the fastest and cheapest lis |
+| `incrementalMode` | `false` | Return only events that are new or changed since the previous run with the same settings, and optionally events that disappeared. The first run marks every reco |
+| `stateKey` | – | Optional name for a monitoring campaign. Leave empty to derive a stable key from the mode and inputs. |
+| `emitUnchanged` | `false` | Incremental mode only: also return records that have not changed since the previous run. |
+| `emitExpired` | `false` | Incremental mode only: when a run scans the whole source, also return records that were present before but are no longer listed. |
+| `ignoreFieldsForChanges` | `[]` | Incremental mode only: field names or dotted paths (for example performers.url) to exclude from change detection. Ignored fields are still returned. |
+| `resumeFromRunId` | – | Optional previous run or dataset ID. Records already present there are skipped, so an interrupted large pull can continue without duplicates. |

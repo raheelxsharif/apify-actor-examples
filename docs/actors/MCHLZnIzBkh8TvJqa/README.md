@@ -4,49 +4,53 @@
 
 # REI Outdoor Gear Search & Price Tracker
 
-Pull live outdoor gear, apparel and footwear listings from REI.com. Search by keyword, browse by category or filter by brand within a category, or look up a specific product by URL. No login required.
+Pull live outdoor gear, apparel and footwear data from REI.com — site-wide keyword search, category or brand browsing, or full product detail by URL/ID. No login, cookies or proxy setup required.
 
 ## What this actor does
 
 - **Four modes:** `search`, `browseByCategory`, `browseByBrand`, `productDetail`
-- **124 category shortcuts** across hiking, camping, climbing, cycling, water sports, snow sports, running, footwear, and apparel — plus a free-text override for any of REI's 400+ category slugs
-- **Filters:** price range, minimum rating, on-sale-only (includes clearance/outlet), gender (real server-side REI facet)
-- **Sort:** 10 options — relevance, price (low/high), rating, most reviewed, newest, bestselling, biggest % off, brand A-Z/Z-A — most are REI's own server-side sort, so results reflect the true order/cheapest/newest across the whole category, not just whichever pages were fetched
-- **Advanced facet passthrough** (`additionalFacets`) for category-specific filters REI exposes in its sidebar — features, best-use, sustainability certifications, and more
-- **Available colors, rating, review count, and description** on every product
-- **Empty fields are omitted**
+- **Real site-wide search** — every keyword is searched across REI's whole catalog (not routed through a guessed category), with REI's own server-side sort, facets and pagination
+- **125+ category shortcuts** across hiking, camping, climbing, cycling, water sports, snow sports, running, footwear and apparel, plus **the entire catalog** (`All products`) and a free-text override for any of REI's 400+ category slugs or category URLs
+- **Batch queries:** pass several `searchQueries` in one run; results are merged and de-duplicated
+- **Filters:** price range, minimum rating, on-sale-only (clearance/outlet), in-stock-only, gender (server-side REI facet), brand in search mode, and advanced facet passthrough
+- **Sort:** 10 options — relevance, price (low/high), rating, most reviewed, newest, bestselling, biggest % off, brand A-Z/Z-A. Nine map to REI's own server sort so results reflect the true order across the whole result set; "most reviewed" has no REI server key and re-sorts the fetched pages
+- **Full product detail** from REI's product API: specifications, features, UPC/GTIN, available sizes and colors, variants, gallery images, videos, category path and review histogram
+- **Optional detail enrichment** for search/browse rows (`includeDetails`), batched 5 products per request
+- **Rehosted images:** gallery images are copied into the run's Key-Value Store so they load directly; original CDN URLs are retained in `imageUrlOriginal` / `imageUrlsOriginal`
+- **Up to 1,000 products per run**, with real pagination and source-exhaustion stopping
+- **Empty fields are omitted** — no nulls or placeholders
 
 ## Output per product
 
-Shared across every mode: `prodId` (REI's numeric product identifier), `productName`, `brandName`, `price` (USD), `originalPrice`, `percentOff`, `onSale`, `averageRating` (1–5), `reviewCount`, `color`, `availableColors[]`, `description`, `inStock`, `imageUrl`, `productUrl`, `recordType: "product"`, `scrapedAt`.
+Shared core: `prodId`, `productName`, `brandName`, `description`, `gender`, `price`, `priceMax`, `originalPrice`, `percentOff`, `onSale`, `averageRating`, `reviewCount`, `inStock`, `color`, `availableColors[]`, `imageUrl`, `productUrl`, `recordType: "product"`, `scrapedAt`.
 
-**`search` / `browseByCategory` / `browseByBrand`** additionally include:
-- `gender` (when the product is gender-specific)
-- `clearance`, `outlet` — REI Outlet / clearance flags
+**Search / category / brand rows** additionally include REI listing flags when present: `clearance`, `outlet`, `inStock`.
 
-**`productDetail`** additionally includes:
-- `category` — REI's category label for the product
-- `availableSizes[]` — sizes the product page lists
-- `imageUrls[]` — every product image (`imageUrl` is the first of these)
+**`includeDetails: true` adds:** `features[]`, `specifications` (name → value), `category`, `categoryPath[]`, `upc`, `gtins[]`, `availableSizes[]`, `variantCount`, `ratingHistogram`, `videos[]`, `isOnlineOnly`, `isDealOfTheDay`, `isFreeShipping`, `imageUrls[]` and rehosted-image originals.
+
+**`productDetail` returns the full set above**, including `category`, `availableSizes[]` and `imageUrls[]`.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `mode` | string | `search` | `search` / `browseByCategory` / `browseByBrand` / `productDetail` |
-| `searchQuery` | string | `hiking boots` | Free-text keyword search (mode=search) |
-| `category` | string | `hiking-boots` | Category to browse (mode=browseByCategory, browseByBrand) |
-| `categoryOther` | string | – | Custom category slug when `category` = "Other" |
-| `brand` | string | `Patagonia` | Brand to filter by within the category (mode=browseByBrand) |
-| `productUrls` | array | – | REI product page URLs (mode=productDetail) |
+| `searchQuery` | string | `hiking boots` | Site-wide keyword search (mode=search) |
+| `searchQueries` | array | – | Extra keyword searches merged into the same run (mode=search) |
+| `category` | string | – | Category to browse; `all` = entire catalog. In search mode it scopes the query |
+| `categoryOther` | string | – | Any category slug or `rei.com/c/<slug>` URL when `category` = "Other" |
+| `brand` | string | – | Brand filter (browseByBrand; also narrows search results) |
+| `productUrls` | array | – | Product URLs **or bare numeric IDs** (mode=productDetail) |
+| `includeDetails` | bool | `false` | Enrich each listing row with full detail (batched 5 per request) |
 | `gender` | string | `Any` | Men's / Women's / Boys' / Girls' / Kids' / Unisex |
 | `minPrice` / `maxPrice` | int | – | Price range in USD |
 | `minRating` | int | – | Drop products rated below this (1–5) |
-| `onSaleOnly` | bool | `false` | Only emit discounted/clearance/outlet products |
-| `sortBy` | string | `relevance` | Result sort order — see "Sort options" below |
-| `additionalFacets` | array | `[]` | Advanced: raw REI `facetKey:value` strings, e.g. `features:Waterproof` — see "Advanced facets" below |
-| `maxItems` | int | `20` | Hard cap (1–300) |
-| `proxyConfiguration` | object | off | Optional Apify proxy; not required for normal operation, enable the free Datacenter (AUTO) group if a run gets blocked |
+| `onSaleOnly` | bool | `false` | Only discounted/clearance/outlet products |
+| `inStockOnly` | bool | `false` | Only currently available products |
+| `sortBy` | string | `relevance` | Result sort order — see below |
+| `additionalFacets` | array | `[]` | Advanced raw REI `facetKey:value` strings, e.g. `features:Waterproof` |
+| `maxItems` | int | `20` | Hard cap (1–1,000) |
+| `proxyConfiguration` | object | off | Optional Apify proxy; not required for normal operation |
 
 ### Sort options
 
@@ -56,131 +60,85 @@ Shared across every mode: `prodId` (REI's numeric product identifier), `productN
 | `priceLowToHigh` | `min-price` | Server |
 | `priceHighToLow` | `max-price` | Server |
 | `ratingHighToLow` | `rating\|num-reviews` | Server (rating desc, review count as tiebreaker) |
-| `mostReviewed` | *(none confirmed)* | Client-side re-sort of fetched pages only |
+| `mostReviewed` | *(none)* | Client-side re-sort of fetched pages only |
 | `newest` | `days-old` | Server |
 | `bestselling` | `sc_revenue` | Server |
 | `percentOff` | `percentageoff` | Server |
 | `brandAtoZ` | `title` | Server |
 | `brandZtoA` | `title_r` | Server |
 
-All server-backed options fetch pages already in that true order across the whole category. `mostReviewed` has no confirmed direct REI sort key — REI's closest key (`rating|num-reviews`) sorts by rating first and review count only as a tiebreaker, so it isn't a true "most reviewed" order; `mostReviewed` stays a re-sort of whatever pages were fetched, same limitation every sort option used to have.
-
 ### Advanced facets (`additionalFacets`)
 
-REI's category pages expose extra sidebar filters that are genuinely category-specific (hiking boots and tents don't share the same filter set), so instead of a fixed dropdown, pass raw `facetKey:value` strings. **Values are case-sensitive and must match REI's displayed filter label exactly** (Title Case, spaces not hyphens) — `features:waterproof` returns nothing; `features:Waterproof` works.
+REI's sidebar filters are category-specific, so pass raw `facetKey:value` strings. **Values are case-sensitive and must match REI's displayed label exactly** — `features:waterproof` returns nothing; `features:Waterproof` works. Multiple facets, brand and gender combine into one request.
 
-Confirmed-real examples:
+Confirmed examples: `features:Waterproof`, `features:Vegan`, `features:Top Rated`, `features:Insulated`, `features:New Arrivals`, `best-use:Hiking`, `best-use:Backpacking`, `sustainability:bluesign`, `sustainability:Recycled Materials`.
 
-| Category | Facet entries |
-|---|---|
-| `hiking-boots` | `features:Waterproof`, `features:Vegan`, `features:Top Rated`, `features:Insulated`, `features:New Arrivals`, `best-use:Hiking`, `best-use:Backpacking`, `best-use:Trail Running`, `sustainability:bluesign` (lowercase — intentional), `sustainability:Recycled Materials` |
-| `tents` | `features:Ultralight` |
+### Examples
 
-Multiple facets (including `brand` and `gender`) all combine correctly in the same request — pass as many `additionalFacets` entries as you like. Works for `search`, `browseByCategory`, and `browseByBrand`; ignored for `productDetail` (a single product lookup should not be excluded by a facet).
-
-### Example: search with price and rating filters
+Site-wide keyword search:
 
 ```json
-{
-  "mode": "search",
-  "searchQuery": "2-person tent",
-  "minPrice": 100,
-  "maxPrice": 400,
-  "minRating": 4,
-  "maxItems": 30
-}
+{ "mode": "search", "searchQuery": "2-person tent", "maxItems": 30 }
 ```
 
-### Example: browse a category, on sale only
+Multiple queries, women's, 4+ stars:
 
 ```json
-{
-  "mode": "browseByCategory",
-  "category": "backpacking-packs",
-  "onSaleOnly": true,
-  "sortBy": "priceLowToHigh",
-  "maxItems": 50
-}
+{ "mode": "search", "searchQueries": ["rain jacket", "hiking boots"], "gender": "Women's", "minRating": 4, "maxItems": 40 }
 ```
 
-### Example: browse a brand within a category
+Browse the whole catalog, on sale and in stock:
 
 ```json
-{
-  "mode": "browseByBrand",
-  "category": "mens-jackets",
-  "brand": "Patagonia",
-  "maxItems": 30
-}
+{ "mode": "browseByCategory", "category": "all", "onSaleOnly": true, "inStockOnly": true, "sortBy": "priceLowToHigh", "maxItems": 50 }
 ```
 
-### Example: product detail by URL
+Brand within a category:
 
 ```json
-{
-  "mode": "productDetail",
-  "productUrls": [
-    "https://www.rei.com/product/237486/merrell-moab-3-mid-waterproof-hiking-boots-womens"
-  ]
-}
+{ "mode": "browseByBrand", "category": "mens-jackets", "brand": "Patagonia", "maxItems": 30 }
 ```
 
-### Example: women's hiking boots, newest first, waterproof only
+Full detail for several products (URLs or IDs):
 
 ```json
-{
-  "mode": "browseByCategory",
-  "category": "hiking-boots",
-  "gender": "Women's",
-  "sortBy": "newest",
-  "additionalFacets": ["features:Waterproof"],
-  "maxItems": 30
-}
+{ "mode": "productDetail", "productUrls": ["https://www.rei.com/product/237486/merrell-moab-3-mid-waterproof-hiking-boots-womens", "246731"], "maxItems": 10 }
 ```
 
-### Example: bestselling Patagonia men's jackets
+Search with full detail enrichment:
 
 ```json
-{
-  "mode": "browseByBrand",
-  "category": "mens-jackets",
-  "brand": "Patagonia",
-  "gender": "Men's",
-  "sortBy": "bestselling",
-  "maxItems": 30
-}
+{ "mode": "search", "searchQuery": "hiking boots", "includeDetails": true, "maxItems": 10 }
 ```
 
 ## Use cases
 
-- **Price monitoring** — track REI sale, clearance, and outlet pricing over time
+- **Price monitoring** — track sale, clearance and outlet prices over time
 - **Assortment research** — see which brands dominate each outdoor activity category
-- **Competitive intelligence** — compare gear pricing/ratings against other outdoor retailers
-- **Review analytics** — pull rating and review-count trends by brand or category
-- **Gear guides** — build "best hiking boots" or "best tents" content from live REI listings
+- **Competitive intelligence** — compare gear pricing, specifications and ratings
+- **Gear guides** — build "best hiking boots" or "best tents" content from live listings
+- **Catalog enrichment** — UPCs, sizes, specs and images for your own product records
 
 ## FAQ
 
 **Is this affiliated with REI?** No — this is an independent, third-party actor that reads REI's public website. It is not endorsed by or affiliated with Recreational Equipment, Inc. (REI Co-op).
 
-**Do I need an REI account or cookies?** No. All modes work against publicly browsable pages — no login required.
+**Do I need an REI account, cookies or a proxy?** No. All modes work against publicly accessible data with no login, and the actor picks a working connection automatically — the cheapest direct path first.
 
-**Why does `browseByBrand` require a category?** REI does not publish a brand-wide catalog page — brand pages (e.g. `rei.com/b/patagonia`) are marketing landing pages without a product grid. Brand filtering only works scoped to a category (e.g. "Patagonia jackets"), which mirrors how REI's own site filters work.
+**How does keyword search work?** It uses REI's real site-wide search results, so `2-person tent` returns tents from across the catalog. If you also pick a category, the query is scoped to it.
 
-**Why is the category list a dropdown of ~125 options instead of all of REI's categories?** REI has 400+ category slugs. The dropdown covers the most popular ones across every major activity; pick "Other" and type any valid slug from a `rei.com/c/<slug>` URL to reach the rest.
+**Can I pass product URLs or IDs?** Both. `productUrls` accepts full `rei.com/product/...` links and bare numeric IDs, and resolves them through REI's product API in batches of 5.
 
-**How does keyword `search` work if there's no dedicated search field in the results?** `search` matches your query against REI's own category taxonomy (e.g. "waterproof hiking boots" routes to the `hiking-boots` category) and applies REI's in-category keyword filter on top. This returns highly relevant, always-live results without depending on REI's separate search page. If your query doesn't map well to any category, try `browseByCategory` directly with the closest category from the dropdown.
+**What does `includeDetails` cost?** One extra REI request per 5 products. It adds specs, features, UPC, sizes, gallery images, videos and review histogram to each row.
 
-**How does `productDetail` resolve a URL?** The actor extracts the product ID and descriptive words from the URL slug, routes them through the same category-matching logic as `search`, and returns the matching product record. If REI has since delisted the product or moved it to a category the matcher can't infer from the URL slug, the run reports 0 results for that URL — no data is ever fabricated.
+**Do image URLs work outside Apify?** Yes. Images are copied into the run's Key-Value Store, so the emitted `imageUrl`/`imageUrls` are publicly readable. The original CDN URLs stay available in `imageUrlOriginal`/`imageUrlsOriginal`.
 
-**What counts as "on sale"?** Any product marked sale, clearance, or outlet by REI, or where the current price is below the regular/compare-at price.
+**Why is "most reviewed" only a re-sort?** REI exposes no confirmed server-side "most reviewed" sort key; the other nine sort options are true server-side orders.
 
-**How fresh is the data?** Real-time — every run loads the live REI page.
+**Can I get member pricing?** No — member-only pricing requires a logged-in REI Co-op account, so only the public price is returned.
 
-**Why do `productUrl`/`imageUrl` sometimes fail to load in a script or `curl` but work fine in my browser?** REI's anti-bot system blocks automated, non-browser requests specifically on `/product/*` and image-CDN paths (it does not block `/c/<category>` browsing). A normal person clicking the link in a real browser — from search results, a shared link, etc. — loads it without any issue. Only scripted `curl`/`fetch`-style requests to those two specific path types are affected.
+**Does it include review text?** It includes the rating, review count and 1–5 star histogram. Full review bodies are not part of REI's public product JSON.
 
-**Can I get REI Co-op member pricing?** No — member-only pricing requires a logged-in REI Co-op account. The actor returns REI's publicly displayed price.
+**Why do product page links work in my browser but not in a script?** REI's anti-bot layer blocks scripted requests to the product HTML page. The links themselves are valid and open normally in a browser; the actor uses REI's product API instead, so it never needs that page.
 
-**Why do `additionalFacets` values need exact capitalization?** REI's facet filter matches the exact text shown in its own sidebar (e.g. "Waterproof", "Top Rated"), not the lowercase-hyphenated URL slug REI uses internally for the same option — a lowercase or hyphenated guess returns REI's 404 page instead of filtered results. Open the category on rei.com, check the filter sidebar for the exact label, and use that.
-
-**Does `gender` combine correctly with `brand` and `additionalFacets`?** Yes — all REI facets you set (brand, gender, additionalFacets) are combined into a single request and are confirmed live to genuinely narrow the result set together (e.g. Merrell + Women's + Waterproof returns only matching boots, not just one of the three filters).
+**Why do `additionalFacets` values need exact capitalization?** REI matches the exact sidebar label ("Waterproof", "Top Rated"), not the lowercase slug used internally.

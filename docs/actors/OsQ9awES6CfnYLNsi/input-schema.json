@@ -1,78 +1,268 @@
 {
-  "description": "Scrape concerts, artist gigographies, upcoming shows, and artist profiles from Songkick.",
+  "description": "Scrape Songkick concerts, gigographies, artist and venue profiles, metro-area calendars, festivals and ticket details. No account, cookie or API key is needed.",
   "properties": {
-    "artistName": {
-      "description": "Artist name to look up (mode=artistConcerts or artistInfo). Used to find the artist and fetch their page.",
+    "artistId": {
+      "description": "Numeric Songkick artist ID (for example 253846). Takes priority over artistName and artistUrl.",
       "editor": "textfield",
-      "title": "Artist Name",
+      "title": "Artist ID",
+      "type": "string"
+    },
+    "artistName": {
+      "description": "Artist or band name to resolve for artistConcerts or artistInfo.",
+      "editor": "textfield",
+      "title": "Artist name",
       "type": "string"
     },
     "artistUrl": {
-      "description": "Direct Songkick artist URL (e.g. https://www.songkick.com/artists/253846-radiohead). Overrides artistName when provided.",
+      "description": "Direct Songkick artist URL or path (for example https://www.songkick.com/artists/253846-radiohead). Takes priority over artistName.",
       "editor": "textfield",
       "title": "Artist URL",
       "type": "string"
     },
+    "cityCountry": {
+      "description": "Optional country to disambiguate a city name (for example UK, US or Canada).",
+      "editor": "textfield",
+      "title": "City country",
+      "type": "string"
+    },
+    "cityName": {
+      "description": "City to resolve for metroConcerts (for example London or Toronto). Add a country or state if the name is ambiguous.",
+      "editor": "textfield",
+      "title": "City name",
+      "type": "string"
+    },
+    "cityState": {
+      "description": "Optional state or region to disambiguate a city name (for example CA or NY).",
+      "editor": "textfield",
+      "title": "City state / region",
+      "type": "string"
+    },
     "concertType": {
       "default": "gigography",
-      "description": "For artistConcerts: get upcoming (calendar) or past (gigography) concerts.",
+      "description": "For artistConcerts and venueConcerts: past concerts (gigography) or upcoming concerts (calendar). Calendar results are limited to events that have not ended yet.",
       "editor": "select",
       "enum": [
         "gigography",
         "calendar"
       ],
       "enumTitles": [
-        "Past Concerts (Gigography)",
-        "Upcoming Concerts (Calendar)"
+        "Past concerts (gigography)",
+        "Upcoming concerts (calendar)"
       ],
       "prefill": "gigography",
-      "title": "Concert Type",
+      "title": "Concert type",
       "type": "string"
     },
     "dateFrom": {
-      "description": "Only include events on or after this date.",
+      "description": "Only include events on or after this date (YYYY-MM-DD).",
       "editor": "datepicker",
-      "title": "Date From (YYYY-MM-DD)",
+      "title": "Date from",
       "type": "string"
     },
     "dateTo": {
-      "description": "Only include events on or before this date.",
+      "description": "Only include events on or before this date (YYYY-MM-DD).",
       "editor": "datepicker",
-      "title": "Date To (YYYY-MM-DD)",
+      "title": "Date to",
       "type": "string"
+    },
+    "emitExpired": {
+      "default": false,
+      "description": "Incremental mode only: when a run scans the whole source, also return records that were present before but are no longer listed.",
+      "title": "Emit expired records",
+      "type": "boolean"
+    },
+    "emitUnchanged": {
+      "default": false,
+      "description": "Incremental mode only: also return records that have not changed since the previous run.",
+      "title": "Emit unchanged records",
+      "type": "boolean"
+    },
+    "eventId": {
+      "description": "Numeric Songkick concert ID for mode=eventDetails. Used when eventUrl is not set.",
+      "editor": "textfield",
+      "title": "Event ID",
+      "type": "string"
+    },
+    "eventUrl": {
+      "description": "Songkick concert or festival-instance URL for mode=eventDetails.",
+      "editor": "textfield",
+      "title": "Event URL",
+      "type": "string"
+    },
+    "festivalId": {
+      "description": "Numeric Songkick festival series ID. Used when festivalUrl is not set.",
+      "editor": "textfield",
+      "title": "Festival ID",
+      "type": "string"
+    },
+    "festivalUrl": {
+      "description": "Songkick festival series or festival-instance URL (for example https://www.songkick.com/festivals/3760879-gaelic-storm).",
+      "editor": "textfield",
+      "title": "Festival URL",
+      "type": "string"
+    },
+    "fetchDetails": {
+      "default": true,
+      "description": "Open each event page to add the full lineup, venue capacity and website, doors time, place, prices and ticket vendors. Turn off for the fastest and cheapest listing-only run.",
+      "prefill": false,
+      "title": "Fetch event details",
+      "type": "boolean"
+    },
+    "ignoreFieldsForChanges": {
+      "default": [],
+      "description": "Incremental mode only: field names or dotted paths (for example performers.url) to exclude from change detection. Ignored fields are still returned.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Ignore fields for changes",
+      "type": "array"
+    },
+    "incrementalMode": {
+      "default": false,
+      "description": "Return only events that are new or changed since the previous run with the same settings, and optionally events that disappeared. The first run marks every record NEW.",
+      "prefill": false,
+      "title": "Incremental monitoring",
+      "type": "boolean"
     },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of records to emit.",
-      "maximum": 1000,
+      "description": "Maximum number of records to emit. Use a small number for a quick check.",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 50,
-      "title": "Max Items",
+      "prefill": 3,
+      "title": "Max items",
       "type": "integer"
+    },
+    "maxPages": {
+      "default": 0,
+      "description": "Maximum listing pages to walk per artist, venue, city, festival or search. 0 means keep going until the source runs out.",
+      "maximum": 500,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Max pages",
+      "type": "integer"
+    },
+    "metroAreaId": {
+      "description": "Numeric Songkick metro-area ID (for example 24426). Takes priority over cityName and metroAreaUrl.",
+      "editor": "textfield",
+      "title": "Metro-area ID",
+      "type": "string"
+    },
+    "metroAreaUrl": {
+      "description": "Direct Songkick metro-area URL or path (for example https://www.songkick.com/metro-areas/24426-uk-london).",
+      "editor": "textfield",
+      "title": "Metro-area URL",
+      "type": "string"
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape. 'search' finds concerts/artists by query. 'artistConcerts' gets all concerts for a specific artist. 'artistInfo' gets artist profile data.",
+      "description": "What to scrape. Search works by keyword; artist, venue, city and festival modes take a name, ID or URL; event details returns one concert; URLs mode accepts a mixed list of Songkick links.",
       "editor": "select",
       "enum": [
         "search",
         "artistConcerts",
-        "artistInfo"
+        "artistInfo",
+        "venueConcerts",
+        "metroConcerts",
+        "festivalConcerts",
+        "eventDetails",
+        "urls"
       ],
       "enumTitles": [
-        "Search Concerts / Artists",
-        "Artist Concerts (Gigography)",
-        "Artist Profile Info"
+        "Search by keyword",
+        "Artist concerts (calendar / gigography)",
+        "Artist profile and touring stats",
+        "Venue concerts (calendar / gigography)",
+        "City / metro-area concerts",
+        "Festival concerts",
+        "Single event details",
+        "Mixed Songkick URLs"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "resumeFromRunId": {
+      "description": "Optional previous run or dataset ID. Records already present there are skipped, so an interrupted large pull can continue without duplicates.",
+      "editor": "textfield",
+      "title": "Resume from run or dataset ID",
+      "type": "string"
+    },
     "searchQuery": {
-      "description": "Artist name, band name, or event title to search for (mode=search).",
+      "description": "Artist, band, venue, city, festival or event keyword (mode=search).",
       "editor": "textfield",
       "prefill": "radiohead",
-      "title": "Search Query",
+      "title": "Search query",
+      "type": "string"
+    },
+    "searchType": {
+      "default": "all",
+      "description": "What the query should find. 'All' returns matching artists, venues, cities, upcoming and past events. Events and past events walk every result page. Artists, venues and cities return entity records with their Songkick IDs and URLs.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "events",
+        "pastEvents",
+        "artists",
+        "venues",
+        "cities"
+      ],
+      "enumTitles": [
+        "All result types",
+        "Upcoming events",
+        "Past events",
+        "Artists",
+        "Venues",
+        "Cities"
+      ],
+      "prefill": "events",
+      "title": "Search type",
+      "type": "string"
+    },
+    "startPage": {
+      "default": 1,
+      "description": "First search result page to read (mode=search). Leave at 1 for the newest results.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 1,
+      "title": "Start page",
+      "type": "integer"
+    },
+    "stateKey": {
+      "description": "Optional name for a monitoring campaign. Leave empty to derive a stable key from the mode and inputs.",
+      "editor": "textfield",
+      "title": "Monitoring state key",
+      "type": "string"
+    },
+    "urls": {
+      "description": "One or more Songkick artist, venue, metro-area, festival, concert or search URLs (mode=urls). Each URL is walked page by page and results are deduplicated across the list.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "https://www.songkick.com/artists/253846-radiohead"
+      ],
+      "title": "Songkick URLs",
+      "type": "array"
+    },
+    "venueId": {
+      "description": "Numeric Songkick venue ID (for example 17532). Takes priority over venueName and venueUrl.",
+      "editor": "textfield",
+      "title": "Venue ID",
+      "type": "string"
+    },
+    "venueName": {
+      "description": "Venue name to resolve for venueConcerts (for example The O2).",
+      "editor": "textfield",
+      "title": "Venue name",
+      "type": "string"
+    },
+    "venueUrl": {
+      "description": "Direct Songkick venue URL or path (for example https://www.songkick.com/venues/17532-o2).",
+      "editor": "textfield",
+      "title": "Venue URL",
       "type": "string"
     }
   },

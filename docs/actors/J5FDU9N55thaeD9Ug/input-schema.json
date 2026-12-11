@@ -1,9 +1,17 @@
 {
   "description": "Search SEC-registered investment adviser firms and individuals, browse by state, or look up full disclosure records by CRD number.",
   "properties": {
+    "city": {
+      "default": "",
+      "description": "Optional city filter for name-search modes. The SEC API also needs a state when city is supplied (for example city=Denver and state=CO). Not used by CRD lookups.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "City",
+      "type": "string"
+    },
     "crdNumbers": {
       "default": [],
-      "description": "One or more CRD numbers to fetch full disclosure records for.",
+      "description": "One or more CRD numbers to fetch full disclosure records for. Pasted adviserinfo.sec.gov profile URLs are also accepted.",
       "editor": "stringList",
       "prefill": [],
       "title": "CRD numbers (mode=firmByCrd / individualByCrd)",
@@ -11,7 +19,7 @@
     },
     "disclosureOnly": {
       "default": false,
-      "description": "When on, only emit firms/individuals flagged as having a disclosure event on file.",
+      "description": "When on, only emit firms/individuals flagged as having a disclosure event on file. Search modes only.",
       "prefill": false,
       "title": "Only records with disciplinary disclosures",
       "type": "boolean"
@@ -21,7 +29,7 @@
       "description": "Only return individuals currently employed by a firm matching this name or CRD number. Applies to mode=searchIndividuals and mode=browseByState (entityType=individual).",
       "editor": "textfield",
       "prefill": "",
-      "title": "Employer firm filter (mode=searchIndividuals)",
+      "title": "Employer firm filter (individuals)",
       "type": "string"
     },
     "entityType": {
@@ -42,10 +50,28 @@
     },
     "expelledOrBarredOnly": {
       "default": false,
-      "description": "When on, asks IAPD's search API to restrict to firms with 'Expelled' registration status or individuals with 'Barred' status — the SEC/FINRA's strongest disciplinary designation (license permanently revoked). Overrides `includeInactive` for status filtering. Search modes only. IMPORTANT: verified this server-side filter is unreliable — IAPD's own search results never carry an explicit 'Expelled' status value at the search level (only ACTIVE/INACTIVE), so some non-expelled firms/individuals can still appear. For confirmed disciplinary status on a specific entity, cross-check with `firmByCrd`/`individualByCrd` mode, which returns full detail including real status history.",
+      "description": "When on, asks IAPD's search API to restrict to firms with an expel-related status or individuals with a bar-related status, then verifies each result against the full detail record and adds the source's sanction details. Search modes only.",
       "prefill": false,
       "title": "Only expelled firms / barred individuals",
       "type": "boolean"
+    },
+    "experienceMaxYears": {
+      "default": 50,
+      "description": "Only return individuals with at most this many years in the industry. 50 means 50+ (no upper bound). Applies to mode=searchIndividuals and mode=browseByState (entityType=individual).",
+      "maximum": 50,
+      "minimum": 0,
+      "prefill": 50,
+      "title": "Maximum years of experience (individuals)",
+      "type": "integer"
+    },
+    "experienceMinYears": {
+      "default": 0,
+      "description": "Only return individuals with at least this many years in the industry. Applies to mode=searchIndividuals and mode=browseByState (entityType=individual). Use 0 for no minimum.",
+      "maximum": 50,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum years of experience (individuals)",
+      "type": "integer"
     },
     "firmType": {
       "default": "",
@@ -69,7 +95,7 @@
     },
     "includeInactive": {
       "default": true,
-      "description": "When off, drops records whose registration scope is not ACTIVE (search modes only).",
+      "description": "When off, asks IAPD for active records only and still drops non-ACTIVE records client-side (search modes only).",
       "prefill": true,
       "title": "Include inactive/withdrawn registrations",
       "type": "boolean"
@@ -96,8 +122,8 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Hard cap on emitted records.",
-      "maximum": 2000,
+      "description": "Hard cap on emitted records. A single query slice stops at roughly 9,000 source rows; larger requests are automatically partitioned by state and registration-type/status slices when no narrower filter is set.",
+      "maximum": 100000,
       "minimum": 1,
       "prefill": 20,
       "title": "Max items",
@@ -125,17 +151,42 @@
       "title": "Mode",
       "type": "string"
     },
+    "searchQueries": {
+      "default": [],
+      "description": "Optional list of firm or individual names to search in one run. When set, it overrides searchQuery. Applies to mode=searchFirms/searchIndividuals. Up to 50 names.",
+      "editor": "stringList",
+      "maxItems": 50,
+      "prefill": [],
+      "title": "Search queries (batch)",
+      "type": "array"
+    },
     "searchQuery": {
       "default": "Vanguard",
-      "description": "Firm or individual name. Required for mode=searchFirms/searchIndividuals. Ignored for mode=browseByState (which is a pure state browse) and mode=firmByCrd/individualByCrd.",
+      "description": "Firm or individual name. Required for mode=searchFirms/searchIndividuals (unless searchQueries is set). Ignored for mode=browseByState and CRD lookups.",
       "editor": "textfield",
       "prefill": "Vanguard",
       "title": "Search query",
       "type": "string"
     },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Result order for name searches. Name (A-Z) is supported for individuals only; firms always use the IAPD relevance order.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "name"
+      ],
+      "enumTitles": [
+        "Relevance (best match first)",
+        "Name (A-Z, individuals)"
+      ],
+      "prefill": "relevance",
+      "title": "Sort order",
+      "type": "string"
+    },
     "state": {
       "default": "",
-      "description": "Office state filter. Required for mode=browseByState; optional refinement for mode=searchFirms/searchIndividuals.",
+      "description": "Office/branch state filter. Required for mode=browseByState (unless states is set); optional refinement for search modes. City searches also need a state.",
       "editor": "select",
       "enum": [
         "",
@@ -258,6 +309,15 @@
       "prefill": "",
       "title": "U.S. state",
       "type": "string"
+    },
+    "states": {
+      "default": [],
+      "description": "One or more two-letter state codes. For mode=browseByState this overrides state and lets you sweep several states (pass all 50+DC for a national firm sweep). For search modes it acts as a multi-state location filter.",
+      "editor": "stringList",
+      "maxItems": 56,
+      "prefill": [],
+      "title": "U.S. states (batch)",
+      "type": "array"
     }
   },
   "required": [

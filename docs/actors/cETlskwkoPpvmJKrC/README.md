@@ -4,87 +4,137 @@
 
 # Responsive Website Checker: Multi-Device Screenshots
 
-See exactly how a page looks on 37 different phones, tablets and desktop screens without owning any of the hardware. For each URL you provide, this actor renders the page at every device's real viewport size, saves a full-page screenshot, and reports layout problems and load-time metrics for that device.
+Open one page on 50 phones, tablets and desktop screens without owning the hardware, and get a plain answer to "does this layout work here?". Every test saves a screenshot and returns a mobile-friendliness verdict, a score, named layout problems, accessibility and network signals, and real load timings.
 
-## What this actor does
+## What you get
 
-- **37 device viewports** spanning iPhone, Samsung Galaxy, Google Pixel, iPad, Android tablets, Kindle Fire, and common Windows/Mac desktop resolutions.
-- **Portrait and landscape** for every mobile and tablet device; desktops are tested at their native resolution only — 66 rows per URL in total.
-- **Full-page screenshots** for every device/orientation combination, each with a direct URL.
-- **Layout issue detection** flags horizontal overflow and touch targets smaller than the recommended 44px.
-- **Load-time metrics** — DOM content loaded, full page load, first contentful paint, and transfer size — per device.
-- Rows for a failed test still report `status: "error"` with the failure reason instead of fabricated numbers.
-
-## Output per device test
-
-- `url` — the website tested
-- `device_name`, `brand`, `category` (`mobile` / `tablet` / `desktop`)
-- `orientation` — `portrait` or `landscape`
-- `viewport_width`, `viewport_height`, `device_pixel_ratio`
-- `screenshot_url` — direct link to the full-page screenshot for this device/orientation
-- `page_width`, `page_height` — the page's actual rendered content size
-- `issues` — detected layout problems (e.g. horizontal overflow); `null` when none are found
-- `buttons_count`, `links_count` — interactive element counts
-- `small_touch_targets` — count of clickable elements under 44px
-- `dom_load_ms`, `page_load_ms`, `first_contentful_paint_ms`, `transfer_size_bytes`
-- `tested_at` — ISO timestamp of the test
-- `status` — `success` or `error`; an `error` row includes an `error` field describing the failure instead of the metrics above
+- **50 device presets** across current iPhones, Galaxy, Pixel, iPad, Android tablets and Windows/Mac desktops, plus portrait and landscape for every phone and tablet.
+- **Your own viewports** — test exact bug-report sizes like `360x800`, or sweep the standard **320–2560 px** breakpoints in one run.
+- **Full-page or above-the-fold screenshots** in PNG or JPEG, with a height cap so endless pages stay usable.
+- **Clean captures** — common cookie banners hidden, optional dark mode, optional lazy-content scroll, optional element wait.
+- **Mobile audit** — viewport meta and `width=device-width`, zoom lock, sideways overflow with the first offending element, tiny-text percentage, small and crowded tap targets with examples.
+- **Accessibility and diagnostics** — images without alt text, legacy plugins, mixed content, console errors and failed requests.
+- **Core Web Vitals** — TTFB, DOM interactive, load, FCP, LCP, CLS, resource count and transfer bytes where the browser reports them.
+- **Three browser engines** — Chromium, Firefox and WebKit (Safari) — selected with one input.
+- **One row per page × device × orientation**, failed tests reported as error rows instead of fabricated numbers.
 
 ## Input
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `urls` | array | – | Website URLs to test; every URL is tested against all 37 devices |
+| Field | Default | What it does |
+|---|---|---|
+| `urls` | – | Pages to test; `example.com` becomes `https://example.com`; duplicates are removed; up to 500 public pages |
+| `deviceSet` | `all` | `all`, `phones`, `tablets`, `desktops`, `breakpoints`, `custom` or `selected` |
+| `devices` | `[]` | Device names for `selected`, e.g. `iPhone 16 Pro`, `Pixel 9`, `iPad Air` |
+| `customViewports` | `[]` | Sizes for `custom`, e.g. `390x844`, `1024x768` |
+| `includeLandscape` | `true` | Rotate every phone/tablet for a second row |
+| `browserEngine` | `chromium` | `chromium`, `firefox` or `webkit` |
+| `includeScreenshots` | `true` | Save and link one image per test |
+| `fullPage` | `true` | Whole page, or just the visible screen |
+| `screenshotFormat` | `png` | `png` or `jpeg` |
+| `screenshotQuality` | `80` | JPEG quality 10–100 |
+| `maxPageHeight` | `10000` | Full-page screenshot cap in CSS pixels (1,000–30,000) |
+| `hideCookieBanners` | `true` | Hide common consent banners in the image only |
+| `scrollToBottom` | `false` | Scroll through the page first so lazy content renders |
+| `darkMode` | `false` | Ask the page for its dark theme |
+| `waitUntil` | `load` | `load`, `domcontentloaded` or `networkidle` |
+| `delaySecs` | `1` | Extra settle time after load (0–30 s) |
+| `waitForSelector` | – | Optional CSS selector to wait for |
+| `timeoutSecs` | `30` | Per-page timeout (5–120 s); failures get one retry |
+| `ignoreHttpsErrors` | `false` | Accept expired/self-signed certificates on staging sites |
+| `maxConcurrency` | `3` | Parallel device contexts (1–8) |
+| `userAgent` | – | Optional override for every device |
+| `proxyConfiguration` | – | Optional. Leave empty; enable only for sites that block datacenter IPs |
+| `maxUrls` | `500` | Unique pages per run |
 
-### Example: test one site
+### Example: a phone and tablet audit
 
 ```json
 {
-  "urls": ["https://www.example.com"]
+  "urls": ["https://apify.com", "https://www.wikipedia.org"],
+  "deviceSet": "phones",
+  "includeLandscape": false,
+  "screenshotFormat": "jpeg"
 }
 ```
 
-### Example: test multiple sites in one run
+### Example: test your own breakpoints
 
 ```json
 {
-  "urls": [
-    "https://www.example.com",
-    "https://www.mywebsite.com"
-  ]
+  "urls": ["https://example.com/pricing"],
+  "deviceSet": "custom",
+  "customViewports": ["320x640", "768x1024", "1024x768", "1440x900"]
 }
 ```
+
+### Example: Safari rendering
+
+```json
+{
+  "urls": ["https://example.com/checkout"],
+  "deviceSet": "selected",
+  "devices": ["iPhone 16 Pro", "iPad Air", "MacBook Pro 14"],
+  "browserEngine": "webkit"
+}
+```
+
+## Output
+
+Each row is one test. Existing fields keep their names.
+
+Identity and device: `url`, `final_url`, `http_status`, `device_name`, `orientation`, `category`, `brand`, `browser_engine`, `viewport_width`, `viewport_height`, `device_pixel_ratio`, `has_touch`.
+
+Screenshot: `screenshot_url`, `screenshot_key`, `screenshot_bytes`, `screenshot_width_px`, `screenshot_height_px`, `screenshot_format`, `screenshot_truncated`, `screenshot_fallback`, `screenshot_error` (only when a capture could not be completed).
+
+Page and layout: `page_title`, `meta_description`, `canonical_url`, `html_lang`, `h1_count`, `page_width`, `page_height`, `layout_viewport_width`, `horizontal_overflow_px`, `overflow_elements`.
+
+Mobile audit: `has_viewport_meta`, `viewport_meta`, `viewport_device_width`, `zoom_disabled`, `text_characters`, `small_text_percent`, `smallest_font_px`, `tap_targets_count`, `small_tap_targets_24`, `small_tap_targets_44`, `small_tap_percent`, `crowded_tap_targets`, `small_tap_examples`, `crowded_tap_examples`, `small_touch_targets`, `buttons_count`, `links_count`, `images_count`, `images_without_alt`, `incompatible_plugins`, `mixed_content_count`.
+
+Diagnostics and timing: `console_error_count`, `console_errors`, `failed_request_count`, `failed_requests`, `http_error_response_count`, `ttfb_ms`, `dom_interactive_ms`, `dom_load_ms`, `page_load_ms`, `first_contentful_paint_ms`, `largest_contentful_paint_ms`, `cumulative_layout_shift`, `transfer_size_bytes`, `resource_count`, `resource_transfer_bytes`, `test_duration_ms`.
+
+Verdict and status: `mobile_friendly`, `score`, `issues` (human-readable string), `issue_details` (code, severity, message), `status`, `error`, `tested_at`.
+
+### Scoring
+
+A row starts at 100. Each failure costs 25 points and each warning 8, floored at 0. `mobile_friendly` is `true` on phone/tablet rows with no failures; warnings are allowed. Desktop rows keep a score for overflow, plugins and security signals but have no `mobile_friendly` value.
+
+Failure codes: `VIEWPORT_NOT_SET`, `VIEWPORT_NOT_DEVICE_WIDTH`, `CONTENT_WIDER_THAN_SCREEN`, `TEXT_TOO_SMALL`, `TAP_TARGETS_TOO_SMALL`, `INCOMPATIBLE_PLUGINS`. Warning codes: `ZOOM_DISABLED`, `TEXT_TOO_SMALL` (15–40%), `TAP_TARGETS_TOO_SMALL` (below the failure threshold), `TAP_TARGETS_TOO_CLOSE`, `MIXED_CONTENT`. Notices: `IMAGES_WITHOUT_ALT`, `CONSOLE_ERRORS`, `FAILED_REQUESTS`.
 
 ## Use cases
 
-- **Pre-launch QA** — catch layout breaks across phones, tablets and desktops before shipping a redesign.
-- **Regression testing** — re-run after a deploy to confirm nothing broke on a specific device class.
-- **Design review** — compare rendered screenshots against mockups across real device sizes.
-- **Mobile-first audits** — check touch-target sizing and horizontal overflow issues that hurt mobile usability.
-- **Stakeholder documentation** — generate a visual record of how a site looks across devices for a report.
+- **Pre-release QA** — run the same URL matrix after every deploy and compare scores.
+- **Mobile triage** — get the exact overflowing element and the smallest tap targets instead of hunting in DevTools.
+- **Cross-engine check** — see pages in Safari's WebKit or Firefox without a Mac.
+- **Breakpoint debugging** — test the exact widths your CSS uses, plus custom bug-report sizes.
+- **Client evidence** — attach full-page screenshots and a pass/fail verdict to a report.
+- **API and CI pipelines** — one row per test with fixed JSON fields, CSV/Excel export from the dataset.
 
-## FAQ
+## FAQ and honest limits
 
-**How many results do I get per URL?**
-66 — 29 mobile/tablet devices tested in both portrait and landscape (58 rows), plus 8 desktop resolutions tested once each (8 rows).
+**How many rows does a run produce?** 90 rows per URL with the default `all` and landscape on: 40 phone/tablet presets × 2 orientations + 10 desktop presets. Devices selected by category or custom sizes reduce this. The form prefill runs 10 desktop rows as a small daily test.
 
-**Where do screenshots live?**
-Each row's `screenshot_url` links to the stored full-page screenshot for that device and orientation; open it directly or fetch it via the Apify API.
+**Are these real devices?** No. They are the real viewport sizes, pixel ratios and user agents rendered by Chromium, Firefox or WebKit. That catches layout, overflow, text-size and tap-target bugs; it does not reproduce device-specific browser quirks or touch hardware.
 
-**What counts as a "small touch target"?**
-Any button or link whose rendered size is under 44x44 pixels — the generally recommended minimum for comfortable tapping on a touchscreen.
+**Why is a page an error row?** The site timed out, refused the connection, answered 4xx/5xx, or returned an empty/bot-challenge page. The `error` field says which; other pages in the run are unaffected. Enable Apify Proxy for sites that reject datacenter IPs.
 
-**What does `issues` flag, specifically?**
-Currently, horizontal overflow — when the page's rendered content is wider than the device's viewport, which usually means something is forcing a fixed width or isn't scaling down properly.
+**Why are LCP or CLS missing on some rows?** Firefox and WebKit do not expose every PerformanceObserver entry type. Fields the engine does not report are omitted, never filled with a guess.
 
-**Why did a device come back with `status: "error"`?**
-The target site blocked or timed out that specific request — often due to anti-automation protection or a slow-loading page. The `error` field explains what happened; other devices in the same run aren't affected.
+**Are cookie banners clicked?** No. Common consent banners are hidden with CSS in the screenshot only; the checks run on the page as a visitor sees it.
 
-**Can I test a site that requires a login?**
-No — this actor loads each URL as an anonymous visitor would see it, without any authentication step.
+**Do screenshots keep the horizontal overflow?** The capture is at least the viewport width and up to 4,000 px wide, so overflow elements are visible in the image. Very tall pages are cut at `maxPageHeight` and marked `screenshot_truncated`.
 
-**Do the performance numbers match what a real visitor experiences?**
-They approximate it. `dom_load_ms`, `page_load_ms`, `first_contentful_paint_ms` and `transfer_size_bytes` come from the browser's own performance timing for that single run, so they reflect conditions at test time rather than a long-term average.
+**Can it crawl a whole site or log in?** No. It tests the URLs you supply, as an anonymous visitor. Use a sitemap/crawler to collect URLs first.
 
-**Is this affiliated with any device manufacturer?**
-No. Device names (iPhone, Galaxy, Pixel, etc.) are only used to label the viewport sizes being tested; this actor is not affiliated with Apple, Samsung, Google or any other manufacturer.
+**Does it find my CSS breakpoints automatically?** No. Use the standard `breakpoints` sweep (320–2560 px) or put your exact widths in `customViewports`. That also covers the pixel next to a breakpoint.
+
+**Are iframes and content behind tabs inspected?** The layout around an iframe is measured, but content inside a cross-origin iframe cannot be read by any page script. Content that only exists after a click, hover or tab switch is not opened; `scrollToBottom` and `waitForSelector` cover lazy layouts, not interactions.
+
+**What if a screenshot cannot be captured?** The row stays valid, `screenshot_error` explains why, and the actor first retries with a viewport-only capture (`screenshot_fallback`). Very long pages are cut at `maxPageHeight`.
+
+**Do existing inputs still work?** Yes. A task that only sends `urls` keeps working and now gets the full audit with the default device set.
+
+**Does it replace Lighthouse?** No. It measures browser timings and Core Web Vitals directly and reports layout problems, but it does not produce Lighthouse performance/SEO/accessibility scores. Those need a much heavier audit run.
+
+**Is PDF or visual diff supported?** No. This actor is about responsive rendering; PDF is a print layout and visual baselines are a separate monitoring product.
+
+**Are device names affiliated with the manufacturers?** No. Names only label the viewport, pixel ratio and user agent being emulated.
