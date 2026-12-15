@@ -1,0 +1,100 @@
+{
+  "description": "Search Hotfrog's US business directory by keyword and city, browse every business in a town, or paste Hotfrog search/company URLs. Optionally open each profile for full contact details, hours, reviews, photos and social links.",
+  "properties": {
+    "includeDetails": {
+      "default": true,
+      "description": "Open each business profile to add the full description, email addresses, logo, photos, opening hours, payment methods, ratings, reviews, posts, videos, documents and social links. Turn off for a faster, cheaper results-page-only run.",
+      "prefill": false,
+      "title": "Open every business profile",
+      "type": "boolean"
+    },
+    "locations": {
+      "default": [
+        "new-york"
+      ],
+      "description": "US cities, states or ZIP codes, e.g. new-york, Chicago, IL, texas, 10001. Use United States for nationwide results. Each location is searched with every query.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "new-york"
+      ],
+      "title": "Locations (US city, state or ZIP)",
+      "type": "array"
+    },
+    "maxItems": {
+      "default": 30,
+      "description": "Hard cap on the number of unique businesses saved across all queries and locations.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max businesses",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "Search by keyword and location, browse every business in a location, or scrape pasted Hotfrog URLs.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "browseLocation",
+        "byUrls"
+      ],
+      "enumTitles": [
+        "Search by keyword and location",
+        "Browse all businesses in a location",
+        "Scrape Hotfrog search or company URLs"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "onlyWithEmail": {
+      "default": false,
+      "description": "Keep only businesses that publish an email address. This automatically opens profiles.",
+      "prefill": false,
+      "title": "Only businesses with an email",
+      "type": "boolean"
+    },
+    "onlyWithPhone": {
+      "default": false,
+      "description": "Keep only businesses that publish a phone number.",
+      "prefill": false,
+      "title": "Only businesses with a phone",
+      "type": "boolean"
+    },
+    "searchQueries": {
+      "default": [
+        "plumber"
+      ],
+      "description": "One or more business types or keywords, e.g. plumber, pizza restaurant, dentist, HVAC repair. Each query is searched in every location.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "plumber"
+      ],
+      "title": "Search queries (keywords or categories)",
+      "type": "array"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "Hotfrog search-result or company-profile URLs. Used only in the 'Scrape Hotfrog search or company URLs' mode; when provided, search queries and locations are ignored.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Hotfrog URLs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Hotfrog US Local Business Directory Lead Finder",
+  "type": "object"
+}

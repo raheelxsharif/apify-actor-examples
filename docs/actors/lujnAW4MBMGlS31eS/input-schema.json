@@ -1,0 +1,344 @@
+{
+  "description": "Scrape Glints job listings across Singapore, Indonesia, Malaysia, Vietnam, Taiwan, the Philippines and Thailand. Search by keyword, job URL, category, company, or browse a whole market — with salary, skills, benefits, full descriptions, company profiles, hiring contacts and coordinates. No login or cookies required.",
+  "properties": {
+    "categories": {
+      "default": [],
+      "description": "Category names, slugs, or Glints category URLs, e.g. \"Computer & Software\" or https://glints.com/sg/job-category/computer-technology. One run can combine several categories.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Categories (mode=byCategory)",
+      "type": "array"
+    },
+    "companyTargets": {
+      "default": [],
+      "description": "Company URLs, company ids, or exact company names. A company URL looks like https://glints.com/sg/companies/company-name/company-id.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Employers (mode=company)",
+      "type": "array"
+    },
+    "countries": {
+      "default": [],
+      "description": "Glints markets to search. Leave empty for all seven. Philippines and Thailand jobs are served through the Indonesian web route.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "SG",
+          "ID",
+          "MY",
+          "VN",
+          "TW",
+          "PH",
+          "TH"
+        ],
+        "enumTitles": [
+          "Singapore",
+          "Indonesia",
+          "Malaysia",
+          "Vietnam",
+          "Taiwan",
+          "Philippines",
+          "Thailand"
+        ],
+        "type": "string"
+      },
+      "prefill": [
+        "SG"
+      ],
+      "title": "Countries",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "educationLevels": {
+      "default": [],
+      "description": "Keep only jobs that require these education levels. Accepted values differ slightly by country. Leave empty for all.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "PRIMARY_SCHOOL",
+          "SECONDARY_SCHOOL",
+          "HIGH_SCHOOL",
+          "DIPLOMA",
+          "COLLEGE_DEGREE",
+          "BACHELOR_DEGREE",
+          "MASTER_DEGREE",
+          "DOCTORATE",
+          "PROFESSIONAL_EDUCATION"
+        ],
+        "enumTitles": [
+          "Primary school",
+          "Secondary school",
+          "High school",
+          "Diploma",
+          "College degree",
+          "Bachelor's degree",
+          "Master's degree",
+          "Doctorate",
+          "Professional education"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Education levels",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "emitUnchanged": {
+      "default": false,
+      "description": "In incremental mode, also emit jobs whose content did not change. The changeType field says NEW, UPDATED, REAPPEARED or UNCHANGED.",
+      "prefill": false,
+      "title": "Emit unchanged jobs",
+      "type": "boolean"
+    },
+    "employmentTypes": {
+      "default": [],
+      "description": "Keep only these employment types. Leave empty for all.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "FULL_TIME",
+          "CONTRACT",
+          "PART_TIME",
+          "INTERNSHIP",
+          "PROJECT_BASED"
+        ],
+        "enumTitles": [
+          "Full-time",
+          "Contract",
+          "Part-time",
+          "Internship",
+          "Project-based"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Employment types",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "experienceLevels": {
+      "default": [],
+      "description": "Keep only these required-experience brackets. Leave empty for all.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "NO_EXPERIENCE",
+          "FRESH_GRAD",
+          "LESS_THAN_A_YEAR",
+          "ONE_TO_THREE_YEARS",
+          "THREE_TO_FIVE_YEARS",
+          "FIVE_TO_TEN_YEARS",
+          "MORE_THAN_TEN_YEARS"
+        ],
+        "enumTitles": [
+          "No experience",
+          "Fresh graduate",
+          "Less than 1 year",
+          "1-3 years",
+          "3-5 years",
+          "5-10 years",
+          "More than 10 years"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Experience levels",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Fetch each job's detail record: full description (text, HTML, Markdown), benefits, required/preferred skills, company profile, recruiter, address and coordinates. Adds one small request per job.",
+      "prefill": true,
+      "title": "Fetch full job details",
+      "type": "boolean"
+    },
+    "incrementalMode": {
+      "default": false,
+      "description": "Only emit jobs that are new or changed since the previous run with the same state key. The first run builds the baseline.",
+      "prefill": false,
+      "title": "Incremental mode",
+      "type": "boolean"
+    },
+    "lastUpdated": {
+      "default": "ANY_TIME",
+      "description": "Only jobs updated within this window (Glints' own last-updated date).",
+      "editor": "select",
+      "enum": [
+        "ANY_TIME",
+        "PAST_24_HOURS",
+        "PAST_WEEK",
+        "PAST_MONTH"
+      ],
+      "enumTitles": [
+        "Any time",
+        "Past 24 hours",
+        "Past week",
+        "Past month"
+      ],
+      "prefill": "ANY_TIME",
+      "title": "Posted or updated",
+      "type": "string"
+    },
+    "location": {
+      "default": "",
+      "description": "Optional city, province, or district name to narrow the search, e.g. Jakarta, Kuala Lumpur, Ho Chi Minh, Taipei, Cebu, Bangkok, or a Singapore district.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Location",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 30,
+      "description": "Maximum number of job records to return across all queries and countries. Deep pulls automatically split the search across Glints' filters to go past its 50-per-search anonymous limit.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max jobs",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to scrape: keyword search, specific job URLs, a category, an employer, or the whole market.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byUrl",
+        "byCategory",
+        "company",
+        "crawl"
+      ],
+      "enumTitles": [
+        "Search jobs by keyword",
+        "Scrape specific job URLs",
+        "Browse a job category",
+        "Employer profile + all open jobs",
+        "Browse a whole market"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "salaryCurrency": {
+      "default": "",
+      "description": "Currency for the minimum-salary filter. Required when minimum salary is above 0. Use the market's currency (IDR, SGD, MYR, VND, TWD, PHP, THB).",
+      "editor": "select",
+      "enum": [
+        "",
+        "IDR",
+        "SGD",
+        "MYR",
+        "VND",
+        "TWD",
+        "PHP",
+        "THB",
+        "USD"
+      ],
+      "enumTitles": [
+        "Not set",
+        "IDR",
+        "SGD",
+        "MYR",
+        "VND",
+        "TWD",
+        "PHP",
+        "THB",
+        "USD"
+      ],
+      "prefill": "",
+      "title": "Salary currency",
+      "type": "string"
+    },
+    "salaryMin": {
+      "default": 0,
+      "description": "Only jobs whose advertised pay reaches this amount in the selected currency. Set 0 to disable. Jobs that hide their salary are excluded when this filter is active.",
+      "maximum": 1000000000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum salary",
+      "type": "integer"
+    },
+    "searchQueries": {
+      "default": [],
+      "description": "One or more job titles, skills, or keywords. Each keyword is searched across the selected countries. Leave empty with mode=search to browse the newest jobs.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "software engineer"
+      ],
+      "title": "Search keywords",
+      "type": "array"
+    },
+    "sortBy": {
+      "default": "RELEVANCY",
+      "description": "Relevance follows Glints' search ranking; newest first is useful for monitoring.",
+      "editor": "select",
+      "enum": [
+        "RELEVANCY",
+        "LATEST"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Newest first"
+      ],
+      "prefill": "RELEVANCY",
+      "title": "Sort order",
+      "type": "string"
+    },
+    "startUrls": {
+      "default": [],
+      "description": "Glints job URLs, explore/search URLs, or category URLs. Job URLs are scraped directly; search URLs are converted into a keyword + filter run.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Glints URLs (optional)",
+      "type": "array"
+    },
+    "stateKey": {
+      "default": "",
+      "description": "Optional stable name for this tracked search. Leave empty to derive it from the query and filters. Use different keys for different searches.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Incremental state key",
+      "type": "string"
+    },
+    "workArrangements": {
+      "default": [],
+      "description": "Keep only these work arrangements. Leave empty for all.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "ONSITE",
+          "HYBRID",
+          "REMOTE"
+        ],
+        "enumTitles": [
+          "On-site",
+          "Hybrid",
+          "Remote"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Work arrangements",
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Glints Southeast Asia Jobs Scraper",
+  "type": "object"
+}

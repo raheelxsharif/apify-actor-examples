@@ -1,0 +1,147 @@
+{
+  "description": "Scrape open roles from one or many company career sites hosted on Teamtailor, including sites on the company's own domain.",
+  "properties": {
+    "companies": {
+      "default": [
+        "hiq"
+      ],
+      "description": "Teamtailor subdomains (`hiq`), Teamtailor URLs (`https://hiq.teamtailor.com`), or custom career-site addresses (`https://jobs.lunar.app`). Required except when mode=byUrl uses full job URLs.",
+      "editor": "stringList",
+      "prefill": [
+        "hiq"
+      ],
+      "title": "Company career sites",
+      "type": "array"
+    },
+    "department": {
+      "description": "Keep jobs whose department or role contains this text, e.g. `Engineering`, `Sales`, `People`.",
+      "editor": "textfield",
+      "title": "Department or role",
+      "type": "string"
+    },
+    "employmentType": {
+      "description": "Keep jobs of this employment type. Jobs whose page does not state a type are kept.",
+      "editor": "select",
+      "enum": [
+        "FULL_TIME",
+        "PART_TIME",
+        "CONTRACT",
+        "TEMPORARY",
+        "INTERNSHIP",
+        "VOLUNTEER",
+        "PER_DIEM",
+        "OTHER"
+      ],
+      "enumTitles": [
+        "Full time",
+        "Part time",
+        "Contract",
+        "Temporary",
+        "Internship",
+        "Volunteer",
+        "Per diem",
+        "Other"
+      ],
+      "title": "Employment type",
+      "type": "string"
+    },
+    "jobIds": {
+      "default": [],
+      "description": "Numeric job references, feed UUIDs, or full job URLs, e.g. `8812579`, `https://career.hiq.se/jobs/8812579-hiq-soker-systemutvecklare`, or a Teamtailor feed UUID.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Job IDs or URLs (mode=byUrl)",
+      "type": "array"
+    },
+    "location": {
+      "description": "Keep jobs in this city, office, region, or country. Use the location names shown on the company's careers page (mode=browseByLocation or as a filter in any mode).",
+      "editor": "textfield",
+      "sectionCaption": "Filters",
+      "sectionDescription": "Optional filters applied after the company feeds are read.",
+      "title": "Location",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records across every company in the run.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 3,
+      "sectionCaption": "Output limits",
+      "sectionDescription": "Control how many job records a run can write.",
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxItemsPerCompany": {
+      "description": "Optional cap on records taken from each company career site.",
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Max items per company",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "byCompany",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "browseByLocation",
+        "byCompany",
+        "byUrl"
+      ],
+      "enumTitles": [
+        "Search jobs by keyword",
+        "Browse by office location",
+        "All jobs from one or more companies",
+        "Specific job IDs or URLs"
+      ],
+      "prefill": "byCompany",
+      "title": "Mode",
+      "type": "string"
+    },
+    "onlyNewJobs": {
+      "default": false,
+      "description": "On a schedule, return only jobs not emitted by an earlier run of this actor. The first run returns the current jobs.",
+      "prefill": false,
+      "title": "Only new jobs",
+      "type": "boolean"
+    },
+    "postedWithinDays": {
+      "description": "Keep jobs published within this many days. Leave empty for all dates.",
+      "maximum": 3650,
+      "minimum": 1,
+      "title": "Posted within (days)",
+      "type": "integer"
+    },
+    "searchQuery": {
+      "default": "",
+      "description": "Keyword matched against job title, company, department, role, and location text (mode=search).",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Search query",
+      "type": "string"
+    },
+    "workplaceType": {
+      "description": "Keep remote, hybrid, or on-site roles. Jobs whose page does not state a workplace type are kept.",
+      "editor": "select",
+      "enum": [
+        "remote",
+        "hybrid",
+        "onsite"
+      ],
+      "enumTitles": [
+        "Remote",
+        "Hybrid",
+        "On-site"
+      ],
+      "title": "Workplace type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Teamtailor Scraper Input",
+  "type": "object"
+}

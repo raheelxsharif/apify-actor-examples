@@ -1,0 +1,131 @@
+{
+  "description": "Search the New Zealand Companies Register (companies-register.companiesoffice.govt.nz) by name/keyword, or look up an exact company by its company number.",
+  "properties": {
+    "addressKeyword": {
+      "description": "(mode=advanced) Keyword to match within the registered office / address for rate.",
+      "editor": "textfield",
+      "title": "Address keyword",
+      "type": "string"
+    },
+    "companyNumbers": {
+      "default": [],
+      "description": "(mode=byCompanyNumber) Exact NZ company numbers to look up.",
+      "editor": "stringList",
+      "prefill": [
+        "510446"
+      ],
+      "title": "Company numbers",
+      "type": "array"
+    },
+    "entityStatus": {
+      "default": "ALL",
+      "description": "(mode=advanced) Restrict to a specific entity status.",
+      "editor": "select",
+      "enum": [
+        "ALL",
+        "REGISTERED",
+        "EXTERNAL_ADMINISTRATION",
+        "REMOVED"
+      ],
+      "enumTitles": [
+        "All entity statuses",
+        "Registered",
+        "External Administration (receivership/liquidation/etc.)",
+        "Removed"
+      ],
+      "prefill": "ALL",
+      "title": "Entity status",
+      "type": "string"
+    },
+    "entityType": {
+      "default": "ALL",
+      "description": "(mode=advanced) Restrict to a specific entity type.",
+      "editor": "select",
+      "enum": [
+        "ALL",
+        "LTD",
+        "UNLTD",
+        "COOP",
+        "ASIC",
+        "NON_ASIC"
+      ],
+      "enumTitles": [
+        "All entity types",
+        "NZ Limited Company",
+        "NZ Unlimited Company",
+        "NZ Co-operative Company",
+        "Overseas ASIC Company",
+        "Overseas Non-ASIC Company"
+      ],
+      "prefill": "ALL",
+      "title": "Entity type",
+      "type": "string"
+    },
+    "fetchDirectors": {
+      "default": false,
+      "description": "Fetch each company's detail page (and full directors sub-page) for the complete current + former directors list with appointment/ceased dates, ultimate holding company, previous statuses, and constitution-filed flag. Disable for faster bulk exports that only need the register summary row.",
+      "prefill": false,
+      "title": "Fetch directors & extra detail",
+      "type": "boolean"
+    },
+    "incorporationDateFrom": {
+      "description": "(mode=advanced) Earliest incorporation date, format DD/MM/YYYY (e.g. 01/01/2020).",
+      "editor": "textfield",
+      "title": "Incorporation date from",
+      "type": "string"
+    },
+    "incorporationDateTo": {
+      "description": "(mode=advanced) Latest incorporation date, format DD/MM/YYYY (e.g. 31/12/2023).",
+      "editor": "textfield",
+      "title": "Incorporation date to",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 20,
+      "description": "Hard cap on emitted company records.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to search.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byCompanyNumber",
+        "advanced"
+      ],
+      "enumTitles": [
+        "Search by name / keyword / NZBN",
+        "Lookup by exact company number",
+        "Advanced search (entity type + status + address + incorporation date range)"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "postalCode": {
+      "description": "(mode=advanced) Restrict to a specific NZ postal code.",
+      "editor": "textfield",
+      "title": "Postal code",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "air new zealand",
+      "description": "(mode=search, mode=advanced) Company name, keyword, company number, or NZBN.",
+      "editor": "textfield",
+      "prefill": "air new zealand",
+      "title": "Search query",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "NZ Companies Register Scraper Input",
+  "type": "object"
+}

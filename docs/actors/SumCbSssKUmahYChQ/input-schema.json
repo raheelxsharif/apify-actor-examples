@@ -1,0 +1,125 @@
+{
+  "description": "Scrape NPM packages by search query OR by exact package names.",
+  "properties": {
+    "downloadsPeriod": {
+      "default": "last-week",
+      "description": "Time period for download counts (NPM downloads API).",
+      "editor": "select",
+      "enum": [
+        "last-day",
+        "last-week",
+        "last-month"
+      ],
+      "enumTitles": [
+        "Last day",
+        "Last week",
+        "Last month"
+      ],
+      "prefill": "last-week",
+      "title": "Downloads period",
+      "type": "string"
+    },
+    "includeDownloads": {
+      "default": true,
+      "description": "Fetch download counts from `api.npmjs.org/downloads`.",
+      "prefill": true,
+      "title": "Include download stats",
+      "type": "boolean"
+    },
+    "includeMaintainers": {
+      "default": true,
+      "description": "Emit the maintainers array (name + email).",
+      "prefill": true,
+      "title": "Include maintainers",
+      "type": "boolean"
+    },
+    "includeVersions": {
+      "default": false,
+      "description": "Emit the full list of published versions per package.",
+      "prefill": false,
+      "title": "Include version history",
+      "type": "boolean"
+    },
+    "keywordAnyOf": {
+      "default": [],
+      "description": "Only emit packages tagged with at least one of these keywords.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Keyword filter",
+      "type": "array"
+    },
+    "licenseAnyOf": {
+      "default": [],
+      "description": "Only emit packages whose license matches one of these SPDX identifiers (e.g. `MIT`, `Apache-2.0`).",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "License filter (SPDX)",
+      "type": "array"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records.",
+      "maximum": 5000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minDownloadsLastWeek": {
+      "description": "Drop packages with fewer downloads last week than this.",
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Min downloads (last week)",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "`search` queries the NPM search API; `lookup` fetches metadata for the exact package names you provide.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "lookup",
+        "byScope"
+      ],
+      "enumTitles": [
+        "Search packages",
+        "Lookup by exact name",
+        "List all packages in a scope"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "packageNames": {
+      "default": [],
+      "description": "Exact NPM package names. Scoped packages like `@types/node` are supported.",
+      "editor": "stringList",
+      "prefill": [
+        "express",
+        "lodash"
+      ],
+      "title": "Package names (mode=lookup)",
+      "type": "array"
+    },
+    "scope": {
+      "description": "NPM organization / scope name. Examples: `types`, `babel`, `aws-sdk`, `vue`, `nestjs`. Leading `@` is optional. Lists packages whose name starts with `@<scope>/`.",
+      "editor": "textfield",
+      "title": "Scope (mode=byScope)",
+      "type": "string"
+    },
+    "searchQuery": {
+      "default": "react",
+      "description": "Free-text query passed to the NPM search API. Supports keywords like `react`, `cli`, scope queries like `@types/`, and qualifiers like `keywords:web framework`.",
+      "editor": "textfield",
+      "prefill": "react",
+      "title": "Search query (mode=search)",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "NPM Registry Scraper Input",
+  "type": "object"
+}

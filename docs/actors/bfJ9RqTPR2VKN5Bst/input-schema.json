@@ -1,0 +1,336 @@
+{
+  "description": "Search public schools from the federal NCES Common Core of Data by name, location, district, grade level, school type, or operational status — or look up exact schools by NCES ID. Cookieless, no API key.",
+  "properties": {
+    "city": {
+      "description": "Exact city name, case-insensitive (for example 'Austin' or 'St. Louis'). Applies to search and nearLocation.",
+      "editor": "textfield",
+      "title": "City",
+      "type": "string"
+    },
+    "county": {
+      "description": "County name as NCES records it, case-insensitive (for example 'Los Angeles' or 'Travis'). Applies to search and nearLocation.",
+      "editor": "textfield",
+      "title": "County",
+      "type": "string"
+    },
+    "districtIds": {
+      "description": "Seven-digit NCES district (LEA) IDs. Used in mode=byDistrictId. Leading zeros are restored automatically.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "District IDs (LEA IDs)",
+      "type": "array"
+    },
+    "includeDistrictName": {
+      "default": false,
+      "description": "Look up the district name for each school from the NCES EDGE district-office layer. Adds one small lookup per run; the daily test keeps this off.",
+      "prefill": false,
+      "title": "Add district names",
+      "type": "boolean"
+    },
+    "latitude": {
+      "description": "Center latitude in decimal degrees. Used in mode=nearLocation.",
+      "maximum": 90,
+      "minimum": -90,
+      "title": "Latitude",
+      "type": "number"
+    },
+    "longitude": {
+      "description": "Center longitude in decimal degrees. Used in mode=nearLocation.",
+      "maximum": 180,
+      "minimum": -180,
+      "title": "Longitude",
+      "type": "number"
+    },
+    "maxItems": {
+      "default": 100,
+      "description": "Maximum number of unique school records to return (1–120,000). The source has about 101,700 unique schools.",
+      "maximum": 120000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to fetch.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byNcesId",
+        "byDistrictId",
+        "nearLocation"
+      ],
+      "enumTitles": [
+        "Search by name, location, district, or school attributes",
+        "Look up exact schools by NCES ID or URL",
+        "Get every school in one or more districts",
+        "Find schools near coordinates"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
+    "ncesIds": {
+      "description": "School NCES IDs or pasted NCES URLs. Used in mode=byNcesId. Leading zeros are restored automatically.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "NCES school IDs",
+      "type": "array"
+    },
+    "query": {
+      "description": "School name or keywords (for example 'Lincoln Elementary'). Optional in mode=search; leave blank to filter by state, city, county, district, level, type, or status alone.",
+      "editor": "textfield",
+      "title": "School name search",
+      "type": "string"
+    },
+    "radiusMiles": {
+      "default": 5,
+      "description": "Search radius in miles around the coordinates (1–100). Used in mode=nearLocation.",
+      "maximum": 100,
+      "minimum": 1,
+      "prefill": 5,
+      "title": "Radius (miles)",
+      "type": "number"
+    },
+    "schoolLevel": {
+      "description": "Grade band served by the school.",
+      "editor": "select",
+      "enum": [
+        "",
+        "ELEMENTARY",
+        "MIDDLE",
+        "HIGH",
+        "PREKINDERGARTEN",
+        "SECONDARY",
+        "UNGRADED",
+        "ADULT EDUCATION",
+        "NOT REPORTED",
+        "NOT APPLICABLE",
+        "OTHER"
+      ],
+      "enumTitles": [
+        "All levels",
+        "Elementary",
+        "Middle school",
+        "High school",
+        "Pre-kindergarten",
+        "Secondary (combined)",
+        "Ungraded",
+        "Adult education",
+        "Not reported",
+        "Not applicable",
+        "Other"
+      ],
+      "title": "School level",
+      "type": "string"
+    },
+    "schoolType": {
+      "description": "NCES school-type classification. Applies to search, byDistrictId, and nearLocation.",
+      "editor": "select",
+      "enum": [
+        "",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "enumTitles": [
+        "All school types",
+        "Regular school",
+        "Special education school",
+        "Vocational/technical school",
+        "Alternative/other school",
+        "Reportable program"
+      ],
+      "title": "School type",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Order of the returned records.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "nameAsc",
+        "nameDesc",
+        "enrollmentDesc",
+        "sourceDateDesc"
+      ],
+      "enumTitles": [
+        "Relevance (source order)",
+        "Name A–Z",
+        "Name Z–A",
+        "Largest enrollment first",
+        "Newest data first"
+      ],
+      "prefill": "relevance",
+      "title": "Sort order",
+      "type": "string"
+    },
+    "state": {
+      "default": "",
+      "description": "Two-letter state or territory code. Leave blank for all states and territories. Applies to search and nearLocation.",
+      "editor": "select",
+      "enum": [
+        "",
+        "AL",
+        "AK",
+        "AZ",
+        "AR",
+        "CA",
+        "CO",
+        "CT",
+        "DE",
+        "DC",
+        "FL",
+        "GA",
+        "HI",
+        "ID",
+        "IL",
+        "IN",
+        "IA",
+        "KS",
+        "KY",
+        "LA",
+        "ME",
+        "MD",
+        "MA",
+        "MI",
+        "MN",
+        "MS",
+        "MO",
+        "MT",
+        "NE",
+        "NV",
+        "NH",
+        "NJ",
+        "NM",
+        "NY",
+        "NC",
+        "ND",
+        "OH",
+        "OK",
+        "OR",
+        "PA",
+        "RI",
+        "SC",
+        "SD",
+        "TN",
+        "TX",
+        "UT",
+        "VT",
+        "VA",
+        "WA",
+        "WV",
+        "WI",
+        "WY",
+        "AS",
+        "GU",
+        "MP",
+        "PR",
+        "VI"
+      ],
+      "enumTitles": [
+        "All states and territories",
+        "Alabama",
+        "Alaska",
+        "Arizona",
+        "Arkansas",
+        "California",
+        "Colorado",
+        "Connecticut",
+        "Delaware",
+        "District of Columbia",
+        "Florida",
+        "Georgia",
+        "Hawaii",
+        "Idaho",
+        "Illinois",
+        "Indiana",
+        "Iowa",
+        "Kansas",
+        "Kentucky",
+        "Louisiana",
+        "Maine",
+        "Maryland",
+        "Massachusetts",
+        "Michigan",
+        "Minnesota",
+        "Mississippi",
+        "Missouri",
+        "Montana",
+        "Nebraska",
+        "Nevada",
+        "New Hampshire",
+        "New Jersey",
+        "New Mexico",
+        "New York",
+        "North Carolina",
+        "North Dakota",
+        "Ohio",
+        "Oklahoma",
+        "Oregon",
+        "Pennsylvania",
+        "Rhode Island",
+        "South Carolina",
+        "South Dakota",
+        "Tennessee",
+        "Texas",
+        "Utah",
+        "Vermont",
+        "Virginia",
+        "Washington",
+        "West Virginia",
+        "Wisconsin",
+        "Wyoming",
+        "American Samoa",
+        "Guam",
+        "Northern Mariana Islands",
+        "Puerto Rico",
+        "U.S. Virgin Islands"
+      ],
+      "prefill": "",
+      "title": "State or territory",
+      "type": "string"
+    },
+    "status": {
+      "description": "NCES operational status. Applies to search, byDistrictId, and nearLocation.",
+      "editor": "select",
+      "enum": [
+        "",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "enumTitles": [
+        "All operational statuses",
+        "Continuing",
+        "Closed",
+        "New",
+        "Added",
+        "Changed agency",
+        "Inactive (temporarily closed)",
+        "Future school",
+        "Reopened"
+      ],
+      "title": "Operational status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "US Public School Directory & NCES Enrollment Lookup",
+  "type": "object"
+}

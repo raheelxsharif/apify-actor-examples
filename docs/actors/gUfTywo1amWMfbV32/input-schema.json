@@ -1,0 +1,68 @@
+{
+  "description": "Scrape Numbeo cost-of-living data: city rankings, detailed price breakdowns, country averages, or side-by-side city comparisons.",
+  "properties": {
+    "city": {
+      "description": "City name (required for cityDetail and cityComparison modes). Example: London, New York, Tokyo.",
+      "editor": "textfield",
+      "prefill": "London",
+      "title": "City",
+      "type": "string"
+    },
+    "city2": {
+      "description": "Second city for comparison (required for cityComparison mode).",
+      "editor": "textfield",
+      "prefill": "Paris",
+      "title": "City 2 (cityComparison only)",
+      "type": "string"
+    },
+    "country": {
+      "description": "Country name (required for cityDetail and countryDetail modes). Example: United Kingdom, United States, Japan.",
+      "editor": "textfield",
+      "prefill": "United Kingdom",
+      "title": "Country",
+      "type": "string"
+    },
+    "country2": {
+      "description": "Second country for comparison (required for cityComparison mode).",
+      "editor": "textfield",
+      "prefill": "France",
+      "title": "Country 2 (cityComparison only)",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of records to emit. For cityRanking the full global table has ~480 cities.",
+      "maximum": 5000,
+      "minimum": 1,
+      "prefill": 50,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "cityRanking",
+      "description": "What data to scrape from Numbeo.",
+      "editor": "select",
+      "enum": [
+        "cityRanking",
+        "cityDetail",
+        "countryDetail",
+        "cityComparison"
+      ],
+      "enumTitles": [
+        "City Rankings — global cost-of-living index table",
+        "City Detail — full price breakdown for a single city (50+ items)",
+        "Country Detail — country-level average prices",
+        "City Comparison — side-by-side price comparison of two cities"
+      ],
+      "prefill": "cityRanking",
+      "title": "Mode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Numbeo Cost of Living Scraper Input",
+  "type": "object"
+}

@@ -1,0 +1,390 @@
+{
+  "description": "Search GoFundMe fundraising campaigns by keyword, category, country, and funding metrics, or look up campaigns directly by URL.",
+  "properties": {
+    "campaignUrls": {
+      "default": [],
+      "description": "GoFundMe campaign URLs (e.g. `https://www.gofundme.com/f/my-campaign`), `gofund.me` short links, bare slugs, or numeric campaign IDs. Required for `byUrls`, `donations`, `comments` and `updates`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Campaign URLs (mode=byUrls)",
+      "type": "array"
+    },
+    "categories": {
+      "default": [],
+      "description": "Restrict to one or more fundraiser categories.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Medical, Illness & Healing",
+          "Rent, Food & Monthly Bills",
+          "Animals & Pets",
+          "Funerals & Memorials",
+          "Accidents & Emergencies",
+          "Babies, Kids & Family",
+          "Community & Neighbors",
+          "Education & Learning",
+          "Non-Profits & Charities",
+          "Other",
+          "Dreams, Hopes & Wishes",
+          "Travel & Adventure",
+          "Sports, Teams & Clubs",
+          "Creative Arts, Music & Film",
+          "Business & Entrepreneurs",
+          "Competitions & Pageants",
+          "Missions, Faith & Church",
+          "Celebrations & Events",
+          "Volunteer & Service",
+          "Environment",
+          "Weddings & Honeymoons"
+        ],
+        "enumTitles": [
+          "Medical, Illness & Healing",
+          "Rent, Food & Monthly Bills",
+          "Animals & Pets",
+          "Funerals & Memorials",
+          "Accidents & Emergencies",
+          "Babies, Kids & Family",
+          "Community & Neighbors",
+          "Education & Learning",
+          "Non-Profits & Charities",
+          "Other",
+          "Dreams, Hopes & Wishes",
+          "Travel & Adventure",
+          "Sports, Teams & Clubs",
+          "Creative Arts, Music & Film",
+          "Business & Entrepreneurs",
+          "Competitions & Pageants",
+          "Missions, Faith & Church",
+          "Celebrations & Events",
+          "Volunteer & Service",
+          "Environment",
+          "Weddings & Honeymoons"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "sectionCaption": "Search filters",
+      "sectionDescription": "Only used by `search`. Combine freely; empty means all.",
+      "title": "Category (mode=search)",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "charityName": {
+      "description": "Restrict to campaigns raising funds for this exact registered charity (e.g. `American Red Cross`, `American Cancer Society`).",
+      "editor": "textfield",
+      "title": "Charity name (mode=search)",
+      "type": "string"
+    },
+    "countries": {
+      "default": [],
+      "description": "Restrict to one or more campaign countries (ISO 3166-1 alpha-2).",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "US",
+          "GB",
+          "DE",
+          "CA",
+          "AU",
+          "MX",
+          "IT",
+          "NL",
+          "ES",
+          "FR",
+          "IE",
+          "BE",
+          "CH",
+          "PT",
+          "AT",
+          "SE",
+          "DK",
+          "NO",
+          "FI",
+          "LU"
+        ],
+        "enumTitles": [
+          "United States",
+          "United Kingdom",
+          "Germany",
+          "Canada",
+          "Australia",
+          "Mexico",
+          "Italy",
+          "Netherlands",
+          "Spain",
+          "France",
+          "Ireland",
+          "Belgium",
+          "Switzerland",
+          "Portugal",
+          "Austria",
+          "Sweden",
+          "Denmark",
+          "Norway",
+          "Finland",
+          "Luxembourg"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Country (mode=search)",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "createdAfter": {
+      "description": "Only campaigns created on or after this date.",
+      "editor": "datepicker",
+      "title": "Created after (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "createdBefore": {
+      "description": "Only campaigns created on or before this date.",
+      "editor": "datepicker",
+      "title": "Created before (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "crisisResponseOnly": {
+      "default": false,
+      "description": "Keep only campaigns linked to an active GoFundMe crisis-response leaderboard (disaster relief, emergencies, etc.).",
+      "prefill": false,
+      "title": "Only crisis-response campaigns",
+      "type": "boolean"
+    },
+    "donationSort": {
+      "default": "newest",
+      "description": "Order for `donations` mode. `newest` and `top` are the public newest/top 50; `oldest` walks the full public history from the first donation forward.",
+      "editor": "select",
+      "enum": [
+        "newest",
+        "top",
+        "oldest"
+      ],
+      "enumTitles": [
+        "Newest first",
+        "Largest first",
+        "Oldest first (full history)"
+      ],
+      "prefill": "newest",
+      "title": "Donation order",
+      "type": "string"
+    },
+    "hasDonationsOnly": {
+      "default": false,
+      "description": "Exclude campaigns that have not yet received any donations.",
+      "prefill": false,
+      "title": "Only campaigns with donations",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": false,
+      "description": "Open each campaign through GoFundMe's public detail API to add the full story text, organizer and beneficiary profiles, charity details, gallery, goal history, engagement counts and recent/top donations. One extra request per campaign; off by default for the fastest search.",
+      "prefill": false,
+      "sectionCaption": "Detail and output",
+      "sectionDescription": "Optional enrichment requests and the per-run row cap.",
+      "title": "Include full campaign detail",
+      "type": "boolean"
+    },
+    "includeEngagementStats": {
+      "default": false,
+      "description": "Adds `uniqueDonorCount`, `totalDonationsCount`, `totalShares` and `totalViews`. Only used when full campaign detail is on (it is enabled automatically). Two extra requests per campaign.",
+      "prefill": false,
+      "title": "Include engagement totals (unique donors, views, shares)",
+      "type": "boolean"
+    },
+    "languageLocale": {
+      "default": "",
+      "description": "Restrict to campaigns whose organizer language matches this locale.",
+      "editor": "select",
+      "enum": [
+        "",
+        "en_US",
+        "en_GB",
+        "de_DE",
+        "es_MX",
+        "it_IT",
+        "es_ES",
+        "fr_FR",
+        "nl_NL",
+        "fr_CA",
+        "pt_BR"
+      ],
+      "enumTitles": [
+        "Any",
+        "English (US)",
+        "English (UK)",
+        "German (Germany)",
+        "Spanish (Mexico)",
+        "Italian (Italy)",
+        "Spanish (Spain)",
+        "French (France)",
+        "Dutch (Netherlands)",
+        "French (Canada)",
+        "Portuguese (Brazil)"
+      ],
+      "prefill": "",
+      "title": "Organizer language (mode=search)",
+      "type": "string"
+    },
+    "maxCurrentAmount": {
+      "description": "Upper bound on funds raised so far.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Max amount raised",
+      "type": "integer"
+    },
+    "maxGoalAmount": {
+      "description": "Upper bound on the campaign's funding goal.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Max goal amount",
+      "type": "integer"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Hard cap on emitted records/rows per run (1-1000). GoFundMe's public search index exposes at most 1,000 matches per query; narrow the filters to reach more.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxItemsPerCampaign": {
+      "default": 20,
+      "description": "Row cap per campaign for `donations`, `comments` and `updates` (1-50). `newest` and `top` return one page; `oldest` walks the public donation history up to this cap.",
+      "maximum": 50,
+      "minimum": 1,
+      "prefill": 20,
+      "title": "Max rows per campaign",
+      "type": "integer"
+    },
+    "minCurrentAmount": {
+      "description": "Lower bound on funds raised so far.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Min amount raised",
+      "type": "integer"
+    },
+    "minDonationAmount": {
+      "description": "Only keep donation rows at or above this amount. Also filters the nested `recentDonations`/`topDonations` lists in campaign records. Leave empty for all amounts.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Minimum donation amount",
+      "type": "integer"
+    },
+    "minDonationCount": {
+      "description": "Only campaigns with at least this many donations.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Min donation count",
+      "type": "integer"
+    },
+    "minGoalAmount": {
+      "description": "Lower bound on the campaign's funding goal (in the campaign's own currency).",
+      "maximum": 100000000,
+      "minimum": 0,
+      "sectionCaption": "Funding and activity filters",
+      "sectionDescription": "Only used by `search`; all money values are in each campaign's own currency.",
+      "title": "Min goal amount",
+      "type": "integer"
+    },
+    "minHeartCount": {
+      "description": "Only campaigns with at least this many hearts/likes.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Min heart (like) count",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to scrape. `search` finds campaigns; `byUrls` looks up campaigns; `donations`, `comments` and `updates` return one row per donation/comment/update for the campaigns in `campaignUrls`.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byUrls",
+        "donations",
+        "comments",
+        "updates"
+      ],
+      "enumTitles": [
+        "Search campaigns",
+        "Look up campaigns by URL or ID",
+        "Donations for specific campaigns",
+        "Comments for specific campaigns",
+        "Organizer updates for specific campaigns"
+      ],
+      "prefill": "search",
+      "sectionCaption": "What to scrape",
+      "sectionDescription": "Search the public index, look up exact campaigns, or pull donation/comment/update rows for campaigns you already know.",
+      "title": "Mode",
+      "type": "string"
+    },
+    "popularOnly": {
+      "default": false,
+      "description": "Keep only campaigns GoFundMe currently flags as popular/trending.",
+      "prefill": false,
+      "title": "Only popular/trending campaigns",
+      "type": "boolean"
+    },
+    "registeredCharityOnly": {
+      "default": false,
+      "description": "Exclude personal fundraisers; keep only campaigns tied to a verified registered charity.",
+      "prefill": false,
+      "title": "Only registered-charity campaigns",
+      "type": "boolean"
+    },
+    "searchQuery": {
+      "default": "medical",
+      "description": "Free-text keyword search across campaign title, description, and organizer name (mode=search).",
+      "editor": "textfield",
+      "prefill": "medical",
+      "title": "Search query",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "How to order results within each fetched page (mode=search). `relevance` uses GoFundMe's own search ranking.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "newest",
+        "mostFunded",
+        "mostDonations",
+        "mostHearts",
+        "highestGoal"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Newest",
+        "Most funds raised",
+        "Most donations",
+        "Most hearts/likes",
+        "Highest goal amount"
+      ],
+      "prefill": "relevance",
+      "title": "Sort by",
+      "type": "string"
+    },
+    "sortDirection": {
+      "default": "desc",
+      "description": "Ascending or descending order (ignored when sortBy=relevance).",
+      "editor": "select",
+      "enum": [
+        "desc",
+        "asc"
+      ],
+      "enumTitles": [
+        "Descending",
+        "Ascending"
+      ],
+      "prefill": "desc",
+      "title": "Sort direction",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "GoFundMe Campaign Scraper Input",
+  "type": "object"
+}

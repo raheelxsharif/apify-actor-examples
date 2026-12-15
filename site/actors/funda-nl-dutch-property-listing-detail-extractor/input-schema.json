@@ -1,0 +1,327 @@
+{
+  "description": "Search Funda.nl by place or URL, or fetch specific listings/IDs. One of Search URLs or Search location is required.",
+  "properties": {
+    "collectAgentContact": {
+      "default": false,
+      "description": "Add the listing agent's phone number and named contact. One extra request per listing. The agency name is always included.",
+      "prefill": false,
+      "title": "Collect agent phone and contact person",
+      "type": "boolean"
+    },
+    "constructionPeriod": {
+      "default": "any",
+      "description": "Restrict results to a building period.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "before_1906",
+        "from_1906_to_1930",
+        "from_1931_to_1944",
+        "from_1945_to_1959",
+        "from_1960_to_1970",
+        "from_1971_to_1980",
+        "from_1981_to_1990",
+        "from_1991_to_2000",
+        "from_2001_to_2010",
+        "from_2011_to_2020",
+        "after_2020"
+      ],
+      "enumTitles": [
+        "Any period",
+        "Before 1906",
+        "1906–1930",
+        "1931–1944",
+        "1945–1959",
+        "1960–1970",
+        "1971–1980",
+        "1981–1990",
+        "1991–2000",
+        "2001–2010",
+        "2011–2020",
+        "After 2020"
+      ],
+      "prefill": "any",
+      "title": "Construction period",
+      "type": "string"
+    },
+    "contentLanguage": {
+      "default": "nl",
+      "description": "Language Funda uses for listing text and status labels.",
+      "editor": "select",
+      "enum": [
+        "nl",
+        "en"
+      ],
+      "enumTitles": [
+        "Dutch",
+        "English"
+      ],
+      "prefill": "nl",
+      "sectionCaption": "Output options",
+      "title": "Content language",
+      "type": "string"
+    },
+    "energyLabels": {
+      "default": [],
+      "description": "Only return these Dutch energy labels. Allowed values: A++++, A+++, A++, A+, A, B, C, D, E, F, G.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Energy labels",
+      "type": "array"
+    },
+    "includeNeighborhoodInsights": {
+      "default": false,
+      "description": "Add inhabitants, families-with-children percentage, and average asking price per m² for each listing's neighbourhood. One extra request per area.",
+      "prefill": false,
+      "title": "Include neighbourhood insights",
+      "type": "boolean"
+    },
+    "includeProjects": {
+      "default": false,
+      "description": "Also return new-build project records (type funda_project) with unit availability. Projects are emitted first.",
+      "prefill": false,
+      "title": "Include new-build projects",
+      "type": "boolean"
+    },
+    "keywords": {
+      "description": "Optional free text that Funda must match, e.g. gracht, tuin, nieuwbouw.",
+      "editor": "textfield",
+      "title": "Keywords",
+      "type": "string"
+    },
+    "maxBathrooms": {
+      "description": "Upper bound on bathrooms.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Maximum bathrooms",
+      "type": "integer"
+    },
+    "maxBedrooms": {
+      "description": "Upper bound on bedrooms.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Maximum bedrooms",
+      "type": "integer"
+    },
+    "maxItems": {
+      "default": 3,
+      "description": "Stop after this many records. Funda caps a single search at 10,000 results; split by area or filter for more.",
+      "editor": "number",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 1,
+      "title": "Maximum records",
+      "type": "integer"
+    },
+    "maxLivingArea": {
+      "description": "Upper living-area bound in square metres.",
+      "editor": "number",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum living area (m²)",
+      "type": "integer"
+    },
+    "maxPlotArea": {
+      "description": "Upper plot-area bound in square metres.",
+      "editor": "number",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum plot area (m²)",
+      "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Upper price bound in euros.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Maximum price (EUR)",
+      "type": "integer"
+    },
+    "maxRooms": {
+      "description": "Upper bound on the total number of rooms.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Maximum rooms",
+      "type": "integer"
+    },
+    "minBathrooms": {
+      "description": "Lower bound on bathrooms.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum bathrooms",
+      "type": "integer"
+    },
+    "minBedrooms": {
+      "description": "Lower bound on bedrooms.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum bedrooms",
+      "type": "integer"
+    },
+    "minLivingArea": {
+      "description": "Lower living-area bound in square metres.",
+      "editor": "number",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum living area (m²)",
+      "type": "integer"
+    },
+    "minPlotArea": {
+      "description": "Lower plot-area bound in square metres.",
+      "editor": "number",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum plot area (m²)",
+      "type": "integer"
+    },
+    "minPrice": {
+      "description": "Lower price bound in euros.",
+      "editor": "number",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Minimum price (EUR)",
+      "type": "integer"
+    },
+    "minRooms": {
+      "description": "Lower bound on the total number of rooms.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum rooms",
+      "type": "integer"
+    },
+    "propertyType": {
+      "default": "any",
+      "description": "Restrict results to one Funda object type.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "house",
+        "apartment",
+        "land",
+        "parking"
+      ],
+      "enumTitles": [
+        "Any type",
+        "House",
+        "Apartment",
+        "Land",
+        "Parking"
+      ],
+      "prefill": "any",
+      "title": "Property type",
+      "type": "string"
+    },
+    "proxyConfiguration": {
+      "description": "Optional Apify proxy. Funda's app API works without a proxy, so leave this empty to keep runs cheapest.",
+      "editor": "proxy",
+      "sectionCaption": "Advanced",
+      "title": "Proxy configuration (optional)",
+      "type": "object"
+    },
+    "radiusKm": {
+      "default": "0",
+      "description": "Search within this distance of Search location. 0 uses the exact place.",
+      "editor": "select",
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "5",
+        "10",
+        "15",
+        "30",
+        "50"
+      ],
+      "enumTitles": [
+        "Exact place",
+        "1 km",
+        "2 km",
+        "5 km",
+        "10 km",
+        "15 km",
+        "30 km",
+        "50 km"
+      ],
+      "prefill": "0",
+      "title": "Radius around location (km)",
+      "type": "string"
+    },
+    "searchLocation": {
+      "description": "A Dutch city, neighbourhood, or postcode to search, e.g. amsterdam, rotterdam, 1012AB. Leave empty when you use Search URLs.",
+      "editor": "textfield",
+      "prefill": "amsterdam",
+      "sectionCaption": "Search by place",
+      "title": "Search location",
+      "type": "string"
+    },
+    "searchUrls": {
+      "description": "Funda search pages (old /koop/... or /huur/..., new /zoeken/...), listing detail URLs, or numeric Funda listing IDs. Leave empty when you use Search location. Example: https://www.funda.nl/koop/amsterdam/",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "sectionCaption": "Search by URL or direct listing",
+      "title": "Search URLs or listing URLs/IDs",
+      "type": "array"
+    },
+    "sort": {
+      "default": "relevance",
+      "description": "Result ordering for the search.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "newest",
+        "oldest",
+        "price_asc",
+        "price_desc",
+        "area_asc",
+        "area_desc",
+        "plot_desc"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Newest first",
+        "Oldest first",
+        "Price: low to high",
+        "Price: high to low",
+        "Living area: small to large",
+        "Living area: large to small",
+        "Plot: large to small"
+      ],
+      "prefill": "relevance",
+      "title": "Sort results",
+      "type": "string"
+    },
+    "transactionType": {
+      "default": "buy",
+      "description": "Search for sale (koop), rent (huur), or sold homes.",
+      "editor": "select",
+      "enum": [
+        "buy",
+        "rent",
+        "sold"
+      ],
+      "enumTitles": [
+        "For sale (koop)",
+        "For rent (huur)",
+        "Sold (verkocht)"
+      ],
+      "prefill": "buy",
+      "sectionCaption": "Search filters",
+      "title": "Transaction type",
+      "type": "string"
+    }
+  },
+  "schemaVersion": 1,
+  "title": "Funda.nl Property Search & Listing Detail Scraper",
+  "type": "object"
+}

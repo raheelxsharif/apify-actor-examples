@@ -1,0 +1,163 @@
+{
+  "description": "Scrape US IPO data from StockAnalysis.com: recent and upcoming IPOs, yearly history, company details, full pipeline filings, withdrawn deals, lockup expirations and annual/monthly market statistics.",
+  "properties": {
+    "dateFrom": {
+      "default": "",
+      "description": "Earliest event date to include, as YYYY-MM-DD. In list modes the event date is the IPO date, filing date, withdrawal date or lockup date for each record. Leave empty for no start bound.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "From date",
+      "type": "string"
+    },
+    "dateTo": {
+      "default": "",
+      "description": "Latest event date to include, as YYYY-MM-DD. Leave empty for no end bound.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "To date",
+      "type": "string"
+    },
+    "exchange": {
+      "default": "",
+      "description": "Only include IPOs listed on this exchange. Matching ignores case and spacing; leave empty for all exchanges.",
+      "editor": "select",
+      "enum": [
+        "",
+        "NASDAQ",
+        "NYSE",
+        "NYSE American",
+        "BATS"
+      ],
+      "enumTitles": [
+        "All exchanges",
+        "NASDAQ",
+        "NYSE",
+        "NYSE American (AMEX)",
+        "BATS"
+      ],
+      "prefill": "",
+      "title": "Exchange filter",
+      "type": "string"
+    },
+    "maxItems": {
+      "default": 50,
+      "description": "Maximum number of records to return in this run.",
+      "maximum": 10000,
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "minRaised": {
+      "description": "Only include records whose amount raised / deal size is at least this many US dollars. Records without a published deal size are skipped when this is set. Leave empty for no filter.",
+      "maximum": 1000000000000,
+      "minimum": 0,
+      "title": "Minimum deal size (USD)",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "recentIPOs",
+      "description": "Which IPO dataset to fetch. Choose a mode, then fill the fields for that mode.",
+      "editor": "select",
+      "enum": [
+        "recentIPOs",
+        "upcomingIPOs",
+        "ipoByYear",
+        "ipoDetails",
+        "ipoStats",
+        "filings",
+        "withdrawn",
+        "lockups",
+        "deals"
+      ],
+      "enumTitles": [
+        "Recent IPOs — 200 most recent US listings",
+        "Upcoming IPOs — scheduled IPO calendar",
+        "IPOs by year — complete yearly history (2019+)",
+        "IPO details — lookup ticker(s) or stock page URLs",
+        "IPO statistics — annual and monthly counts",
+        "Filings — filed but not yet scheduled pipeline",
+        "Withdrawn IPOs — recently pulled deals",
+        "Lockups — IPO lockup expiration calendar",
+        "Deals — combine selected stages in one run"
+      ],
+      "prefill": "recentIPOs",
+      "title": "Mode",
+      "type": "string"
+    },
+    "newOnly": {
+      "default": false,
+      "description": "Emit only records not seen by a previous run with the same mode and filters. A deal reappears when its stage, date or pricing changes. Useful for daily schedules; run once to seed and again to receive only new/changed deals.",
+      "prefill": false,
+      "title": "New deals only (monitor mode)",
+      "type": "boolean"
+    },
+    "statuses": {
+      "default": [
+        "priced",
+        "upcoming",
+        "filed",
+        "withdrawn"
+      ],
+      "description": "Which deal stages to combine in mode=deals: priced, upcoming, filed and/or withdrawn. Ignored by single-stage modes.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "priced",
+          "upcoming",
+          "filed",
+          "withdrawn"
+        ],
+        "enumTitles": [
+          "Priced (completed IPO)",
+          "Upcoming (scheduled to price)",
+          "Filed (registration filed, not scheduled)",
+          "Withdrawn (IPO pulled)"
+        ],
+        "type": "string"
+      },
+      "prefill": [
+        "priced",
+        "upcoming",
+        "filed",
+        "withdrawn"
+      ],
+      "title": "Deal statuses",
+      "type": "array"
+    },
+    "ticker": {
+      "default": "",
+      "description": "One ticker symbol or StockAnalysis.com stock URL. Used by mode=ipoDetails; in list modes it filters results to that symbol. For several symbols use `tickers` (or separate values with commas).",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Ticker symbol",
+      "type": "string"
+    },
+    "tickers": {
+      "default": [],
+      "description": "Several ticker symbols or StockAnalysis.com stock URLs to look up (mode=ipoDetails) or filter by (list modes). Example: [\"RDDT\", \"ANT\"]. Invalid entries are skipped.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Ticker symbols",
+      "type": "array"
+    },
+    "year": {
+      "default": 2024,
+      "description": "Year to fetch for mode=ipoByYear. Year pages exist from 2019 through the current year; older years are available as totals in mode=ipoStats.",
+      "maximum": 2030,
+      "minimum": 2019,
+      "prefill": 2024,
+      "title": "Year",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "StockAnalysis IPO Calendar & Pipeline Input",
+  "type": "object"
+}

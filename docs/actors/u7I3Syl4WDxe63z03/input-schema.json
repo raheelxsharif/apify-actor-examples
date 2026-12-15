@@ -1,0 +1,333 @@
+{
+  "description": "Search Grubhub restaurants near a US address, pull full menus and modifier prices by restaurant ID or URL, or fetch keyword suggestions.",
+  "properties": {
+    "address": {
+      "default": "",
+      "description": "US address, city, ZIP code or 'lat,lng'. Used as the search point and for delivery quotes. Leave empty to use midtown Manhattan for search, or the restaurant's own market for by-ID/by-URL runs. Ignored when 'Addresses' is filled.",
+      "editor": "textfield",
+      "prefill": "New York, NY",
+      "title": "Address or city",
+      "type": "string"
+    },
+    "addresses": {
+      "description": "Search several addresses/cities in one run. The restaurant budget is split across the addresses and results are de-duplicated.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Addresses (search several areas)",
+      "type": "array"
+    },
+    "cuisine": {
+      "default": "",
+      "description": "Restrict results to one cuisine type.",
+      "editor": "select",
+      "enum": [
+        "",
+        "American",
+        "Asian",
+        "Breakfast",
+        "Burgers",
+        "Chicken",
+        "Chinese",
+        "Coffee",
+        "Dessert",
+        "Desserts",
+        "Fast Food",
+        "Greek",
+        "Healthy",
+        "Indian",
+        "Italian",
+        "Japanese",
+        "Korean",
+        "Mediterranean",
+        "Mexican",
+        "Middle Eastern",
+        "Noodles",
+        "Pizza",
+        "Salads",
+        "Sandwiches",
+        "Seafood",
+        "Soup",
+        "Sushi",
+        "Thai",
+        "Vegan",
+        "Vegetarian",
+        "Vietnamese",
+        "Wings"
+      ],
+      "enumTitles": [
+        "Any cuisine",
+        "American",
+        "Asian",
+        "Breakfast",
+        "Burgers",
+        "Chicken",
+        "Chinese",
+        "Coffee",
+        "Dessert",
+        "Desserts",
+        "Fast Food",
+        "Greek",
+        "Healthy",
+        "Indian",
+        "Italian",
+        "Japanese",
+        "Korean",
+        "Mediterranean",
+        "Mexican",
+        "Middle Eastern",
+        "Noodles",
+        "Pizza",
+        "Salads",
+        "Sandwiches",
+        "Seafood",
+        "Soup",
+        "Sushi",
+        "Thai",
+        "Vegan",
+        "Vegetarian",
+        "Vietnamese",
+        "Wings"
+      ],
+      "prefill": "",
+      "title": "Cuisine",
+      "type": "string"
+    },
+    "dietaryPreference": {
+      "default": "",
+      "description": "Restrict results to restaurants Grubhub tags with this dietary class.",
+      "editor": "select",
+      "enum": [
+        "",
+        "vegetarian",
+        "vegan",
+        "healthy",
+        "high_protein",
+        "organic"
+      ],
+      "enumTitles": [
+        "Any",
+        "Vegetarian",
+        "Vegan",
+        "Healthy",
+        "High protein",
+        "Organic"
+      ],
+      "prefill": "",
+      "title": "Dietary preference",
+      "type": "string"
+    },
+    "hasOffers": {
+      "default": false,
+      "description": "Only include restaurants showing a promotion or coupon.",
+      "prefill": false,
+      "title": "Only restaurants with offers",
+      "type": "boolean"
+    },
+    "includeHours": {
+      "default": true,
+      "description": "Include the weekly opening-hours list for each restaurant.",
+      "prefill": true,
+      "title": "Include opening hours",
+      "type": "boolean"
+    },
+    "includeMenu": {
+      "default": true,
+      "description": "Emit menu-item records for by-ID and by-URL runs.",
+      "prefill": true,
+      "title": "Include menus (by ID/URL)",
+      "type": "boolean"
+    },
+    "includeMenuInSearch": {
+      "default": false,
+      "description": "Fetch and emit menu items for every restaurant in search mode. Opt-in because it adds one detail request per restaurant. Menu items are extra records on top of the restaurant budget.",
+      "prefill": false,
+      "title": "Include menus for search results",
+      "type": "boolean"
+    },
+    "includeMenuOptions": {
+      "default": true,
+      "description": "Include nested choice/modifier groups with option prices for each menu item.",
+      "prefill": true,
+      "title": "Include menu modifier groups",
+      "type": "boolean"
+    },
+    "includeOffers": {
+      "default": true,
+      "description": "Include promotion titles, discount values and terms.",
+      "prefill": true,
+      "title": "Include offers",
+      "type": "boolean"
+    },
+    "includeReviews": {
+      "default": true,
+      "description": "Attach up to three public written reviews to each restaurant.",
+      "prefill": true,
+      "title": "Include public reviews",
+      "type": "boolean"
+    },
+    "maxDeliveryFee": {
+      "description": "Only include restaurants whose delivery fee is at or below this amount.",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Max delivery fee (USD)",
+      "type": "number"
+    },
+    "maxDeliveryTime": {
+      "description": "Only include restaurants whose delivery estimate is at or below this many minutes.",
+      "maximum": 120,
+      "minimum": 0,
+      "title": "Max delivery time (minutes)",
+      "type": "integer"
+    },
+    "maxItems": {
+      "default": 5,
+      "description": "Maximum restaurants in search mode, maximum menu items per restaurant in by-ID/by-URL modes, or maximum suggestions in suggest mode. Search queries stop at 500 restaurants each; higher values are split into cuisine searches.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 5,
+      "title": "Max items",
+      "type": "integer"
+    },
+    "maxMenuItemsPerRestaurant": {
+      "default": 200,
+      "description": "Cap menu-item records per restaurant.",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 200,
+      "title": "Max menu items per restaurant",
+      "type": "integer"
+    },
+    "maxPriceLevel": {
+      "description": "Only include restaurants at or below this price level (1 = $, 4 = $$$$).",
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Max price level (1-4)",
+      "type": "integer"
+    },
+    "minRating": {
+      "description": "Only include restaurants at or above this rating.",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Minimum rating (0-5)",
+      "type": "number"
+    },
+    "mode": {
+      "default": "search",
+      "description": "What to scrape.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byRestaurantId",
+        "byUrl",
+        "suggest"
+      ],
+      "enumTitles": [
+        "Search restaurants near an address",
+        "Restaurants by ID (one or more)",
+        "Restaurants by URL (one or more)",
+        "Keyword suggestions near an address"
+      ],
+      "prefill": "byRestaurantId",
+      "title": "Mode",
+      "type": "string"
+    },
+    "newRestaurantsOnly": {
+      "default": false,
+      "description": "Only include restaurants Grubhub marks as new.",
+      "prefill": false,
+      "title": "Only new restaurants",
+      "type": "boolean"
+    },
+    "openNow": {
+      "default": false,
+      "description": "Only include restaurants currently open for the selected order type.",
+      "prefill": false,
+      "title": "Open now only",
+      "type": "boolean"
+    },
+    "orderType": {
+      "default": "delivery",
+      "description": "Use delivery or pickup pricing and availability.",
+      "editor": "select",
+      "enum": [
+        "delivery",
+        "pickup"
+      ],
+      "enumTitles": [
+        "Delivery",
+        "Pickup"
+      ],
+      "prefill": "delivery",
+      "title": "Order type",
+      "type": "string"
+    },
+    "restaurantId": {
+      "description": "One or more numeric Grubhub restaurant IDs, separated by commas or new lines.",
+      "editor": "textfield",
+      "prefill": "2879580",
+      "title": "Restaurant ID(s)",
+      "type": "string"
+    },
+    "searchQuery": {
+      "description": "Optional keyword such as a dish, restaurant name or food term, e.g. 'pizza' or 'tacos'.",
+      "editor": "textfield",
+      "title": "Keyword",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "default",
+      "description": "Result ordering.",
+      "editor": "select",
+      "enum": [
+        "default",
+        "rating",
+        "distance",
+        "fastest",
+        "delivery_time",
+        "priceLowToHigh",
+        "priceHighToLow",
+        "deliveryMinimum",
+        "minimum_order_amount",
+        "name"
+      ],
+      "enumTitles": [
+        "Recommended (Grubhub ranking)",
+        "Highest rating",
+        "Nearest",
+        "Fastest delivery",
+        "Fastest delivery (legacy label)",
+        "Price: low to high",
+        "Price: high to low",
+        "Lowest delivery minimum",
+        "Lowest delivery minimum (legacy label)",
+        "Restaurant name"
+      ],
+      "prefill": "default",
+      "title": "Sort by",
+      "type": "string"
+    },
+    "suggestionsLimit": {
+      "default": 10,
+      "description": "How many keyword suggestions to return in suggest mode.",
+      "maximum": 25,
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Suggestions limit",
+      "type": "integer"
+    },
+    "url": {
+      "description": "One or more Grubhub restaurant URLs, separated by commas or new lines.",
+      "editor": "textfield",
+      "title": "Restaurant URL(s)",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "schemaVersion": 1,
+  "title": "Grubhub Restaurant Menu & Delivery Data Input",
+  "type": "object"
+}
