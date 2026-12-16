@@ -1,8 +1,8 @@
 {
-  "description": "Browse used construction, agriculture, forestry, groundcare, material handling, and transportation equipment listings on Mascus, or fetch specific listing URLs directly.",
+  "description": "Browse Mascus machine categories, search all listings by keyword, or fetch specific listing URLs. Filter by manufacturer, country, year, price, hours, listing type and more; optionally enrich listings with dealer contacts from dealer profile pages.",
   "properties": {
     "country": {
-      "description": "Restrict results to equipment located in a specific country.",
+      "description": "Restrict results to equipment located in one country (mode=browse/search).",
       "editor": "select",
       "enum": [
         "",
@@ -220,25 +220,66 @@
         "Armenia",
         "Azerbaijan"
       ],
-      "title": "Country (mode=browse)",
+      "title": "Country (mode=browse/search)",
       "type": "string"
     },
     "hoursMax": {
-      "description": "Drop listings with more recorded operating hours than this. Listings without hours data always pass through.",
+      "description": "Drop listings with more recorded operating hours than this (mode=browse/search). Listings without hours data always pass through.",
       "maximum": 200000,
       "minimum": 0,
-      "title": "Max operating hours",
+      "title": "Maximum operating hours (mode=browse/search)",
       "type": "integer"
     },
+    "hoursMin": {
+      "description": "Drop listings with fewer recorded operating hours than this (mode=browse/search). Listings without hours data always pass through.",
+      "maximum": 200000,
+      "minimum": 0,
+      "title": "Minimum operating hours (mode=browse/search)",
+      "type": "integer"
+    },
+    "includeDealerDetails": {
+      "default": true,
+      "description": "Fetch each unique dealer profile page to add dealer phone, email, website, full address and coordinates. Adds one extra request per dealer (cached across listings).",
+      "prefill": false,
+      "title": "Include dealer contact details (mode=browse/search/byUrl)",
+      "type": "boolean"
+    },
+    "includeDetails": {
+      "default": true,
+      "description": "Fetch each listing page for description, serial/stock number, full gallery, coordinates, specs, auction/rental data and dealer base info. Turn off for faster card-only output (mode=browse/search).",
+      "prefill": true,
+      "title": "Include listing page details (mode=browse/search)",
+      "type": "boolean"
+    },
     "keyword": {
-      "description": "Only keep listings whose title or description contains this text (case-insensitive substring match, applied after fetching).",
+      "description": "Text to search for. In `search` mode this is the site-wide query; in `browse` mode it narrows the chosen category. Matching listings also pass a case-insensitive title/description check in browse mode.",
       "editor": "textfield",
-      "title": "Keyword filter",
+      "title": "Keyword / search text (mode=browse/search)",
+      "type": "string"
+    },
+    "listingType": {
+      "default": "any",
+      "description": "Only include for-sale stock, auction lots or rental listings. `any` keeps all types (mode=browse/search).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "sale",
+        "auction",
+        "rental"
+      ],
+      "enumTitles": [
+        "Any listing type",
+        "For sale",
+        "Auction lots",
+        "Rental listings"
+      ],
+      "prefill": "any",
+      "title": "Listing type (mode=browse/search)",
       "type": "string"
     },
     "listingUrls": {
       "default": [],
-      "description": "Direct Mascus listing URLs to fetch, e.g. `https://www.mascus.com/construction/crawler-excavators/cat-336fl/6sft3pih.html`.",
+      "description": "Direct Mascus listing URLs to fetch, e.g. `https://www.mascus.com/construction/crawler-excavators/cat-336fl/6sft3pih.html` (mode=byUrl).",
       "editor": "stringList",
       "prefill": [],
       "title": "Listing URLs (mode=byUrl)",
@@ -246,7 +287,7 @@
     },
     "mainCategory": {
       "default": "construction",
-      "description": "Top-level equipment category to browse.",
+      "description": "Top-level Mascus equipment area to browse (mode=browse).",
       "editor": "select",
       "enum": [
         "construction",
@@ -269,7 +310,7 @@
       "type": "string"
     },
     "manufacturer": {
-      "description": "Restrict results to a specific manufacturer/brand.",
+      "description": "Restrict results to one manufacturer/brand (mode=browse/search).",
       "editor": "select",
       "enum": [
         "",
@@ -425,69 +466,79 @@
         "Iveco",
         "DAF"
       ],
-      "title": "Manufacturer (mode=browse)",
+      "title": "Manufacturer (mode=browse/search)",
       "type": "string"
     },
     "manufacturerOther": {
-      "description": "Power-user override: an exact Mascus manufacturer slug not present in the dropdown above (e.g. `hidromek`). Takes precedence over `manufacturer` when set.",
+      "description": "Power-user override: an exact Mascus manufacturer slug not in the dropdown (e.g. `hidromek`). Takes precedence over `manufacturer` when set.",
       "editor": "textfield",
-      "title": "Custom manufacturer slug override (mode=browse)",
+      "title": "Custom manufacturer slug (mode=browse/search)",
       "type": "string"
     },
     "maxItems": {
       "default": 40,
-      "description": "Hard cap on emitted records.",
-      "maximum": 1000,
+      "description": "Hard cap on emitted listing records (1–10000).",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 40,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
     "mode": {
       "default": "browse",
-      "description": "What to fetch.",
+      "description": "What to fetch: a machine category page, a site-wide keyword search, or specific listing URLs.",
       "editor": "select",
       "enum": [
         "browse",
+        "search",
         "byUrl"
       ],
       "enumTitles": [
-        "Browse listings (category / manufacturer / country / filters)",
+        "Browse a machine category",
+        "Search all listings by keyword",
         "Fetch specific listing URLs"
       ],
       "prefill": "browse",
       "title": "Mode",
       "type": "string"
     },
+    "onlyWithImage": {
+      "default": false,
+      "description": "Keep only listings that have at least one photo (mode=browse/search).",
+      "prefill": false,
+      "title": "Only listings with an image (mode=browse/search)",
+      "type": "boolean"
+    },
+    "onlyWithPrice": {
+      "default": false,
+      "description": "Keep only listings that publish a fixed asking price. Auction and call-for-price listings are dropped (mode=browse/search).",
+      "prefill": false,
+      "title": "Only listings with a published price (mode=browse/search)",
+      "type": "boolean"
+    },
     "priceMax": {
-      "description": "Drop listings priced above this amount. Listings without a published price always pass through.",
+      "description": "Maximum asking price in Mascus's display currency (USD by default; see `priceDisplay`). Filtered server-side (mode=browse/search).",
       "maximum": 100000000,
       "minimum": 0,
       "title": "Price (max, USD)",
       "type": "integer"
     },
     "priceMin": {
-      "description": "Drop listings priced below this amount. Listings without a published price always pass through.",
+      "description": "Minimum asking price in Mascus's display currency (USD by default; see `priceDisplay`). Filtered server-side (mode=browse/search).",
       "maximum": 100000000,
       "minimum": 0,
       "title": "Price (min, USD)",
       "type": "integer"
     },
     "proxyConfiguration": {
-      "default": {
-        "useApifyProxy": false
-      },
-      "description": "Optional. Mascus serves plain HTML with no bot protection, so a proxy is not required, but AUTO datacenter proxy can help avoid rate limiting on large runs.",
+      "description": "Optional Apify proxy override. No proxy setup is required; the actor tries direct requests first and can use an Apify proxy automatically if Mascus blocks a request.",
       "editor": "proxy",
-      "prefill": {
-        "useApifyProxy": false
-      },
       "title": "Proxy configuration",
       "type": "object"
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Result ordering. Only applies when browsing without a manufacturer/country facet (those cap at the first results page).",
+      "description": "Result ordering: relevance / price low-high / price high-low / year newest / year oldest / recently listed (mode=browse/search).",
       "editor": "select",
       "enum": [
         "relevance",
@@ -506,12 +557,12 @@
         "Recently Listed First"
       ],
       "prefill": "relevance",
-      "title": "Sort order (mode=browse)",
+      "title": "Sort order (mode=browse/search)",
       "type": "string"
     },
     "subCategory": {
-      "default": "crawler-excavators",
-      "description": "The specific machine type to browse (Mascus requires a leaf category; it has no \"browse everything\" page). Leave as \"(Default for equipment type)\" to use a representative category for the chosen equipment type. Must belong to the selected `mainCategory` or 0 results will be returned.",
+      "default": "",
+      "description": "The specific machine type to browse (mode=browse). Mascus has no single \"browse everything\" page, so a leaf category is used. Leave \"(Default for equipment type)\" to pick a representative category for the selected equipment type.",
       "editor": "select",
       "enum": [
         "",
@@ -819,25 +870,25 @@
         "Shipping Containers",
         "Knuckleboom / Loader Cranes"
       ],
-      "prefill": "crawler-excavators",
-      "title": "Specific machine category (mode=browse)",
+      "prefill": "",
+      "title": "Machine category (mode=browse)",
       "type": "string"
     },
     "subCategoryOther": {
-      "description": "Power-user override: an exact Mascus category slug not present in the dropdown above (e.g. `mini-cranes`). Takes precedence over `subCategory` when set.",
+      "description": "Power-user override: an exact Mascus category slug not in the dropdown (e.g. `mini-cranes`). Takes precedence over `subCategory` when set.",
       "editor": "textfield",
-      "title": "Custom subcategory slug override (mode=browse)",
+      "title": "Custom category slug (mode=browse)",
       "type": "string"
     },
     "yearMax": {
-      "description": "Drop listings manufactured after this year.",
+      "description": "Drop listings manufactured after this year (mode=browse/search).",
       "maximum": 2100,
       "minimum": 1950,
       "title": "Year built (max)",
       "type": "integer"
     },
     "yearMin": {
-      "description": "Drop listings manufactured before this year.",
+      "description": "Drop listings manufactured before this year (mode=browse/search).",
       "maximum": 2100,
       "minimum": 1950,
       "title": "Year built (min)",
@@ -845,10 +896,9 @@
     }
   },
   "required": [
-    "mode",
-    "mainCategory"
+    "mode"
   ],
   "schemaVersion": 1,
-  "title": "Mascus Heavy Equipment Scraper Input",
+  "title": "Mascus Used Machinery Finder Input",
   "type": "object"
 }

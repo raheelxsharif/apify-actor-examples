@@ -4,63 +4,78 @@
 
 # Mascus Used Machinery Finder
 
-Mascus lists used construction, agriculture, forestry, groundcare, material handling, and transportation equipment from dealers and auction houses worldwide. This actor browses those listings by equipment type, specific machine category, manufacturer, and country, with year, price, and operating-hours filters, or fetches a given set of listing URLs directly.
+Collect used construction, agriculture, forestry, groundcare, material-handling and cargo-transport equipment from [Mascus](https://www.mascus.com). This actor reads the public listing pages without any login, cookie or API key, and returns machine details, pricing in the seller's currency plus Mascus's EUR conversion, specifications, auction and rental records, location coordinates and dealer contact details.
 
 ## What this actor does
 
-- **Two modes:** `browse` (category / manufacturer / country search) and `byUrl` (fetch specific listing pages)
-- **6 equipment types:** construction, agriculture, forestry, groundcare, material handling, transportation
-- **150+ curated machine categories:** excavators, dozers, cranes, tractors, forklifts, trucks, trailers, and many more, each mapped to its correct equipment type automatically
-- **74 curated manufacturers** (Caterpillar, Komatsu, Volvo, John Deere, JCB, Liebherr, and more) plus free-text overrides for any Mascus category/manufacturer slug not in the dropdown
-- **105 countries** to narrow results to equipment located in a specific market
-- **Filters:** year range, price range, max operating hours, keyword (title/description)
-- **Rich per-listing data:** price, currency, condition, availability, seller name/profile, serial number, and any extra category-specific specs Mascus publishes
-- Empty fields are omitted — a field only appears when Mascus actually publishes that data
-
-## Output per listing
-
-- `title` — listing headline (e.g. `CAT 336FL`)
-- `brand`, `model`
-- `mainCategory` — top-level equipment type (e.g. `Construction Equipment`)
-- `category` — specific machine category (e.g. `Crawler Excavators`)
-- `year` — year of manufacture
-- `hours` — recorded operating hours
-- `price`, `currency` — only present when the seller has published a fixed price (many auction-sourced listings are "call for price" and omit this)
-- `condition` — e.g. `Used`, `New`
-- `availability` — e.g. `In Stock`
-- `location` — city/region text as published
-- `country`
-- `serialNumber`, `customerAssetNumber`
-- `description`
-- `sellerName`, `sellerUrl`
-- `imageUrl` — primary listing photo
-- `imageUrls[]` — full photo gallery (up to 20 images per listing)
-- `additionalSpecs` — any further category-specific spec fields Mascus publishes for that listing (varies by machine type)
-- `listingId` — Mascus's internal listing ID
-- `sourceUrl` — canonical listing URL
-- `recordType: "listing"`, `scrapedAt`
+- **Three modes:** `browse` a machine category, `search` all of Mascus by keyword, or `byUrl` fetch specific listing URLs.
+- **Server-side filtering:** Mascus's own filters are used for category, manufacturer, country, keyword, year range, price range, hours range, listing type and image/price-only switches, so filtered runs stay fast and do not waste requests on excluded rows.
+- **Rich detail records:** every listing page is parsed for serial and stock numbers, full description, quotes/specs, coordinates, gallery, auction calendar and lot links, rental rates and dealer basics.
+- **Dealer contact enrichment:** one cached request per unique dealer profile adds phone, email, website, postal address and dealer tenure. Turn `includeDealerDetails` off to skip the extra requests, or `includeDetails` off for fast card-only rows.
+- **Clean output:** empty fields are omitted at every level; there are no `null`, blank or placeholder values.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `browse` | `browse` (category/manufacturer/country search) or `byUrl` (fetch specific listings) |
-| `mainCategory` | string | `construction` | Equipment type: construction / agriculture / forestry / groundcare / material-handling / transportation (mode=browse) |
-| `subCategory` | string | `crawler-excavators` | Specific machine category to browse (mode=browse). Leave as the default option to use a representative category for the chosen equipment type — Mascus has no single "browse everything" page |
-| `subCategoryOther` | string | – | Power-user override: an exact Mascus category slug not in the dropdown |
-| `manufacturer` | string | – | Restrict to one manufacturer/brand (mode=browse) |
-| `manufacturerOther` | string | – | Power-user override: an exact Mascus manufacturer slug not in the dropdown |
-| `country` | string | – | Restrict to equipment located in one country |
-| `sortBy` | string | `relevance` | Result order: relevance / price ascending / price descending / year newest / year oldest / recently listed |
-| `keyword` | string | – | Case-insensitive substring match against title/description |
-| `yearMin`, `yearMax` | int | – | Year-of-manufacture range |
-| `priceMin`, `priceMax` | int | – | Price range in USD (listings without a published price always pass through) |
-| `hoursMax` | int | – | Drop listings with more operating hours than this |
-| `listingUrls` | array | – | Direct Mascus listing URLs to fetch (mode=byUrl) |
-| `maxItems` | int | `40` | Hard cap on emitted records (1–1000) |
-| `proxyConfiguration` | object | off | Optional Apify proxy; Mascus serves plain HTML with no bot protection so this is not required |
+| `mode` | string | `browse` | `browse` (category browse), `search` (site-wide keyword search) or `byUrl` (specific listing URLs). |
+| `mainCategory` | string | `construction` | Equipment area for `browse`: construction, agriculture, forestry, groundcare, material-handling or transportation. |
+| `subCategory` | string | – (default for equipment type) | Machine category for `browse`. Parent categories such as `excavators` or `tractors` are accepted; leave the default option to use a representative category for the chosen equipment area. |
+| `subCategoryOther` | string | – | Power-user override: an exact Mascus category slug not listed in the dropdown. Takes precedence over `subCategory`. |
+| `manufacturer` | string | – | Restrict to one manufacturer/brand (mode=browse/search). |
+| `manufacturerOther` | string | – | Power-user override: an exact Mascus manufacturer slug not in the dropdown. Takes precedence over `manufacturer`. |
+| `country` | string | – | Restrict to equipment located in one country (mode=browse/search). |
+| `sortBy` | string | `relevance` | Result ordering: relevance, price low-to-high/high-to-low, year newest/oldest or recently listed (mode=browse/search). |
+| `listingType` | string | `any` | Keep all listings (`any`), only for-sale stock (`sale`), auction lots (`auction`) or rental listings (`rental`). |
+| `onlyWithPrice` | boolean | `false` | Keep only listings with a published fixed price. |
+| `onlyWithImage` | boolean | `false` | Keep only listings with at least one photo. |
+| `includeDetails` | boolean | `true` | Open each listing page for description, serial/stock number, full gallery, coordinates, specs and auction/rental data. Set false for faster card-only records. |
+| `includeDealerDetails` | boolean | `true` | Open each unique dealer profile page for phone, email, website, address and coordinates (cached per dealer). |
+| `keyword` | string | – | Text search. In `search` mode this is the site-wide query (required); in `browse` mode it narrows the chosen category. |
+| `yearMin` | integer | – | Minimum year of manufacture (1950–2100). |
+| `yearMax` | integer | – | Maximum year of manufacture (1950–2100). |
+| `priceMin` | integer | – | Minimum asking price in Mascus's display currency (USD by default). |
+| `priceMax` | integer | – | Maximum asking price in Mascus's display currency (USD by default). |
+| `hoursMin` | integer | – | Minimum recorded operating hours (0–200000). |
+| `hoursMax` | integer | – | Maximum recorded operating hours (0–200000). |
+| `listingUrls` | array | – | Mascus listing URLs to fetch in `byUrl` mode. |
+| `maxItems` | integer | `40` | Hard cap on emitted records, 1–10000. |
+| `proxyConfiguration` | object | – | Optional Apify proxy override. No proxy setup is required; direct requests are tried first and an Apify proxy can be used automatically if Mascus blocks a request. |
 
-### Example: browse crawler excavators (default)
+## Output per listing
+
+### Machine and classification
+
+- `title`, `brand`, `model`, `modelGroup`
+- `mainCategory`, `mainCategorySlug`, `category`, `categorySlug`, `parentCategory`, `categoryPath`
+- `year`, `hours`, `meterReadout`, `meterReadoutUnit`
+- `condition`, `availability`, `listingType` (`sale`, `auction`, `rental` or `marketplace`), `isAuction`, `isRental`
+- `listingId`, `productId`, `rbListingId`, `serialNumber`, `customerAssetNumber`
+- `description`, `additionalSpecs` (decoded category-specific fields such as engine power, tractor type, attachments and documents)
+
+### Pricing and commercial data
+
+- `price`, `currency` — the listing's published price and currency when one exists
+- `originalPrice`, `originalCurrency` — the seller's own listed amount/currency
+- `priceEur` — Mascus's published EUR conversion when available
+- `priceDisplay`, `displayCurrency` — the price in Mascus's display/filter currency (USD by default) when it differs from the listing's published currency
+- `vatRate`
+- `rentalDailyPrice`, `rentalWeeklyPrice`, `rentalMonthlyPrice`, `rentalCurrency`, `rentalVatRate`
+- `auctionEventName`, `auctionStartDate`, `auctionEndDate`, `auctionBiddingEnd`, `auctionEventUrl`, `auctionItemUrl`, `auctionCity`, `auctionCountry`, `auctionCountryCode`, `auctionLotAmount`
+- `externalUrl`, `listedAt`, `updatedAt`
+
+### Location, photos and dealer
+
+- `location`, `city`, `region`, `postalCode`, `street`, `country`, `countryCode`
+- `latitude`, `longitude`
+- `imageUrl`, `imageUrls[]` (full gallery when `includeDetails` is true), `imageCount`, `videoUrls[]`, `videoCount`
+- `sellerName`, `sellerUrl`, `sellerCompanyName`, `sellerCountry`, `sellerCountryCode`, `sellerStreet`, `sellerCity`, `sellerRegion`, `sellerPostalCode`
+- `dealerName`, `dealerUrl`, `dealerPhone`, `dealerEmail`, `dealerWebsite`, `dealerAddress`, `dealerStreet`, `dealerCity`, `dealerRegion`, `dealerPostalCode`, `dealerCountry`, `dealerCountryCode`, `dealerLogoUrl`, `dealerBadgeYears`, `dealerLatitude`, `dealerLongitude`, `dealerDescription`, `dealerId`
+- `sourceUrl`, `recordType` (`listing`), `scrapedAt`
+
+## Examples
+
+### Browse crawler excavators
 
 ```json
 {
@@ -71,7 +86,20 @@ Mascus lists used construction, agriculture, forestry, groundcare, material hand
 }
 ```
 
-### Example: Caterpillar wheel loaders in Germany, 2018+
+### Search all of Mascus for a model
+
+```json
+{
+  "mode": "search",
+  "keyword": "CAT 336",
+  "yearMin": 2018,
+  "listingType": "sale",
+  "includeDetails": true,
+  "maxItems": 25
+}
+```
+
+### Dealer contacts for German Caterpillar wheel loaders
 
 ```json
 {
@@ -80,69 +108,63 @@ Mascus lists used construction, agriculture, forestry, groundcare, material hand
   "subCategory": "wheel-loaders",
   "manufacturer": "caterpillar",
   "country": "de",
-  "yearMin": 2018,
+  "yearMin": 2016,
+  "onlyWithPrice": true,
+  "includeDealerDetails": true,
   "maxItems": 50
 }
 ```
 
-### Example: tractors under $80,000 with under 3,000 hours
+### Rentals only, fast card rows
 
 ```json
 {
   "mode": "browse",
-  "mainCategory": "agriculture",
-  "subCategory": "tractors",
-  "priceMax": 80000,
-  "hoursMax": 3000,
-  "maxItems": 50
+  "mainCategory": "construction",
+  "subCategory": "crawler-excavators",
+  "listingType": "rental",
+  "includeDetails": false,
+  "maxItems": 100
 }
 ```
 
-### Example: fetch specific listing URLs
+### Fetch listing pages directly
 
 ```json
 {
   "mode": "byUrl",
   "listingUrls": [
-    "https://www.mascus.com/construction/crawler-excavators/cat-336fl/6sft3pih.html",
-    "https://www.mascus.com/material-handling/diesel-forklifts/clark-c80d/dudgig5s.html"
+    "https://www.mascus.com/construction/crawler-excavators/cat-336fl/6sft3pih.html"
   ]
 }
 ```
 
 ## Use cases
 
-- **Equipment dealers** — monitor competitor listings and pricing across manufacturers and regions
-- **Fleet buyers** — source used machinery within a budget and hours-run threshold
-- **Market research** — track average pricing and inventory levels for a specific machine category over time
-- **Import/export brokers** — find equipment available in a specific country for cross-border resale
-- **Auction & finance analytics** — build pricing datasets across construction, agriculture, and transportation equipment
+- **Dealer and fleet sourcing** — find machines matching brand, country, year, hours and price, with the selling dealer's phone and email ready for outreach.
+- **Market and price analysis** — compare asking prices in original currency and EUR, by category and country.
+- **Auction monitoring** — pull upcoming Ritchie Bros, IronPlanet and Marketplace-E lots with event dates and lot links.
+- **Rental comparisons** — collect daily, weekly and monthly rental rates by machine type.
+- **Inventory monitoring** — schedule a browse or search run and compare datasets over time.
 
-## Data source / limitations
+## Data source and limitations
 
-This actor scrapes the public listing pages of [mascus.com](https://www.mascus.com), a global used-equipment marketplace. It is not affiliated with Mascus.
+This actor is an independent third-party reader of Mascus's public website and is not affiliated with Mascus.
 
-- A meaningful share of listings (particularly auction-sourced inventory) do not publish a fixed price on the listing page — Mascus shows these as "call for price". The `price`/`currency` fields are simply omitted for those records rather than showing a placeholder value.
-- Mascus has no single page that lists every listing within an equipment type — a specific machine category (`subCategory`) must always be selected; the actor picks a sensible default automatically if none is given.
-- Combining `manufacturer` and `country` in the same run applies `manufacturer` as the primary search facet and `country` as a secondary filter on the results (Mascus's URL scheme only supports one category-level facet at a time).
-- Manufacturer- or country-filtered browsing returns up to the first results page (~40 listings); removing those filters enables full multi-page browsing up to `maxItems`.
+- Mascus caps paginated results at roughly 10,000 listings per query. For deeper collections, split the query by country, brand or year range; the actor reports a status message when the ceiling is reached.
+- Auction lots and some dealer listings publish no fixed price. The `price`/`currency` fields are omitted for those rows; use the auction fields or `dealer*` contact fields instead.
+- Dealer phone/email/address come from the public dealer profile linked on the listing. If a dealer profile does not publish a field, it is simply omitted; disabling `includeDealerDetails` skips those requests.
+- `price`/`currency` reflect the listing page's published price/currency; `priceDisplay`/`displayCurrency` match Mascus's filter/sort currency (USD by default), while `originalPrice`/`originalCurrency` and `priceEur` support cross-currency comparison. There is no user-selectable currency conversion input.
+- Full dealer inventory pages are not scraped directly; listing rows are collected through category browse, keyword search or `byUrl`.
 
 ## FAQ
 
-**Is this affiliated with Mascus?**
-No, this is an independent third-party actor that reads Mascus's public listing pages.
+**Is a Mascus account required?** No. All requests are cookieless public page requests.
 
-**Why don't all listings have a price?**
-Mascus aggregates both dealer listings (which usually show a fixed asking price) and auction-house inventory (which is typically sold "call for price" or via live auction). The actor only includes a price when one is actually published.
+**Why does a row have no price?** Auction inventory and some classified ads show "call for price"; the actor omits the field rather than inventing a value.
 
-**Can I search by keyword only, without a category?**
-`keyword` is applied as a filter on top of a browsed category rather than as an independent full-text search — Mascus's own site-wide search box does not reliably return query-matched results via plain HTTP, so this actor exposes keyword filtering the way that is actually reliable: narrow by category, then filter by keyword.
+**How can I get more than 10,000 rows?** Run separate inputs split by country, manufacturer or year range. The status message tells you when Mascus's per-query ceiling was hit.
 
-**How fresh is the data?**
-Every run fetches listings live from mascus.com at request time.
+**What is the difference between `sellerName` and `dealerName`?** `sellerName` comes from the listing's structured offer data; `dealerName` comes from the dealer profile linked to the listing, alongside `dealerPhone` and `dealerEmail`.
 
-**Can I combine manufacturer and country filters?**
-Yes — see the Limitations note above on how the two combine.
-
-**What does `additionalSpecs` contain?**
-Any spec fields Mascus publishes for a listing beyond the standard set (year, hours, location, country, serial number). These vary by machine type, so the field is only present when extra specs exist.
+**Why use `includeDetails: false`?** Card-only mode is much faster and lighter for large inventory scans; it omits detail-only fields such as description, serial number, full gallery and specs.

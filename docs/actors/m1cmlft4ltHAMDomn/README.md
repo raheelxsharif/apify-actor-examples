@@ -4,60 +4,178 @@
 
 # Nager.Date Worldwide Holiday and Long-Weekend Lookup
 
-Nager.Date maintains a free, open reference of official public holidays for 150+ countries, going back and forward decades. This actor queries that data set in six different ways — straight holiday lists, upcoming holidays, computed long weekends, the country list itself, and country/border metadata — and returns one tidy record per result.
+Nager.Date is a free, open dataset of statutory and regional public holidays for **204 countries**.
+This actor exposes the whole public Nager.Date surface through eight modes — yearly holiday
+lists, upcoming holidays per country, next holidays worldwide, long weekends with bridge days,
+supported countries, country borders/region metadata, a today-is-a-holiday check, and the API
+version record. Every lookup runs without an API key, login, cookie, or proxy.
 
-## What this actor does
+## Modes
 
-- Fetches every official public holiday for a chosen country and year
-- Looks up upcoming holidays for one country over the next 365 days, or across every supported country over the next 7 days
-- Computes long-weekend blocks (including bridge days) for a country and year
-- Lists every country Nager.Date supports, or returns one country's region and bordering countries
-- Omits any field the source has no value for rather than returning it as null, so every record only carries the data that actually exists for it
+| `mode` | What it returns |
+|---|---|
+| `publicHolidays` | Every holiday for one or more countries and years (v3 or v4 API) |
+| `nextPublicHolidays` | Holidays in the next 365 days for one or more countries |
+| `nextPublicHolidaysWorldwide` | Holidays across all countries in the next 7 days |
+| `longWeekends` | Weekend + bridge-day spans for one or more countries and years |
+| `availableCountries` | The authoritative list of supported ISO country codes and names |
+| `countryInfo` | Common/official/native name, region, and bordering countries for each country |
+| `isTodayPublicHoliday` | Boolean holiday check for a country or ISO 3166-2 subdivision with a UTC offset |
+| `version` | The current Nager.Date library name and version |
+
+Several modes accept **multiple countries** (`countryCodes`) and **multiple years** (`years`), so
+one run can build a whole regional calendar. Leave those lists empty to use the single-value
+`countryCode` / `year` controls.
+
+### API versions
+
+`apiVersion` defaults to `auto`:
+
+- `auto` queries **API v3** first (rich fields with `localName`, observed dates, years 1976–2075)
+  and automatically retries on **API v4** if v3 fails or is unavailable.
+- `v3` forces the older API (`/PublicHolidays`, `/NextPublicHolidays`, `/LongWeekend`, etc.).
+- `v4` forces the newer endpoints (`/Holidays/{country}/{year}`, `/Holidays/{country}/Next`,
+  `/Countries/...`, `/Versions`). Nager.Date v4 currently accepts only a rolling recent-year
+  window (2025–2031 in December 2026); older years return a typed `invalidYear` error. Use
+  `auto`/`v3` for historical range 1976–2075.
+- `longWeekends` and `nextPublicHolidaysWorldwide` exist only on v3; `isTodayPublicHoliday` always
+  uses v4 because its v3 counterpart ignores the UTC offset and has no subdivision support.
+- v4 returns the **actual holiday date** (e.g. US Independence Day 2026-07-04), while v3 returns
+  the **observed/substitute date** (2026-07-03). Each record carries `apiVersion` so you can tell
+  which semantics produced it.
+
+## Holiday filters
+
+These filters run client-side on the real records returned by the API and apply to holiday modes
+(`publicHolidays`, `nextPublicHolidays`, `nextPublicHolidaysWorldwide`):
+
+- `holidayTypes` — keep records having at least one selected type (`Public`, `Bank`, `School`,
+  `Authorities`, `Optional`, `Observance`). Empty means all types.
+- `subdivisionCode` — ISO 3166-2 code like `US-CA` or `DE-BY`. Keeps nationwide holidays plus
+  holidays valid in that subdivision. For `isTodayPublicHoliday` it selects the subdivision to
+  check.
+- `nationalOnly` — when `true`, drops regional holidays and keeps nationwide holidays only.
+- `dateFrom` / `dateTo` — `YYYY-MM-DD` bounds on holiday `date` (and overlapping long-weekend
+  spans for `longWeekends`).
 
 ## Output per record
 
-Fields vary by mode; a record only ever carries fields relevant to its `recordType`.
+Each record carries `recordType`, `sourceUrl`, `scrapedAt`, and `apiVersion`. Fields depend on the
+record type; unavailable values are omitted rather than emitted as null or empty strings.
 
-- `recordType` — `publicHoliday`, `longWeekend`, `country`, `countryInfo`, or `error`
-- `date` — holiday date (`publicHoliday` records)
-- `year` — calendar year
-- `localName` — holiday name in the country's own language
-- `name` — holiday name in English
-- `countryCode` — ISO-3166 alpha-2 code
-- `fixed` — whether the holiday falls on the same calendar date every year
-- `globalHoliday` — whether the holiday applies nationwide (vs. only certain regions)
-- `types` — holiday category list (e.g. `["Public"]`)
-- `counties` — region/state codes the holiday applies to, when it's not nationwide (e.g. `["DE-BY", "DE-BW"]`)
-- `launchYear` — first year the holiday was observed, when known
-- `startDate`, `endDate`, `dayCount` — long-weekend span (`longWeekend` records)
-- `needBridgeDay`, `bridgeDays` — whether an extra day off is needed to complete the long weekend, and which date(s)
-- `name` — country name (`country` records)
-- `commonName`, `officialName`, `nativeName`, `region`, `borders` — country details (`countryInfo` records); `borders` is a list of neighboring countries with their own code, common/official/native name and region
-- `errorType`, `message`, `mode` — present only on `error` records, when the requested country or year isn't valid
-- `sourceUrl` — the Nager.Date API URL the record was built from
-- `scrapedAt` — ISO 8601 timestamp of when the record was fetched
+**`publicHoliday`**
+
+- `date`, `year`, `dayOfWeek` — ISO date, calendar year, and weekday name
+- `localName` — holiday name in the local language (v3 only; omitted on v4 records)
+- `name` — English holiday name
+- `countryCode` — ISO 3166-1 alpha-2 code
+- `fixed` — whether it always falls on the same date (v3 only)
+- `globalHoliday` — nationwide (`true`) vs regional/subdivision (`false`)
+- `types` — holiday categories (`Public`, `Bank`, `School`, `Authorities`, `Optional`, `Observance`)
+- `counties` — ISO 3166-2 subdivision codes where a regional holiday applies (conditional)
+- `launchYear` — first year observed, when known (v3 only)
+
+**`longWeekend`**
+
+- `startDate`, `endDate`, `startDayOfWeek`, `endDayOfWeek`, `dayCount`
+- `needBridgeDay`, `bridgeDays` — whether bridge day(s) are needed and which dates
+- `countryCode`, `year` — request context
+
+**`country`** (from `availableCountries`)
+
+- `countryCode`, `name`
+
+**`countryInfo`**
+
+- `countryCode`, `commonName`, `officialName`, `nativeName`, `region`
+- `borders` — neighboring countries with their own code, common/official/native name, and region
+
+**`todayHoliday`** (from `isTodayPublicHoliday`)
+
+- `isoCode` — queried ISO country or subdivision code
+- `countryCode`, `subdivisionCode` (when a subdivision was queried)
+- `offset` — UTC offset in hours used for the check
+- `localDate`, `dayOfWeek` — date being checked in that offset
+- `isPublicHoliday` — `true` or `false`
+
+**`version`**
+
+- `name`, `version`
+
+**`error`** — emitted instead of failing the run for invalid inputs or upstream errors:
+
+- `errorType` — `invalidCountry`, `invalidYear`, `invalidRequest`, `invalidOffset`,
+  `invalidSubdivision`, or `upstreamError`
+- `message`, `mode`, `countryCode`, `year`, `httpStatus` (when an HTTP status was returned)
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `publicHolidays` | Which lookup to run: `publicHolidays`, `nextPublicHolidays`, `nextPublicHolidaysWorldwide`, `longWeekends`, `availableCountries`, or `countryInfo` |
-| `countryCode` | string | `US` | ISO-3166 alpha-2 country code. Used by every mode except `nextPublicHolidaysWorldwide` and `availableCountries` |
-| `year` | integer | `2026` | Calendar year (1976–2075). Used by `publicHolidays` and `longWeekends` |
-| `maxItems` | integer | `100` | Hard cap on the number of records emitted (1–1000) |
+| `mode` | select | `publicHolidays` | Which Nager.Date lookup to run (see modes table) |
+| `countryCode` | select | `US` | ISO 3166-1 alpha-2 country for country-based modes |
+| `countryCodes` | multi-select | `[]` | Optional list of countries; overrides `countryCode` when non-empty |
+| `year` | integer | `2026` | Calendar year (1976–2075) for `publicHolidays` / `longWeekends` |
+| `years` | multi-select | `[]` | Optional list of years; overrides `year` when non-empty |
+| `holidayTypes` | multi-select | `[]` | Keep holidays with any selected type; empty = all |
+| `subdivisionCode` | text | empty | ISO 3166-2 region code such as `US-CA` or `DE-BY` |
+| `nationalOnly` | boolean | `false` | Keep only nationwide holidays (drops regional ones) |
+| `dateFrom` | text | empty | Earliest date `YYYY-MM-DD` to include |
+| `dateTo` | text | empty | Latest date `YYYY-MM-DD` to include |
+| `offset` | integer | `0` | UTC offset (-12 to +12) for `isTodayPublicHoliday` |
+| `apiVersion` | select | `auto` | `auto`, `v3`, or `v4` API selection |
+| `maxItems` | integer | `1000` | Hard cap on emitted non-error records (1–10000; UI prefill 3) |
 
-### Example: public holidays for a country and year
+## Examples
+
+Public holidays for the United States in 2026:
 
 ```json
 {
   "mode": "publicHolidays",
   "countryCode": "US",
   "year": 2026,
+  "nationalOnly": true,
   "maxItems": 100
 }
 ```
 
-### Example: long weekends for Germany
+Multi-country calendar for 2025–2026, public holidays only:
+
+```json
+{
+  "mode": "publicHolidays",
+  "countryCodes": ["US", "DE", "JP"],
+  "years": ["2025", "2026"],
+  "holidayTypes": ["Public"],
+  "maxItems": 500
+}
+```
+
+Bavaria-only holidays in 2026 plus national ones:
+
+```json
+{
+  "mode": "publicHolidays",
+  "countryCode": "DE",
+  "year": 2026,
+  "subdivisionCode": "DE-BY"
+}
+```
+
+Next 30 days of holidays for two countries (use `nextPublicHolidays` plus a date window):
+
+```json
+{
+  "mode": "nextPublicHolidays",
+  "countryCodes": ["US", "GB"],
+  "dateFrom": "2026-12-15",
+  "dateTo": "2027-01-14",
+  "maxItems": 50
+}
+```
+
+Long weekends for Germany in 2026:
 
 ```json
 {
@@ -68,54 +186,108 @@ Fields vary by mode; a record only ever carries fields relevant to its `recordTy
 }
 ```
 
-### Example: holidays happening worldwide this week
+Check whether today is a holiday in California (UTC−5):
 
 ```json
 {
-  "mode": "nextPublicHolidaysWorldwide",
-  "maxItems": 200
+  "mode": "isTodayPublicHoliday",
+  "countryCode": "US",
+  "subdivisionCode": "US-CA",
+  "offset": -5
 }
 ```
 
-### Example: a country's region and neighbors
+Check a region and read the current API library version:
+
+```json
+{ "mode": "isTodayPublicHoliday", "countryCode": "BD", "offset": 6 }
+```
+
+```json
+{ "mode": "version" }
+```
+
+Use `apiVersion: "v4"` for actual-date semantics through the newer endpoints:
 
 ```json
 {
-  "mode": "countryInfo",
-  "countryCode": "FR"
+  "mode": "publicHolidays",
+  "countryCode": "US",
+  "year": 2026,
+  "apiVersion": "v4"
 }
 ```
 
 ## Use cases
 
-- **HR and payroll** — build an accurate holiday calendar per country for leave planning
-- **Scheduling and booking tools** — avoid scheduling meetings or deliveries on local public holidays
-- **Travel and trip planning** — spot long weekends worth building a trip around
-- **Calendar apps** — populate a localized holiday layer for any supported country
-- **Compliance and reporting** — confirm which dates a country observes as public holidays for a given fiscal year
+- **HR & payroll** — build leave calendars across countries and multiple years.
+- **Scheduling & logistics** — avoid delivery or meeting dates on local or regional holidays.
+- **Travel planning** — find long weekends and bridge-day opportunities worth a trip.
+- **Calendar apps** — populate localized holiday layers with local and English names and weekdays.
+- **Compliance & reporting** — verify which dates a country observes in a fiscal year.
+- **Automation / monitoring** — check today's holiday status per region and track the upstream API version.
 
 ## FAQ
 
 **Do I need an API key or proxy?**
-No — Nager.Date is a free, public reference data source with no authentication, and this actor has no proxy input.
+No. Nager.Date is a free public reference API, and this actor makes plain HTTP requests with no
+authentication and no proxy input.
 
 **Which countries are supported?**
-150+. Run with `mode: "availableCountries"` to get the current, authoritative list with ISO codes.
+204 are live today. Run `mode: "availableCountries"` for the authoritative list; the input
+dropdown is generated from the same source.
 
-**What years can I query?**
-Roughly 1976 to 2075 for `publicHolidays` and `longWeekends`. A year outside that range produces a typed `error` record (`errorType: "invalidYear"`) instead of an empty result.
+**What is the difference between v3 and v4 results?**
+v3 supplies local names, `fixed`, `launchYear`, and observed dates (weekend holidays shifted to
+the working day off). v4 supplies actual dates and uses `nationalHoliday` / `subdivisionCodes` /
+`holidayTypes`, mapped onto `globalHoliday` / `counties` / `types` for a consistent schema. `auto`
+prefers v3 and falls back to v4.
 
-**What happens if I use an unsupported country code?**
-The actor returns a single `error` record with `errorType: "invalidCountry"` and a message naming the code you sent, instead of failing the run.
+**Why does a v4 request fail for an old year?**
+Nager.Date v4 currently accepts only a rolling recent-year window (2025–2031 at the time of
+writing). Use `apiVersion: "auto"` or `"v3"` for 1976–2075 history.
 
-**What's the difference between `nextPublicHolidays` and `nextPublicHolidaysWorldwide`?**
-`nextPublicHolidays` looks at one country over the coming 365 days. `nextPublicHolidaysWorldwide` looks across every supported country, but only the coming 7 days.
+**How do I get only holidays for my state/province?**
+Set `subdivisionCode` to the ISO 3166-2 code (for example `US-CA`, `DE-BY`, `AU-NSW`). Nationwide
+holidays are always included; regional holidays for other subdivisions are dropped.
 
-**Are non-English holiday names included?**
-Yes — `localName` carries the holiday's name in the country's own language (full Unicode), alongside the English `name`.
+**Why are some fields missing on regional or v4 records?**
+`counties` only appears for regional holidays; `bridgeDays` only when a long weekend needs a
+bridge day; `localName`/`fixed`/`launchYear` do not exist in the v4 payload and are omitted rather
+than fabricated.
 
-**Why don't all holiday records have a `counties` field?**
-`counties` only appears when a holiday is regional rather than nationwide; nationwide holidays simply omit it.
+**What happens with an unsupported country or year?**
+The actor writes a typed `error` record (`errorType: "invalidCountry"` or `"invalidYear"`) and a
+status message instead of failing the run. Multi-country runs continue with the valid countries.
+
+**Why don't long-weekend results change with a subdivision or bridge-day setting?**
+Nager.Date's long-weekend endpoint accepts those parameters but returns identical output for
+every value probed; the actor therefore does not expose dead inputs for them. Long-weekend spans
+are per-country only.
 
 **Is this affiliated with Nager.Date?**
-No. This is an independent actor that reads Nager.Date's public API and is not affiliated with or endorsed by its operator.
+No. This is an independent actor that reads Nager.Date's public API and is not affiliated with or
+endorsed by its operator.
+
+## Limitations
+
+- **API v3 end-of-life:** Nager.Date announces v3 EOL for 2027-01-31. `auto` falls back to v4 for
+  holidays, next-country, countries, country info, and version; `longWeekends` and
+  `nextPublicHolidaysWorldwide` have no v4 route, so those two modes depend on v3 remaining up (or
+  a future v4 addition). Workaround after v3 retirement: run `nextPublicHolidays` with all
+  `countryCodes` and a 7-day `dateFrom`/`dateTo` window for worldwide upcoming holidays, and use
+  `publicHolidays` (with `subdivisionCode`/`dateFrom`/`dateTo`) to derive long-weekend spans.
+- **v4 rolling year window:** v4 holiday list currently works only for a rolling recent-year
+  window; historical years 1976–2075 require v3/`auto`.
+- **Observed vs actual dates:** v3 and v4 can differ by a day or two for weekend holidays; see
+  `apiVersion` on each record.
+- **Subdivision precision:** upstream gives country + first-level ISO 3166-2 subdivisions only;
+  district/city-level holidays are not published.
+- **Islamic lunar holidays:** upstream excludes holidays determined by local moon sightings (e.g.
+  some Eid dates), so they may not appear for affected countries.
+- **Long-weekend subdivisions:** the upstream long-weekend endpoint ignores `subdivisionCode` and
+  `availableBridgeDays`; results are country-level.
+- **Today-only check:** `isTodayPublicHoliday` checks today (adjustable ±12 hours by `offset`); for
+  another date use `publicHolidays` with `dateFrom`/`dateTo`.
+- **Malformed subdivisions:** Nager.Date v4 returns HTTP 500 rather than 400 for an unknown
+  subdivision code; the actor retries and then emits a typed `invalidSubdivision` error.

@@ -4,123 +4,142 @@
 
 # Numbeo Global Living-Cost Index and Price Explorer
 
-Numbeo crowdsources prices for restaurants, groceries, rent, transport, utilities and more across thousands of cities and turns them into index scores and ranking tables. This actor reads those published tables directly in four ways: the global ranking table, a full price breakdown for one city or country, or a two-city comparison.
+Turn Numbeo's public city and country pages into structured records without an API key, login or cookies. Resolve a city name (or paste a Numbeo URL), then collect price baskets, monthly budgets, quality-of-life and liveability indices, rankings, comparisons or market prices in any of 166 display currencies and metric or US units.
 
-## What this actor does
+## What it collects
 
-- Pulls the global city cost-of-living ranking table, with up to ~480 ranked cities
-- Fetches the full item-by-item price breakdown (50+ line items) for a single city or an entire country
-- Builds a side-by-side comparison of two cities, including Numbeo's own percentage-difference summary lines
-- Builds the canonical Numbeo URL for every record so you can open the source page directly
-- Omits any field Numbeo's page doesn't publish a value for, rather than returning a null or placeholder
+- **City cost-of-living baskets** — ~59 price lines with category, average, low/high range, family-of-four and single-person budgets, category totals, contributor/data-point counts and nearby cities.
+- **Country averages** — the same national price basket plus a ranked list of cities for every section.
+- **Seven city index pages** — cost of living, quality of life, crime, health care, pollution, traffic and property prices, including component ratings, WHO pollution figures, transport-mode shares, commute breakdowns, CO₂/tree estimates and World Bank country statistics.
+- **Rankings** — seven index families across city, country, region and current tables, with historical editions from 2009 and text or numeric rank rows.
+- **Comparisons** — two-city item-by-item price comparison, Numbeo's index-difference sentences, standard-of-living equivalent amount and alternate-currency figures.
+- **Market prices** — food prices, restaurant menu items, gasoline/vehicle prices and grocery product prices for cities or countries where available.
+- **URL mode** — feed supported Numbeo page URLs directly and get the same records with automatic mode detection.
 
-## Output per mode
+## Modes and record types
 
-### City ranking (`mode = "cityRanking"`)
+| `mode` | What it returns | `recordType` |
+|---|---|---|
+| `cityRanking` | Index ranking rows (all `rankingType` / `rankingScope` / `rankingPeriod` / `region` values) | `rankingEntry` |
+| `cityDetail` | City cost-of-living page: `prices`, `items`, budgets, totals, metadata | `cityCostOfLiving` |
+| `countryDetail` | Country cost-of-living page: `prices`, `items`, `cityRankings`, metadata | `countryCostOfLiving` |
+| `cityComparison` | Two-city comparison: `comparison`, legacy `items`, `summary`, `comparisonSummary`, `standardOfLiving` | `comparison` |
+| `qualityOfLife` | City quality-of-life index, 8 components with ratings, nearby cities | `cityQualityOfLife` |
+| `crime` | City crime/safety indices and two rate tables | `cityCrime` |
+| `healthCare` | City health-care indices and section tables | `cityHealthCare` |
+| `pollution` | City pollution indices, sections and WHO PM10/PM2.5 data | `cityPollution` |
+| `traffic` | City traffic indices, transport-mode shares, commute breakdowns and CO₂/tree figures | `cityTraffic` |
+| `propertyInvestment` | City property indices, rent/buy table and World Bank country statistics | `cityProperty` |
+| `countryProfile` | One record per selected `countrySections` value for a country | `countryProfile` |
+| `foodPrices` | City or country food price table | `foodPrices` |
+| `restaurantPrices` | City or country restaurant menu items and menu index | `restaurantPrices` |
+| `gasPrices` | City or country gasoline and vehicle prices | `gasPrices` |
+| `groceryPrices` | Country grocery product table with ranges | `groceryPrices` |
+| `byUrl` | Any supported Numbeo page URL | underlying record type |
 
-- `rank` — position in the global ranking
-- `cityName`, `country`
-- `costOfLivingIndex` — relative to New York City = 100
-- `rentIndex` — average rent relative to NYC
-- `costOfLivingPlusRentIndex` — combined cost-of-living and rent index
-- `groceriesIndex`, `restaurantPriceIndex`, `localPurchasingPowerIndex`
-- `url` — the city's Numbeo detail page
-- `scrapedAt`
-
-### City or country detail (`mode = "cityDetail"` / `"countryDetail"`)
-
-- `cityName`, `country` (`cityDetail`) or `country` (`countryDetail`)
-- `items[]` — one entry per priced item, each with `category` (e.g. `Restaurants`, `Rent Per Month`), `item` (e.g. `Meal at an Inexpensive Restaurant`), `avgPrice`, and `priceRange`
-- `url`, `scrapedAt`
-
-### City comparison (`mode = "cityComparison"`)
-
-- `city1`, `country1`, `city2`, `country2`
-- `summary[]` — Numbeo's own plain-text percentage-difference statements (e.g. `"Rent Prices in Paris are 39.9% lower than in London"`)
-- `items[]` — one entry per compared item, each with `category`, `item`, `city1Price`, `city2Price`, and `differencePercent`
-- `url`, `scrapedAt`
+Every dataset record also carries `recordType`, `siteName`, `sourceUrl`, `url` and `scrapedAt`. Failures are written as `recordType: "error"` records with `errorKind`, `message` and the relevant `url`/`city`/`country`.
 
 ## Input
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | string | `cityRanking` | `cityRanking`, `cityDetail`, `countryDetail`, or `cityComparison` |
-| `city` | string | – | City name (required for `cityDetail` and `cityComparison`) |
-| `country` | string | – | Country name (required for `cityDetail` and `countryDetail`) |
-| `city2` | string | – | Second city, for `cityComparison` only |
-| `country2` | string | – | Second country, for `cityComparison` only |
-| `maxItems` | integer | `50` | Maximum records to return (used by `cityRanking`; the full global table has roughly 480 cities) |
+| `mode` | select | `cityRanking` | What to scrape. City modes resolve names automatically; country modes read national pages. |
+| `city` | string | – | City name or Numbeo city URL. Used by `cityDetail`, `cityComparison` (first city), index modes and city market-price modes. |
+| `country` | string | – | Country name in English. Required for `countryDetail`, `countryProfile` and `groceryPrices`; optional disambiguation hint for city lookups. |
+| `cities` | array | `[]` | Extra cities for batch runs of city modes and city market-price modes. |
+| `countries` | array | `[]` | Extra countries for country and country market-price modes. |
+| `city2` | string | – | Second city for `cityComparison`. |
+| `country2` | string | – | Country hint for the second city in `cityComparison`. |
+| `countrySections` | array | `["costOfLiving"]` | National pages to emit in `countryProfile`: `costOfLiving`, `qualityOfLife`, `crime`, `healthCare`, `pollution`, `traffic`, `propertyInvestment`. |
+| `rankingType` | select | `costOfLiving` | Index family for `cityRanking` and ranking URLs. |
+| `rankingScope` | select | `cities` | `cities`, `countries`, `region` or `current`. |
+| `rankingPeriod` | select | (latest) | Historical edition from `2026-mid` back to `2009`; leave `(latest)` for the current table. |
+| `region` | select | `world` | Region used when `rankingScope` is `region`: world, Africa, Northern America, South America, Asia, Europe or Oceania. |
+| `urls` | array | `[]` | Supported Numbeo URLs for `byUrl`. |
+| `displayCurrency` | select | (local currency) | Convert prices to any of 166 ISO currency codes, or leave local. |
+| `measurementSystem` | select | `metric` | `metric` or `US` units for labels and distances. |
+| `maxItems` | integer | `50` | Hard cap on emitted records (1–10000). Rankings can contain 500+ rows. |
 
-### Example: top of the global ranking table
-
-```json
-{
-  "mode": "cityRanking",
-  "maxItems": 100
-}
-```
-
-### Example: full price breakdown for one city
-
-```json
-{
-  "mode": "cityDetail",
-  "city": "Tokyo",
-  "country": "Japan"
-}
-```
-
-### Example: country-level averages
+### Examples
 
 ```json
-{
-  "mode": "countryDetail",
-  "country": "Germany"
-}
+{"mode": "cityRanking", "maxItems": 50}
 ```
-
-### Example: compare two cities
 
 ```json
-{
-  "mode": "cityComparison",
-  "city": "London",
-  "country": "United Kingdom",
-  "city2": "Paris",
-  "country2": "France"
-}
+{"mode": "cityDetail", "city": "Tokyo", "country": "Japan", "displayCurrency": "USD"}
 ```
+
+```json
+{"mode": "countryProfile", "country": "Germany", "countrySections": ["costOfLiving", "crime", "propertyInvestment"]}
+```
+
+```json
+{"mode": "cityComparison", "city": "London", "country": "United Kingdom", "city2": "Paris", "country2": "France"}
+```
+
+```json
+{"mode": "cityRanking", "rankingType": "propertyInvestment", "rankingScope": "region", "region": "europe", "rankingPeriod": "2024"}
+```
+
+```json
+{"mode": "byUrl", "urls": ["https://www.numbeo.com/cost-of-living/in/Berlin", "https://www.numbeo.com/quality-of-life/rankings.jsp?title=2024"]}
+```
+
+## Output fields
+
+### Ranking rows (`rankingEntry`)
+
+`rank`, `city` (city tables), `cityName`, `country` (country tables or split from city label), `url` (city/country page), `cityUrl` (city tables), `sourceUrl`, `rankingType`, `rankingScope`, `rankingPeriod`, `region`, and the index columns of the selected table: `costOfLivingIndex`, `rentIndex`, `costOfLivingPlusRentIndex`, `groceriesIndex`, `restaurantPriceIndex`, `localPurchasingPowerIndex`, `qualityOfLifeIndex`, `safetyIndex`, `crimeIndex`, `healthCareIndex`, `healthCareExpIndex`, `pollutionIndex`, `expPollutionIndex`, `trafficIndex`, `timeIndexMinutes`, `timeExpIndex`, `inefficiencyIndex`, `co2EmissionIndex`, `propertyPriceToIncomeRatio`, `priceToIncomeRatio`, `grossRentalYieldCityCentre`, `grossRentalYieldOutsideCentre`, `priceToRentRatioCityCentre`, `priceToRentRatioOutsideCentre`, `mortgageAsPercentOfIncome`, `affordabilityIndex`, and others present on the table. Legacy traffic labels such as `Time Index (in minutes)` and `CO 2 Emission Index` are also emitted.
+
+### City / country price pages
+
+`cityName` (city), `city`, `cityLabel`, `cityId`, `country`, `prices[]` (`category`, `item`, `price`, `currency`, `priceCurrency`, `rangeLow`, `rangeHigh`), `items[]` (legacy shape: `category`, `item`, `avgPrice`, `priceRange`), `summary` (budgets and comparison sentences), `categoryTotals[]`, `dataPoints`, `contributors`, `contributorsMin`, `contributorsMax`, `lastUpdate`, `currency`, `nearbyCities[]`, `countrySection`, `cityRankings[]`, `title`, `pageTitle`, `sourceUrl`, `url`, `scrapedAt`.
+
+### Index pages
+
+Common metadata (`title`, `pageTitle`, `city`, `cityLabel`, `country`, `currency`, `indices`, `indexDetails`, `lastUpdate`, `nearbyCities`) plus `components[]` and `qualityOfLifeIndex`/`qualityOfLifeIndexRating` for quality of life; `sections[]` for crime, health care and pollution; `whoPollutionData`/`whoPollutionDetails` for pollution; `transportModes[]`, `averageCommute`, `commuteByMode[]`, `co2EmissionsKgPerYear`, `treesToOffsetCo2` for traffic; `rents[]`, `countryStatistics` for property.
+
+### Comparison (`comparison`)
+
+`city1`, `country1`, `city2`, `country2`, `city1Label`, `city2Label`, `city1Id`, `city2Id`, `comparison[]` (rich rows with `category`, `item`, `city1Price`, `city2Price`, alternate prices/currencies, `differencePercent`), legacy `items[]`, legacy-readable `summary[]`, `comparisonSummary[]`, `costOfLivingDifferencePercent`, `costOfLivingPlusRentDifferencePercent`, `rentDifferencePercent`, `restaurantPriceDifferencePercent`, `groceriesDifferencePercent`, `localPurchasingPowerDifferencePercent`, `standardOfLiving`, `lastUpdate`, `sourceUrl`, `url`, `scrapedAt`.
+
+### Market pages
+
+`foodPrices` / `gasPrices` / `groceryPrices`: `prices[]` (with ranges where published), `indices`, `nearbyCities[]`, `city`/`country`, `title`, `pageTitle`, metadata. `restaurantPrices`: `menuItems[]` (`item`, `price`, `category`, `currency`, `priceCurrency`) plus `indices` (menu price index, rank, items compared) and `cityRankings[]` for country pages.
+
+Fields are omitted whenever the source page does not publish them; no `null`, empty string, empty list or placeholder values are written.
 
 ## Use cases
 
-- **Relocation planning** — compare cost of living between a current city and a destination before moving
-- **Remote-work location scouting** — rank cities by purchasing power and living cost to find good value
-- **Salary benchmarking** — use index values to adjust compensation offers across regions
-- **Travel budgeting** — check typical restaurant, transport and accommodation prices before a trip
-- **Market and academic research** — build a cross-city or cross-country dataset of consumer prices
+- Relocation and expat budgeting: compare full city baskets and monthly family/single estimates.
+- Compensation and remote-work planning: pull cost-of-living and purchasing-power indices and historical rankings.
+- Real-estate and investment screening: property indices, rent/buy prices and World Bank country statistics.
+- Travel and dining research: market, restaurant, gasoline and grocery price tables.
+- Benchmarking: compare two cities item by item or export the full city/country ranking table.
 
 ## FAQ
 
-**Do I need a proxy, login or API key?**
-No — Numbeo publishes these pages openly, and the actor has no proxy or credential input.
+**Do I need an API key, account, cookie or proxy setup?**
+No. The actor reads Numbeo's public pages directly, requires no credentials and picks its proxy automatically if Numbeo throttles a request. Every input is optional except `mode`.
 
-**How many cities are in the global ranking?**
-Roughly 480 at any given time; `maxItems` caps how many of them are returned in `cityRanking` mode.
+**How do I know which city Numbeo will use for an ambiguous name such as Cambridge?**
+Give a `country` hint (`United States`) or paste the Numbeo city URL. The actor resolves names through Numbeo's own city search and writes the resolved `cityId` and `cityLabel` into each record.
 
-**Why do I need to type an exact city and country name?**
-`cityDetail`, `countryDetail` and `cityComparison` build a direct URL from the names you supply, so they need to match how Numbeo spells them (e.g. `city: "New York"`, `country: "United States"`).
+**Why is a city missing fields on some pages?**
+Numbeo publishes different details per page and market. Budgets, ranges, WHO data, country statistics, nearby cities and current rankings appear only where the source includes them, so they are omitted from records on pages that do not have them.
 
-**What does the Cost of Living Index number mean?**
-It's Numbeo's own relative index where New York City = 100; a value of 80 means roughly 20% cheaper than NYC for the same basket of goods.
+**Which currencies and units are supported?**
+All 166 currency codes shown on Numbeo's own currency selector, plus metric or US measurement units. Leave `displayCurrency` empty to keep each page's local currency.
 
-**Why are some `items[]` entries missing a `priceRange`?**
-Numbeo only publishes a low–high range for items where it has enough contributor data; when it doesn't, the entry keeps `avgPrice` without a `priceRange`.
+**What historical rankings can I get?**
+Set `rankingPeriod` to any edition from 2009 through 2026 mid-year; leave it empty for the latest table. Combine with `rankingScope` (`cities`, `countries`, `region`, `current`) and `rankingType` (all seven index families).
 
-**How is `cityComparison` different from reading two `cityDetail` results myself?**
-Numbeo computes the percentage differences itself and writes them as `summary` sentences and per-item `differencePercent` values — the actor returns that comparison directly instead of requiring you to compute it from two separate detail calls.
+**Why do some pages return no rows or an error record?**
+Premium Numbeo pages (`prices_by_city.jsp` and `prices_by_country.jsp`) are paid-only and not scraper-supported; grocery pages are country-level only; and a city name that cannot be resolved produces a `city_not_found` error record. The status message reports what was emitted.
 
-**How fresh is the data?**
-Every run reads the live Numbeo page at request time; Numbeo's own contributor data is updated continuously, so the same query can return slightly different numbers over time.
+**Is the data live?**
+Yes — each run reads the current public Numbeo pages. Crowdsourced values can change between runs.
 
 **Is this affiliated with Numbeo?**
-No. This is an independent actor that reads Numbeo's public pages and is not affiliated with or endorsed by Numbeo.
+No. This is an independent actor reading Numbeo's public pages and is not affiliated with or endorsed by Numbeo.

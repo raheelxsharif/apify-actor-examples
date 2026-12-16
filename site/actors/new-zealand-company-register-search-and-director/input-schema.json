@@ -1,25 +1,71 @@
 {
-  "description": "Search the New Zealand Companies Register (companies-register.companiesoffice.govt.nz) by name/keyword, or look up an exact company by its company number.",
+  "description": "Search the New Zealand Companies Register for companies, directors, shareholders or disqualified directors. Run a name/keyword/NZBN search, look up exact company numbers/URLs, filter by entity type, status, address or incorporation date, or search people and officer roles. No login, API key or proxy needed.",
   "properties": {
     "addressKeyword": {
-      "description": "(mode=advanced) Keyword to match within the registered office / address for rate.",
+      "description": "(mode=advanced) Keyword to match within the selected address type (the register uses the first 5 words).",
       "editor": "textfield",
       "title": "Address keyword",
       "type": "string"
     },
+    "addressType": {
+      "default": "ALL",
+      "description": "(mode=advanced) Restrict the address keyword search to one address type from the register's Advanced Search.",
+      "editor": "select",
+      "enum": [
+        "ALL",
+        "ROA",
+        "AFS",
+        "AFSR",
+        "AFR",
+        "AUP",
+        "PPB"
+      ],
+      "enumTitles": [
+        "All address types",
+        "Registered office address",
+        "Address for service",
+        "Address for share register",
+        "Address for records",
+        "Person authorised to accept service in NZ address",
+        "Principal place of business in NZ"
+      ],
+      "prefill": "ALL",
+      "title": "Address type",
+      "type": "string"
+    },
     "companyNumbers": {
       "default": [],
-      "description": "(mode=byCompanyNumber) Exact NZ company numbers to look up.",
+      "description": "(mode=byCompanyNumber) Exact NZ company numbers, 13-digit NZBNs or register URLs such as https://app.companiesoffice.govt.nz/co/510446. Duplicates are removed.",
       "editor": "stringList",
       "prefill": [
         "510446"
       ],
-      "title": "Company numbers",
+      "title": "Company numbers, NZBNs or URLs",
       "type": "array"
+    },
+    "directorStatus": {
+      "default": "ALL",
+      "description": "(mode=directorSearch, roleType=ALL or DIR) Filter director roles by current, ceased or pending status.",
+      "editor": "select",
+      "enum": [
+        "ALL",
+        "active",
+        "inactive",
+        "pending"
+      ],
+      "enumTitles": [
+        "All director statuses",
+        "Current directors",
+        "Ceased directors",
+        "Pending directors"
+      ],
+      "prefill": "ALL",
+      "title": "Director status",
+      "type": "string"
     },
     "entityStatus": {
       "default": "ALL",
-      "description": "(mode=advanced) Restrict to a specific entity status.",
+      "description": "(mode=advanced, mode=directorSearch) Restrict to a status group; in directorSearch it filters the associated companies of the person found.",
       "editor": "select",
       "enum": [
         "ALL",
@@ -39,7 +85,7 @@
     },
     "entityType": {
       "default": "ALL",
-      "description": "(mode=advanced) Restrict to a specific entity type.",
+      "description": "(mode=advanced, mode=directorSearch) Restrict to an entity type; in directorSearch it filters the associated companies of the person found.",
       "editor": "select",
       "enum": [
         "ALL",
@@ -63,48 +109,63 @@
     },
     "fetchDirectors": {
       "default": false,
-      "description": "Fetch each company's detail page (and full directors sub-page) for the complete current + former directors list with appointment/ceased dates, ultimate holding company, previous statuses, and constitution-filed flag. Disable for faster bulk exports that only need the register summary row.",
+      "description": "Fetch the complete register profile for each company: all current and former directors, shareholdings (allocations and former holders), full address history/types, NZBN trading/contact/industry details, insolvency appointments and extra register fields. In byCompanyNumber mode the basic profile is always fetched; this switch upgrades directors from the 2-director preview to the full directors sub-page and adds the other sections. Leave off for fast bulk summary rows.",
       "prefill": false,
-      "title": "Fetch directors & extra detail",
+      "title": "Fetch full company profile (directors, shareholders & more)",
+      "type": "boolean"
+    },
+    "fetchDocuments": {
+      "default": false,
+      "description": "Fetch each company's document filing history (dates, types, sizes and public PDF download links where the register provides them). One or more paginated requests per company; works in mode=byCompanyNumber and enables profile+document fetch in search/advanced.",
+      "prefill": false,
+      "title": "Fetch document filing history",
       "type": "boolean"
     },
     "incorporationDateFrom": {
-      "description": "(mode=advanced) Earliest incorporation date, format DD/MM/YYYY (e.g. 01/01/2020).",
+      "description": "(mode=advanced) Earliest incorporation date, as DD/MM/YYYY or YYYY-MM-DD (e.g. 01/01/2020).",
       "editor": "textfield",
       "title": "Incorporation date from",
       "type": "string"
     },
     "incorporationDateTo": {
-      "description": "(mode=advanced) Latest incorporation date, format DD/MM/YYYY (e.g. 31/12/2023).",
+      "description": "(mode=advanced) Latest incorporation date, as DD/MM/YYYY or YYYY-MM-DD (e.g. 31/12/2023).",
       "editor": "textfield",
       "title": "Incorporation date to",
       "type": "string"
     },
     "maxItems": {
       "default": 20,
-      "description": "Hard cap on emitted company records.",
-      "maximum": 1000,
+      "description": "Hard cap on emitted records (companies, roles or disqualified directors). Company search partitions by incorporation date above 1,000 results; the register caps officer search at 1,000 results per query.",
+      "maximum": 10000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
     "mode": {
       "default": "search",
-      "description": "What to search.",
+      "description": "What to search: companies by name/keyword/NZBN, exact company numbers/URLs, advanced company filters, or directors/shareholders/disqualified directors by person name.",
       "editor": "select",
       "enum": [
         "search",
         "byCompanyNumber",
-        "advanced"
+        "advanced",
+        "directorSearch"
       ],
       "enumTitles": [
-        "Search by name / keyword / NZBN",
-        "Lookup by exact company number",
-        "Advanced search (entity type + status + address + incorporation date range)"
+        "Search companies by name / keyword / NZBN",
+        "Look up companies by company number, NZBN or URL",
+        "Advanced company search (filters; text query optional)",
+        "Search directors, shareholders & disqualified directors"
       ],
       "prefill": "search",
       "title": "Mode",
+      "type": "string"
+    },
+    "personName": {
+      "description": "(mode=directorSearch) Director, shareholder, organisation or disqualified-director name to search, e.g. \"Kiviat\" or \"Smith John\".",
+      "editor": "textfield",
+      "title": "Person or organisation name",
       "type": "string"
     },
     "postalCode": {
@@ -113,12 +174,95 @@
       "title": "Postal code",
       "type": "string"
     },
+    "roleSort": {
+      "default": "nameAsc",
+      "description": "(mode=directorSearch) Sort matching person/entity names A-Z or Z-A.",
+      "editor": "select",
+      "enum": [
+        "nameAsc",
+        "nameDesc"
+      ],
+      "enumTitles": [
+        "Name A-Z",
+        "Name Z-A"
+      ],
+      "prefill": "nameAsc",
+      "title": "Officer search sort order",
+      "type": "string"
+    },
+    "roleType": {
+      "default": "ALL",
+      "description": "(mode=directorSearch) Search directors, shareholders, both, or disqualified directors/prohibited managers.",
+      "editor": "select",
+      "enum": [
+        "ALL",
+        "DIR",
+        "SHR",
+        "DDIR"
+      ],
+      "enumTitles": [
+        "Directors & shareholders",
+        "Directors only",
+        "Shareholders only",
+        "Disqualified directors & prohibited managers"
+      ],
+      "prefill": "ALL",
+      "title": "Role type",
+      "type": "string"
+    },
+    "searchQueries": {
+      "default": [],
+      "description": "(mode=search, mode=advanced) Optional list of company names/keywords/NZBNs to search in one run. Results are deduplicated by company number. If set, it is used instead of the single Company search query.",
+      "editor": "stringList",
+      "title": "Batch company search queries",
+      "type": "array"
+    },
     "searchQuery": {
-      "default": "air new zealand",
-      "description": "(mode=search, mode=advanced) Company name, keyword, company number, or NZBN.",
+      "default": "",
+      "description": "(mode=search, mode=advanced) Company name, keyword, company number or NZBN. Not needed in advanced mode when filters are set.",
       "editor": "textfield",
       "prefill": "air new zealand",
-      "title": "Search query",
+      "title": "Company search query",
+      "type": "string"
+    },
+    "shareholderStatus": {
+      "default": "ALL",
+      "description": "(mode=directorSearch, roleType=ALL or SHR) Filter shareholder roles by current or former status.",
+      "editor": "select",
+      "enum": [
+        "ALL",
+        "active",
+        "inactive"
+      ],
+      "enumTitles": [
+        "All shareholder statuses",
+        "Current shareholders",
+        "Former shareholders"
+      ],
+      "prefill": "ALL",
+      "title": "Shareholder status",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "default",
+      "description": "(mode=search, mode=advanced) Order of company results: Register default (relevance), newest/oldest incorporation, or A-Z/Z-A by name. When partitioning above 1,000 results, slices are walked in incorporation-date order.",
+      "editor": "select",
+      "enum": [
+        "default",
+        "newest",
+        "oldest",
+        "nameAsc",
+        "nameDesc"
+      ],
+      "enumTitles": [
+        "Register default order",
+        "Newest incorporated first",
+        "Oldest incorporated first",
+        "Company name A-Z",
+        "Company name Z-A"
+      ],
+      "prefill": "default",
+      "title": "Company search sort order",
       "type": "string"
     }
   },

@@ -4,118 +4,158 @@
 
 # npm Package Search, Lookup and Scope Browser
 
-npm's public registry and search API expose everything about a package except what it looks like in a terminal. This actor queries that registry three different ways — free-text search, exact-name lookup, and listing every package under an organization scope — and returns clean metadata, license, maintainers, and download counts for each one.
+Explore the public npm registry without an account: search by keyword or npm qualifier, resolve exact package names or npmjs.com links, list an organization scope, pull full version history, chart daily download counts, and enrich records with dependency manifests, maintainers, licenses, provenance, and npm's own quality signals. Every entity comes from npm's public registry and download statistics APIs, with no login, cookies, API key, or browser required.
 
-## What this actor does
+## Modes
 
-- Searches npm by free-text query, including scope queries (`@types/`) and qualifiers (`keywords:cli`)
-- Looks up one or more exact package names, including scoped packages like `@types/node`
-- Lists every package published under a given npm organization scope (e.g. `babel`, `vue`, `nestjs`)
-- Pulls download counts for the day, week, or month, plus npm's own quality/popularity/maintenance score signals
-- Filters results by minimum weekly downloads, keyword tags, or SPDX license, and optionally includes full version history
-- Omits any field with no value instead of returning nulls or blank strings
+| Mode | What it returns |
+|---|---|
+| `search` | Packages matching one or more search queries, with npm qualifiers such as `keywords:cli`, `author:sindresorhus`, or `maintainer:types`. Multiple queries are merged and deduplicated. |
+| `lookup` | Exact package records for names, scoped names (`@types/node`), npmjs.com package URLs, or `name@version` strings. |
+| `byScope` | Every package found under an organization scope such as `babel`, `vue`, or `nestjs` (`@scope/` packages). |
+| `downloadHistory` | One dataset item per day with that day's download count, for a preset window or a custom `YYYY-MM-DD` range. |
+| `versions` | One item per published version of each requested package, with publish time, deprecation status, size, integrity, engine requirement, and dependency counts. |
 
-## Output per package
+## Package record highlights
 
-- `name`, `latestVersion`, `distTags` (when tags other than `latest` exist)
-- `description`, `keywords[]`
-- `license` (SPDX identifier where available, otherwise the package's license object)
-- `homepageUrl`, `repositoryUrl`, `bugsUrl`, `npmUrl`
-- `author` — `{name, email, url}`
-- `maintainers[]` — array of `{name, email, url}` (when `includeMaintainers` is on)
-- `createdAt`, `modifiedAt` — ISO 8601 timestamps (mode=lookup only)
-- `publishedAt` — last-publish date (mode=search/byScope only)
-- `downloadsLastWeek` (or the day/month equivalent, depending on `downloadsPeriod`), when `includeDownloads` is on
-- `scoreFinal`, `score_quality`, `score_popularity`, `score_maintenance` — npm's registry quality score breakdown (mode=search/byScope only)
-- `searchScore` — relevance score for the query (mode=search/byScope only)
-- `versions[]` — full sorted list of published versions, when `includeVersions` is on (mode=lookup only)
-- `recordType: "package"`, `scrapedAt`
+- Identity: `name`, `scope`, `latestVersion`, `allDistTags`, `distTags` (non-`latest` tags), `npmUrl`, `sourceUrl`, `recordType`, `scrapedAt`
+- Metadata: `description`, `keywords`, `license`, `author`, `publisher`, `lastPublisher`, `maintainers`, `contributors`, `homepageUrl`, `repositoryUrl`, `repositoryUrlOriginal`, `bugsUrl`
+- Timeline: `createdAt`, `modifiedAt`, `publishedAt`, `lastAnyPublishAt`, `versionCount`, plus optional `versions` and `versionDetails`
+- Downloads: `downloadsLastWeek`, optional `downloadsLastDay`, `downloadsLastMonth`, `downloadsLastYear`, and legacy period fields (`downloads_day`, `downloads_month`, `downloads_year`)
+- Scores and ranking (search/scope and optionally lookup): `scoreFinal`, `scoreQuality`, `scorePopularity`, `scoreMaintenance`, legacy `score_quality` / `score_popularity` / `score_maintenance`, `searchScore`, `dependentsCount`, `indexUpdatedAt`, `insecure`
+- Manifests and dependencies: `engines`, `nodeRequirement`, `dependencyCount`, `devDependencyCount`, `peerDependencyCount`, `optionalDependencyCount`, optional `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies`
+- Packaging and supply-chain signals: `isDeprecated`, `deprecationMessage`, `isUnstable`, `isPrerelease`, `hasTypes`, `isEsm`, `hasExports`, `hasBin`, `bin`, `funding`, `unpackedSizeBytes`, `fileCount`, `tarballUrl`, `integrity`, `shasum`, `hasProvenance`, `attestationUrl`, `provenanceUrl`
+- Optional version download summary: `versionDownloads` (`total`, latest-version share, latest-major share, top 10 versions)
+
+Empty values are omitted rather than emitted as nulls or blanks.
 
 ## Input
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mode` | string | `search` | `search` (free-text), `lookup` (exact names), or `byScope` (all packages in an org scope) |
-| `searchQuery` | string | `react` | Free-text npm search (mode=search) |
-| `packageNames` | array | – | Exact package names (mode=lookup); supports scoped like `@types/node` |
-| `scope` | string | – | npm organization/scope name, leading `@` optional (mode=byScope), e.g. `types`, `babel` |
-| `downloadsPeriod` | string | `last-week` | `last-day` / `last-week` / `last-month` |
-| `minDownloadsLastWeek` | int | – | Drop packages below this weekly download count |
-| `keywordAnyOf` | array | `[]` | Only emit packages tagged with at least one of these keywords |
-| `licenseAnyOf` | array | `[]` | Only emit packages whose SPDX license matches |
-| `includeVersions` | bool | `false` | Emit full version history |
-| `includeMaintainers` | bool | `true` | Include maintainer list |
-| `includeDownloads` | bool | `true` | Fetch download counts |
-| `maxItems` | int | `50` | Hard cap (1–5000) |
+| Field | Default | Description |
+|---|---|---|
+| `mode` | `search` | What to fetch: `search`, `lookup`, `byScope`, `downloadHistory`, or `versions`. |
+| `searchQueries` | `["react"]` | One or more search texts for `search` mode. Legacy `searchQuery` strings are still accepted and mapped to a single query. |
+| `packageNames` | `[]` | Package names, scoped names, npmjs.com URLs, or `name@version` strings for `lookup`, `versions`, and `downloadHistory`. |
+| `scope` | – | Organization scope without `@` for `byScope`; also acts as a scope filter in `search` mode. |
+| `authorUsername` | – | Adds the npm `author:<username>` qualifier in search/scope modes. |
+| `maintainerUsername` | – | Adds the npm `maintainer:<username>` qualifier in search/scope modes. |
+| `downloadsPeriod` | `last-week` | Download window: `last-day`, `last-week`, `last-month`, or `last-year`. Also selects the window for `downloadHistory` when no custom dates are supplied. |
+| `downloadsStart` | – | First day of a custom download-history range (`YYYY-MM-DD`). Requires `downloadsEnd`. |
+| `downloadsEnd` | – | Last day of a custom download-history range (`YYYY-MM-DD`). Requires `downloadsStart`. |
+| `minDownloadsLastWeek` | – | Drop package records below this weekly download count. |
+| `keywordAnyOf` | `[]` | Keep records tagged with at least one of these keywords. |
+| `licenseAnyOf` | `[]` | Keep records whose SPDX license is in this list. |
+| `versionFilter` | `any` | `any`, `stable` (1.0.0+), or `unstable` (pre-1.0) version filter. |
+| `excludeDeprecated` | `false` | Remove deprecated packages or versions. In search/scope mode this checks the latest manifest when needed. |
+| `excludeInsecure` | `false` | Remove packages flagged insecure by npm's search index. |
+| `searchQuality` | – | 0-100 ranking weight for npm's quality score (search/scope only). |
+| `searchPopularity` | – | 0-100 ranking weight for npm's popularity score (search/scope only). |
+| `searchMaintenance` | – | 0-100 ranking weight for npm's maintenance score (search/scope only). |
+| `sortBy` | `relevance` | `relevance`, `downloads`, `downloadsMonthly`, `dependents`, `updated`, or `name`. Re-orders the fetched records. |
+| `includeDownloads` | `true` | Attach download counts for `downloadsPeriod`. |
+| `includeAllDownloadPeriods` | `false` | Attach day, week, month, and year counts together (`downloadsLastDay`, `downloadsLastWeek`, `downloadsLastMonth`, `downloadsLastYear`). |
+| `includeMaintainers` | `true` | Include the maintainers array. |
+| `includeVersions` | `false` | Include the sorted `versions` list and enriched `versionDetails` on package records. |
+| `includeDependencies` | `false` | Include runtime, dev, peer, and optional dependency maps from the latest manifest. |
+| `hydrateSearchResults` | `false` | Fetch full registry metadata for each search/scope hit (creation/modification dates, all dist-tags, contributors, version count, manifest details). |
+| `includeVersionDownloads` | `false` | Add a compact `versionDownloads` summary of last week's per-version downloads. |
+| `includeSearchMetrics` | `false` | For `lookup`, add search-index metrics (dependents, relevance score, quality scores, insecure flag). |
+| `newestVersionsFirst` | `true` | In `versions` mode, order newest versions first; set `false` for oldest first. |
+| `maxItems` | `50` | Hard cap on emitted records (1-10,000). |
 
-### Example: search for top React packages
+### Examples
+
+Search for actively used MIT CLI packages:
 
 ```json
 {
   "mode": "search",
-  "searchQuery": "react",
-  "minDownloadsLastWeek": 10000,
+  "searchQueries": ["cli", "keywords:cli"],
   "licenseAnyOf": ["MIT"],
-  "maxItems": 50
+  "minDownloadsLastWeek": 10000,
+  "sortBy": "downloads",
+  "includeDownloads": true,
+  "maxItems": 100
 }
 ```
 
-### Example: lookup specific packages
+Look up packages from names and npmjs.com links with full dependency and version data:
 
 ```json
 {
   "mode": "lookup",
-  "packageNames": ["express", "lodash", "@types/node"],
-  "includeVersions": true
+  "packageNames": [
+    "express",
+    "@types/node",
+    "https://www.npmjs.com/package/react"
+  ],
+  "includeDependencies": true,
+  "includeVersions": true,
+  "includeAllDownloadPeriods": true,
+  "maxItems": 10
 }
 ```
 
-### Example: list all `@babel` scoped packages
+List an organization scope:
 
 ```json
 {
   "mode": "byScope",
   "scope": "babel",
-  "maxItems": 100
+  "minDownloadsLastWeek": 1000,
+  "maxItems": 200
 }
 ```
 
-### Example: TypeScript ecosystem audit
+Chart daily downloads for a custom period:
 
 ```json
 {
-  "mode": "search",
-  "searchQuery": "typescript types",
-  "keywordAnyOf": ["typescript"],
-  "maxItems": 200
+  "mode": "downloadHistory",
+  "packageNames": ["react", "vue"],
+  "downloadsStart": "2026-01-01",
+  "downloadsEnd": "2026-06-30",
+  "maxItems": 400
+}
+```
+
+Export version history for a package with deprecation details:
+
+```json
+{
+  "mode": "versions",
+  "packageNames": ["request"],
+  "newestVersionsFirst": true,
+  "maxItems": 100
 }
 ```
 
 ## Use cases
 
-- **Open-source intelligence** — track package adoption, license distribution, ecosystem trends
-- **Security teams** — audit dependencies, track maintainer churn, detect license changes
-- **DevRel & growth** — find similar / competing packages, monitor share of voice
-- **VC due diligence** — adoption telemetry on open-source startups (downloads, maintainers, repo activity)
-- **Build tools** — automate npm-trends-style dashboards
-- **License compliance** — bulk-fetch SPDX identifiers across an entire dependency tree
+- **Dependency and supply-chain review** — inspect maintainers, licenses, engines, tarball integrity, provenance, dependency footprint, and deprecation messages before adopting a library.
+- **Ecosystem and market research** — map niches with npm qualifiers, compare weekly/monthly downloads and dependents, and track release cadence over time.
+- **License compliance** — pull SPDX identifiers and dependency lists across a package list or scope.
+- **Developer relations and recruiting** — find packages and maintainers in a technology area from the `author:` / `maintainer:` qualifiers.
+- **Dashboards and scheduled monitoring** — run on a schedule and compare recurring datasets for download trends, version releases, or metadata changes.
 
-## FAQ
+## FAQ and limits
 
-**Does it require an NPM account?** No. The NPM registry is fully public.
+**Do I need an npm account, cookie, or API key?** No. Everything comes from npm's public registry, search index, download counts, and version-download endpoints.
 
-**Is there a rate limit?** NPM is generous on the public registry (no documented hard limit for normal scraping). The actor inserts small delays between requests to stay polite.
+**How many search results can one query return?** The npm search index accepts offsets up to 5000 and returns at most 250 items per page, so a single query yields at most about 5,250 packages. The actor stops there cleanly and notes the cap in the run status message. Use narrower queries, extra qualifiers (`keywords:`, `author:`, `maintainer:`), or multiple queries to cover more packages.
 
-**What's the difference between `latestVersion` and `distTags`?** `latestVersion` is the `dist-tags.latest` value (the "stable" release). `distTags` includes any other tags like `next`, `beta`, `legacy`.
+**Which npm search qualifiers work?** `keywords:`, `author:`, and `maintainer:` work reliably. `scope:` and the `unstable`/`insecure` qualifiers are inconsistent on npm's side, so this actor applies scope, version maturity, insecure, and deprecation filters itself from the returned records and manifests. `byScope` mode searches the `@scope/` prefix directly.
 
-**Why are some fields empty?** The actor omits empty fields rather than emit nulls. For example, `bugsUrl` is only present if the package's `package.json` lists one.
+**Why do some search results have fewer fields than lookup results?** The search index is lighter than the full registry document. Enable `hydrateSearchResults` for full metadata, `includeDependencies` for dependency maps from the latest manifest, or `includeVersions` for full version detail; in `lookup` mode the full document is read automatically.
 
-**Can I get download history (time series)?** Not in v1 — we emit a single point-in-time count for the chosen period. For time-series download data, query `api.npmjs.org/downloads/range/...` separately.
+**How far back does download history go?** npm's download statistics begin on 2015-01-10. Preset windows cover the last day, week, month, or year; custom ranges are fetched in one-year chunks automatically, and a start date earlier than 2015-01-10 is clamped with a note.
 
-**How do scoped packages work?** Use the full scoped name (e.g. `@types/node`) in `packageNames`. The actor URL-encodes correctly.
+**Why is `versionDownloads` a summary instead of every version?** npm's per-version endpoint only exposes last week's counts and can contain thousands of versions for large packages. The actor attaches the total, latest and latest-major shares, and the top 10 versions. Packages without per-version data simply omit the field.
 
-**Are tarball / unpacked size included?** Not in v1. The registry payload exposes them per-version under `versions[<v>].dist`. We can add a `latestTarball` field if needed.
+**Why do `npmUrl` and `provenanceUrl` sometimes fail a command-line HEAD check?** npmjs.com places a bot challenge in front of automated requests, so a script may see HTTP 403 while the page opens normally in a browser. Registry links (`sourceUrl`, `tarballUrl`, `attestationUrl`) return the public JSON, tarball, or attestation directly and are reliable for automated consumers.
 
-**What's the difference between `score.final` and `searchScore`?** `score.final` is NPM's general quality score (0–1) computed from quality, popularity, and maintenance. `searchScore` is the relevance score for your specific search query.
+**Why does sorting not show the globally most-downloaded package?** `downloads`, `downloadsMonthly`, `dependents`, `updated`, and `name` re-order the records fetched for the run (up to `maxItems`), so they stay fast and inexpensive. To influence npm's ranking itself, use the `searchQuality`, `searchPopularity`, and `searchMaintenance` weights or narrow the query.
 
-**How does `byScope` mode work?** npm's own API has no "list a scope" endpoint, so this mode runs a search biased to the `@<scope>/` name prefix and drops any hit that isn't actually under that scope, giving you the organization's published packages.
+**What about security vulnerabilities?** The actor surfaces npm's search-index `insecure` flag and package metadata; full vulnerability auditing requires npm audit or a dedicated advisory feed, which is outside this actor's scope.
+
+**Are private or unpublished packages supported?** No. Only public registry data is read; private packages require authentication, and missing or unpublished names are simply omitted.

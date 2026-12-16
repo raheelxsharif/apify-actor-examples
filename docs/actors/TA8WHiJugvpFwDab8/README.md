@@ -4,166 +4,196 @@
 
 # New Zealand Company Register Search and Director Lookup
 
-New Zealand's official Companies Office register holds the legal status, registered address and director record for every company incorporated in the country. This actor queries that register by name, keyword or NZBN, by an exact company number, or through an advanced filter combining entity type, status, address and incorporation date — and returns each match as a structured record, optionally enriched with the company's full director history.
+New Zealand's Companies Register is the official record of every company incorporated in the country. This actor turns the register's public search, company profiles, officer pages and filing metadata into tidy JSON records you can use for KYC, due diligence, officer research and compliance monitoring.
 
-## What this actor does
+It needs no account, cookie, API key or proxy. Plain HTTPS requests read the register's public CSV export, JSON service endpoints and public director/shareholding pages.
 
-- **Three modes:** `search` (name/keyword/NZBN), `byCompanyNumber` (exact
-  lookup), `advanced` (entity type + status + address + postal code +
-  incorporation date range — every filter the register's own Advanced Search
-  panel exposes)
-- **Full company profile:** entity type, entity status, previous statuses with
-  date ranges, incorporation date, constitution-filed flag, ultimate holding
-  company, registered office address, directors (name + address)
-- **Fast bulk mode:** disable director enrichment to get just the register
-  summary row (name, NZBN, company number, type, status, address, incorporation
-  date) for large exports
-- **Empty fields are omitted** — a field only appears when the register
-  actually published that data for the company
+## Modes
 
-## Output per company
+| Mode | What it does |
+|---|---|
+| `search` | Find companies by name, keyword, company number or NZBN. Supports a single `searchQuery` or a `searchQueries` batch. |
+| `byCompanyNumber` | Look up exact companies from company numbers, 13-digit NZBNs or register URLs (`/co/510446`, `/companies/510446`). |
+| `advanced` | Filter companies by entity type, status group, address type, address keyword, postal code and incorporation date range. `searchQuery` is optional here. |
+| `directorSearch` | Search directors, shareholders, associated entities and disqualified directors by person/company name, with role status, entity type/status and A-Z/Z-A sorting. |
 
-- `companyNumber` — NZ Companies Office company number
-- `entityName`
-- `nzbn` — New Zealand Business Number
-- `entityType` — e.g. `NZ Limited Company`, `Overseas Non-ASIC Company`
-- `entityStatus` — e.g. `Registered`, `Removed`, `External Administration`
-- `previousStatuses[]` — `{ status, from, to }` per historical status change
-- `incorporationDate` — ISO date
-- `constitutionFiled` — boolean
-- `ultimateHoldingCompany`
-- `registeredOfficeAddress`
-- `directors[]` — `{ name, address, appointmentDate }`, the company's full
-  current director list from its dedicated directors page
-- `formerDirectors[]` — `{ name, address, appointmentDate, ceasedDate }`, most
-  recent 10 past directors (when the register shows director history)
-- `profileUrl` — canonical register page
-- `recordType: "company"`, `scrapedAt`
+## What each company record contains
 
-In `search` and `advanced` modes, disabling director enrichment skips the
-detail-page fetch entirely — only `entityName`, `nzbn`, `companyNumber`,
-`entityType`, `entityStatus`, `registeredOfficeAddress`, `incorporationDate`,
-and `profileUrl` are returned. `byCompanyNumber` mode always fetches the full
-detail page regardless of `fetchDirectors` (it's the only way to resolve a
-single company number), so it always returns the full field set above;
-`fetchDirectors` there only controls whether `directors` comes from the
-dedicated directors sub-page (with `formerDirectors` too) or from the
-shorter preview shown on the company's own profile page.
+All fields are omitted when the register has no value for that company.
 
-## Input
+**Identity and status**
+`companyNumber`, `entityName`, `nzbn`, `entityType`, `entityStatus`, `incorporationDate`, `constitutionFiled`, `previousStatuses[]`, `previousNames[]`, `lastUpdated`, `shortProfileUrl`, `profileUrl`, `countryOfOrigin`, `acnNumber`, `registerNotices[]`. Profile mode also splits the registered office into `city`, `postalCode` and `country`.
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mode` | string | `search` | `search` / `byCompanyNumber` / `advanced` |
-| `searchQuery` | string | `air new zealand` | Name, keyword, company number, or NZBN (mode=search, mode=advanced) |
-| `companyNumbers` | array | – | Exact company numbers to look up (mode=byCompanyNumber) |
-| `entityType` | string | `ALL` | Restrict to an entity type (mode=advanced) |
-| `entityStatus` | string | `ALL` | Restrict to an entity status (mode=advanced) |
-| `addressKeyword` | string | – | Address keyword filter (mode=advanced) |
-| `postalCode` | string | – | NZ postal code filter (mode=advanced) |
-| `incorporationDateFrom` / `incorporationDateTo` | string | – | Date range, `DD/MM/YYYY` (mode=advanced) |
-| `fetchDirectors` | boolean | `false` | Fetch each company's detail page for directors and extra fields |
-| `maxItems` | int | `20` | Hard cap (1–1000) |
+**Filing dates**
+`annualReturnFilingMonth`, `annualReturnLastFiledDate`, `fraReportingMonth`, `fraLastFiledDate`.
+
+**Addresses**
+`registeredOfficeAddress`, `addressForService`, `principalPlaceOfBusiness`, `premiseAddress`, `shareRegisterAddress`, `recordsAddress`, `addressForCommunication`, `addressOfPersonAuthorisedToAcceptServiceInNZ`, `pendingAddresses[]`, `addressHistory[]` (type, address, effective dates). Full address history and extra address types arrive with `fetchDirectors: true`.
+
+**Directors**
+`directors[]` and `formerDirectors[]` carry `name`, `address`, `appointmentDate`, `ceasedDate` (former) and, where published, `consentFormUrl`, `isAsicDirector`, `asicAcn`, `asicCompanyName`, `asicRegisteredOfficeAddress` and `secretaryResignedDate`. With `fetchDirectors: false`, `byCompanyNumber` returns the register's short director preview; `search`/`advanced` return CSV summary rows unless enrichment is enabled.
+
+**Shareholdings**
+With `fetchDirectors: true`, `shareholdings` contains `totalShares`, `extensiveShareholding` (when flagged), `allocations[]` with allocation number, share count, percentage and `holders[]` (joint holders keep the same parcel), plus `formerShareholders[]` with `name` and `vacatedDate`.
+
+**NZBN business details**
+When the business has published them, you also get `tradingNames[]`, `phoneNumbers[]`, `emailAddresses[]`, `websites[]`, `industryClassifications[{code, description}]`, `tradingAreas[]`, `gstNumbers[]`, `australianBusinessNumber` and `nzbnPremiseAddress`.
+
+**Ultimate holding company and insolvency**
+`ultimateHoldingCompany` (name) plus `ultimateHoldingCompanyDetails` (`type`, `registrationNumber`, `nzbn`, `country`, `address`, `category`, `changeEffective`). Insolvency blocks are normalised into `liquidation`, `receiverships[]`, `receivershipHistory[]` and `voluntaryAdministration`, each with status, commencement, appointed-by, appointees, contact/address details and reports.
+
+**Filing history (optional)**
+`fetchDocuments: true` adds `documents[]` with filing date/time, description, filing code and `attachments[]` (`description`, `documentCode`, `sizeBytes`, `downloadUrl` when the register exposes a public PDF). The profile also reports `directorCount`, `shareholderCount` and `documentCount`.
+
+Every company record is stamped with `recordType: "company"` and `scrapedAt`.
+
+## Officer and disqualified-director records
+
+`directorSearch` emits flat records with `recordType: "role"` or `"disqualifiedDirector"`.
+
+Role records include `personName`, `personType`, split name fields, `historicNames[]`, `roleType`, `roleStatus`, `roleAddress`, `appointmentDate`, `resignationDate`, `shareAllocations[]` (`numberOfUnits`, `jointlyHeld`, `sharePercentage`), `companyTotalShares`, the associated company's `associatedCompanyName`, `companyNumber`, `companyNzbn`, `companyStatus`, `companyProfileUrl` and `companyShortUrl`, plus `scrapedAt`.
+
+Disqualified-director records include `personName`, split names, `aliases[]`, `addresses[]`, `disqualifications[]` (`criteria`, `startDate`, `endDate`, `comments`) and `associations[]` where present.
+
+## Inputs
+
+| Field | Default | Notes |
+|---|---|---|
+| `mode` | `search` | `search` / `byCompanyNumber` / `advanced` / `directorSearch` |
+| `searchQuery` | `""` | Company name/keyword/NZBN; prefill is `air new zealand`; optional in `advanced` |
+| `searchQueries` | `[]` | Batch terms for `search`/`advanced`; replaces single query and dedupes |
+| `personName` | – | Required for `directorSearch` |
+| `companyNumbers` | `[]` | Company numbers, NZBNs or register URLs for `byCompanyNumber` |
+| `entityType` | `ALL` | Entity type filter; also filters associated companies in `directorSearch` |
+| `entityStatus` | `ALL` | Status group filter; also filters associated companies in `directorSearch` |
+| `addressType` | `ALL` | ROA / AFS / AFSR / AFR / AUP / PPB for address searches |
+| `addressKeyword` | – | Address text filter (register uses first 5 words) |
+| `postalCode` | – | NZ postal code filter |
+| `incorporationDateFrom` / `incorporationDateTo` | – | `DD/MM/YYYY` or `YYYY-MM-DD` |
+| `sortBy` | `default` | `default` / `newest` / `oldest` / `nameAsc` / `nameDesc` |
+| `fetchDirectors` | `false` | Full profile: full directors+former, shareholdings, address history, NZBN details |
+| `fetchDocuments` | `false` | Add paginated filing history (and profile fields in search/advanced) |
+| `roleType` | `ALL` | `ALL` / `DIR` / `SHR` / `DDIR` |
+| `directorStatus` | `ALL` | `ALL` / `active` / `inactive` / `pending` |
+| `shareholderStatus` | `ALL` | `ALL` / `active` / `inactive` |
+| `roleSort` | `nameAsc` | `nameAsc` / `nameDesc` |
+| `maxItems` | `20` | 1–10,000 hard cap; company search partitions above 1,000 results |
+
+Saved tasks using older key names still work: `query`/`q`/`keyword` map to `searchQuery`, `name`/`person`/`directorName` map to `personName`, `limit`/`maxResults` map to `maxItems`, `includeDetails` maps to `fetchDirectors`, `incorpFrom`/`incorpTo` map to the date fields, and `companyNumber` maps to `companyNumbers`.
 
 ## Examples
 
-### Example: name search
+Search companies by name (fast summary rows):
 
 ```json
-{
-  "mode": "search",
-  "searchQuery": "air new zealand",
-  "maxItems": 20
-}
+{"mode": "search", "searchQuery": "air new zealand", "maxItems": 20}
 ```
 
-### Example: exact company number lookup
+Full profile for Air New Zealand including shareholdings, address history and NZBN details:
 
 ```json
 {
   "mode": "byCompanyNumber",
-  "companyNumbers": ["510446", "103495"]
+  "companyNumbers": ["104799"],
+  "fetchDirectors": true,
+  "maxItems": 1
 }
 ```
 
-### Example: advanced search — active limited companies incorporated 2020-2023
+Look up by NZBN or register URL:
+
+```json
+{"mode": "byCompanyNumber", "companyNumbers": ["9429039098740", "https://app.companiesoffice.govt.nz/co/510446"]}
+```
+
+Advanced filter with no keyword (registered limited companies incorporated in January 2024):
 
 ```json
 {
   "mode": "advanced",
-  "searchQuery": "air",
   "entityType": "LTD",
   "entityStatus": "REGISTERED",
-  "incorporationDateFrom": "01/01/2020",
-  "incorporationDateTo": "31/12/2023",
+  "incorporationDateFrom": "01/01/2024",
+  "incorporationDateTo": "31/01/2024",
+  "sortBy": "newest",
+  "maxItems": 50
+}
+```
+
+Find every company where a person is an officer (current directors + shareholders, A-Z):
+
+```json
+{
+  "mode": "directorSearch",
+  "personName": "Kiviat",
+  "roleType": "ALL",
+  "roleSort": "nameAsc",
+  "maxItems": 50
+}
+```
+
+Former directors named Smith, limited companies only:
+
+```json
+{
+  "mode": "directorSearch",
+  "personName": "Smith",
+  "roleType": "DIR",
+  "directorStatus": "inactive",
+  "entityType": "LTD",
   "maxItems": 100
 }
 ```
 
-### Example: fast bulk export with directors
+Disqualified directors:
+
+```json
+{"mode": "directorSearch", "personName": "Smith", "roleType": "DDIR", "maxItems": 50}
+```
+
+Add filing history to a profile:
 
 ```json
 {
-  "mode": "search",
-  "searchQuery": "smith",
+  "mode": "byCompanyNumber",
+  "companyNumbers": ["510446"],
   "fetchDirectors": true,
-  "maxItems": 200
+  "fetchDocuments": true,
+  "maxItems": 1
 }
 ```
 
-## Use cases
+## FAQ and limitations
 
-- **Due diligence & KYC** — verify a NZ company's registration status, NZBN,
-  and directors before engaging or onboarding
-- **Compliance monitoring** — track entity status changes (e.g. moves to
-  external administration) for a portfolio of companies
-- **Business development** — build prospect lists filtered by entity type,
-  status, or incorporation date
-- **Legal & recruiting research** — look up directors and their registered
-  addresses for a company
-- **Market research** — bulk-export companies by keyword or industry-related
-  name pattern
-- **Corporate structure research** — trace ultimate holding companies
+**Where does the data come from?**
+The New Zealand Companies Register operated by the New Zealand Companies Office (`companies-register.companiesoffice.govt.nz`). This actor is independent and not affiliated with or endorsed by the Companies Office.
 
-## FAQ
+**Do I need an account, login, cookie, API key or proxy?**
+No. Every endpoint used is public and works from a normal Apify datacenter IP with no proxy configuration.
 
-**What is the data source?**
-The New Zealand Companies Register, operated by the New Zealand Companies
-Office (companies-register.companiesoffice.govt.nz /
-app.companiesoffice.govt.nz). This actor is not affiliated with or endorsed
-by the New Zealand Companies Office.
+**Why did I get fewer than `maxItems` companies?**
+The register returns at most 1,000 records per single search query. When `maxItems` is above 1,000 this actor partitions the search by incorporation date and deduplicates company numbers, so larger pulls are possible where the matching companies span multiple dates. Two rare nameless/numberless "Approved Name Reservation" rows in the register have no company number and are skipped. If a single day still contains more than 1,000 matches, the status message says so; narrow the query or use filters.
 
-**Is a login or API key required?**
-No. The Companies Register's public search and company profile pages are
-fully public.
+**Why is officer search capped at 1,000 results?**
+The register's director/shareholder search itself stops at 1,000 person/entity results per query (all three public interfaces — JSON, CSV and HTML — return at most that). Use narrower names, entity type/status filters, or director/shareholder status filters to split a large search.
 
-**Why do some companies have no `directors` field?**
-Director enrichment is disabled by default for speed (`fetchDirectors:
-false`); enable it to fetch the full detail page per company. Some entity
-types (e.g. certain overseas companies) also do not list NZ directors on the
-public register.
+**Why are some shareholdings missing or only partial?**
+Companies with no shareholders on record simply have no `shareholdings` field. For listed companies or companies flagged as having extensive shareholdings, the register publishes only the largest parcels and says to contact the company for the full register. The historic shareholder list on the register is also not guaranteed to be complete; the company's own share register is authoritative. These are source limits, not actor omissions.
 
-**Why is `directors` sometimes a subset of a company's total board?**
-With `fetchDirectors` on, the actor fetches the company's dedicated
-directors sub-page for the full current (and former) director list. If that
-sub-page isn't available for a given company (e.g. some overseas entity
-types), it falls back to the limited preview shown on the company's profile
-page (e.g. "Showing 2 of 5 directors") instead.
+**Why do some directors, roles or addresses look suppressed or absent?**
+The register can suppress residential addresses or officer details for privacy; those values are not public and are omitted rather than fabricated. Some older entities (for example certain overseas companies) do not publish NZ directors.
 
-**What does `previousStatuses` cover?**
-Only the status history shown on the register's own detail page (a limited
-history, not necessarily every change since incorporation).
+**Why are some NZBN fields (phone, email, trading names, industry codes) absent?**
+They only appear when the business has chosen to publish them on the NZBN register. Placeholder values such as "No website" or "No trading name" are discarded. If the `nzbnPbdView` service has no published values, the field is omitted.
+
+**Why is a document missing a download link?**
+Some filings exist only as register metadata and have no public PDF (`downloadUrl` is omitted). The register also notes that not all documents registered before 1 December 1996 are listed in its summary.
+
+**Does this actor show PPSR charges or security interests?**
+No. Personal Property Securities Register (PPSR) charges are on a separate register and are outside this actor's scope.
+
+**Can `directorStatus`/`shareholderStatus` be used for disqualified directors?**
+Those filters apply to director/shareholder role searches. `roleType: "DDIR"` returns disqualified directors and prohibited managers from the register's disqualified-director search.
 
 **How fresh is the data?**
-Every run fetches live pages directly from the Companies Register — there is
-no caching.
-
-**Does `advanced` mode require a search query?**
-Yes — `searchQuery` is required for `search` and `advanced` modes; only
-`byCompanyNumber` mode looks up records without a text query.
-
-**Can I get shareholder details or filed annual returns?**
-No — shareholder lists, filed documents and annual returns require a registered Companies Office login and are not accessible from the public register pages this actor reads.
-
-**Is there a limit on how many results a single query can return?**
-Yes — the register itself caps any single query at 1000 results; narrow `searchQuery` or add `advanced` filters (entity type, status, address, date range) to get a more specific result set within that cap.
+Every run reads the live register pages; nothing is cached between runs.
