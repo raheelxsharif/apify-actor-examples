@@ -1,19 +1,318 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Public decision makers and employees with company context, normalized seniority and department, source trails and verified or candidate work-email evidence.",
+  "description": "Public decision makers with company context and work-email evidence, plus trade-show exhibitor records with booths, halls, websites, socials and publicly listed contacts.",
+  "fields": {
+    "address": {
+      "properties": {
+        "city": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "street": {
+          "type": "string"
+        },
+        "street2": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "booth": {
+      "description": "Comma-separated booth numbers.",
+      "type": "string"
+    },
+    "boothNumbers": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "categories": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "city": {
+      "type": "string"
+    },
+    "companyCik": {
+      "type": "string"
+    },
+    "companyDescription": {
+      "type": "string"
+    },
+    "companyDomain": {
+      "type": "string"
+    },
+    "companyHq": {
+      "type": "string"
+    },
+    "companyIndustry": {
+      "type": "string"
+    },
+    "companyLinkedinUrl": {
+      "type": "string"
+    },
+    "companyName": {
+      "type": "string"
+    },
+    "companyNumber": {
+      "type": "string"
+    },
+    "companySize": {
+      "type": "string"
+    },
+    "companyTicker": {
+      "type": "string"
+    },
+    "companyWikidataId": {
+      "type": "string"
+    },
+    "contacts": {
+      "items": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "country": {
+      "type": "string"
+    },
+    "dataQuality": {
+      "type": "object"
+    },
+    "department": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "emailCandidates": {
+      "items": {
+        "properties": {
+          "confidence": {
+            "type": "number"
+          },
+          "email": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "emailConfidence": {
+      "type": "number"
+    },
+    "emailEvidence": {
+      "type": "string"
+    },
+    "emailPattern": {
+      "type": "string"
+    },
+    "emailSourceUrl": {
+      "type": "string"
+    },
+    "emailStatus": {
+      "type": "string"
+    },
+    "emails": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "eventEndDate": {
+      "type": "string"
+    },
+    "eventName": {
+      "description": "Trade show / event name for exhibitor records.",
+      "type": "string"
+    },
+    "eventStartDate": {
+      "type": "string"
+    },
+    "exhibitorId": {
+      "type": "string"
+    },
+    "fax": {
+      "type": "string"
+    },
+    "firstName": {
+      "type": "string"
+    },
+    "firstSeenDate": {
+      "type": "string"
+    },
+    "fullName": {
+      "type": "string"
+    },
+    "hall": {
+      "type": "string"
+    },
+    "halls": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "isBoardMember": {
+      "type": "boolean"
+    },
+    "isFeatured": {
+      "type": "boolean"
+    },
+    "isFounder": {
+      "type": "boolean"
+    },
+    "isNewExhibitor": {
+      "type": "boolean"
+    },
+    "isSponsor": {
+      "type": "boolean"
+    },
+    "jobTitle": {
+      "type": "string"
+    },
+    "lastName": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "logoUrl": {
+      "type": "string"
+    },
+    "pastCompanies": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "personalEmails": {
+      "type": "array"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "phones": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "photoUrl": {
+      "type": "string"
+    },
+    "platform": {
+      "description": "Exhibitor directory platform: mapyourshow, a2z, expocad, expofp or generic.",
+      "type": "string"
+    },
+    "profileUrl": {
+      "type": "string"
+    },
+    "recordType": {
+      "description": "Always `lead` or `exhibitor`.",
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "scrapedAt": {
+      "type": "string"
+    },
+    "seniority": {
+      "type": "string"
+    },
+    "smbFriendly": {
+      "type": "boolean"
+    },
+    "socials": {
+      "description": "facebook, twitter, linkedin, instagram, youtube links.",
+      "type": "object"
+    },
+    "source": {
+      "description": "Primary source label on every record (e.g. company_website, wikidata, sec_edgar, companies_house, norway_registry, github, linkedin_profile, trade_show).",
+      "type": "string"
+    },
+    "sourceUrl": {
+      "type": "string"
+    },
+    "sourceUrls": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "state": {
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "website": {
+      "type": "string"
+    },
+    "workEmail": {
+      "type": "string"
+    }
+  },
   "properties": {
     "leads": {
-      "description": "Dataset containing one record per public person, plus email-pattern candidates and source evidence.",
+      "description": "Dataset containing one record per public person (recordType lead) or exhibiting company (recordType exhibitor), with source evidence and omit-empty fields.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "B2B leads",
+      "title": "B2B leads and exhibitors",
       "type": "string"
     },
     "summary": {
-      "description": "Per-company counts, inferred email patterns, sources used and limitations.",
+      "description": "Per-company counts, inferred email patterns, sources used, directories read and limitations that applied.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/RUN_SUMMARY",
       "title": "Run summary",
       "type": "string"
     }
   },
-  "title": "B2B Decision Makers & Work Email Finder Output"
+  "title": "B2B Lead Finder: Decision Makers & Trade Show Exhibitors Output"
 }

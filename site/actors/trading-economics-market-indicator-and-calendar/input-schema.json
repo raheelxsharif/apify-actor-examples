@@ -1,9 +1,96 @@
 {
-  "description": "Choose a data surface: live markets, country indicators, global rankings, economic calendar, forecasts, public holidays, earnings, historical series, news, search, credit ratings or bond yields.",
+  "description": "Collect Trading Economics markets/indicators/calendar/history, FRED series, scrap metal prices (iScrap App and ScrapMonster), World Bank indicators, ECB reference FX rates, US Treasury debt/rates and BLS series.",
   "properties": {
+    "baseCurrency": {
+      "default": "USD",
+      "description": "(source=frankfurter) Base currency for latest/historical ECB reference rates.",
+      "editor": "select",
+      "enum": [
+        "USD",
+        "EUR",
+        "GBP",
+        "JPY",
+        "AUD",
+        "BRL",
+        "CAD",
+        "CHF",
+        "CNY",
+        "CZK",
+        "DKK",
+        "HKD",
+        "HUF",
+        "IDR",
+        "ILS",
+        "INR",
+        "ISK",
+        "KRW",
+        "MXN",
+        "MYR",
+        "NOK",
+        "NZD",
+        "PHP",
+        "PLN",
+        "RON",
+        "SEK",
+        "SGD",
+        "THB",
+        "TRY",
+        "ZAR"
+      ],
+      "enumTitles": [
+        "US Dollar",
+        "Euro",
+        "British Pound",
+        "Japanese Yen",
+        "Australian Dollar",
+        "Brazilian Real",
+        "Canadian Dollar",
+        "Swiss Franc",
+        "Chinese Renminbi Yuan",
+        "Czech Koruna",
+        "Danish Krone",
+        "Hong Kong Dollar",
+        "Hungarian Forint",
+        "Indonesian Rupiah",
+        "Israeli New Shekel",
+        "Indian Rupee",
+        "Icelandic Krona",
+        "South Korean Won",
+        "Mexican Peso",
+        "Malaysian Ringgit",
+        "Norwegian Krone",
+        "New Zealand Dollar",
+        "Philippine Peso",
+        "Polish Zloty",
+        "Romanian Leu",
+        "Swedish Krona",
+        "Singapore Dollar",
+        "Thai Baht",
+        "Turkish Lira",
+        "South African Rand"
+      ],
+      "prefill": "USD",
+      "title": "Base currency (Frankfurter)",
+      "type": "string"
+    },
+    "blsSeriesIds": {
+      "default": [
+        "CUUR0000SA0"
+      ],
+      "description": "(source=bls) BLS series IDs (e.g. CUUR0000SA0, LNS14000000, CES0000000001) or full data.bls.gov timeseries URLs; batched into one query (max 25 series/request).",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "CUUR0000SA0"
+      ],
+      "title": "BLS series IDs or URLs",
+      "type": "array"
+    },
     "category": {
       "default": "",
-      "description": "Restrict the market table to one category or region. Commodities use Energy/Metals/Agricultural/Industrial/Livestock/Index/Electricity; currencies, stocks and bonds use Major/Europe/America/Asia/Oceania/Africa; crypto uses Crypto/BTC/ETH; shares use Top Gainers/Top Losers. Leave unset for all rows.",
+      "description": "(mode=markets, source=tradingEconomics) Restrict the market table to one category or region. Commodities use Energy/Metals/Agricultural/Industrial/Livestock/Index/Electricity; currencies, stocks and bonds use Major/Europe/America/Asia/Oceania/Africa; crypto uses Crypto/BTC/ETH; shares use Top Gainers/Top Losers. Leave unset for all rows. Legacy iScrap category values (all, non-ferrous-materials, ferrous-materials, electronics) are accepted and mapped to metalCategory when source is iScrapApp.",
       "editor": "select",
       "enum": [
         "",
@@ -24,7 +111,11 @@
         "BTC",
         "ETH",
         "Top Gainers",
-        "Top Losers"
+        "Top Losers",
+        "all",
+        "non-ferrous-materials",
+        "ferrous-materials",
+        "electronics"
       ],
       "enumTitles": [
         "All categories/regions",
@@ -45,7 +136,11 @@
         "BTC pairs",
         "ETH pairs",
         "Top Gainers (shares)",
-        "Top Losers (shares)"
+        "Top Losers (shares)",
+        "iScrap legacy: All categories",
+        "iScrap legacy: Non-Ferrous Materials",
+        "iScrap legacy: Ferrous Materials",
+        "iScrap legacy: Electronics"
       ],
       "prefill": "",
       "title": "Category / region (mode=markets)",
@@ -53,7 +148,7 @@
     },
     "countries": {
       "default": [],
-      "description": "One or more countries. Required for countryIndicators, countryForecast, creditRatingHistory and bondYields. Optional for calendar, holidays and earningsCalendar (leave empty for global data).",
+      "description": "One or more countries. TE country modes use the country slugs below (required for countryIndicators, countryForecast, creditRatingHistory and bondYields; optional for calendar, holidays and earningsCalendar). World Bank mode also accepts this list when worldBankCountries is empty.",
       "editor": "select",
       "items": {
         "enum": [
@@ -263,7 +358,7 @@
     },
     "dateFrom": {
       "default": "",
-      "description": "ISO date (YYYY-MM-DD). Lower bound for calendar, holidays, earnings, credit-rating history, bond yields and history points. For calendar this fetches the requested range, not just the default page.",
+      "description": "Lower date bound: ISO YYYY-MM-DD (or YYYY for World Bank/BLS where years are used). Applies to calendar, holidays, earnings, ratings, bond yields, history points, FRED, FX history, Treasury, BLS, World Bank, and client-side filters for scrap prices. Legacy FRED startDate is mapped here.",
       "editor": "textfield",
       "prefill": "",
       "title": "Date from",
@@ -271,7 +366,7 @@
     },
     "dateTo": {
       "default": "",
-      "description": "ISO date (YYYY-MM-DD). Upper bound for the same date-aware modes.",
+      "description": "Upper date bound for the same date-aware modes (ISO YYYY-MM-DD or YYYY for World Bank/BLS). Legacy FRED endDate is mapped here.",
       "editor": "textfield",
       "prefill": "",
       "title": "Date to",
@@ -299,11 +394,24 @@
       "title": "Forecast asset class (mode=marketForecast)",
       "type": "string"
     },
+    "fredSeriesIds": {
+      "default": [],
+      "description": "(source=fred, mode=fredSeries) FRED series IDs such as MORTGAGE30US, FEDFUNDS, CPIAUCSL, UNRATE or full `https://fred.stlouisfed.org/series/<ID>` URLs. Legacy `seriesId` is mapped in code.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "FRED series IDs or URLs (mode=fredSeries)",
+      "type": "array"
+    },
     "historySpan": {
       "default": "5y",
-      "description": "How far back to fetch historical series. `max` returns the full available history.",
+      "description": "(history modes) How far back to fetch historical series. `max` returns the full available history.",
       "editor": "select",
       "enum": [
+        "1d",
+        "1w",
         "1m",
         "3m",
         "6m",
@@ -314,6 +422,8 @@
         "max"
       ],
       "enumTitles": [
+        "1 day",
+        "1 week",
         "1 month",
         "3 months",
         "6 months",
@@ -329,7 +439,7 @@
     },
     "importance": {
       "default": "",
-      "description": "Keep only releases/news at this market-impact level. Leave unset for all levels.",
+      "description": "(TE calendar, earnings, news) Keep only releases/news at this market-impact level. Leave unset for all levels.",
       "editor": "select",
       "enum": [
         "",
@@ -349,7 +459,7 @@
     },
     "indicatorCategory": {
       "default": "",
-      "description": "Restrict country indicators or forecasts to one category. `markets` only appears on the forecast page and `health` only on the indicators page. Leave unset for all categories.",
+      "description": "(mode=countryIndicators, countryForecast) Restrict country indicators or forecasts to one category. `markets` only appears on the forecast page and `health` only on the indicators page. Leave unset for all categories.",
       "editor": "select",
       "enum": [
         "",
@@ -389,7 +499,7 @@
     },
     "indicatorHistoryUrls": {
       "default": [],
-      "description": "Trading Economics indicator pages as full URLs or `country/indicator-slug`, e.g. `united-states/inflation-cpi` or `https://tradingeconomics.com/germany/unemployment-rate`. Up to 100 pages.",
+      "description": "(mode=indicatorHistory) Trading Economics indicator pages as full URLs or `country/indicator-slug`, e.g. `united-states/inflation-cpi`. FRED series URLs or World Bank indicator URLs here are also auto-routed when source is omitted or matching.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -400,7 +510,7 @@
     },
     "marketInterval": {
       "default": "auto",
-      "description": "Intraday or daily interval for market history. Leave on `auto` to use the span's natural frequency.",
+      "description": "(mode=marketHistory) Intraday or daily interval for market history. Leave on `auto` to use the span's natural frequency.",
       "editor": "select",
       "enum": [
         "auto",
@@ -430,7 +540,7 @@
     },
     "marketSymbols": {
       "default": [],
-      "description": "Symbols such as `CL1:COM`, `AAPL:US`, `USGG10YR:IND` or full Trading Economics market URLs. Up to 100 symbols.",
+      "description": "(mode=marketHistory) Symbols such as `CL1:COM`, `AAPL:US`, `USGG10YR:IND` or full Trading Economics market URLs. Up to 100 symbols.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -441,7 +551,7 @@
     },
     "marketType": {
       "default": "commodities",
-      "description": "Which live market table to collect.",
+      "description": "(mode=markets, source=tradingEconomics) Which live market table to collect.",
       "editor": "select",
       "enum": [
         "commodities",
@@ -464,7 +574,7 @@
       "type": "string"
     },
     "maxChangePercent": {
-      "description": "Only keep instruments whose daily percent change is at most this value.",
+      "description": "(mode=markets, source=tradingEconomics) Only keep instruments whose daily percent change is at most this value.",
       "maximum": 1000,
       "minimum": -1000,
       "title": "Max daily % change (mode=markets)",
@@ -472,23 +582,86 @@
     },
     "maxItems": {
       "default": 100,
-      "description": "Hard cap on emitted records. History modes cap the total number of points across all requested series.",
+      "description": "Hard cap on emitted records (1–10,000). Shared across all sources; for multi-series/preset FRED runs the cap is split evenly across requested series.",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
+    "maxPrice": {
+      "description": "(source=iscrapApp or scrapMonster) Only return metals with a price at or below this value in the metal's own display unit.",
+      "editor": "number",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum price",
+      "type": "number"
+    },
+    "metalCategory": {
+      "default": "all",
+      "description": "(source=iscrapApp, mode=iscrapBrowse) Filter the metal directory by category. Legacy iScrap `category` is mapped here when source is iScrap.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "non-ferrous-materials",
+        "ferrous-materials",
+        "electronics"
+      ],
+      "enumTitles": [
+        "All categories",
+        "Non-Ferrous Materials (copper, aluminum, brass, etc.)",
+        "Ferrous Materials (steel, iron, etc.)",
+        "Electronics (circuit boards, batteries, cables, etc.)"
+      ],
+      "prefill": "all",
+      "title": "Metal category (mode=iscrapBrowse)",
+      "type": "string"
+    },
+    "metalCountry": {
+      "default": "US",
+      "description": "(source=iscrapApp, modes topPrices/metalDetail) Regional price market to scrape. Legacy iScrap `country` is mapped here.",
+      "editor": "select",
+      "enum": [
+        "US",
+        "CA"
+      ],
+      "enumTitles": [
+        "United States",
+        "Canada"
+      ],
+      "prefill": "US",
+      "title": "Metal country (iScrap modes)",
+      "type": "string"
+    },
+    "metalSlugs": {
+      "default": [],
+      "description": "(source=iscrapApp, mode=iscrapMetalDetail) Metal slugs (e.g. `1-bare-bright-copper-wire`) or full iScrapApp.com metal URLs.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Metal slugs or URLs (mode=iscrapMetalDetail)",
+      "type": "array"
+    },
     "minChangePercent": {
-      "description": "Only keep instruments whose daily percent change is at least this value. Enter -5 for -5%.",
+      "description": "(mode=markets, source=tradingEconomics) Only keep instruments whose daily percent change is at least this value. Enter -5 for -5%.",
       "maximum": 1000,
       "minimum": -1000,
       "title": "Min daily % change (mode=markets)",
       "type": "number"
     },
+    "minPrice": {
+      "description": "(source=iscrapApp or scrapMonster) Only return metals with a price at or above this value in the metal's own display unit.",
+      "editor": "number",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum price",
+      "type": "number"
+    },
     "mode": {
       "default": "markets",
-      "description": "Which Trading Economics surface to collect.",
+      "description": "Which surface/mode to collect. Source-specific modes are listed after the 14 Trading Economics modes; legacy mode names (getMortgageRates, topPrices, metalDetail, etc.) are accepted and routed to their source.",
       "editor": "select",
       "enum": [
         "markets",
@@ -504,33 +677,124 @@
         "news",
         "search",
         "creditRatingHistory",
-        "bondYields"
+        "bondYields",
+        "fredMortgageRates",
+        "fredInterestRates",
+        "fredInflationData",
+        "fredEmploymentData",
+        "fredSeries",
+        "iscrapTopPrices",
+        "iscrapBrowse",
+        "iscrapMetalDetail",
+        "scrapMonsterPrices",
+        "worldBankIndicators",
+        "fxLatest",
+        "fxHistorical",
+        "fxCurrencies",
+        "treasuryDebtToPenny",
+        "treasuryAverageInterestRates",
+        "blsSeries",
+        "getMortgageRates",
+        "getInterestRates",
+        "getInflationData",
+        "getEmploymentData",
+        "getSeriesData",
+        "topPrices",
+        "browse",
+        "metalDetail"
       ],
       "enumTitles": [
-        "Markets (commodities / currencies / stocks / bonds / crypto / shares)",
-        "Country indicators (GDP, inflation, unemployment...)",
-        "Global indicator ranking (one or more indicators, all countries)",
-        "Economic calendar (global or per-country)",
-        "Country forecast (quarter-ahead projections)",
-        "Public holidays (global or per-country)",
-        "Earnings calendar (per-country or global)",
-        "Indicator history (historical time series)",
-        "Market history (historical prices, intraday to max)",
-        "Market forecast (commodities / currencies / indices / bonds / crypto)",
-        "Economic news (latest stream)",
-        "Search indicators and markets",
-        "Credit-rating history (S&P / DBRS / TE)",
-        "Government bond yields (all maturities)"
+        "Trading Economics: Markets (commodities / currencies / stocks / bonds / crypto / shares)",
+        "Trading Economics: Country indicators (GDP, inflation, unemployment...)",
+        "Trading Economics: Global indicator ranking (one or more indicators, all countries)",
+        "Trading Economics: Economic calendar (global or per-country)",
+        "Trading Economics: Country forecast (quarter-ahead projections)",
+        "Trading Economics: Public holidays (global or per-country)",
+        "Trading Economics: Earnings calendar (per-country or global)",
+        "Trading Economics: Indicator history (historical time series)",
+        "Trading Economics: Market history (historical prices, intraday to max)",
+        "Trading Economics: Market forecast (commodities / currencies / indices / bonds / crypto)",
+        "Trading Economics: Economic news (latest stream)",
+        "Trading Economics: Search indicators and markets",
+        "Trading Economics: Credit-rating history (S&P / DBRS / TE)",
+        "Trading Economics: Government bond yields (all maturities)",
+        "FRED: Mortgage rates bundle (30-year & 15-year fixed)",
+        "FRED: Interest rates bundle (Fed Funds, Treasury yields, T-bill)",
+        "FRED: Inflation bundle (CPI, core CPI, PCE)",
+        "FRED: Employment bundle (unemployment, payrolls, U-6)",
+        "FRED: Custom series (any series ID or FRED URL)",
+        "iScrap App: Today's top scrap metal prices",
+        "iScrap App: Browse full metal directory (by category)",
+        "iScrap App: Metal detail (price + recent yard reports)",
+        "ScrapMonster: Scrap metal prices (US / China / India / Europe)",
+        "World Bank: Indicators (GDP, inflation, population, ... by country)",
+        "Frankfurter (ECB): Latest reference exchange rates",
+        "Frankfurter (ECB): Historical reference exchange rates",
+        "Frankfurter (ECB): Supported currencies",
+        "US Treasury: Debt to the penny (daily)",
+        "US Treasury: Average interest rates on Treasury securities",
+        "BLS: Public data API series observations",
+        "FRED legacy: Mortgage rates bundle",
+        "FRED legacy: Interest rates bundle",
+        "FRED legacy: Inflation bundle",
+        "FRED legacy: Employment bundle",
+        "FRED legacy: Custom series",
+        "iScrap App legacy: Top prices",
+        "iScrap App legacy: Browse directory",
+        "iScrap App legacy: Metal detail"
       ],
       "prefill": "markets",
       "title": "Mode",
       "type": "string"
     },
+    "quoteCurrencies": {
+      "default": [],
+      "description": "(source=frankfurter) Currencies to quote against the base currency. Leave empty for every supported currency.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "AUD",
+          "BRL",
+          "CAD",
+          "CHF",
+          "CNY",
+          "CZK",
+          "DKK",
+          "EUR",
+          "GBP",
+          "HKD",
+          "HUF",
+          "IDR",
+          "ILS",
+          "INR",
+          "ISK",
+          "JPY",
+          "KRW",
+          "MXN",
+          "MYR",
+          "NOK",
+          "NZD",
+          "PHP",
+          "PLN",
+          "RON",
+          "SEK",
+          "SGD",
+          "THB",
+          "TRY",
+          "USD",
+          "ZAR"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Quote currencies (Frankfurter)",
+      "type": "array"
+    },
     "rankingIndicators": {
       "default": [
         "interest-rate"
       ],
-      "description": "One or more indicators to rank across every country. The `rating` indicator returns sovereign credit ratings instead of a numeric series.",
+      "description": "(mode=indicatorRanking, source=tradingEconomics) One or more indicators to rank across every country. The `rating` indicator returns sovereign credit ratings (including Moody's/Fitch/outlooks from the new backend).",
       "editor": "select",
       "items": {
         "enum": [
@@ -706,9 +970,31 @@
       "title": "Ranking indicators (mode=indicatorRanking)",
       "type": "array"
     },
+    "scrapMonsterMarket": {
+      "default": "all",
+      "description": "(source=scrapMonster) Which ScrapMonster price market to collect.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "unitedStates",
+        "china",
+        "india",
+        "europe"
+      ],
+      "enumTitles": [
+        "All markets",
+        "United States (North America + coasts)",
+        "China",
+        "India",
+        "Europe"
+      ],
+      "prefill": "all",
+      "title": "ScrapMonster market",
+      "type": "string"
+    },
     "searchKeyword": {
       "default": "",
-      "description": "Case-insensitive substring filter on the record name/title (instrument, indicator, event, company or news headline). Leave blank for no filtering.",
+      "description": "Shared case-insensitive substring filter on the record name/title/symbol/metal/series/country as applicable to the chosen source and mode (instrument, indicator, event, company, news headline, metal, FX pair, Treasury security, World Bank series, BLS series ID). Leave blank for no filtering.",
       "editor": "textfield",
       "prefill": "",
       "title": "Keyword filter",
@@ -716,17 +1002,91 @@
     },
     "searchQuery": {
       "default": "",
-      "description": "Keyword used to resolve indicators and markets, e.g. `gold`, `inflation`, `EURUSD`. Required for mode=search.",
+      "description": "(mode=search, source=tradingEconomics) Keyword used to resolve indicators and markets, e.g. `gold`, `inflation`, `EURUSD`. Required for mode=search.",
       "editor": "textfield",
       "prefill": "gold",
       "title": "Search query (mode=search)",
       "type": "string"
+    },
+    "source": {
+      "default": "tradingEconomics",
+      "description": "Which upstream data source to query. If omitted, the source is inferred from source-specific modes (for example FRED bundles/legacy modes or iScrap modes) and pasted URLs; otherwise Trading Economics is used.",
+      "editor": "select",
+      "enum": [
+        "tradingEconomics",
+        "fred",
+        "iscrapApp",
+        "scrapMonster",
+        "worldBank",
+        "frankfurter",
+        "usTreasury",
+        "bls"
+      ],
+      "enumTitles": [
+        "Trading Economics (markets, indicators, calendar, history, news, ratings, bonds)",
+        "FRED (St. Louis Fed economic series)",
+        "iScrap App (daily scrap metal prices & yard reports)",
+        "ScrapMonster (global scrap metal prices)",
+        "World Bank Indicators (global development indicators)",
+        "Frankfurter / ECB reference exchange rates",
+        "US Treasury Fiscal Data (debt and interest rates)",
+        "BLS Public Data API (US labor and price series)"
+      ],
+      "prefill": "tradingEconomics",
+      "title": "Source",
+      "type": "string"
+    },
+    "unitFilter": {
+      "default": "any",
+      "description": "(source=iscrapApp) Only return metals priced in this unit.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "lb",
+        "ton",
+        "each"
+      ],
+      "enumTitles": [
+        "Any unit",
+        "Per pound ($/lb)",
+        "Per ton ($/ton)",
+        "Per item ($/each)"
+      ],
+      "prefill": "any",
+      "title": "Price unit filter (iScrap)",
+      "type": "string"
+    },
+    "worldBankCountries": {
+      "default": [],
+      "description": "(source=worldBank) ISO2/ISO3 codes or country names (e.g. USA, DEU, 'United States'). If empty, the shared `countries` list is mapped; if both are empty, USA is used.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "World Bank countries",
+      "type": "array"
+    },
+    "worldBankIndicators": {
+      "default": [
+        "NY.GDP.MKTP.CD"
+      ],
+      "description": "(source=worldBank) World Bank indicator codes (e.g. NY.GDP.MKTP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS) or `https://data.worldbank.org/indicator/<CODE>` URLs.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [
+        "NY.GDP.MKTP.CD"
+      ],
+      "title": "World Bank indicators",
+      "type": "array"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Trading Economics Scraper Input",
+  "title": "Trading Economics, FRED & Scrap Metal Price Data — Input",
   "type": "object"
 }

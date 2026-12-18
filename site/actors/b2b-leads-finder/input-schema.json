@@ -1,8 +1,8 @@
 {
-  "description": "Find public decision makers and employees, plus public work-email evidence, without logins, cookies or paid data providers.",
+  "description": "Find public decision makers, employees and trade-show exhibitors with public work-email evidence, without logins, cookies or paid data providers.",
   "properties": {
     "cities": {
-      "description": "Cities to keep.",
+      "description": "Cities to keep (leads and exhibitors).",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -12,7 +12,7 @@
       "type": "array"
     },
     "companyDomains": {
-      "description": "Domains to scan, for example hubspot.com or monzo.com. Required in companyLeads unless companyNames is set.",
+      "description": "Domains to scan in companyLeads/search, or (exhibitorList) only keep exhibitors whose website matches one of these domains.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -24,7 +24,7 @@
       "type": "array"
     },
     "companyNames": {
-      "description": "Company names to resolve to a public website and scan for people.",
+      "description": "Company names to resolve and scan for people, or (exhibitorList) company names to keep.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -34,7 +34,7 @@
       "type": "array"
     },
     "companySizes": {
-      "description": "Employee-count bands to keep.",
+      "description": "(Lead modes) Employee-count bands to keep.",
       "editor": "select",
       "items": {
         "enum": [
@@ -64,7 +64,7 @@
       "type": "array"
     },
     "countries": {
-      "description": "Country names or ISO codes to keep.",
+      "description": "Country names or ISO codes to keep (leads and exhibitors).",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -74,7 +74,7 @@
       "type": "array"
     },
     "dataSources": {
-      "description": "Public sources to use. All are cookieless.",
+      "description": "(Lead modes) Public sources to use. All are cookieless.",
       "editor": "select",
       "items": {
         "enum": [
@@ -84,7 +84,8 @@
           "companiesHouse",
           "github",
           "linkedinSearch",
-          "linkedinProfiles"
+          "linkedinProfiles",
+          "norwayRegistry"
         ],
         "enumTitles": [
           "Company websites",
@@ -93,7 +94,8 @@
           "UK Companies House",
           "GitHub",
           "LinkedIn via search snippets",
-          "LinkedIn guest profiles"
+          "LinkedIn guest profiles",
+          "Norway Brønnøysund Registry"
         ],
         "type": "string"
       },
@@ -105,8 +107,15 @@
       "title": "Data sources",
       "type": "array"
     },
+    "dedupeByDomain": {
+      "default": true,
+      "description": "Merge the same company across inputs, matching website domain first and company name second.",
+      "prefill": true,
+      "title": "Deduplicate exhibitor companies",
+      "type": "boolean"
+    },
     "departments": {
-      "description": "Departments or functions to keep.",
+      "description": "(Lead modes) Departments or functions to keep.",
       "editor": "select",
       "items": {
         "enum": [
@@ -150,7 +159,7 @@
       "type": "array"
     },
     "emails": {
-      "description": "Email addresses to resolve to a company, public profile and email status in emailLookup mode.",
+      "description": "(Lead modes) Email addresses to resolve in emailLookup mode.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -159,8 +168,54 @@
       "title": "Work emails",
       "type": "array"
     },
+    "eventIdentifier": {
+      "description": "Platform-specific identifier, e.g. `packexpo26.mapyourshow.com`, `kbis.a2zinc.net/kbis2026`, `hbagt/2026thb` (EXPOCAD) or `rsna2026` / `rsna2026.expofp.com` (ExpoFP).",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Platform event identifier",
+      "type": "string"
+    },
+    "eventName": {
+      "description": "Show name such as `PACK EXPO International 2026`; used for the output label and slug-based discovery of Map Your Show / a2z / ExpoFP directories when no URL is supplied.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Event name (exhibitorList)",
+      "type": "string"
+    },
+    "eventPlatform": {
+      "default": "auto",
+      "description": "Restrict event lookup to one exhibitor platform, or let the actor auto-detect.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "mapyourshow",
+        "a2z",
+        "expocad",
+        "expofp",
+        "generic"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "Map Your Show",
+        "a2z / Personify",
+        "EXPOCAD FX",
+        "ExpoFP",
+        "Generic organiser page"
+      ],
+      "prefill": "auto",
+      "title": "Exhibitor platform hint",
+      "type": "string"
+    },
+    "eventUrls": {
+      "default": [],
+      "description": "Event homepage or exhibitor landing pages; the actor follows their exhibitor / floor-plan / directory links to the platform list.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Event website URLs",
+      "type": "array"
+    },
     "excludeCompanyDomains": {
-      "description": "Drop leads from these domains.",
+      "description": "Drop leads or exhibitors from these website domains.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -170,7 +225,7 @@
       "type": "array"
     },
     "excludeJobTitles": {
-      "description": "Drop leads whose title or headline contains any of these phrases.",
+      "description": "Drop leads whose title or headline contains any of these phrases; in exhibitorList, drop matching public contacts from each exhibitor.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -179,29 +234,52 @@
       "title": "Exclude job titles",
       "type": "array"
     },
+    "exhibitorUrls": {
+      "default": [],
+      "description": "One or more public exhibitor-directory pages. Map Your Show (including show-hosted /8_0/ domains), a2z/Personify Exhibitors.aspx, EXPOCAD FX exfx.html, ExpoFP event/floor-plan URLs and organiser company/booth tables are auto-detected. Legacy Trade Show Exhibitor Scraper `urls` are mapped here.",
+      "editor": "stringList",
+      "prefill": [],
+      "sectionCaption": "Trade-show exhibitor mode (mode=exhibitorList)",
+      "title": "Exhibitor-list URLs (exhibitorList mode)",
+      "type": "array"
+    },
+    "fetchDetails": {
+      "default": true,
+      "description": "Fetch each public exhibitor profile for address, website, social links, logo and categories where the platform exposes them (Map Your Show, a2z, generic profiles). ExpoFP and EXPOCAD already include detail data in their data files. Turn off for a fast name-and-booth list.",
+      "prefill": false,
+      "title": "Open exhibitor detail pages",
+      "type": "boolean"
+    },
     "includeCompanySummary": {
       "default": true,
-      "description": "Write per-company and per-search counts, patterns and caveats to the run summary key-value record.",
+      "description": "Write per-company and per-search (or per-exhibitor) counts to the run summary key-value record.",
       "prefill": true,
       "title": "Include company summary",
       "type": "boolean"
     },
+    "includeContacts": {
+      "default": true,
+      "description": "Keep contact person names/titles and company emails/phones only when the public directory displays them.",
+      "prefill": false,
+      "title": "Include publicly listed contacts",
+      "type": "boolean"
+    },
     "includePersonalEmails": {
       "default": false,
-      "description": "Add personal free-mail addresses published next to a person's name.",
+      "description": "(Lead modes) Add published free-mail addresses next to a person's name.",
       "prefill": false,
       "title": "Include personal emails",
       "type": "boolean"
     },
     "includePhones": {
       "default": false,
-      "description": "Add phone numbers published next to a person's name.",
+      "description": "(Lead modes) Add public phone numbers next to a person's name.",
       "prefill": false,
       "title": "Include public phone numbers",
       "type": "boolean"
     },
     "industries": {
-      "description": "Industry terms for search mode. When no company is given, Wikidata is used to shortlist matching companies.",
+      "description": "Industry terms for search mode, or (exhibitorList) match exhibitor categories and descriptions.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -211,7 +289,7 @@
       "type": "array"
     },
     "jobTitles": {
-      "description": "Titles to match, for example CEO, Head of Sales, Software Engineer. Synonyms such as revenue for sales are also matched.",
+      "description": "(Lead modes) Titles to match, for example CEO, Head of Sales, Software Engineer. Synonyms such as revenue for sales are also matched.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -221,7 +299,7 @@
       "type": "array"
     },
     "keywords": {
-      "description": "Extra phrases that must appear in the title, headline, bio or company fields.",
+      "description": "Extra phrases that must appear in lead identity fields, or in exhibitor name, categories or description.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -231,7 +309,7 @@
       "type": "array"
     },
     "locations": {
-      "description": "Any location text such as London, United Kingdom or New York, NY.",
+      "description": "Any location text such as London, United Kingdom or New York, NY (leads and exhibitors).",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -240,10 +318,19 @@
       "title": "Free-text locations",
       "type": "array"
     },
+    "maxConcurrency": {
+      "default": 8,
+      "description": "How many exhibitor profile pages to read in parallel per input.",
+      "maximum": 24,
+      "minimum": 1,
+      "prefill": 4,
+      "title": "Exhibitor detail-page concurrency",
+      "type": "integer"
+    },
     "maxLeads": {
       "default": 25,
-      "description": "Maximum number of lead records to return.",
-      "maximum": 1000,
+      "description": "Maximum number of lead or exhibitor records to return.",
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 2,
       "title": "Max leads",
@@ -251,7 +338,7 @@
     },
     "maxPagesPerCompany": {
       "default": 8,
-      "description": "Maximum public pages to read per company website.",
+      "description": "(Lead modes) Maximum public pages to read per company website.",
       "maximum": 30,
       "minimum": 1,
       "prefill": 4,
@@ -260,7 +347,7 @@
     },
     "maxPerCompany": {
       "default": 10,
-      "description": "Maximum number of leads from one company.",
+      "description": "(Lead modes) Maximum number of leads from one company.",
       "maximum": 200,
       "minimum": 1,
       "prefill": 2,
@@ -269,7 +356,7 @@
     },
     "mode": {
       "default": "companyLeads",
-      "description": "Choose how to find leads.",
+      "description": "Choose how to find leads: decision makers at companies, person/profile/email lookups, URL-parsed searches, or trade-show exhibitor directories. Legacy Trade Show Exhibitor Scraper modes `url` and `event` are accepted and mapped to exhibitorList.",
       "editor": "select",
       "enum": [
         "search",
@@ -277,7 +364,10 @@
         "personLookup",
         "profileLookup",
         "emailLookup",
-        "fromUrl"
+        "fromUrl",
+        "exhibitorList",
+        "url",
+        "event"
       ],
       "enumTitles": [
         "Search by filters",
@@ -285,14 +375,17 @@
         "Name + company lookup",
         "LinkedIn profile URLs",
         "Work email lookup",
-        "Apollo or Sales Navigator URL"
+        "Apollo or Sales Navigator URL",
+        "Trade show exhibitors (URLs or event)",
+        "Trade show exhibitor URLs (legacy source alias)",
+        "Event lookup (legacy source alias)"
       ],
       "prefill": "companyLeads",
       "title": "Mode",
       "type": "string"
     },
     "names": {
-      "description": "Names to look up in personLookup mode.",
+      "description": "(Lead modes) Names to look up in personLookup mode.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -302,7 +395,7 @@
       "type": "array"
     },
     "pastCompanies": {
-      "description": "Keep people whose public profile lists one of these past employers.",
+      "description": "(Lead modes) Keep people whose public profile lists one of these past employers.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -312,7 +405,7 @@
       "type": "array"
     },
     "profileUrls": {
-      "description": "Public linkedin.com/in/ URLs to resolve in profileLookup mode.",
+      "description": "(Lead modes) Public linkedin.com/in/ URLs to resolve in profileLookup mode.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -322,7 +415,7 @@
       "type": "array"
     },
     "regions": {
-      "description": "States, provinces or regions to keep.",
+      "description": "States, provinces or regions to keep (leads and exhibitors).",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -331,22 +424,31 @@
       "title": "Regions or states",
       "type": "array"
     },
+    "requestDelayMs": {
+      "default": 150,
+      "description": "A polite pause before each directory request (also applies to the shared HTTP client).",
+      "maximum": 10000,
+      "minimum": 0,
+      "prefill": 150,
+      "title": "Delay between directory requests (ms)",
+      "type": "integer"
+    },
     "requireEmail": {
       "default": false,
-      "description": "Drop leads without a valid, catch-all or published work email.",
+      "description": "Drop leads without a valid, catch-all or published work email, or exhibitors without a public email.",
       "prefill": false,
       "title": "Only leads with an email",
       "type": "boolean"
     },
     "searchQuery": {
-      "description": "Convenience free-text keyword added to keywords, for example fintech payments.",
+      "description": "Convenience free-text keyword added to keywords (leads and exhibitors), for example fintech payments.",
       "editor": "textfield",
       "prefill": "",
       "title": "Search query",
       "type": "string"
     },
     "seniorities": {
-      "description": "Normalized seniority levels to keep.",
+      "description": "(Lead modes) Normalized seniority levels to keep.",
       "editor": "select",
       "items": {
         "enum": [
@@ -382,15 +484,24 @@
       "type": "array"
     },
     "sourceUrl": {
-      "description": "An Apollo people-search URL or a LinkedIn Sales Navigator lead-search URL whose filters are parsed and run on public sources.",
+      "description": "(Lead modes) An Apollo people-search URL or a LinkedIn Sales Navigator lead-search URL whose filters are parsed and run on public sources.",
       "editor": "textfield",
       "prefill": "",
       "title": "Apollo or Sales Navigator URL",
       "type": "string"
     },
+    "timeoutSecs": {
+      "default": 30,
+      "description": "Per-request timeout for directory/profile and lead fetches.",
+      "maximum": 120,
+      "minimum": 5,
+      "prefill": 30,
+      "title": "Request timeout (seconds)",
+      "type": "integer"
+    },
     "verifyEmails": {
       "default": true,
-      "description": "Try MX and SMTP verification for generated email candidates. Published addresses are always treated as evidence.",
+      "description": "(Lead modes) Try MX and SMTP verification for generated email candidates. Published addresses are always treated as evidence.",
       "prefill": false,
       "title": "Verify pattern candidates",
       "type": "boolean"
