@@ -28,7 +28,7 @@ Every record carries a `source` field and a source trail. Work email handling is
 - **UK Companies House** — company profile and officer appointments with role, nationality and residence.
 - **Norway Brønnøysund Registries (Brreg)** — open API company record (organisation number, industry, address, employees, website) plus public board, chair, deputy and CEO roles.
 - **GitHub** — public organisation members, profiles and push-event commit name/email pairs for pattern evidence.
-- **LinkedIn via public search** — DuckDuckGo Lite results for `site:linkedin.com/in` queries, no login or cookie.
+- **LinkedIn via public search** — cookieless DuckDuckGo Lite/HTML results for `site:linkedin.com/in` queries with a Bing organic-results fallback and an automatic Apify Proxy AUTO retry only after a direct challenge; no login or user cookie.
 - **LinkedIn guest profiles** — public profile pages read through link-preview crawler user agents, falling back to public search snippets.
 - **Gravatar** — public profile lookup by email hash in `emailLookup` mode.
 
@@ -122,7 +122,7 @@ limitations.
 
 - Public sources cover leadership, board and technical teams unevenly; some companies publish no team page.
 - LinkedIn guest pages can throttle or return an auth wall; the actor tries link-preview crawler user agents, then public search snippets, and keeps only records with a public identity.
-- Search engines (DuckDuckGo Lite) occasionally challenge automated queries; runs still return profile pages and other sources, and the run summary records what was used.
+- Search engines occasionally challenge automated queries. The actor falls back across DuckDuckGo HTML, Bing (decoded click links with a query-token relevance gate), and Apify Proxy AUTO, logging which path ran; only if every rung is blocked does a `linkedinSearch` query return 0, while profile pages and other sources still run.
 - SMTP port 25 is blocked from some cloud egress; MX checks and published addresses still work, but generated candidates may remain unverified.
 - A company needs at least one name/email pair (or GitHub commit email) before a personal email pattern can be inferred; role addresses such as `sales@` do not reveal a personal pattern.
 - UK Companies House industry/SIC codes are emitted when the profile page publishes a SIC section.
