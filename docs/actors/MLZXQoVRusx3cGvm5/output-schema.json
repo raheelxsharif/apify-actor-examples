@@ -1,25 +1,31 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Houzz professional profiles with contacts, services, awards, socials and reviews, review rows, and photo inspiration records.",
+  "description": "Home-service professional records from Houzz, HomeGuide, Bark, GuildQuality, Expertise.com, Snupit, Great Guys Moving, moveBuddha, EnergySage, Dumpsters.com, PestWorld, MyBuilder and Budget Dumpster, including contacts, ratings, reviews, movers, solar costs, dumpster pricing and pest control firms.",
   "properties": {
+    "items": {
+      "description": "Dataset containing all collected records from every supported source, each stamped with `source`, `recordType` and `scrapedAt`.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items",
+      "title": "All home-service records",
+      "type": "string"
+    },
     "photos": {
-      "description": "Dataset containing Houzz photo inspiration records with room, style, owner and image detail.",
+      "description": "Houzz photo inspiration records.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
       "title": "Houzz photos",
       "type": "string"
     },
     "professionals": {
-      "description": "Dataset containing Houzz professional records with contact, service, award, social and review data.",
+      "description": "Professional and contractor records across sources.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "Houzz professionals",
+      "title": "Professionals",
       "type": "string"
     },
     "reviews": {
-      "description": "Dataset containing Houzz review rows with reviewer, project and owner-response detail.",
+      "description": "Houzz review rows.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
       "title": "Houzz reviews",
       "type": "string"
     }
   },
-  "title": "Houzz Professionals, Reviews & Photos Scraper Output"
+  "title": "Houzz & Home Service Pro Directory Output"
 }
