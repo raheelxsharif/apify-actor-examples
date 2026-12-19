@@ -1,9 +1,15 @@
 {
-  "description": "Find Lowe's products by keyword, category, item ID, or URL, then read live price, stock, specs, and store details from Lowe's product pages.",
+  "description": "Find products at Lowe's, Menards, Sutherlands, Toolstation UK, OBI Germany and Zoro by keyword, category, brand, SKU or URL. Get live prices, sale prices, rebates, stock, ratings and product specifications.",
   "properties": {
+    "brand": {
+      "description": "Brand name to browse (mode=byBrand) or keep only matching brands (any mode, case-insensitive contains).",
+      "editor": "textfield",
+      "title": "Brand",
+      "type": "string"
+    },
     "category": {
       "default": "tools",
-      "description": "Lowe's department to browse (mode=byCategory).",
+      "description": "Department or category for mode=byCategory. Shared categories are mapped to each retailer's own taxonomy; use categoryCustom for a store-specific path, ID or URL.",
       "editor": "select",
       "enum": [
         "tools",
@@ -19,14 +25,30 @@
         "outdoor-power-equipment",
         "storage-organization",
         "windows-doors",
-        "heating-cooling"
+        "heating-cooling",
+        "hardware",
+        "lawn-garden",
+        "farm-ranch",
+        "automotive",
+        "cleaning",
+        "pet-supplies",
+        "holiday-decorations",
+        "outdoor-living",
+        "building-packages",
+        "furniture-decor",
+        "general-merchandise",
+        "hunting-sporting-goods",
+        "clothing-footwear-accessories",
+        "blinds-window-treatments",
+        "kitchen-bath",
+        "heating-cooling-air-quality"
       ],
       "enumTitles": [
         "Tools",
         "Electrical",
         "Plumbing",
-        "Building Supplies",
-        "Flooring",
+        "Building Materials",
+        "Flooring, Tile & Rugs",
         "Paint",
         "Lighting & Ceiling Fans",
         "Bathroom",
@@ -35,39 +57,73 @@
         "Outdoor Power Equipment",
         "Storage & Organization",
         "Windows & Doors",
-        "Heating & Cooling"
+        "Heating & Cooling",
+        "Hardware",
+        "Lawn & Garden",
+        "Farm & Ranch",
+        "Automotive",
+        "Cleaning",
+        "Pet Supplies & Wildbird",
+        "Holiday Decorations",
+        "Outdoor Living & Patio",
+        "Building Packages",
+        "Furniture & Décor",
+        "General Merchandise",
+        "Hunting & Sporting Goods",
+        "Clothing, Footwear & Accessories",
+        "Blinds & Window Treatments",
+        "Kitchen & Bath",
+        "Heating, Cooling & Air Quality"
       ],
       "prefill": "tools",
-      "title": "Category",
+      "title": "Category / department",
+      "type": "string"
+    },
+    "categoryContains": {
+      "description": "Keep only products whose category breadcrumb or department contains this text (case-insensitive).",
+      "editor": "textfield",
+      "title": "Category contains",
+      "type": "string"
+    },
+    "categoryCustom": {
+      "description": "Overrides the category select with a retailer-specific department name, category ID or category URL (mode=byCategory).",
+      "editor": "textfield",
+      "title": "Custom category (name, ID or URL)",
+      "type": "string"
+    },
+    "containsKeyword": {
+      "description": "Keep only products whose title, description, model or SKU contains this keyword (case-insensitive).",
+      "editor": "textfield",
+      "title": "Keyword in title or description",
       "type": "string"
     },
     "inStockOnly": {
       "default": false,
-      "description": "Only emit products with at least one fulfilment method available.",
+      "description": "Only emit products that the source marks as in stock.",
       "prefill": false,
-      "title": "In-stock only",
+      "title": "In stock only",
       "type": "boolean"
     },
     "includeDetails": {
       "default": true,
-      "description": "Add description, bullets, specifications, UPC, dimensions, warranty, and manuals to each product.",
+      "description": "Fetch each retailer's product detail page when available to add descriptions, specifications, barcodes and dimensions. Adds requests per product.",
       "prefill": false,
-      "title": "Include specification details",
+      "title": "Include detail enrichment",
       "type": "boolean"
     },
     "itemIds": {
       "default": [],
-      "description": "Lowe's item numbers (for example 5013207487) or /pd/ product URLs. Used by mode=productDetails.",
+      "description": "Exact product identifiers or product URLs for mode=productDetails or mode=bySku. Lowe's item numbers, Menards item IDs, Sutherlands SKUs, Toolstation product codes and OBI/Zoro SKUs are accepted.",
       "editor": "stringList",
       "prefill": [
         "5013207487"
       ],
-      "title": "Item IDs or product URLs",
+      "title": "Item IDs, SKUs or product URLs",
       "type": "array"
     },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of products to emit. Discovery may return fewer candidates than this.",
+      "description": "Maximum number of products to emit. Sources with their own ceilings may return fewer; see source notes.",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 1,
@@ -75,18 +131,18 @@
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Drop products priced above this value. Products without a price are skipped when a price filter is set.",
+      "description": "Drop products priced above this value in the retailer's currency. Products without a price are skipped when a price filter is set.",
       "maximum": 100000,
       "minimum": 0,
-      "title": "Maximum price (USD)",
-      "type": "integer"
+      "title": "Maximum price",
+      "type": "number"
     },
     "minPrice": {
-      "description": "Drop products priced below this value. Products without a price are skipped when a price filter is set.",
+      "description": "Drop products priced below this value in the retailer's currency. Products without a price are skipped when a price filter is set.",
       "maximum": 100000,
       "minimum": 0,
-      "title": "Minimum price (USD)",
-      "type": "integer"
+      "title": "Minimum price",
+      "type": "number"
     },
     "minRating": {
       "description": "Drop products rated below this value. Products without a rating are skipped when this filter is set.",
@@ -97,19 +153,23 @@
     },
     "mode": {
       "default": "productDetails",
-      "description": "What to look up.",
+      "description": "What to look up. Use search for keywords, byCategory for a department or category, productDetails or bySku for exact IDs/URLs, byUrl for pasted links, and byBrand for a brand catalog.",
       "editor": "select",
       "enum": [
         "search",
         "byCategory",
         "productDetails",
-        "byUrl"
+        "byUrl",
+        "byBrand",
+        "bySku"
       ],
       "enumTitles": [
         "Search by keyword",
-        "Browse a category",
-        "Look up item IDs",
-        "Scrape URLs (product, search, or category)"
+        "Browse a category or department",
+        "Look up item IDs, SKUs or product URLs",
+        "Scrape URLs (product, search or category)",
+        "Browse a brand",
+        "Look up a SKU / item number"
       ],
       "prefill": "productDetails",
       "title": "Mode",
@@ -117,14 +177,14 @@
     },
     "onSaleOnly": {
       "default": false,
-      "description": "Only emit products with a current was/sale price.",
+      "description": "Only emit products with a current sale, discount or rebate below the regular price.",
       "prefill": false,
-      "title": "On-sale only",
+      "title": "On sale only",
       "type": "boolean"
     },
     "onShelfOnly": {
       "default": false,
-      "description": "Only emit products with pickup quantity above zero at the selected store.",
+      "description": "Only emit products with pickup quantity above zero at the selected Lowe's store (source=lowes / auto).",
       "prefill": false,
       "title": "On shelf at the store only",
       "type": "boolean"
@@ -133,7 +193,7 @@
       "default": [
         "power drill"
       ],
-      "description": "Keywords to search for (mode=search). Each query adds its own discovery results.",
+      "description": "Keywords to search for (mode=search). Each query adds results; duplicates are removed.",
       "editor": "stringList",
       "prefill": [],
       "title": "Search queries",
@@ -141,7 +201,7 @@
     },
     "sortBy": {
       "default": "featured",
-      "description": "How to order the products found in this run.",
+      "description": "How to order the products returned in this run.",
       "editor": "select",
       "enum": [
         "featured",
@@ -150,24 +210,54 @@
         "newest",
         "priceLowToHigh",
         "priceHighToLow",
-        "brand"
+        "brand",
+        "nameAsc",
+        "nameDesc"
       ],
       "enumTitles": [
-        "Featured (discovery order)",
-        "Best sellers (discovery order)",
+        "Featured (source default order)",
+        "Best sellers",
         "Highest rated",
         "Newest",
         "Price: low to high",
         "Price: high to low",
-        "Brand name"
+        "Brand name",
+        "Product name (A to Z)",
+        "Product name (Z to A)"
       ],
       "prefill": "featured",
       "title": "Sort results by",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Retailer to scrape. `auto` detects the retailer from pasted URLs and uses Lowe's when no URL is supplied, so existing Lowe's tasks keep working.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "lowes",
+        "menards",
+        "sutherlands",
+        "toolstation",
+        "obi",
+        "zoro"
+      ],
+      "enumTitles": [
+        "Auto-detect from URLs (Lowe's by default)",
+        "Lowe's (US)",
+        "Menards (US)",
+        "Sutherlands (US)",
+        "Toolstation (UK)",
+        "OBI (Germany)",
+        "Zoro (US)"
+      ],
+      "prefill": "auto",
+      "title": "Retailer",
+      "type": "string"
+    },
     "startUrls": {
       "default": [],
-      "description": "Lowe's product, search, or /pl/ category URLs. Used by mode=byUrl, and category URLs are also accepted by mode=byCategory.",
+      "description": "Product, search or category URLs for mode=byUrl. In auto mode the retailer is detected from each URL host, and mixed retailers can be supplied together.",
       "editor": "stringList",
       "prefill": [],
       "title": "Start URLs",
@@ -175,20 +265,20 @@
     },
     "storeId": {
       "default": "0208",
-      "description": "Four-digit Lowe's store number used for price and stock context. Default 0208 (La Quinta, CA).",
+      "description": "Four-digit Lowe's store number used for Lowe's price and stock context (source=lowes / auto). Default 0208 (La Quinta, CA).",
       "editor": "textfield",
       "pattern": "^\\d{4}$",
       "prefill": "0208",
-      "title": "Store number",
+      "title": "Lowe's store number",
       "type": "string"
     },
     "zipCode": {
       "default": "92253",
-      "description": "Five-digit ZIP code used with the store number for price and stock context. Default 92253.",
+      "description": "Five-digit ZIP code used with the Lowe's store number for price and stock context (source=lowes / auto). Default 92253.",
       "editor": "textfield",
       "pattern": "^\\d{5}$",
       "prefill": "92253",
-      "title": "ZIP code",
+      "title": "Lowe's ZIP code",
       "type": "string"
     }
   },
@@ -196,6 +286,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Lowe's Product Scraper Input",
+  "title": "Home Improvement Price & Stock Scraper Input",
   "type": "object"
 }

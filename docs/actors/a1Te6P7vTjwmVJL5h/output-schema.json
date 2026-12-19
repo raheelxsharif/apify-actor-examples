@@ -1,13 +1,31 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Doctor and practice records from RateMDs with ratings, contact details and patient reviews.",
+  "description": "Doctor, therapist, practice and official NPI records from RateMDs, Zocdoc, Healthgrades, Psychology Today, BetterHelp, Talkspace, NPPES NPI Registry, Open Path Collective and Mental Health Match, with ratings, reviews, credentials, specialties and contacts.",
   "properties": {
     "doctors": {
-      "description": "Dataset containing doctor and practice records from RateMDs.",
+      "description": "Legacy view of doctor and practice records from RateMDs.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
       "title": "RateMDs doctors and practices",
       "type": "string"
+    },
+    "items": {
+      "description": "Dataset containing every collected record, each stamped with `source`, `recordType` and `scrapedAt`.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items",
+      "title": "All provider records",
+      "type": "string"
+    },
+    "providers": {
+      "description": "Doctor, therapist and NPI provider records from every supported source.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items",
+      "title": "Providers & therapists",
+      "type": "string"
+    },
+    "reviews": {
+      "description": "Records carrying recent reviews from RateMDs, Zocdoc, Healthgrades and Psychology Today.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items",
+      "title": "Patient & provider reviews",
+      "type": "string"
     }
   },
-  "title": "RateMDs Doctor, Practice & Patient Review Finder Output"
+  "title": "Doctor & Therapist Review Finder Output"
 }

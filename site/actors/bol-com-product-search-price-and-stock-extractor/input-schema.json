@@ -1,12 +1,12 @@
 {
-  "description": "Search, browse, look up products, or read deals from Bol.com in the Netherlands or Belgium.",
+  "description": "Search, browse, look up products, or read deals from Dutch and Belgian online stores: Bol.com, Coolblue, Alternate and Amazon.nl.",
   "properties": {
     "categoryUrls": {
       "default": [],
-      "description": "Bol.com listing links or numeric category IDs (mode=categoryBrowse).",
+      "description": "Bol.com/Coolblue/Alternate listing links or numeric Bol.com category IDs, or Amazon.nl search/category URLs, for mode=categoryBrowse (or legacy browseCategory).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Category, brand, series, or deals URLs",
+      "title": "Category, brand, series or listing URLs",
       "type": "array"
     },
     "condition": {
@@ -38,28 +38,28 @@
     },
     "includeDetails": {
       "default": false,
-      "description": "Visit each product page to add EAN, full description, specifications, all images, rating distribution, and recent reviews. Slower, but more complete.",
+      "description": "Visit each product page to add EAN, brand, description, specifications, images, rating distribution and reviews where the source publishes them. Works on every source; slower.",
       "prefill": false,
       "title": "Fetch product details",
       "type": "boolean"
     },
     "includeOffers": {
       "default": false,
-      "description": "Add the first page of seller offers (price, shipping, condition, seller rating) for each product. Bol.com paginates offers; only the first page is returned.",
+      "description": "Add the first page of seller offers for Bol.com products. Other sources report their single seller in the seller field.",
       "prefill": false,
       "title": "Fetch seller offers",
       "type": "boolean"
     },
     "includeSponsored": {
       "default": true,
-      "description": "Keep sponsored (advertised) products in search and browse results.",
+      "description": "Keep sponsored (advertised) products where the source marks them (Bol.com and Amazon.nl).",
       "prefill": true,
       "title": "Include sponsored products",
       "type": "boolean"
     },
     "language": {
       "default": "nl",
-      "description": "Shop language for keyword searches and numeric category IDs.",
+      "description": "Shop language for Bol.com and Coolblue product searches: nl or fr (Coolblue uses French on the Belgian site).",
       "editor": "select",
       "enum": [
         "nl",
@@ -75,15 +75,15 @@
     },
     "marketplace": {
       "default": "nl",
-      "description": "Which Bol.com shop to use for keyword searches and numeric category IDs.",
+      "description": "Storefront market: Netherlands (nl) or Belgium (be) for Bol.com, Coolblue, Alternate and Amazon (Amazon.nl / Amazon.com.be).",
       "editor": "select",
       "enum": [
         "nl",
         "be"
       ],
       "enumTitles": [
-        "Netherlands (bol.com/nl)",
-        "Belgium (bol.com/be)"
+        "Netherlands",
+        "Belgium"
       ],
       "prefill": "nl",
       "title": "Marketplace",
@@ -108,19 +108,19 @@
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Only keep products at or below this price.",
+      "description": "Only keep products at or below this price in EUR.",
       "minimum": 0,
       "title": "Maximum price (EUR)",
       "type": "integer"
     },
     "minPrice": {
-      "description": "Only keep products at or above this price.",
+      "description": "Only keep products at or above this price in EUR.",
       "minimum": 0,
       "title": "Minimum price (EUR)",
       "type": "integer"
     },
     "minRating": {
-      "description": "Only keep products rated at or above this value (0-5).",
+      "description": "Only keep products rated at or above this value on a 0-5 scale (Coolblue 0-10 ratings are converted for comparison).",
       "maximum": 5,
       "minimum": 0,
       "title": "Minimum rating",
@@ -128,19 +128,25 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to collect from Bol.com.",
+      "description": "What to collect. Legacy Coolblue modes searchProducts, browseCategory and getProductDetails are accepted and mapped to search, categoryBrowse and productDetails.",
       "editor": "select",
       "enum": [
         "search",
         "productDetails",
         "categoryBrowse",
-        "promotions"
+        "promotions",
+        "searchProducts",
+        "browseCategory",
+        "getProductDetails"
       ],
       "enumTitles": [
         "Search products by keyword",
-        "Look up products by URL, EAN, or product ID",
-        "Browse a category, brand, series, or deals page",
-        "Browse current promotions"
+        "Look up products by URL, EAN, product ID or ASIN",
+        "Browse a category, brand, series or listing URL",
+        "Browse current promotions (Bol.com)",
+        "Search products by keyword (legacy Coolblue)",
+        "Browse a category URL (legacy Coolblue)",
+        "Look up a product URL (legacy Coolblue)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -148,17 +154,17 @@
     },
     "productUrls": {
       "default": [],
-      "description": "Bol.com product links, EAN-8/EAN-13 barcodes, or numeric product IDs (mode=productDetails).",
+      "description": "Product links, EAN-8/EAN-13 barcodes, numeric product IDs (Bol.com, Coolblue, Alternate) or ASINs (Amazon.nl) for mode=productDetails.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Product URLs, EANs, or product IDs",
+      "title": "Product URLs, EANs, product IDs or ASINs",
       "type": "array"
     },
     "searchQueries": {
       "default": [
         "laptop"
       ],
-      "description": "One or more keywords to search for (mode=search).",
+      "description": "One or more keywords to search for (mode=search, or legacy searchProducts).",
       "editor": "stringList",
       "prefill": [
         "laptop"
@@ -168,7 +174,7 @@
     },
     "sortBy": {
       "default": "RELEVANCE",
-      "description": "Result ordering for search and browsing. Price sorts use the emitted numeric price; RATING_ASC follows Bol's rating score, not the visible average.",
+      "description": "Result ordering. Price sorts use the emitted numeric price; sites map the remaining values to their own ranking sorts.",
       "editor": "select",
       "enum": [
         "RELEVANCE",
@@ -184,12 +190,34 @@
         "Popularity",
         "Price: low to high",
         "Price: high to low",
-        "Best rated (Bol score)",
+        "Best rated",
         "Newest",
         "Most wanted"
       ],
       "prefill": "RELEVANCE",
       "title": "Sort by",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which storefront to collect from. Auto detects Coolblue legacy inputs and pasted product/category URLs; otherwise uses Bol.com.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "bol",
+        "coolblue",
+        "alternate",
+        "amazon"
+      ],
+      "enumTitles": [
+        "Auto-detect from inputs (default Bol.com)",
+        "Bol.com (NL/BE)",
+        "Coolblue (NL/BE)",
+        "Alternate (NL/BE)",
+        "Amazon (Amazon.nl / Amazon.com.be)"
+      ],
+      "prefill": "auto",
+      "title": "Store source",
       "type": "string"
     }
   },
@@ -197,6 +225,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Bol.com Product Search, Price & Stock Extractor Input",
+  "title": "Bol.com, Coolblue, Alternate & Amazon.nl Product Search, Price & Stock Extractor Input",
   "type": "object"
 }
