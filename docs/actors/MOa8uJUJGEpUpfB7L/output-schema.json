@@ -1,13 +1,19 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "DexScreener pair, pool, boosted-token, profile, takeover, ad, narrative and paid-order records with price, liquidity, volume, transaction counts, token info and risk flags.",
+  "description": "DEX pairs, pools, OHLCV candles, boosted tokens, profiles, takeovers, ads, narratives, paid orders, token market data, DEX volumes and chain TVL from nine cookieless sources. Every record carries source, recordType and scrapedAt.",
   "properties": {
+    "allRecords": {
+      "description": "Cross-source view with source, recordType, chain, token name/symbol, price, liquidity, market cap, 24h volume and source URL.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=allRecords",
+      "title": "Cross-source DEX records",
+      "type": "string"
+    },
     "records": {
-      "description": "Scraped DexScreener records",
+      "description": "One row per DexScreener pair, boost, profile, takeover, ad, narrative or order; GeckoTerminal pool, network or OHLCV candle; Birdeye token; Orca or Raydium pool; Zora token; CoinGecko coin, category, exchange or trending item; Jupiter token; or DefiLlama protocol or chain.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "Records",
+      "title": "All records",
       "type": "string"
     }
   },
-  "title": "DexScreener Token Pair & Boosted Token Scraper Output"
+  "title": "DexScreener, GeckoTerminal & Birdeye DEX Token Tracker Output"
 }

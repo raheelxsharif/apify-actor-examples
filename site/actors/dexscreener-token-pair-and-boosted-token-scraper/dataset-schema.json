@@ -1,12 +1,35 @@
 {
   "actorSpecification": 1,
   "views": {
+    "allRecords": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "All sources",
+      "transformation": {
+        "fields": [
+          "source",
+          "recordType",
+          "chainId",
+          "network",
+          "name",
+          "symbol",
+          "price",
+          "liquidity",
+          "liquidityUsd",
+          "marketCap",
+          "volume24h",
+          "sourceUrl"
+        ]
+      }
+    },
     "overview": {
       "display": {
         "component": "table",
         "properties": {}
       },
-      "title": "Pairs",
+      "title": "DEX pairs & pools",
       "transformation": {
         "fields": [
           "chainId",
@@ -18,8 +41,8 @@
           "liquidity",
           "volume",
           "marketCap",
-          "info",
-          "flags",
+          "source",
+          "recordType",
           "pairUrl"
         ]
       }
