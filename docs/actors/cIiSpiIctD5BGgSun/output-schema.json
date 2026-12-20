@@ -1,11 +1,17 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Season match results with scores and 1X2 odds, league team rosters with standings, or team profiles.",
+  "description": "Season match results with scores and 1X2 odds, league/team rosters, and multi-sport results, rankings and athlete profiles from 17 cookieless sources.",
   "properties": {
     "results": {
       "description": "One row per match: teams, scores, kickoff, venue, status and 1X2 odds.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview",
       "title": "Match results & odds",
+      "type": "string"
+    },
+    "sports": {
+      "description": "One row per result, ranking or profile from any supported source; every row carries source and recordType.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=sports",
+      "title": "Multi-sport results & rankings",
       "type": "string"
     },
     "teamProfiles": {
@@ -21,5 +27,5 @@
       "type": "string"
     }
   },
-  "title": "Multi-League Season Results & Team Lookup Output"
+  "title": "Multi-League Sports Results, Rankings & Odds Lookup Output"
 }
