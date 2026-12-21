@@ -38,12 +38,24 @@
         "description": "What the reviewer disliked",
         "type": "string"
       },
+      "currency": {
+        "description": "Price currency",
+        "type": "string"
+      },
       "description": {
         "description": "Product or competitor summary",
         "type": "string"
       },
       "imageUrl": {
-        "description": "Product image URL",
+        "description": "Product logo/image URL",
+        "type": "string"
+      },
+      "logoUrl": {
+        "description": "Logo URL",
+        "type": "string"
+      },
+      "name": {
+        "description": "Software name",
         "type": "string"
       },
       "pricing": {
@@ -71,15 +83,15 @@
         "type": "string"
       },
       "rating": {
-        "description": "Star value (0-5)",
+        "description": "Published rating",
         "type": "number"
       },
       "recordType": {
-        "description": "review, product or competitor",
+        "description": "review, product, competitor, comparison, software, software_detail, alternative or categoryProduct",
         "type": "string"
       },
       "reviewCount": {
-        "description": "Number of reviews",
+        "description": "Published review count",
         "type": "integer"
       },
       "reviewId": {
@@ -98,13 +110,37 @@
         "description": "Scrape timestamp (ISO 8601)",
         "type": "string"
       },
+      "slug": {
+        "description": "Source-native slug",
+        "type": "string"
+      },
+      "source": {
+        "description": "Source directory: g2, alternativeto, findstack, peerspot, saashub, sourceforge, softwaresuggest or goodfirms",
+        "type": "string"
+      },
       "sourceProduct": {
         "description": "Slug of the compared product",
+        "type": "string"
+      },
+      "sourceUrl": {
+        "description": "Canonical URL of the scraped record",
         "type": "string"
       },
       "starRating": {
         "description": "Star bucket (1-5)",
         "type": "integer"
+      },
+      "startingPrice": {
+        "description": "Starting or low price text as published",
+        "type": "string"
+      },
+      "title": {
+        "description": "SourceForge product title",
+        "type": "string"
+      },
+      "url": {
+        "description": "Canonical product URL",
+        "type": "string"
       },
       "useCase": {
         "description": "Problems the product solves",
@@ -117,11 +153,19 @@
       "vendorUrl": {
         "description": "Vendor seller page on G2",
         "type": "string"
+      },
+      "voteCount": {
+        "description": "AlternativeTo vote/like count",
+        "type": "integer"
+      },
+      "websiteUrl": {
+        "description": "Official website URL",
+        "type": "string"
       }
     },
     "type": "object"
   },
-  "title": "G2 Records",
+  "title": "G2 & Software Directory Records",
   "views": {
     "overview": {
       "display": {
@@ -161,17 +205,19 @@
           }
         }
       },
-      "title": "Reviews",
+      "title": "Software records",
       "transformation": {
         "fields": [
+          "source",
+          "recordType",
+          "name",
+          "title",
           "productName",
-          "starRating",
           "rating",
-          "authorName",
-          "reviewTitle",
-          "pros",
-          "cons",
-          "publishDate"
+          "reviewCount",
+          "startingPrice",
+          "url",
+          "sourceUrl"
         ]
       }
     }

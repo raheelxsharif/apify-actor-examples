@@ -1,27 +1,39 @@
 {
-  "description": "Search Google Patents or fetch full patent records. Pick a mode and fill the matching fields.",
+  "description": "Search global patents via Google Patents, US grants and applications via USPTO Patent Public Search, official EP full text via EPO Publication Server, and USPTO patent ownership transfers via Assignment Center. Pick a source and mode, then fill the matching fields.",
   "properties": {
-    "assignees": {
-      "default": [],
-      "description": "Assignee or applicant names. The actor runs one search per name.",
-      "editor": "stringList",
-      "prefill": [],
-      "title": "Assignees / companies",
-      "type": "array"
+    "applicationNumber": {
+      "default": "",
+      "description": "US patent application serial number, e.g. 09615663.",
+      "editor": "textfield",
+      "title": "US application number (mode=byApplicationNumber)",
+      "type": "string"
     },
-    "citationDepth": {
-      "default": 1,
-      "description": "How many citation hops to follow in byCitation mode: 1, 2 or 3.",
-      "editor": "number",
-      "maximum": 3,
-      "minimum": 1,
-      "prefill": 1,
-      "title": "Citation depth",
-      "type": "integer"
+    "assignee": {
+      "default": "",
+      "description": "Assignee or applicant company, e.g. \"Google\", \"Apple Inc\", \"IBM\". Used by mode=byAssignee, mode=searchPatents (source=uspto), and mode=byAssigneeName (source=usptoAssignments). Also accepts legacy assigneeName/applicant.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Assignee / applicant / owner",
+      "type": "string"
+    },
+    "assignorName": {
+      "default": "",
+      "description": "Inventor or company that transferred patent rights away, e.g. \"Page, Larry\". Case-insensitive substring match (source=usptoAssignments).",
+      "editor": "textfield",
+      "title": "Assignor name (mode=byAssignorName)",
+      "type": "string"
+    },
+    "autoEscalateOnBlock": {
+      "default": true,
+      "description": "If direct fetches start returning 403 / 429, automatically retry through Apify proxy.",
+      "editor": "checkbox",
+      "prefill": true,
+      "title": "Auto-escalate on block",
+      "type": "boolean"
     },
     "citationDirection": {
       "default": "both",
-      "description": "Which side of the citation graph to walk in byCitation mode.",
+      "description": "Which side of the citation graph to walk: backward (cited by this patent), forward (citing this patent), or both.",
       "editor": "select",
       "enum": [
         "backward",
@@ -29,65 +41,249 @@
         "both"
       ],
       "enumTitles": [
-        "Backward (prior art)",
-        "Forward (cited by)",
-        "Both"
+        "Backward — patents this one cites",
+        "Forward — patents citing this one",
+        "Both directions"
       ],
       "prefill": "both",
-      "title": "Citation direction",
+      "title": "Citation direction (mode=byCitation)",
       "type": "string"
     },
-    "classifications": {
-      "default": [],
-      "description": "CPC codes or prefixes such as H04L9/06, G06N3/00, H01M10. Combined with a keyword query when both are set.",
-      "editor": "stringList",
-      "prefill": [],
-      "title": "CPC classifications",
-      "type": "array"
-    },
-    "countryCodes": {
-      "default": [],
-      "description": "Two-letter office codes: US, EP, WO, JP, CN, KR, DE, GB, FR, CA, AU, IN and more. Empty means all offices.",
-      "editor": "stringList",
-      "prefill": [],
-      "title": "Patent offices",
-      "type": "array"
-    },
-    "dateFrom": {
+    "classification": {
       "default": "",
-      "description": "Earliest date, inclusive. Leave empty for no lower bound.",
+      "description": "CPC or IPC code, e.g. H04L9/06 or G06N3/00 (mode=byClassification; also filters source=uspto and source=epo results). Also accepts legacy ipcClass.",
       "editor": "textfield",
-      "title": "Date from (YYYY-MM-DD)",
+      "prefill": "",
+      "title": "Classification code",
       "type": "string"
     },
-    "dateTo": {
+    "conveyanceType": {
       "default": "",
-      "description": "Latest date, inclusive. Leave empty for no upper bound.",
-      "editor": "textfield",
-      "title": "Date to (YYYY-MM-DD)",
-      "type": "string"
-    },
-    "dateType": {
-      "default": "priority",
-      "description": "Which date the From and To fields apply to.",
+      "description": "Restrict USPTO assignment results to one official USPTO conveyance/transaction code (source=usptoAssignments).",
       "editor": "select",
       "enum": [
-        "priority",
-        "filing",
-        "publication"
+        "",
+        "20",
+        "21",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39"
       ],
       "enumTitles": [
-        "Priority date",
-        "Filing date",
-        "Publication date"
+        "Any conveyance type",
+        "Merger and change of name",
+        "Entity conversion",
+        "Assignment of assignor's interest",
+        "Mortgage",
+        "Lien",
+        "License",
+        "Security interest",
+        "Merger",
+        "Option",
+        "Decree of distribution",
+        "Letters testamentary",
+        "Letters of administration",
+        "Change of name",
+        "Nunc pro tunc assignment",
+        "Court appointment",
+        "Release of security interest",
+        "Conditional assignment",
+        "Court order",
+        "Confirmatory license"
       ],
-      "prefill": "priority",
-      "title": "Date field",
+      "prefill": "",
+      "title": "Conveyance type (exact)",
       "type": "string"
     },
-    "detailLanguage": {
+    "conveyanceTypeContains": {
+      "default": "",
+      "description": "Case-insensitive substring filter on the assignment conveyance/transaction type, e.g. security, merger, assignment (source=usptoAssignments).",
+      "editor": "textfield",
+      "title": "Conveyance type contains",
+      "type": "string"
+    },
+    "correspondentName": {
+      "default": "",
+      "description": "Law firm or agent of record on the assignment filing, e.g. \"Fish & Richardson\". Case-insensitive substring match (source=usptoAssignments).",
+      "editor": "textfield",
+      "title": "Correspondent name (mode=byCorrespondentName)",
+      "type": "string"
+    },
+    "country": {
+      "default": "",
+      "description": "Restrict results to a patent office. Google Patents accepts any supported office; USPTO sources are US-only; EPO is EP-only. Also accepts legacy jurisdiction/patentOffice.",
+      "editor": "select",
+      "enum": [
+        "",
+        "US",
+        "EP",
+        "WO",
+        "JP",
+        "CN",
+        "KR",
+        "DE",
+        "GB",
+        "FR",
+        "CA",
+        "AU",
+        "IN",
+        "BR",
+        "RU",
+        "ES",
+        "IT",
+        "NL",
+        "AT",
+        "BE",
+        "CH",
+        "SE",
+        "DK",
+        "FI",
+        "NO",
+        "PL",
+        "PT",
+        "TW",
+        "MX",
+        "AR",
+        "ZA",
+        "TR",
+        "IL",
+        "SG",
+        "MY",
+        "TH",
+        "VN",
+        "PH",
+        "ID",
+        "EG",
+        "SA",
+        "CZ",
+        "HU",
+        "GR"
+      ],
+      "enumTitles": [
+        "(any)",
+        "United States (US)",
+        "Europe (EP)",
+        "WIPO PCT (WO)",
+        "Japan (JP)",
+        "China (CN)",
+        "South Korea (KR)",
+        "Germany (DE)",
+        "United Kingdom (GB)",
+        "France (FR)",
+        "Canada (CA)",
+        "Australia (AU)",
+        "India (IN)",
+        "Brazil (BR)",
+        "Russia (RU)",
+        "Spain (ES)",
+        "Italy (IT)",
+        "Netherlands (NL)",
+        "Austria (AT)",
+        "Belgium (BE)",
+        "Switzerland (CH)",
+        "Sweden (SE)",
+        "Denmark (DK)",
+        "Finland (FI)",
+        "Norway (NO)",
+        "Poland (PL)",
+        "Portugal (PT)",
+        "Taiwan (TW)",
+        "Mexico (MX)",
+        "Argentina (AR)",
+        "South Africa (ZA)",
+        "Turkey (TR)",
+        "Israel (IL)",
+        "Singapore (SG)",
+        "Malaysia (MY)",
+        "Thailand (TH)",
+        "Vietnam (VN)",
+        "Philippines (PH)",
+        "Indonesia (ID)",
+        "Egypt (EG)",
+        "Saudi Arabia (SA)",
+        "Czech Republic (CZ)",
+        "Hungary (HU)",
+        "Greece (GR)"
+      ],
+      "prefill": "",
+      "title": "Jurisdiction filter",
+      "type": "string"
+    },
+    "executionDateFrom": {
+      "default": "",
+      "description": "Only include assignments with an assignor execution date on/after this date (source=usptoAssignments).",
+      "editor": "datepicker",
+      "title": "Assignment execution date — from (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "executionDateTo": {
+      "default": "",
+      "description": "Only include assignments with an assignor execution date on/before this date (source=usptoAssignments).",
+      "editor": "datepicker",
+      "title": "Assignment execution date — to (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "fetchFullDetails": {
+      "default": false,
+      "description": "Google Patents search modes fetch each patent's full HTML page (abstract, claims, classifications, citations); USPTO PPUBS fetches each record's detail endpoint (abstract, claim count). Adds one request per patent. Legacy fetchDetails is mapped here.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Fetch full patent details",
+      "type": "boolean"
+    },
+    "filingDateFrom": {
+      "default": "",
+      "description": "Drop patents filed before this date. Also filters USPTO assignments by underlying patent filing date.",
+      "editor": "textfield",
+      "title": "Filing date — from (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "filingDateTo": {
+      "default": "",
+      "description": "Drop patents filed after this date. Also filters USPTO assignments by underlying patent filing date.",
+      "editor": "textfield",
+      "title": "Filing date — to (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "frameNumber": {
+      "default": "",
+      "description": "USPTO assignment recordation frame number, e.g. 524.",
+      "editor": "textfield",
+      "title": "Frame number (mode=byReelFrame)",
+      "type": "string"
+    },
+    "internationalRegNumber": {
+      "default": "",
+      "description": "WIPO international registration number linked to a US national-phase patent.",
+      "editor": "textfield",
+      "title": "International registration number (mode=byInternationalRegNumber)",
+      "type": "string"
+    },
+    "inventor": {
+      "default": "",
+      "description": "Inventor name, e.g. \"Geoffrey Hinton\" (mode=byInventor or searchPatents). Also accepts legacy inventorName.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Inventor",
+      "type": "string"
+    },
+    "language": {
       "default": "en",
-      "description": "Language of the patent page text. Google translates where available.",
+      "description": "Translate the returned patent metadata to this language when Google Patents has a translation available. Patent text is multilingual; this only affects the rendered locale. Legacy uppercase PatentScope language values are accepted and mapped.",
       "editor": "select",
       "enum": [
         "en",
@@ -101,11 +297,16 @@
         "pt",
         "it",
         "ar",
-        "nl",
-        "sv",
-        "fi",
-        "no",
-        "da"
+        "EN",
+        "FR",
+        "DE",
+        "JA",
+        "ZH",
+        "KO",
+        "ES",
+        "AR",
+        "PT",
+        "RU"
       ],
       "enumTitles": [
         "English",
@@ -119,112 +320,48 @@
         "Portuguese",
         "Italian",
         "Arabic",
-        "Dutch",
-        "Swedish",
-        "Finnish",
-        "Norwegian",
-        "Danish"
+        "EN (legacy PatentScope alias)",
+        "FR (legacy PatentScope alias)",
+        "DE (legacy PatentScope alias)",
+        "JA (legacy PatentScope alias)",
+        "ZH (legacy PatentScope alias)",
+        "KO (legacy PatentScope alias)",
+        "ES (legacy PatentScope alias)",
+        "AR (legacy PatentScope alias)",
+        "PT (legacy PatentScope alias)",
+        "RU (legacy PatentScope alias)"
       ],
       "prefill": "en",
-      "title": "Detail page language",
+      "title": "Result language",
       "type": "string"
     },
-    "documentLanguages": {
-      "default": [],
-      "description": "Original publication languages: ENGLISH, GERMAN, FRENCH, SPANISH, JAPANESE, KOREAN, CHINESE, RUSSIAN, PORTUGUESE, ITALIAN, ARABIC, DUTCH, SWEDISH, FINNISH, NORWEGIAN, DANISH. This filters documents; it does not translate them.",
-      "editor": "stringList",
-      "prefill": [],
-      "title": "Document languages",
-      "type": "array"
-    },
-    "fetchFullDetails": {
-      "default": false,
-      "description": "For search modes, also fetch each patent page for claims, legal status, citations, family and other detail fields.",
-      "editor": "checkbox",
-      "prefill": false,
-      "title": "Fetch full details",
-      "type": "boolean"
-    },
-    "grouping": {
-      "default": "family",
-      "description": "One row per patent family (Google's default) or one row per publication.",
-      "editor": "select",
-      "enum": [
-        "family",
-        "publication"
-      ],
-      "enumTitles": [
-        "One row per family",
-        "One row per publication"
-      ],
-      "prefill": "family",
-      "title": "Result grouping",
+    "mailDateFrom": {
+      "default": "",
+      "description": "Only include assignments USPTO mailed a recordation notice for on/after this date (source=usptoAssignments).",
+      "editor": "datepicker",
+      "title": "Assignment mail date — from (YYYY-MM-DD)",
       "type": "string"
     },
-    "includeNonPatentLiterature": {
-      "default": false,
-      "description": "Also return Google Scholar non-patent literature rows for each keyword query.",
-      "editor": "checkbox",
-      "prefill": false,
-      "title": "Include non-patent literature",
-      "type": "boolean"
-    },
-    "includeSimilar": {
-      "default": true,
-      "description": "Google mixes similar documents into search results. Keep them (label matchType=similar) or drop them.",
-      "editor": "checkbox",
-      "prefill": true,
-      "title": "Include similar documents",
-      "type": "boolean"
-    },
-    "inventors": {
-      "default": [],
-      "description": "Inventor names. The actor runs one search per name.",
-      "editor": "stringList",
-      "prefill": [],
-      "title": "Inventors",
-      "type": "array"
-    },
-    "litigation": {
-      "default": "ANY",
-      "description": "Only patents with related litigation, only patents with no known litigation, or any.",
-      "editor": "select",
-      "enum": [
-        "ANY",
-        "YES",
-        "NO"
-      ],
-      "enumTitles": [
-        "Any",
-        "Has related litigation",
-        "No known litigation"
-      ],
-      "prefill": "ANY",
-      "title": "Litigation filter",
+    "mailDateTo": {
+      "default": "",
+      "description": "Only include assignments USPTO mailed a recordation notice for on/before this date (source=usptoAssignments).",
+      "editor": "datepicker",
+      "title": "Assignment mail date — to (YYYY-MM-DD)",
       "type": "string"
     },
     "maxItems": {
       "default": 25,
-      "description": "Hard cap on emitted records. Google Patents exposes about 1,000 results per query; use date, office or CPC filters to go deeper.",
-      "editor": "number",
-      "maximum": 10000,
-      "minimum": 1,
-      "prefill": 3,
-      "title": "Max items",
-      "type": "integer"
-    },
-    "maxItemsPerQuery": {
-      "default": 0,
-      "description": "Optional cap for each query / inventor / assignee / CPC search. 0 means only the global Max items cap applies.",
+      "description": "Hard cap on emitted records.",
       "editor": "number",
       "maximum": 1000,
-      "minimum": 0,
-      "title": "Max items per query",
+      "minimum": 1,
+      "prefill": 10,
+      "title": "Max items",
       "type": "integer"
     },
     "mode": {
       "default": "searchPatents",
-      "description": "Which lookup path to use.",
+      "description": "Which lookup axis to use. Google Patents and USPTO PPUBS use searchPatents/byPatent and the other Google modes; USPTO Assignment modes start with byPatentNumber/byApplicationNumber/...; EPO uses byPatent with an EP publication number. Legacy values from absorbed actors are accepted and mapped automatically.",
       "editor": "select",
       "enum": [
         "searchPatents",
@@ -233,110 +370,241 @@
         "byAssignee",
         "byClassification",
         "byCitation",
-        "byFamily",
-        "byUrl"
+        "byUrl",
+        "byPatentNumber",
+        "byApplicationNumber",
+        "byPublicationNumber",
+        "byPctNumber",
+        "byInternationalRegNumber",
+        "byReelFrame",
+        "byAssigneeName",
+        "byAssignorName",
+        "byCorrespondentName",
+        "getPatentDetails",
+        "searchByKeyword",
+        "searchByInventor",
+        "searchByApplicant",
+        "byIpcClass",
+        "search"
       ],
       "enumTitles": [
-        "Search by keyword and filters",
-        "Lookup publication numbers",
-        "Inventor portfolio",
-        "Assignee / company portfolio",
-        "CPC classification search",
-        "Citation graph (1-3 hops)",
-        "Patent family members",
-        "Paste Google Patents URLs"
+        "Search patents (Google Patents keyword / USPTO full text)",
+        "Lookup single patent by publication number",
+        "Search by inventor name",
+        "Search by assignee / company",
+        "Search by CPC / IPC classification code",
+        "List forward / backward citations of a patent",
+        "Fetch direct patents.google.com URL(s)",
+        "USPTO assignment: lookup by patent number",
+        "USPTO assignment: lookup by application number",
+        "USPTO assignment: lookup by publication number",
+        "USPTO assignment: lookup by PCT number",
+        "USPTO assignment: lookup by international registration number",
+        "USPTO assignment: lookup by reel / frame",
+        "USPTO assignment: search by assignee (owner) name",
+        "USPTO assignment: search by assignor (seller) name",
+        "USPTO assignment: search by correspondent (law firm) name",
+        "Legacy Lens alias: patent details (maps to byPatent)",
+        "Legacy PatentScope alias: keyword search (maps to searchPatents)",
+        "Legacy PatentScope alias: inventor search (maps to byInventor)",
+        "Legacy PatentScope alias: applicant search (maps to byAssignee)",
+        "Legacy PatentScope alias: IPC browse (maps to byClassification)",
+        "Legacy USPTO PPUBS alias: search (maps to searchPatents)"
       ],
       "prefill": "searchPatents",
       "title": "Mode",
       "type": "string"
     },
+    "patentNumber": {
+      "default": "",
+      "description": "US granted patent number for mode=byPatentNumber (source=usptoAssignments), e.g. 7379963.",
+      "editor": "textfield",
+      "title": "US patent number (assignment modes)",
+      "type": "string"
+    },
     "patentType": {
-      "default": "ANY",
-      "description": "Utility-style patents or design patents.",
+      "default": "",
+      "description": "Restrict USPTO Patent Public Search results to a patent type.",
       "editor": "select",
       "enum": [
-        "ANY",
-        "PATENT",
-        "DESIGN"
+        "",
+        "utility",
+        "design",
+        "plant",
+        "reissue"
       ],
       "enumTitles": [
         "Any type",
-        "Patent",
-        "Design"
+        "Utility patent",
+        "Design patent",
+        "Plant patent",
+        "Reissue patent"
       ],
-      "prefill": "ANY",
-      "title": "Patent type",
+      "prefill": "",
+      "title": "US patent type (source=uspto)",
+      "type": "string"
+    },
+    "pctNumber": {
+      "default": "",
+      "description": "PCT international application number, e.g. PCT/US21/36002.",
+      "editor": "textfield",
+      "title": "PCT number (mode=byPctNumber)",
+      "type": "string"
+    },
+    "proxyConfiguration": {
+      "default": {
+        "apifyProxyGroups": [],
+        "useApifyProxy": true
+      },
+      "description": "Apify proxy configuration. Used when useProxy is enabled or auto-escalation triggers.",
+      "editor": "proxy",
+      "prefill": {
+        "apifyProxyGroups": [],
+        "useApifyProxy": true
+      },
+      "title": "Proxy configuration",
+      "type": "object"
+    },
+    "publicationDateFrom": {
+      "default": "",
+      "description": "Drop patents published before this date. Legacy dateFrom is mapped here.",
+      "editor": "textfield",
+      "title": "Publication date — from (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "publicationDateTo": {
+      "default": "",
+      "description": "Drop patents published after this date. Legacy dateTo is mapped here.",
+      "editor": "textfield",
+      "title": "Publication date — to (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "publicationNumber": {
+      "default": "",
+      "description": "Single publication number, e.g. US11704715B2 or EP4546286A1. Used by mode=byPatent (Google Patents, USPTO, EPO) and mode=byPublicationNumber (USPTO assignments).",
+      "editor": "textfield",
+      "prefill": "US11704715B2",
+      "title": "Publication number",
       "type": "string"
     },
     "publicationNumbers": {
       "default": [],
-      "description": "Publication numbers such as US11704715B2, EP3789012A1, WO2020012345A1. Used by byPatent, byCitation and byFamily.",
+      "description": "Multiple publication numbers for mode=byPatent or mode=byCitation; also accepts legacy lensIds.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Publication numbers",
+      "title": "Publication numbers (batch)",
       "type": "array"
     },
-    "searchQueries": {
-      "default": [
-        "quantum computing"
-      ],
-      "description": "One or more keyword queries. Google Patents syntax works: quoted phrases, OR, minus, TI=(title words), CL=(claim words), CPC=H04L9/06.",
-      "editor": "stringList",
-      "prefill": [
-        "quantum computing"
-      ],
-      "title": "Search queries",
-      "type": "array"
+    "query": {
+      "description": "Free-text query for mode=searchPatents (Google Patents syntax or USPTO title/abstract keywords). Also accepts legacy searchQuery/keyword keys from absorbed actors.",
+      "editor": "textfield",
+      "prefill": "quantum computing",
+      "title": "Query",
+      "type": "string"
+    },
+    "recordationDateFrom": {
+      "default": "",
+      "description": "Only include assignments USPTO recorded on/after this date (source=usptoAssignments).",
+      "editor": "datepicker",
+      "title": "Assignment recordation date — from (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "recordationDateTo": {
+      "default": "",
+      "description": "Only include assignments USPTO recorded on/before this date (source=usptoAssignments).",
+      "editor": "datepicker",
+      "title": "Assignment recordation date — to (YYYY-MM-DD)",
+      "type": "string"
+    },
+    "reelNumber": {
+      "default": "",
+      "description": "USPTO assignment recordation reel number, e.g. 69252.",
+      "editor": "textfield",
+      "title": "Reel number (mode=byReelFrame)",
+      "type": "string"
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Google's relevance, newest first, or oldest first.",
+      "description": "Sort order for Google Patents and USPTO search modes. Legacy values date_publ desc/asc and score desc are mapped automatically. Legacy USPTO PPUBS sort values are accepted and mapped.",
       "editor": "select",
       "enum": [
         "relevance",
         "new",
-        "old"
+        "old",
+        "date_publ desc",
+        "date_publ asc",
+        "score desc"
       ],
       "enumTitles": [
-        "Relevance",
+        "Relevance (default)",
         "Newest first",
-        "Oldest first"
+        "Oldest first",
+        "date_publ desc (legacy → newest)",
+        "date_publ asc (legacy → oldest)",
+        "score desc (legacy → relevance)"
       ],
       "prefill": "relevance",
       "title": "Sort order",
       "type": "string"
     },
-    "status": {
-      "default": "ANY",
-      "description": "Any status, granted patents only, or published applications only.",
+    "source": {
+      "description": "Which patent database to query. Defaults to Google Patents when omitted; Google Patents covers worldwide offices including WIPO/PCT; USPTO Patent Public Search covers US grants and applications; USPTO Assignment Center covers ownership transfers; EPO Publication Server returns official EP full text and PDFs by publication number.",
       "editor": "select",
       "enum": [
-        "ANY",
+        "googlePatents",
+        "uspto",
+        "usptoAssignments",
+        "epo"
+      ],
+      "enumTitles": [
+        "Google Patents — global patent search, citations and PDFs",
+        "USPTO Patent Public Search — US grants and applications",
+        "USPTO Assignment Center — patent ownership transfers",
+        "EPO Publication Server — official EP full text and PDFs"
+      ],
+      "prefill": "googlePatents",
+      "title": "Data source",
+      "type": "string"
+    },
+    "status": {
+      "default": "",
+      "description": "Restrict results by legal status of the family.",
+      "editor": "select",
+      "enum": [
+        "",
         "GRANT",
         "APPLICATION"
       ],
       "enumTitles": [
-        "Any",
+        "(any)",
         "Granted only",
         "Applications only"
       ],
-      "prefill": "ANY",
-      "title": "Grant status",
+      "prefill": "",
+      "title": "Status filter",
       "type": "string"
     },
     "urls": {
       "default": [],
-      "description": "Patent pages (/patent/US.../en) or search pages (/?q=...&assignee=...&country=...). All search filters in the URL are honoured.",
+      "description": "Direct patents.google.com URLs (search results, patent pages, or inventor / assignee search URLs).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Google Patents URLs",
+      "title": "Patent URLs (mode=byUrl)",
       "type": "array"
+    },
+    "useProxy": {
+      "default": false,
+      "description": "Route requests through Apify proxy. Google Patents is generally accessible without a proxy; enable only if direct fetches return 429 / 403.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Use Apify proxy",
+      "type": "boolean"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Google Patents Scraper Input",
+  "title": "Google Patents, USPTO & EPO Patent Search and Assignments Input",
   "type": "object"
 }

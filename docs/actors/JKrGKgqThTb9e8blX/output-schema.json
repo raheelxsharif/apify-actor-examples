@@ -1,13 +1,13 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Cryptocurrency records from CoinGecko. Rankings, search and coin-profile runs emit coin records with live prices, market cap, rank, volume, supply, all-time highs/lows and period changes. Trending runs emit trending_coin, trending_nft, trending_category and trending_rwa records. Category runs emit coin_category records with market cap, volume, 24h change and the top three coins.",
+  "description": "Cryptocurrency records from CoinGecko, CoinCap, CryptoBubbles, LiveCoinWatch, Messari/Blockworks, CoinPaprika, CoinLore and CoinMarketCap. Every record carries source, recordType and scrapedAt. Coin rows share coinId, symbol, name, imageUrl, vsCurrency, marketCapRank, currentPrice, marketCap, totalVolume, priceChangePercent24h, supply, ATH/ATL and sourceUrl plus source-specific fields. Other record types are coin_category, trending_coin, trending_nft, trending_category, trending_rwa, exchange, rate, global and marketPair.",
   "properties": {
     "records": {
-      "description": "Dataset containing every emitted record. The recordType field identifies coin, trending_coin, trending_nft, trending_category, trending_rwa or coin_category.",
+      "description": "Dataset containing every emitted record. The source field identifies the data source; recordType identifies coin, coin_category, trending_coin, trending_nft, trending_category, trending_rwa, exchange, rate, global or marketPair.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "CoinGecko records",
+      "title": "Crypto market records",
       "type": "string"
     }
   },
-  "title": "CoinGecko Rankings, Trending & Categories Output"
+  "title": "Multi-Source Crypto Rankings & Market Data Output"
 }

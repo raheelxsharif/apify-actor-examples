@@ -1,20 +1,34 @@
 {
-  "description": "Search globalindustrial.com by keyword, browse by category, or fetch products by ID / URL. US-located egress (Apify AUTO proxy, country US) is prefilled because the site's CloudFront origin geo-blocks non-US IPs.",
+  "description": "Scrape industrial, MRO, trade and restaurant supply catalogs across Global Industrial, Conrad, KaTom, Screwfix, Boxhub, Toolstation and Uline. Pick a `source` and `mode` (or leave defaults for the original Global Industrial keyword search); shared brand/price/rating/stock filters apply across every source, and legacy source inputs are mapped in code. All sources run cookielessly; required proxy routing is hardcoded per source.",
   "properties": {
     "brand": {
-      "description": "Only products whose brand contains this text, e.g. `3M`, `Metro`, `Vestil`.",
+      "description": "Only products whose brand contains this text (case-insensitive), e.g. `3M`, `Bosch`, `Dell`, `DEWALT`.",
       "editor": "textfield",
       "title": "Brand filter",
       "type": "string"
     },
-    "categoryPath": {
-      "description": "Any category URL or path, e.g. `/c/tools/power_tools`, `/c/tools/abrasives/sanding_discs`, `https://www.globalindustrial.com/t/hvac`. Takes precedence over `categoryPreset`. Category and department pages publish a curated grid of about 18 products; use `mode=search` for deeper result sets.",
+    "categoryDepth": {
+      "description": "How many levels of Conrad's category tree to walk in `listCategories` mode (2–4).",
+      "editor": "number",
+      "maximum": 4,
+      "minimum": 2,
+      "title": "Conrad category tree depth",
+      "type": "integer"
+    },
+    "categoryId": {
+      "description": "Conrad category ID, e.g. `0413029` (from `mode=listCategories`). Used with source=conrad (mode=byCategory required; optional narrowing in search).",
       "editor": "textfield",
-      "title": "Category path",
+      "title": "Conrad category ID",
+      "type": "string"
+    },
+    "categoryPath": {
+      "description": "Any Global Industrial category URL or path, e.g. `/c/tools/power_tools`, `/t/tools`. Takes precedence over `categoryPreset`. Global Industrial category/department pages expose only their curated server-rendered grid; use `mode=search` for deeper result sets.",
+      "editor": "textfield",
+      "title": "Category path (Global Industrial)",
       "type": "string"
     },
     "categoryPreset": {
-      "description": "Popular department / category shortcuts. Overridden by `categoryPath` if both are set. (mode=byCategory)",
+      "description": "Global Industrial category / department shortcut. Overridden by `categoryPath`. (source=globalindustrial, mode=byCategory)",
       "editor": "select",
       "enum": [
         "Building Supplies",
@@ -113,24 +127,201 @@
       "title": "Category preset",
       "type": "string"
     },
+    "categorySlug": {
+      "default": "tools/drilling/cat5920002",
+      "description": "Screwfix curated leaf category. Leave as the custom option and fill `categoryUrl` to browse another category. (source=screwfix, mode=category)",
+      "editor": "select",
+      "enum": [
+        "",
+        "tools/drilling/cat5920002",
+        "tools/hammers-axes/cat9790001",
+        "tools/screwdrivers-hex-keys/cat831030",
+        "tools/sockets-spanners-wrenches/cat3470004",
+        "screws-nails-fixings/concrete-screws/cat840054",
+        "electrical-lighting/commercial-lighting/cat840784",
+        "heating-plumbing/aluminium-radiators/cat7640003",
+        "safety-workwear/chainsaw-boots/cat8520026",
+        "storage-ladders/step-ladders/cat831476",
+        "sealants-adhesives/carpet-tape/cat16240004",
+        "security-ironmongery/cabinet-hinges/cat840984",
+        "painting-decorating/lining-paper/cat6100030",
+        "outdoor-gardening/garden-hoses/cat840692",
+        "building-doors/skirting-board/cat9460002",
+        "bathrooms-kitchens/bathroom-taps/cat7310006",
+        "auto-cleaning/bodywork-tools/cat810040"
+      ],
+      "enumTitles": [
+        "Custom category URL (use categoryUrl below)",
+        "Drilling (Tools)",
+        "Hammers & Axes (Tools)",
+        "Screwdrivers & Hex Keys (Tools)",
+        "Sockets, Spanners & Wrenches (Tools)",
+        "Concrete Screws (Screws, Nails & Fixings)",
+        "Commercial Lighting (Electrical & Lighting)",
+        "Aluminium Radiators (Heating & Plumbing)",
+        "Chainsaw Boots (Safety & Workwear)",
+        "Step Ladders (Storage & Ladders)",
+        "Carpet Tape (Sealants & Adhesives)",
+        "Cabinet Hinges (Security & Ironmongery)",
+        "Lining Paper (Painting & Decorating)",
+        "Garden Hoses (Outdoor & Gardening)",
+        "Skirting Board (Building & Doors)",
+        "Bathroom Taps (Bathrooms & Kitchens)",
+        "Bodywork Tools (Auto & Cleaning)"
+      ],
+      "prefill": "tools/drilling/cat5920002",
+      "title": "Category (mode=category)",
+      "type": "string"
+    },
+    "categoryUrl": {
+      "description": "Category / catalog URL for source-specific browsing: Screwfix category URL, Toolstation category path or URL, or Uline department/group/subgroup URL. Overrides the source’s category shortcut.",
+      "editor": "textfield",
+      "title": "Category URL",
+      "type": "string"
+    },
+    "condition": {
+      "description": "Boxhub condition grade filter (source=boxhub). `all` = every grade.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "NEW",
+        "WWT",
+        "CWO",
+        "ICL",
+        "CIL"
+      ],
+      "enumTitles": [
+        "All conditions",
+        "New / One-Trip",
+        "Wind & Water Tight (WWT)",
+        "Cargo-Worthy (CWO)",
+        "IICL Multi-Trip Certified (ICL)",
+        "IICL Specialty Grade (CIL)"
+      ],
+      "title": "Condition / grade",
+      "type": "string"
+    },
+    "containerType": {
+      "description": "Boxhub structural type filter (source=boxhub). `all` = every type.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "ST",
+        "HC",
+        "HS",
+        "SS",
+        "SP"
+      ],
+      "enumTitles": [
+        "All types",
+        "Standard",
+        "High Cube",
+        "High Cube (Side-Door)",
+        "Standard (Side-Door)",
+        "Specialty"
+      ],
+      "title": "Container type",
+      "type": "string"
+    },
     "containsKeyword": {
-      "description": "Only products whose title contains this text (case-insensitive).",
+      "description": "Only keep products whose title contains this text (case-insensitive).",
       "editor": "textfield",
       "title": "Keyword in title",
       "type": "string"
     },
+    "country": {
+      "description": "Uline market / country storefront (source=uline). Defaults to US in code when omitted.",
+      "editor": "select",
+      "enum": [
+        "US",
+        "CA",
+        "CA_FR",
+        "MX"
+      ],
+      "enumTitles": [
+        "United States - uline.com (USD)",
+        "Canada, English - uline.ca (CAD)",
+        "Canada, French - fr.uline.ca (CAD)",
+        "Mexico, Spanish - uline.mx (MXN)"
+      ],
+      "title": "Market / country",
+      "type": "string"
+    },
+    "deliveryMethod": {
+      "description": "Boxhub delivery method filter (source=boxhub). `all` = either delivery method.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "tiltbed",
+        "pickup"
+      ],
+      "enumTitles": [
+        "All delivery methods",
+        "Tilt-bed truck delivery",
+        "Depot pickup"
+      ],
+      "title": "Delivery method",
+      "type": "string"
+    },
+    "flagFilter": {
+      "default": "",
+      "description": "Conrad merchandising flag filter (source=conrad).",
+      "editor": "select",
+      "enum": [
+        "",
+        "newProduct",
+        "priceReduced",
+        "refurbished",
+        "greenProduct",
+        "topSeller",
+        "education"
+      ],
+      "enumTitles": [
+        "Any (no filter)",
+        "New products",
+        "Price reduced",
+        "Has refurbished offer",
+        "Green product",
+        "Top seller",
+        "Education discount"
+      ],
+      "prefill": "",
+      "title": "Merchandising flag filter",
+      "type": "string"
+    },
+    "freeShippingOnly": {
+      "default": false,
+      "description": "KaTom only: keep only products tagged free shipping.",
+      "prefill": false,
+      "title": "Free shipping only",
+      "type": "boolean"
+    },
     "inStockOnly": {
       "default": false,
-      "description": "Only products whose availability status is InStock.",
+      "description": "Keep only products currently marked in stock by the source.",
       "prefill": false,
       "title": "In-stock only",
       "type": "boolean"
     },
+    "includeDetails": {
+      "default": false,
+      "description": "Fetch each product's own detail page for richer fields (description, specs, full images, rating) on sources that support enrichment: KaTom, Uline. Legacy `fetchFullDetails` is mapped in code.",
+      "prefill": false,
+      "title": "Fetch full product details",
+      "type": "boolean"
+    },
     "includeSubcategories": {
       "default": false,
-      "description": "Emit a `category` record with the subcategory tree when browsing a category. (mode=byCategory, byUrls)",
+      "description": "Emit a `category` record with the Global Industrial subcategory tree when browsing a category. (source=globalindustrial, mode=byCategory/byUrls)",
       "prefill": false,
       "title": "Include subcategories",
+      "type": "boolean"
+    },
+    "includeUnavailable": {
+      "default": false,
+      "description": "Boxhub only: also emit containers currently listed out of stock (no fabricated price).",
+      "prefill": false,
+      "title": "Include sold-out / unavailable Boxhub containers",
       "type": "boolean"
     },
     "maxItems": {
@@ -138,104 +329,289 @@
       "description": "Hard cap on product records emitted per run (1–1000).",
       "maximum": 1000,
       "minimum": 1,
-      "prefill": 20,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Drop products more expensive than this (uses the listing price).",
+      "description": "Drop products more expensive than this, in the source's own currency.",
       "maximum": 1000000000,
       "minimum": 0,
-      "title": "Maximum price (USD)",
+      "title": "Maximum price",
       "type": "number"
     },
     "minPrice": {
-      "description": "Drop products cheaper than this (uses the listing price).",
+      "description": "Drop products cheaper than this, in the source's own currency (USD for Global Industrial/KaTom/Boxhub, EUR for Conrad, GBP for Screwfix/Toolstation, local currency for Uline markets).",
       "maximum": 1000000000,
       "minimum": 0,
-      "title": "Minimum price (USD)",
+      "title": "Minimum price",
       "type": "number"
     },
     "minRating": {
-      "description": "Only products with at least this average rating. Products without a rating are dropped when this is set.",
+      "description": "Keep only products rated at least this (0–5). Missing ratings fail an active rating filter.",
       "maximum": 5,
-      "minimum": 1,
+      "minimum": 0,
       "title": "Minimum rating",
-      "type": "integer"
+      "type": "number"
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch.",
+      "description": "What to fetch. Source-specific legacy mode names are accepted and normalized (e.g. `searchProducts`, `browseCategory`, `getProductDetails`, `browseByUrl`, `category`, `byItemNumber`, `listCategories`).",
       "editor": "select",
       "enum": [
         "search",
+        "searchProducts",
         "byCategory",
+        "browseByCategory",
+        "browseCategory",
+        "category",
         "byProductIds",
-        "byUrls"
+        "byItemNumber",
+        "productDetail",
+        "getProductDetails",
+        "byUrls",
+        "byUrl",
+        "browseByUrl",
+        "listCategories"
       ],
       "enumTitles": [
         "Search products by keyword",
+        "Search products (Toolstation legacy)",
         "Browse a category / department",
-        "Lookup products by item key (ID)",
-        "Fetch by product / category / search URLs"
+        "Browse a category (Uline legacy)",
+        "Browse a category (Toolstation legacy)",
+        "Browse a category (Screwfix legacy)",
+        "Lookup by product ID / item key",
+        "Lookup by item number / item key",
+        "Lookup one product by URL/ID",
+        "Get product details (Toolstation legacy)",
+        "Fetch by product / category / search URLs",
+        "Fetch by product URL",
+        "Browse a catalog / group URL",
+        "List category tree (Conrad)"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "productClass": {
+      "default": "Cls_04",
+      "description": "Uline catalog department to crawl in mode=browseByCategory. (source=uline; default in code is Cls_04 Boxes, Corrugated)",
+      "editor": "select",
+      "enum": [
+        "Cls_01",
+        "Cls_02",
+        "Cls_03",
+        "Cls_04",
+        "Cls_05",
+        "Cls_06",
+        "Cls_07",
+        "Cls_08",
+        "Cls_09",
+        "Cls_10",
+        "Cls_11",
+        "Cls_12",
+        "Cls_13",
+        "Cls_14",
+        "Cls_15",
+        "Cls_16",
+        "Cls_17",
+        "Cls_18",
+        "Cls_19",
+        "Cls_20",
+        "Cls_21",
+        "Cls_22",
+        "Cls_23",
+        "Cls_24",
+        "Cls_25",
+        "Cls_26",
+        "Cls_27",
+        "Cls_28",
+        "Cls_29",
+        "Cls_30",
+        "Cls_31",
+        "Cls_32",
+        "Cls_33",
+        "Cls_34",
+        "Cls_35",
+        "Cls_36",
+        "Cls_37",
+        "Cls_38",
+        "Cls_39",
+        "Cls_40",
+        "Cls_41",
+        "Cls_42",
+        "Cls_43",
+        "Cls_44",
+        "Cls_45"
+      ],
+      "enumTitles": [
+        "Bags, Poly & Plastic",
+        "Tape",
+        "Stretch Wrap",
+        "Boxes, Corrugated",
+        "Cushioning, Peanuts & Foam",
+        "Free Offers",
+        "Material Handling",
+        "Janitorial Supplies",
+        "Strapping",
+        "Damage Indicators",
+        "Mailers and Envelopes",
+        "Markers & Stencils",
+        "Labels",
+        "Packing List Envelopes",
+        "Tubes",
+        "Shrink Wrap",
+        "Bubble Cushioning",
+        "Safety Products",
+        "Edge Protectors",
+        "CDs, DVDs and Media",
+        "Anti-Static",
+        "Retail Packaging",
+        "Scales",
+        "Office Supplies",
+        "Tags",
+        "Barcode Labels and Printers",
+        "3M Tape",
+        "Warehouse Equipment & Supplies",
+        "Facilities Maintenance",
+        "Gloves",
+        "Drums, Pails and Containers",
+        "Shelving and Storage",
+        "Jars, Jugs and Bottles",
+        "Store Operations",
+        "Food Service and Packaging",
+        "Mats",
+        "Carts",
+        "Personal Protective Equipment",
+        "Desiccants",
+        "Office Furniture",
+        "Workbenches and Packing Tables",
+        "Packing Tables",
+        "Cleaners",
+        "Bins and Totes",
+        "Cleanroom Supplies"
+      ],
+      "prefill": "Cls_04",
+      "title": "Catalog department (mode=browseByCategory)",
+      "type": "string"
+    },
     "productIds": {
-      "description": "Global Industrial item keys (numeric IDs), e.g. `33082504`. A `https://www.globalindustrial.com/p/<slug>-<key>` URL also works — the trailing key is extracted. (mode=byProductIds)",
+      "default": [],
+      "description": "IDs to look up directly: Global Industrial numeric item keys (a product URL ending in the key also works), Conrad product IDs, Screwfix item numbers or URLs, Uline item numbers or URLs. Legacy `itemNumbers`/`ids` keys are mapped in code.",
       "editor": "stringList",
       "items": {
         "type": "string"
       },
-      "title": "Product item keys",
+      "prefill": [],
+      "title": "Product IDs / item numbers / item keys",
       "type": "array"
     },
-    "proxyConfiguration": {
-      "default": {
-        "apifyProxyCountry": "US",
-        "useApifyProxy": true
-      },
-      "description": "The site only serves US IPs (CloudFront geo-restriction). Apify AUTO proxy with country `US` is prefilled and free on every plan.",
-      "editor": "proxy",
-      "prefill": {
-        "apifyProxyCountry": "US",
-        "useApifyProxy": true
-      },
-      "title": "Proxy configuration",
-      "type": "object"
+    "productType": {
+      "description": "Conrad product-type facet filter, matched case-insensitively, e.g. `Laptop bag`.",
+      "editor": "textfield",
+      "title": "Conrad product type",
+      "type": "string"
+    },
+    "quickShipOnly": {
+      "default": false,
+      "description": "KaTom only: keep only products tagged Quick Ship.",
+      "prefill": false,
+      "title": "Quick ship only",
+      "type": "boolean"
     },
     "searchQuery": {
       "default": "adjustable workbench",
-      "description": "Free-text keyword, e.g. `workbench`, `pallet jack`, `3m respirator`. (mode=search)",
+      "description": "Free-text keyword, e.g. `milk`, `workbench`, `drill`, `pallet jack`. Used by keyword-search modes across every source. Legacy `query` / `keywords` / `keyword` keys are mapped in code.",
       "editor": "textfield",
       "prefill": "milk",
       "title": "Search query",
       "type": "string"
     },
+    "size": {
+      "description": "Boxhub container length filter (source=boxhub). `all` = every size.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "20",
+        "40"
+      ],
+      "enumTitles": [
+        "All sizes",
+        "20ft",
+        "40ft"
+      ],
+      "title": "Container size",
+      "type": "string"
+    },
     "sortBy": {
       "default": "relevance",
-      "description": "Search result ordering. (mode=search)",
+      "description": "Ordering applied to results. Legacy sort values from each source (`priceLowToHigh`, `priceAsc`, `price asc`, etc.) are accepted; sources without server-side sorting sort the fetched batch client-side.",
       "editor": "select",
       "enum": [
         "relevance",
         "price_low",
         "price_high",
-        "best_selling"
+        "best_selling",
+        "priceLowToHigh",
+        "priceHighToLow",
+        "priceAsc",
+        "priceDesc",
+        "price asc",
+        "price desc",
+        "best_seller desc",
+        "itemNumber",
+        "nameAToZ"
       ],
       "enumTitles": [
         "Relevance",
         "Price: low to high",
         "Price: high to low",
-        "Best selling"
+        "Best selling",
+        "Price: low to high (Conrad legacy)",
+        "Price: high to low (Conrad legacy)",
+        "Price ascending (KaTom legacy)",
+        "Price descending (KaTom legacy)",
+        "Price: low to high (Toolstation legacy)",
+        "Price: high to low (Toolstation legacy)",
+        "Best sellers first (Toolstation legacy)",
+        "Item number",
+        "Name A–Z"
       ],
       "prefill": "relevance",
       "title": "Sort results",
       "type": "string"
     },
+    "source": {
+      "description": "Which catalog to scrape. `auto` detects the source from pasted URLs (and legacy input keys); omitted defaults to `globalindustrial`.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "globalindustrial",
+        "conrad",
+        "katom",
+        "screwfix",
+        "boxhub",
+        "toolstation",
+        "uline"
+      ],
+      "enumTitles": [
+        "Auto-detect from URL / legacy input",
+        "Global Industrial (US)",
+        "Conrad Electronic (EU)",
+        "KaTom Restaurant Supply (US)",
+        "Screwfix (UK)",
+        "Boxhub shipping containers (US)",
+        "Toolstation (UK)",
+        "Uline (US/CA/MX)"
+      ],
+      "prefill": "globalindustrial",
+      "title": "Source",
+      "type": "string"
+    },
     "startUrls": {
-      "description": "Product (`/p/...`), category (`/c/...`, `/t/...`) or search (`/searchResult?q=...`) URLs. (mode=byUrls)",
+      "default": [],
+      "description": "Product, category or search URLs: Global Industrial `/p/`, `/c/`, `/t/`, `/searchResult`; KaTom product URLs; Screwfix item URLs; Toolstation product URL; Uline product URLs. (mode=byUrls / byUrl / byItemNumber / getProductDetails)",
       "editor": "requestListSources",
       "items": {
         "properties": {
@@ -252,12 +628,52 @@
       },
       "title": "URLs",
       "type": "array"
+    },
+    "subCategory": {
+      "description": "Optional exact KaTom leaf category to narrow `topCategory`, e.g. `Commercial Blenders`.",
+      "editor": "textfield",
+      "title": "KaTom sub-category",
+      "type": "string"
+    },
+    "topCategory": {
+      "default": "",
+      "description": "KaTom top-level category for mode=byCategory (source=katom).",
+      "editor": "select",
+      "enum": [
+        "",
+        "Restaurant Equipment",
+        "Smallwares",
+        "Tabletop",
+        "Storage & Transport",
+        "Restaurant Furniture",
+        "Disposables & Consumables",
+        "Cleaning & Janitorial Supplies",
+        "Asian Restaurant Supplies",
+        "Wedding Supplies",
+        "Shop By Vendor"
+      ],
+      "enumTitles": [
+        "(none — required for mode=byCategory)",
+        "Restaurant Equipment",
+        "Smallwares",
+        "Tabletop",
+        "Storage & Transport",
+        "Restaurant Furniture",
+        "Disposables & Consumables",
+        "Cleaning & Janitorial Supplies",
+        "Asian Restaurant Supplies",
+        "Wedding Supplies",
+        "Shop By Vendor"
+      ],
+      "prefill": "Restaurant Equipment",
+      "title": "Category (mode=byCategory)",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Global Industrial Scraper Input",
+  "title": "Industrial & MRO Supply Price Extractor Input",
   "type": "object"
 }
