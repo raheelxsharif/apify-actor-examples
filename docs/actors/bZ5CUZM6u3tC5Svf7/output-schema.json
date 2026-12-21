@@ -1,13 +1,13 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "SEC EDGAR filing records (company, form, dates, document link, 8-K items) or XBRL financial-fact records (taxonomy, concept, value, unit, period, accession) depending on the selected mode.",
+  "description": "Dataset of disclosure records: SEC EDGAR filings and IPO/company rows, XBRL facts, Reg CF crowdfunding filings, 13F filer and holding rows, plus HKEX, SGX, TDnet and ASX company announcements. Every record carries a `source` and `recordType`, and empty fields are omitted.",
   "properties": {
     "filings": {
-      "description": "Dataset containing all scraped SEC EDGAR records.",
+      "description": "Dataset containing all scraped filings, XBRL facts, 13F holdings and exchange announcements.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "SEC EDGAR records",
+      "title": "Disclosure records",
       "type": "string"
     }
   },
-  "title": "SEC EDGAR IPO & XBRL Financial Facts Scraper Output"
+  "title": "SEC EDGAR, HKEX, SGX & TDnet Disclosure Search Output"
 }

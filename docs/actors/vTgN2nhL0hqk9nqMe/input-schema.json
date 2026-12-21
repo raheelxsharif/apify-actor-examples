@@ -1,16 +1,108 @@
 {
-  "description": "Find Best Buy products by keyword, category/search URL, product URL or SKU. Each record carries current and regular price, savings, stock status, rating, brand and product details.",
+  "description": "Track product prices and stock across Best Buy (US and Canada), JB Hi-Fi Australia, Abt, Monoprice, Newegg and Currys by keyword, category, brand, product URL or SKU.",
   "properties": {
+    "availability": {
+      "default": "any",
+      "description": "Keep products with a specific normalized stock status. `any` disables the filter; retailers without a published status pass through when a narrower status is not available.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "inStock",
+        "limitedStock",
+        "awaitingStock",
+        "outOfStock"
+      ],
+      "enumTitles": [
+        "Any status",
+        "In stock",
+        "Limited stock",
+        "Awaiting stock",
+        "Out of stock"
+      ],
+      "title": "Stock status",
+      "type": "string"
+    },
+    "brand": {
+      "description": "Keep only records whose brand contains this text (case-insensitive), for example `Sony` or `Samsung`. Also used as the keyword in `byBrand` mode. Legacy `brandQuery` inputs are mapped here.",
+      "editor": "textfield",
+      "title": "Brand contains",
+      "type": "string"
+    },
+    "category": {
+      "default": "",
+      "description": "Shared category used by `byCategory` (and as a convenience filter). The actor maps each category to the retailer's own department, category path or search taxonomy; use `categoryCustom` for a store-specific value not listed here.",
+      "editor": "select",
+      "enum": [
+        "",
+        "laptops",
+        "desktops",
+        "monitors",
+        "tablets",
+        "tvs",
+        "headphones",
+        "speakers",
+        "audio",
+        "cameras",
+        "lenses",
+        "camcorders",
+        "drones",
+        "gaming",
+        "networking",
+        "storage",
+        "components",
+        "printers",
+        "smart-home",
+        "wearables",
+        "phones",
+        "accessories",
+        "cables",
+        "appliances"
+      ],
+      "enumTitles": [
+        "Any category",
+        "Laptops",
+        "Desktop computers",
+        "Monitors",
+        "Tablets",
+        "TVs",
+        "Headphones",
+        "Speakers",
+        "Audio & home theatre",
+        "Cameras",
+        "Camera lenses",
+        "Camcorders & action cameras",
+        "Drones",
+        "Gaming",
+        "Networking",
+        "Storage & drives",
+        "PC components",
+        "Printers & scanners",
+        "Smart home",
+        "Wearables",
+        "Mobile phones",
+        "Accessories",
+        "Cables & adapters",
+        "Small appliances"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "categoryCustom": {
+      "description": "A retailer-native category value that overrides `category`: an Abt numeric category ID, a JB Hi-Fi department name, a Monoprice path such as `cables/hdmi-cables`, a Currys category path or a search phrase. Legacy `categoryId` inputs are mapped here in code.",
+      "editor": "textfield",
+      "title": "Store-specific category (advanced)",
+      "type": "string"
+    },
     "categoryUrls": {
       "default": [],
-      "description": "Best Buy category, browse or search-result links, e.g. `https://www.bestbuy.com/site/headphones/.../pcmcat....c?id=...`. Pagination, sorting and condition filters are applied automatically.",
+      "description": "Category, department, collection or search-result links for the selected retailer (Best Buy, Best Buy Canada, Abt, JB Hi-Fi, Monoprice, Newegg or Currys). Pagination, sorting and filters are applied automatically where the site supports them.",
       "editor": "stringList",
       "title": "Category or search URLs",
       "type": "array"
     },
     "condition": {
       "default": "all",
-      "description": "Keep only new, open-box or refurbished products. `All conditions` disables this filter.",
+      "description": "Keep only new, open-box or refurbished products. Retailers that do not stock open-box/refurbished goods return no matches for those values. Legacy `openBoxOnly` is mapped here.",
       "editor": "select",
       "enum": [
         "all",
@@ -27,23 +119,52 @@
       "title": "Condition",
       "type": "string"
     },
+    "containsKeyword": {
+      "description": "Keep only products whose title, description, category, model, SKU or features contain this text (case-insensitive).",
+      "editor": "textfield",
+      "title": "Contains keyword",
+      "type": "string"
+    },
+    "country": {
+      "default": "us",
+      "description": "Storefront market. Currys supports `uk` and `ie`; Newegg supports `us`, `ca`, `au` and `uk`; Best Buy Canada is always `ca`; JB Hi-Fi is always `au`; Best Buy US, Abt and Monoprice are always `us`.",
+      "editor": "select",
+      "enum": [
+        "us",
+        "ca",
+        "au",
+        "uk",
+        "ie"
+      ],
+      "enumTitles": [
+        "United States",
+        "Canada",
+        "Australia",
+        "United Kingdom",
+        "Ireland"
+      ],
+      "title": "Market",
+      "type": "string"
+    },
     "inStockOnly": {
       "default": false,
-      "description": "Drop products that Best Buy marks sold out, out of stock or unavailable.",
+      "description": "Drop products the retailer marks sold out, out of stock or unavailable. Legacy `skipOutOfStock` is mapped here.",
+      "prefill": false,
       "title": "In stock only",
       "type": "boolean"
     },
     "includeDetails": {
       "default": false,
-      "description": "Open each product page for description, model number, GTIN/UPC and seller. Slower; unavailable fields are omitted honestly.",
-      "sectionCaption": "Product details",
-      "sectionDescription": "The optional detail pass uses a real browser and is best for small watchlists.",
+      "description": "Fetch each product page for the richer detail field set (description, identifiers, specifications and dimensions where published). Slower for browser-backed retailers; unavailable fields are omitted honestly. Legacy `fetchFullDetails` / `fetchDetails` are mapped here.",
+      "prefill": false,
+      "sectionCaption": "Product details and limits",
+      "sectionDescription": "The optional detail pass uses extra requests and is best for small watchlists. Leave it off for large catalogue sweeps.",
       "title": "Include product-page details",
       "type": "boolean"
     },
     "maxPages": {
       "default": 50,
-      "description": "Pagination guard for each keyword or category link. Each page carries up to about 24 products.",
+      "description": "Pagination guard for each keyword, category or brand browse. Each page normally carries 20–60 products depending on the retailer.",
       "maximum": 100,
       "minimum": 1,
       "title": "Max pages per query or category",
@@ -51,86 +172,208 @@
     },
     "maxPrice": {
       "default": 0,
-      "description": "Drop products above this current price. `0` means no maximum.",
+      "description": "Drop products priced above this amount in the retailer's currency. `0` means no maximum.",
       "maximum": 1000000,
       "minimum": 0,
-      "title": "Maximum price ($)",
-      "type": "integer"
+      "title": "Maximum price",
+      "type": "number"
     },
     "maxResults": {
       "default": 24,
-      "description": "Hard cap on the total number of product records emitted across every mode.",
-      "maximum": 1000,
+      "description": "Hard cap on the total number of product records emitted across every selected source and input mode. Legacy `maxItems` and `maxItemsPerQuery` style keys are mapped here.",
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
-      "sectionCaption": "Limits and pagination",
-      "sectionDescription": "Control how many pages are read and how many records are returned.",
       "title": "Max results",
       "type": "integer"
     },
     "minPrice": {
       "default": 0,
-      "description": "Drop products below this current price. `0` means no minimum.",
+      "description": "Drop products priced below this amount in the retailer's currency. `0` means no minimum.",
       "maximum": 1000000,
       "minimum": 0,
-      "title": "Minimum price ($)",
-      "type": "integer"
+      "title": "Minimum price",
+      "type": "number"
+    },
+    "minRating": {
+      "description": "Drop products rated below this value on a 1–5 scale. Products without a published rating are excluded when this filter is set.",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Minimum customer rating",
+      "type": "number"
+    },
+    "mode": {
+      "default": "auto",
+      "description": "What to collect. `auto` combines every supplied input bucket (keyword searches, category links, product links and SKUs), matching the original Best Buy behaviour. Legacy mode names from the merged actors are mapped in code.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "search",
+        "byCategory",
+        "byBrand",
+        "byUrl",
+        "bySku",
+        "searchProducts",
+        "browseByCategory",
+        "getProductDetails",
+        "byProductUrls",
+        "byItemNumbers",
+        "productDetails"
+      ],
+      "enumTitles": [
+        "Auto — use every supplied input",
+        "Keyword search",
+        "Browse a category",
+        "Browse a brand",
+        "Look up product URLs",
+        "Look up SKUs / product IDs",
+        "Keyword search (legacy)",
+        "Browse a category (legacy)",
+        "Look up product details (legacy)",
+        "Look up product URLs (legacy)",
+        "Look up item numbers (legacy)",
+        "Look up product details (legacy alias)"
+      ],
+      "prefill": "auto",
+      "title": "Mode",
+      "type": "string"
     },
     "productUrls": {
       "default": [],
-      "description": "Exact Best Buy product links in either the new `/product/.../sku/...` or legacy `/site/.../<sku>.p?skuId=...` format.",
+      "description": "Exact product-page links for the selected retailer. Bare product IDs, SKUs or JB Hi-Fi handles are also accepted where the retailer exposes a direct lookup.",
       "editor": "stringList",
       "title": "Product URLs",
       "type": "array"
     },
     "searchQueries": {
-      "description": "One or more Best Buy searches, for example `sony headphones` or `oled tv`. Each query is paginated until `maxResults` is reached.",
+      "description": "One or more keyword searches, for example `sony headphones` or `oled tv`. Legacy `searchQuery`, `keyword` and `query` keys are mapped here in code.",
       "editor": "stringList",
       "prefill": [
         "sony headphones"
       ],
       "sectionCaption": "What to scrape",
-      "sectionDescription": "Use any combination of keyword searches, category links, product links and SKUs. Results are combined and de-duplicated by SKU.",
+      "sectionDescription": "Combine keyword searches, category links, product links and SKU/ID lookups in one run. Records are de-duplicated per retailer.",
       "title": "Search keywords",
       "type": "array"
     },
     "skuIds": {
       "default": [],
-      "description": "Best Buy SKU numbers (6–9 digits). Product links are also accepted here.",
+      "description": "Retailer product identifiers: Best Buy SKUs, Best Buy Canada SKUs, Abt product IDs, Monoprice `p_id` values, Newegg item numbers, Currys product IDs, or JB Hi-Fi SKUs. Product links are accepted too.",
       "editor": "stringList",
-      "title": "SKUs",
+      "title": "SKUs / product IDs / item numbers",
       "type": "array"
     },
     "sortBy": {
-      "default": "Best-Match",
-      "description": "Best Buy's own sort order. Price, rating and discount orders are also enforced on the collected records.",
+      "default": "relevance",
+      "description": "Result ordering. Each retailer maps the shared order to its own native sort where available; price, rating, discount and name orders are also enforced on the collected records. Legacy Best Buy values such as `Best-Match` or `Price-Low-To-High` and source-native values are mapped in code.",
       "editor": "select",
       "enum": [
+        "relevance",
+        "bestSelling",
+        "biggestDiscount",
+        "priceLowToHigh",
+        "priceHighToLow",
+        "rating",
+        "newest",
+        "nameAsc",
+        "nameDesc",
         "Best-Match",
         "Best-Selling",
         "Best-Discount",
         "Price-Low-To-High",
         "Price-High-To-Low",
         "Customer-Rating",
-        "New-Arrivals"
+        "New-Arrivals",
+        "bestMatch",
+        "priceAsc",
+        "priceDesc",
+        "titleAsc",
+        "topRated",
+        "best-match",
+        "best-rating",
+        "price-asc",
+        "price-desc",
+        "most-reviews",
+        "name-asc",
+        "name-desc",
+        "best-selling",
+        "seller-rating",
+        "sales-volume",
+        "featured",
+        "customerRating"
       ],
       "enumTitles": [
-        "Best match",
+        "Relevance (site order)",
         "Best selling",
         "Biggest discount",
         "Price: low to high",
         "Price: high to low",
         "Customer rating",
-        "New arrivals"
+        "Newest arrivals",
+        "Name: A to Z",
+        "Name: Z to A",
+        "Relevance (legacy Best Buy Best-Match)",
+        "Best selling (legacy Best Buy)",
+        "Biggest discount (legacy Best Buy)",
+        "Price low to high (legacy Best Buy)",
+        "Price high to low (legacy Best Buy)",
+        "Customer rating (legacy Best Buy)",
+        "Newest arrivals (legacy Best Buy)",
+        "Best match (legacy Monoprice/Currys)",
+        "Price ascending (legacy Abt/B&H)",
+        "Price descending (legacy Abt/B&H)",
+        "Title A-Z (legacy Monoprice)",
+        "Top rated (legacy Monoprice)",
+        "Best match (legacy Newegg)",
+        "Best rating (legacy Newegg)",
+        "Price ascending (legacy Newegg)",
+        "Price descending (legacy Newegg)",
+        "Most reviews (legacy Newegg)",
+        "Name A-Z (legacy Newegg)",
+        "Name Z-A (legacy Newegg)",
+        "Best selling (legacy Newegg)",
+        "Seller rating (legacy Newegg)",
+        "Sales volume (legacy Newegg)",
+        "Featured (legacy Newegg)",
+        "Customer rating (legacy Currys)"
       ],
-      "sectionCaption": "Search filters",
-      "sectionDescription": "Filters apply to keyword searches and category links; price, condition and stock filters also apply to product URLs and SKUs.",
+      "sectionCaption": "Filters and ordering",
+      "sectionDescription": "Filters are applied to the collected records after normalization, so they work across every retailer. Inverted price ranges return an input error instead of silently returning nothing.",
       "title": "Sort results",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which retailer to collect from. `auto` detects the retailer from pasted product/category URLs, from an explicit country, or otherwise uses Best Buy US, so existing Best Buy tasks keep working.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "bestbuy",
+        "bestbuy-ca",
+        "abt",
+        "jbhifi",
+        "monoprice",
+        "newegg",
+        "currys"
+      ],
+      "enumTitles": [
+        "Auto-detect from inputs (Best Buy US by default)",
+        "Best Buy (United States)",
+        "Best Buy Canada (Canada)",
+        "Abt Electronics (United States)",
+        "JB Hi-Fi (Australia)",
+        "Monoprice (United States)",
+        "Newegg (US, Canada, Australia, UK)",
+        "Currys (United Kingdom / Ireland)"
+      ],
+      "prefill": "auto",
+      "sectionCaption": "Retailer and input mode",
+      "title": "Retailer source",
       "type": "string"
     }
   },
   "required": [],
   "schemaVersion": 1,
-  "title": "Best Buy Price Drop & Stock Tracker Input",
+  "title": "Electronics Price & Stock Tracker Input",
   "type": "object"
 }

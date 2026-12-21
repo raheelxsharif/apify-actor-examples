@@ -1,14 +1,195 @@
 {
-  "description": "Fetch live matches for a sport, or upcoming fixtures, recent results and league tables for any FlashScore competition URL.",
+  "description": "Fetch live matches, fixtures, results, league tables and competition lists from FlashScore, Soccerway, CricBuzz, 365Scores and ESPN without cookies or API keys.",
   "properties": {
+    "competition": {
+      "default": "all",
+      "description": "365Scores competition filter (source=365scores). Choose 'all' for every competition in the selected sport; standings mode falls back to Premier League when an ID is not supplied.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "premier-league",
+        "la-liga",
+        "bundesliga",
+        "serie-a",
+        "ligue-1",
+        "champions-league",
+        "europa-league",
+        "mls",
+        "brasileirao",
+        "eredivisie",
+        "super-lig"
+      ],
+      "enumTitles": [
+        "All competitions",
+        "England - Premier League",
+        "Spain - LaLiga",
+        "Germany - Bundesliga",
+        "Italy - Serie A",
+        "France - Ligue 1",
+        "Europe - UEFA Champions League",
+        "Europe - UEFA Europa League",
+        "USA - MLS",
+        "Brazil - Brasileirao Serie A",
+        "Netherlands - Eredivisie",
+        "Turkey - Super Lig"
+      ],
+      "prefill": "all",
+      "title": "365Scores competition",
+      "type": "string"
+    },
+    "competitionId": {
+      "description": "Direct 365Scores competition ID for standings and for filtering live, fixture and result games (source=365scores). Overrides competition. Use mode=competitions to find IDs.",
+      "maximum": 999999,
+      "minimum": 1,
+      "title": "365Scores competition ID",
+      "type": "integer"
+    },
+    "containsKeyword": {
+      "description": "Keep only records whose team, league, competition or series name contains this text (case-insensitive; applies to every source).",
+      "editor": "textfield",
+      "title": "Keyword filter",
+      "type": "string"
+    },
     "dayOffset": {
       "default": 0,
-      "description": "Days from today for the live/daily feed: 0 is today, -1 yesterday, 1 tomorrow. Range -7 to 7.",
+      "description": "Days from today for daily feeds: 0 is today, -1 yesterday, 1 tomorrow. Applies to live mode for flashscore, soccerway, 365scores and espn, and to fixtures/results day ranges for 365scores and espn. Range -7 to 7.",
       "maximum": 7,
       "minimum": -7,
       "prefill": 0,
       "title": "Day offset",
       "type": "integer"
+    },
+    "espnLeague": {
+      "default": "auto",
+      "description": "ESPN league path for scoreboards and standings (source=espn). 'auto' picks the top league for the selected sport.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "soccer/eng.1",
+        "soccer/esp.1",
+        "soccer/ger.1",
+        "soccer/ita.1",
+        "soccer/fra.1",
+        "soccer/ned.1",
+        "soccer/por.1",
+        "soccer/bra.1",
+        "soccer/mex.1",
+        "soccer/arg.1",
+        "soccer/tur.1",
+        "soccer/sco.1",
+        "soccer/uefa.champions",
+        "soccer/uefa.europa",
+        "soccer/usa.1",
+        "basketball/nba",
+        "basketball/wnba",
+        "football/nfl",
+        "baseball/mlb",
+        "hockey/nhl",
+        "mma/ufc",
+        "cricket/8039",
+        "rugby/270557"
+      ],
+      "enumTitles": [
+        "Auto - top league for the selected sport",
+        "England - Premier League",
+        "Spain - LaLiga",
+        "Germany - Bundesliga",
+        "Italy - Serie A",
+        "France - Ligue 1",
+        "Netherlands - Eredivisie",
+        "Portugal - Primeira Liga",
+        "Brazil - Serie A",
+        "Mexico - Liga MX",
+        "Argentina - Liga Profesional",
+        "Turkey - Super Lig",
+        "Scotland - Premiership",
+        "Europe - UEFA Champions League",
+        "Europe - UEFA Europa League",
+        "USA - MLS",
+        "USA - NBA",
+        "USA - WNBA",
+        "USA - NFL",
+        "USA - MLB",
+        "USA - NHL",
+        "MMA - UFC",
+        "Cricket - World Cup",
+        "Rugby - United Rugby Championship"
+      ],
+      "prefill": "auto",
+      "title": "ESPN league",
+      "type": "string"
+    },
+    "leaguePath": {
+      "default": "england/premier-league",
+      "description": "Soccerway competition path for standings, fixtures and results (source=soccerway). A full soccerway.com URL is also accepted.",
+      "editor": "select",
+      "enum": [
+        "england/premier-league",
+        "england/championship",
+        "england/league-one",
+        "england/league-two",
+        "england/fa-cup",
+        "england/efl-cup",
+        "germany/bundesliga",
+        "spain/laliga",
+        "italy/serie-a",
+        "france/ligue-1",
+        "netherlands/eredivisie",
+        "portugal/liga-portugal",
+        "brazil/serie-a-betano",
+        "argentina/liga-profesional",
+        "usa/mls",
+        "mexico/liga-mx",
+        "turkey/super-lig",
+        "scotland/premiership",
+        "belgium/jupiler-pro-league",
+        "saudi-arabia/saudi-professional-league",
+        "europe/champions-league",
+        "europe/europa-league",
+        "europe/conference-league",
+        "europe/uefa-nations-league",
+        "asia/afc-champions-league",
+        "japan/j1-league",
+        "china/super-league",
+        "australia/a-league",
+        "south-korea/k-league-1",
+        "netherlands/eerste-divisie"
+      ],
+      "enumTitles": [
+        "England - Premier League",
+        "England - Championship",
+        "England - League One",
+        "England - League Two",
+        "England - FA Cup",
+        "England - EFL Cup",
+        "Germany - Bundesliga",
+        "Spain - LaLiga",
+        "Italy - Serie A",
+        "France - Ligue 1",
+        "Netherlands - Eredivisie",
+        "Portugal - Liga Portugal",
+        "Brazil - Serie A Betano",
+        "Argentina - Liga Profesional",
+        "USA - MLS",
+        "Mexico - Liga MX",
+        "Turkey - Süper Lig",
+        "Scotland - Premiership",
+        "Belgium - Jupiler Pro League",
+        "Saudi Arabia - Pro League",
+        "Europe - Champions League",
+        "Europe - Europa League",
+        "Europe - Conference League",
+        "Europe - UEFA Nations League",
+        "Asia - AFC Champions League",
+        "Japan - J1 League",
+        "China - Super League",
+        "Australia - A-League",
+        "South Korea - K League 1",
+        "Netherlands - Eerste Divisie"
+      ],
+      "prefill": "england/premier-league",
+      "title": "Soccerway league",
+      "type": "string"
     },
     "leagueUrls": {
       "default": [],
@@ -23,14 +204,38 @@
     },
     "liveOnly": {
       "default": true,
-      "description": "In live mode, keep only matches currently in progress. Set false to return every match scheduled for that day.",
+      "description": "In live mode, keep only matches currently in progress. Set false to return every match scheduled that day.",
       "prefill": false,
       "title": "Live matches only",
       "type": "boolean"
     },
+    "matchFormat": {
+      "default": "all",
+      "description": "Filter cricket matches by format (source=cricbuzz). OTHER keeps formats outside T20, ODI, TEST and T10.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "T20",
+        "ODI",
+        "TEST",
+        "T10",
+        "OTHER"
+      ],
+      "enumTitles": [
+        "All formats",
+        "T20",
+        "ODI (One Day International)",
+        "Test Match",
+        "T10",
+        "Other"
+      ],
+      "prefill": "all",
+      "title": "Cricket format",
+      "type": "string"
+    },
     "maxItems": {
       "default": 100,
-      "description": "Hard cap on emitted records across the whole run.",
+      "description": "Hard cap on emitted records across the whole run (1–1000).",
       "editor": "number",
       "maximum": 1000,
       "minimum": 1,
@@ -40,27 +245,60 @@
     },
     "mode": {
       "default": "live",
-      "description": "What to fetch: live or daily matches for one sport, or fixtures, results and standings for competition URLs.",
+      "description": "What to fetch. Supported modes by source: flashscore live/fixtures/results/standings; soccerway live/fixtures/results/standings; cricbuzz live/fixtures/results/series; 365scores live/fixtures/results/standings/competitions; espn live/fixtures/results/standings.",
       "editor": "select",
       "enum": [
         "live",
         "fixtures",
         "results",
-        "standings"
+        "standings",
+        "competitions",
+        "series"
       ],
       "enumTitles": [
         "Live / daily matches",
-        "Upcoming fixtures by competition",
-        "Recent results by competition",
-        "League standings"
+        "Upcoming fixtures",
+        "Recent results",
+        "League standings",
+        "Competition list",
+        "Cricket series schedule"
       ],
       "prefill": "live",
       "title": "Mode",
       "type": "string"
     },
+    "round": {
+      "description": "Keep only matches from this matchday number when the source reports round labels (soccerway, flashscore, 365scores fixtures/results).",
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Matchday / round",
+      "type": "integer"
+    },
+    "source": {
+      "default": "flashscore",
+      "description": "Which site or feed to read: FlashScore (default), Soccerway, CricBuzz, 365Scores or ESPN. Legacy inputs without this field are detected from their fields and mode.",
+      "editor": "select",
+      "enum": [
+        "flashscore",
+        "soccerway",
+        "cricbuzz",
+        "365scores",
+        "espn"
+      ],
+      "enumTitles": [
+        "FlashScore",
+        "Soccerway",
+        "CricBuzz",
+        "365Scores",
+        "ESPN"
+      ],
+      "prefill": "flashscore",
+      "title": "Data source",
+      "type": "string"
+    },
     "sport": {
       "default": "football",
-      "description": "Sport for live/daily matches. Competition modes read the sport from each league URL.",
+      "description": "Sport for live/fixtures/results, standings, competitions and daily feeds. Soccerway is football only and CricBuzz is cricket only.",
       "editor": "select",
       "enum": [
         "football",
@@ -76,7 +314,8 @@
         "volleyball",
         "cricket",
         "darts",
-        "snooker"
+        "snooker",
+        "mma"
       ],
       "enumTitles": [
         "Football (soccer)",
@@ -92,7 +331,8 @@
         "Volleyball",
         "Cricket",
         "Darts",
-        "Snooker"
+        "Snooker",
+        "MMA"
       ],
       "prefill": "football",
       "title": "Sport",
@@ -100,7 +340,7 @@
     },
     "standingsType": {
       "default": "overall",
-      "description": "Overall, home-only or away-only table (mode=standings).",
+      "description": "Overall, home-only or away-only table (mode=standings). FlashScore, Soccerway and 365Scores support all three; ESPN returns overall tables only.",
       "editor": "select",
       "enum": [
         "overall",
@@ -119,6 +359,6 @@
   },
   "required": [],
   "schemaVersion": 1,
-  "title": "FlashScore Live Scores, Fixtures, Results & Standings Input",
+  "title": "FlashScore, Soccerway & Cricbuzz Live Score Tracker Input",
   "type": "object"
 }

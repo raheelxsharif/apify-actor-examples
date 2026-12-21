@@ -1,5 +1,5 @@
 {
-  "description": "Choose mobile or home-internet plans, then narrow the complete Comparis.ch offer list with filters and pagination.",
+  "description": "Choose a comparison site and what to collect, then filter Swiss mobile and home plans or UK broadband, loan and credit card deals by provider, price, speed, data and contract terms.",
   "properties": {
     "connectionType": {
       "default": "all",
@@ -173,6 +173,16 @@
       "minimum": 0,
       "prefill": 0,
       "title": "Maximum contract length (months)",
+      "type": "integer"
+    },
+    "maxDownloadSpeedMbps": {
+      "default": 0,
+      "description": "Skip plans faster than this download speed. Works across every source that publishes a download speed. Use 0 for no maximum.",
+      "editor": "number",
+      "maximum": 100000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Maximum download speed (Mbit/s)",
       "type": "integer"
     },
     "maxItems": {
@@ -353,22 +363,31 @@
     },
     "mode": {
       "default": "mobilePlans",
-      "description": "Mobile phone plans or home internet, TV and landline plans. The two legacy values map onto the same modes.",
+      "description": "Which record mode to collect. Mobile plans and home internet plans are Comparis.ch (and mobile plans also bonus.ch). Broadband is UK broadband from uSwitch, BroadbandGenie, ThinkBroadband, BroadbandSwitch or CompareTheMarket. cheapBroadband and mobileBroadband are uSwitch modes. creditCards and loans are CompareTheMarket modes. Legacy phoneComparison and internetPlans values map to the mobile and home modes.",
       "editor": "select",
       "enum": [
         "mobilePlans",
         "homeInternetPlans",
+        "broadband",
+        "cheapBroadband",
+        "mobileBroadband",
+        "creditCards",
+        "loans",
         "phoneComparison",
         "internetPlans"
       ],
       "enumTitles": [
         "Mobile phone plans",
         "Home internet, TV & landline plans",
+        "Broadband deals",
+        "Cheap broadband deals",
+        "Mobile broadband deals",
+        "Credit card deals",
+        "Personal loan deals",
         "Mobile plans (legacy phoneComparison)",
         "Home plans (legacy internetPlans)"
       ],
       "prefill": "mobilePlans",
-      "sectionCaption": "What to collect",
       "title": "What to collect",
       "type": "string"
     },
@@ -397,7 +416,6 @@
       "description": "Keep only plans without a minimum contract period.",
       "editor": "checkbox",
       "prefill": false,
-      "sectionCaption": "Shared filters",
       "title": "No minimum contract",
       "type": "boolean"
     },
@@ -428,6 +446,15 @@
       "title": "Page",
       "type": "integer"
     },
+    "providerFilter": {
+      "default": "",
+      "description": "Keep only plans whose provider name contains this text, ignoring case. Works across every source (for example Sky, Vodafone or Swisscom). Leave empty for all providers.",
+      "editor": "textfield",
+      "prefill": "",
+      "sectionCaption": "Shared filters",
+      "title": "Provider filter (text)",
+      "type": "string"
+    },
     "roamingEurope": {
       "default": false,
       "description": "Keep plans with any EU roaming data allowance.",
@@ -435,6 +462,33 @@
       "prefill": false,
       "title": "Roaming data included",
       "type": "boolean"
+    },
+    "source": {
+      "default": "comparis",
+      "description": "Which comparison site to collect from. Comparis.ch serves Swiss mobile and home plans; bonus.ch adds Swiss mobile plans; uSwitch, BroadbandGenie, ThinkBroadband, BroadbandSwitch and CompareTheMarket serve UK broadband; uSwitch also has mobile broadband and CompareTheMarket has credit cards and loans. Leave on Comparis.ch for the existing Swiss modes.",
+      "editor": "select",
+      "enum": [
+        "comparis",
+        "broadbandgenie",
+        "comparethemarket",
+        "uswitch",
+        "thinkbroadband",
+        "broadbandswitch",
+        "bonus"
+      ],
+      "enumTitles": [
+        "Comparis.ch (Switzerland)",
+        "BroadbandGenie (UK broadband)",
+        "CompareTheMarket (UK broadband, loans & credit cards)",
+        "uSwitch (UK broadband & mobile broadband)",
+        "ThinkBroadband (UK broadband packages)",
+        "BroadbandSwitch (UK broadband)",
+        "bonus.ch (Switzerland mobile plans)"
+      ],
+      "prefill": "comparis",
+      "sectionCaption": "What to collect",
+      "title": "Comparison site",
+      "type": "string"
     },
     "unlimitedCallsCH": {
       "default": false,
@@ -457,6 +511,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Comparis.ch Telecom Plan Input",
+  "title": "Comparis.ch & uSwitch Telecom and Broadband Deal Input",
   "type": "object"
 }

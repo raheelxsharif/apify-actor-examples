@@ -1,9 +1,15 @@
 {
-  "description": "Scrape books, reviews, editions, quotes, authors, series, Listopia lists, shelves, genres, similar books, and release charts from Goodreads.",
+  "description": "Scrape books, authors, series, reviews, moods, study guides, and catalog data from Goodreads, Hardcover, GradeSaver, and Open Library.",
   "properties": {
+    "authorName": {
+      "description": "Author name, URL, or slug for Hardcover modes `byAuthor` and `authorProfile` (e.g. `Rebecca Yarros` or `https://hardcover.app/authors/rebecca-yarros`).",
+      "editor": "textfield",
+      "title": "Author name or URL",
+      "type": "string"
+    },
     "authorUrls": {
       "default": [],
-      "description": "Goodreads author URLs or bare author IDs. (mode=authors, auto)",
+      "description": "Author URLs or IDs. Goodreads author URLs/IDs; Hardcover author URLs/slugs; Open Library author URLs/IDs. (mode=authors, byAuthor)",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -14,7 +20,7 @@
     },
     "bookUrls": {
       "default": [],
-      "description": "Goodreads book URLs, bare book IDs, or ISBNs. Used by books, reviews, editions, similar, and bookLists. (mode=books, reviews, editions, similar, bookLists, auto)",
+      "description": "Book, guide, work, or ISBN inputs. Goodreads: book URLs/IDs/ISBNs; Hardcover: book URLs/slugs; GradeSaver: guide URLs/slugs; Open Library: work/edition URLs, IDs, or ISBNs. (mode=books, reviews, editions, similar, bookLists, byBookSlugs, guideDetails, auto)",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -39,7 +45,7 @@
     },
     "detailLevel": {
       "default": "full",
-      "description": "Full returns complete book records. Listing returns lighter row records for search, author, series, list, shelf, and genre results.",
+      "description": "Goodreads only. Full returns complete book records; Listing returns lighter row records for search, author, series, list, shelf, and genre results.",
       "editor": "select",
       "enum": [
         "full",
@@ -53,6 +59,76 @@
       "title": "Detail level",
       "type": "string"
     },
+    "excludeCompilations": {
+      "default": false,
+      "description": "Drop Hardcover multi-book compilations and boxsets from results.",
+      "prefill": false,
+      "title": "Exclude compilations/boxsets (Hardcover)",
+      "type": "boolean"
+    },
+    "excludeContentWarnings": {
+      "default": [],
+      "description": "Drop Hardcover books tagged by readers with any of the selected content warnings.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Sexual content",
+          "Violence",
+          "Death",
+          "Death of parent",
+          "Blood",
+          "Murder",
+          "Rape",
+          "Sexual assault",
+          "Grief",
+          "Child death",
+          "Suicide",
+          "Racism",
+          "Emotional abuse",
+          "Gore",
+          "Injury/Injury detail",
+          "Animal death",
+          "Child abuse",
+          "Misogyny",
+          "Mental illness",
+          "Gun violence",
+          "Bullying",
+          "Homophobia",
+          "Domestic abuse",
+          "Toxic relationship",
+          "Confinement",
+          "Medical content",
+          "Body horror",
+          "Torture",
+          "Alcohol",
+          "Drug use",
+          "Physical abuse",
+          "Alcoholism",
+          "Infidelity",
+          "Kidnapping",
+          "Suicidal thoughts",
+          "War",
+          "Sexism",
+          "Sexual violence",
+          "Addiction",
+          "Panic attacks/disorders",
+          "Animal cruelty",
+          "Drug abuse",
+          "Abandonment",
+          "Pregnancy",
+          "Ableism",
+          "Slavery",
+          "Self harm",
+          "Fire/Fire injury",
+          "Suicide attempt",
+          "Adult/minor relationship"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Exclude content warnings (Hardcover)",
+      "type": "array"
+    },
     "excludeSpoilers": {
       "default": false,
       "description": "Skip reviews Goodreads marks as containing spoilers. (mode=reviews)",
@@ -60,9 +136,99 @@
       "title": "Exclude spoilers",
       "type": "boolean"
     },
+    "genre": {
+      "description": "Genre to browse for Hardcover `byGenre` or to narrow search results. (Goodreads uses `genreNames`.)",
+      "editor": "select",
+      "enum": [
+        "Fantasy",
+        "Science Fiction",
+        "Romance",
+        "Mystery",
+        "Thriller",
+        "Horror",
+        "Young Adult",
+        "Middle Grade",
+        "Childrens",
+        "Classics",
+        "Historical Fiction",
+        "Literary Fiction",
+        "Contemporary",
+        "Biography",
+        "Memoir",
+        "Autobiography",
+        "Self Help",
+        "Poetry",
+        "Graphic Novels",
+        "Comics",
+        "Nonfiction",
+        "History",
+        "Science",
+        "Philosophy",
+        "Psychology",
+        "Business",
+        "True Crime",
+        "Humor",
+        "Adventure",
+        "Dystopian",
+        "Paranormal",
+        "Short Stories",
+        "Essays",
+        "Cookbooks",
+        "Travel",
+        "Religion",
+        "Sports",
+        "Music",
+        "Art",
+        "LGBT"
+      ],
+      "enumTitles": [
+        "Fantasy",
+        "Science Fiction",
+        "Romance",
+        "Mystery",
+        "Thriller",
+        "Horror",
+        "Young Adult",
+        "Middle Grade",
+        "Children's",
+        "Classics",
+        "Historical Fiction",
+        "Literary Fiction",
+        "Contemporary",
+        "Biography",
+        "Memoir",
+        "Autobiography",
+        "Self Help",
+        "Poetry",
+        "Graphic Novels",
+        "Comics",
+        "Nonfiction",
+        "History",
+        "Science",
+        "Philosophy",
+        "Psychology",
+        "Business",
+        "True Crime",
+        "Humor",
+        "Adventure",
+        "Dystopian",
+        "Paranormal",
+        "Short Stories",
+        "Essays",
+        "Cookbooks",
+        "Travel",
+        "Religion",
+        "Sports",
+        "Music",
+        "Art",
+        "LGBT"
+      ],
+      "title": "Genre",
+      "type": "string"
+    },
     "genreNames": {
       "default": [],
-      "description": "Genre slugs such as fantasy, romance, or science-fiction. (mode=genres, auto)",
+      "description": "Goodreads genre slugs such as fantasy, romance, or science-fiction. (mode=genres, auto). For other sources use `genre`.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -71,23 +237,37 @@
       "title": "Genre names",
       "type": "array"
     },
+    "hasAudiobookOnly": {
+      "default": false,
+      "description": "Only include Hardcover books with an available audiobook edition.",
+      "prefill": false,
+      "title": "Has audiobook edition only (Hardcover)",
+      "type": "boolean"
+    },
+    "hasEbookOnly": {
+      "default": false,
+      "description": "Only include Hardcover books with an available ebook edition.",
+      "prefill": false,
+      "title": "Has ebook edition only (Hardcover)",
+      "type": "boolean"
+    },
     "includeMetadata": {
       "default": false,
-      "description": "Also emit one author, series, or Listopia summary record alongside the books.",
+      "description": "Goodreads only. Also emit one author, series, or Listopia summary record alongside the books.",
       "prefill": false,
       "title": "Include summary records",
       "type": "boolean"
     },
     "includeRelated": {
       "default": false,
-      "description": "In auto mode, also collect reviews, editions, similar books, and lists for each book URL.",
+      "description": "Goodreads only. In auto mode, also collect reviews, editions, similar books, and lists for each book URL.",
       "prefill": false,
       "title": "Include related book data",
       "type": "boolean"
     },
     "isbns": {
       "default": [],
-      "description": "ISBN-10 or ISBN-13 values. Hyphens and spaces are accepted. (mode=isbns, auto)",
+      "description": "ISBN-10 or ISBN-13 values. Hyphens and spaces are accepted. Works for Goodreads and Open Library. (mode=isbns, auto)",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -126,7 +306,7 @@
     },
     "maxItems": {
       "default": 50,
-      "description": "Hard cap on every record emitted in the run, including review, edition, quote, list, and summary records.",
+      "description": "Hard cap on every record emitted in the run across all selected sources, including review, edition, quote, list, guide, and summary records.",
       "maximum": 1000000,
       "minimum": 1,
       "prefill": 1,
@@ -135,16 +315,23 @@
     },
     "maxListsPerBook": {
       "default": 20,
-      "description": "Listopia lists to collect for each input book. (mode=bookLists)",
+      "description": "Listopia lists to collect for each input book. (Goodreads mode=bookLists)",
       "maximum": 100,
       "minimum": 1,
       "prefill": 5,
       "title": "Max lists per book",
       "type": "integer"
     },
+    "maxPageCount": {
+      "description": "Drop book records longer than this many pages when the source reports a page count.",
+      "maximum": 50000,
+      "minimum": 1,
+      "title": "Maximum page count",
+      "type": "integer"
+    },
     "maxQuotesPerSource": {
       "default": 30,
-      "description": "Quotes to collect from each tag, author, or work. (mode=quotes)",
+      "description": "Quotes to collect from each tag, author, or work. (Goodreads mode=quotes)",
       "maximum": 3000,
       "minimum": 1,
       "prefill": 3,
@@ -162,22 +349,29 @@
     },
     "maxSimilarPerBook": {
       "default": 20,
-      "description": "Similar books to collect for each input book. (mode=similar)",
+      "description": "Similar books to collect for each input book. (Goodreads mode=similar)",
       "maximum": 100,
       "minimum": 1,
       "prefill": 5,
       "title": "Max similar books per book",
       "type": "integer"
     },
+    "minPageCount": {
+      "description": "Drop book records shorter than this many pages when the source reports a page count.",
+      "maximum": 50000,
+      "minimum": 1,
+      "title": "Minimum page count",
+      "type": "integer"
+    },
     "minRating": {
-      "description": "Drop books rated below this value. Decimals such as 4.5 are supported.",
+      "description": "Drop book records rated below this value. Decimals such as 4.5 are supported. Applies to Goodreads, Hardcover, StoryGraph, and Open Library.",
       "maximum": 5,
       "minimum": 0,
       "title": "Minimum average rating",
       "type": "number"
     },
     "minRatingsCount": {
-      "description": "Drop books with fewer ratings than this.",
+      "description": "Drop book records with fewer ratings than this across sources when the count is present.",
       "maximum": 10000000,
       "minimum": 0,
       "title": "Minimum ratings count",
@@ -185,7 +379,7 @@
     },
     "mode": {
       "default": "auto",
-      "description": "What to scrape. Auto runs every non-empty input you provide.",
+      "description": "What to scrape. `auto` runs every non-empty input for the selected source. Source-specific modes are labelled in the option titles.",
       "editor": "select",
       "enum": [
         "auto",
@@ -202,14 +396,24 @@
         "quotes",
         "similar",
         "bookLists",
-        "newReleases"
+        "newReleases",
+        "byGenre",
+        "byMood",
+        "byAuthor",
+        "byBookSlugs",
+        "bySeries",
+        "authorProfile",
+        "browseGuides",
+        "guideDetails",
+        "searchGuides",
+        "bySubject"
       ],
       "enumTitles": [
         "Auto (run every non-empty input)",
         "Books by URL or ID",
         "Search by keyword",
         "Books by ISBN",
-        "Books by author",
+        "Books by author / author profile",
         "Books in a series",
         "Listopia lists",
         "Popular shelves",
@@ -219,21 +423,69 @@
         "Quotes",
         "Similar books",
         "Lists containing books",
-        "New releases by date"
+        "New releases by date",
+        "Browse by genre (Hardcover/StoryGraph)",
+        "Browse by mood (Hardcover/StoryGraph)",
+        "All books by an author (Hardcover)",
+        "Specific books by URL/slug (Hardcover)",
+        "Series in reading order (Hardcover)",
+        "Author profile (Hardcover)",
+        "Browse GradeSaver study guides",
+        "GradeSaver guides by URL/slug",
+        "Search GradeSaver study guides",
+        "Open Library books by subject"
       ],
       "prefill": "isbns",
-      "title": "Mode",
+      "title": "What to scrape",
+      "type": "string"
+    },
+    "mood": {
+      "description": "Reader-tagged mood to browse for Hardcover `byMood` or to filter results. 14 shared moods.",
+      "editor": "select",
+      "enum": [
+        "adventurous",
+        "challenging",
+        "dark",
+        "emotional",
+        "funny",
+        "hopeful",
+        "informative",
+        "inspiring",
+        "lighthearted",
+        "mysterious",
+        "reflective",
+        "relaxing",
+        "sad",
+        "tense"
+      ],
+      "enumTitles": [
+        "Adventurous",
+        "Challenging",
+        "Dark",
+        "Emotional",
+        "Funny",
+        "Hopeful",
+        "Informative",
+        "Inspiring",
+        "Lighthearted",
+        "Mysterious",
+        "Reflective",
+        "Relaxing",
+        "Sad",
+        "Tense"
+      ],
+      "title": "Mood",
       "type": "string"
     },
     "publishYearMax": {
-      "description": "Drop books first published after this year.",
+      "description": "Drop book records first published after this year across all sources.",
       "maximum": 3000,
       "minimum": 0,
       "title": "Published year to",
       "type": "integer"
     },
     "publishYearMin": {
-      "description": "Drop books first published before this year.",
+      "description": "Drop book records first published before this year across all sources.",
       "maximum": 3000,
       "minimum": 0,
       "title": "Published year from",
@@ -241,7 +493,7 @@
     },
     "quoteAuthorUrls": {
       "default": [],
-      "description": "Author quote pages as Goodreads URLs or bare author IDs. (mode=quotes)",
+      "description": "Author quote pages as Goodreads URLs or bare author IDs. (Goodreads mode=quotes)",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -252,7 +504,7 @@
     },
     "quoteTags": {
       "default": [],
-      "description": "Quote tag pages to scrape, such as love, life, or wisdom. (mode=quotes)",
+      "description": "Quote tag pages to scrape, such as love, life, or wisdom. (Goodreads mode=quotes)",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -265,7 +517,7 @@
     },
     "quoteWorkUrls": {
       "default": [],
-      "description": "Work quote pages as Goodreads URLs or bare work IDs. (mode=quotes)",
+      "description": "Work quote pages as Goodreads URLs or bare work IDs. (Goodreads mode=quotes)",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -276,7 +528,7 @@
     },
     "releaseMonth": {
       "default": "all",
-      "description": "Month of the new-releases chart, or all for the yearly chart. (mode=newReleases)",
+      "description": "Goodreads new-releases chart month, or all for the yearly chart. (mode=newReleases)",
       "editor": "select",
       "enum": [
         "all",
@@ -314,7 +566,7 @@
     },
     "releaseYear": {
       "default": 2026,
-      "description": "Year of the new-releases chart. (mode=newReleases)",
+      "description": "Goodreads new-releases chart year. (mode=newReleases)",
       "maximum": 2100,
       "minimum": 1900,
       "prefill": 2026,
@@ -489,7 +741,7 @@
     },
     "searchQueries": {
       "default": [],
-      "description": "Titles, authors, or keywords to search for. (mode=search, auto)",
+      "description": "Titles, authors, or keywords to search for on the selected source. (mode=search, searchGuides, auto)",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -498,9 +750,15 @@
       "title": "Search queries",
       "type": "array"
     },
+    "seriesName": {
+      "description": "Exact series name for Hardcover `bySeries` (e.g. `The Empyrean`). Combine with `sortBy: seriesOrder` for reading order.",
+      "editor": "textfield",
+      "title": "Series name",
+      "type": "string"
+    },
     "seriesUrls": {
       "default": [],
-      "description": "Goodreads series URLs or bare series IDs. (mode=series, auto)",
+      "description": "Goodreads series URLs or bare series IDs. (mode=series, auto). For Hardcover use `seriesName`.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -519,12 +777,79 @@
       "prefill": [],
       "title": "Shelf names",
       "type": "array"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "How to order Hardcover results. `newest` sorts by release year; `seriesOrder` orders a series by reading position.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "popularity",
+        "rating",
+        "newest",
+        "mostReviewed",
+        "longest",
+        "shortest",
+        "mostActivity",
+        "mostRead",
+        "mostDiscussed",
+        "seriesOrder"
+      ],
+      "enumTitles": [
+        "Best match",
+        "Most popular (readers)",
+        "Highest rated",
+        "Newest release",
+        "Most reviewed",
+        "Longest (most pages)",
+        "Shortest (fewest pages)",
+        "Most community activity",
+        "Most marked as read",
+        "Most discussed in reading prompts",
+        "Series reading order (mode=bySeries)"
+      ],
+      "prefill": "relevance",
+      "title": "Sort order (Hardcover)",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which site to scrape. `auto` detects Hardcover, GradeSaver or Open Library links in your URLs and otherwise uses Goodreads. All sources are public and cookieless.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "goodreads",
+        "hardcover",
+        "gradesaver",
+        "openlibrary"
+      ],
+      "enumTitles": [
+        "Auto-detect from input (Goodreads default)",
+        "Goodreads",
+        "Hardcover",
+        "GradeSaver study guides",
+        "Open Library"
+      ],
+      "prefill": "auto",
+      "title": "Data source",
+      "type": "string"
+    },
+    "subjectNames": {
+      "default": [],
+      "description": "Open Library subject slugs or names to browse (mode=bySubject), e.g. `fantasy` or `science_fiction`.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Open Library subjects",
+      "type": "array"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Goodreads Scraper Input",
+  "title": "Goodreads, Hardcover & Open Library Book and Author Data Input",
   "type": "object"
 }
