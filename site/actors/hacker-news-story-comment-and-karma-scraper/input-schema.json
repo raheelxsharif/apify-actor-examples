@@ -1,8 +1,8 @@
 {
-  "description": "Choose what to collect from Hacker News: live feeds, historical front pages, search results, specific items or users, or the monthly Who is hiring? threads.",
+  "description": "Choose what to collect from Hacker News, Lobsters, Tildes or DEV Community: live feeds, tagged or grouped stories, search results, specific items or users, historical front pages, hiring threads and comment threads.",
   "properties": {
     "author": {
-      "description": "Only return content written by this Hacker News username.",
+      "description": "Only return content written by this username. On Hacker News search this is sent as an exact author filter; on feeds, item lookups and other sources it filters records client-side.",
       "editor": "textfield",
       "title": "Author (mode=search)",
       "type": "string"
@@ -162,7 +162,7 @@
     },
     "itemIds": {
       "default": [],
-      "description": "Hacker News item IDs to look up, as numbers or numeric strings. Stories, comments, jobs, polls, and poll options are all accepted.",
+      "description": "Item IDs or references to look up. Hacker News uses numeric IDs, Lobsters uses short IDs, Tildes uses topic URLs or `~group/id`, and Dev.to uses numeric IDs or `username/slug`. URLs in startUrls are merged here automatically.",
       "editor": "stringList",
       "prefill": [],
       "title": "Item IDs (mode=item)",
@@ -189,7 +189,7 @@
     "maxItems": {
       "default": 50,
       "description": "Hard cap on emitted records across all types. Nested comments also count toward this cap.",
-      "maximum": 5000,
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 20,
       "title": "Maximum records",
@@ -211,7 +211,7 @@
     },
     "mode": {
       "default": "topStories",
-      "description": "What to scrape. Feeds walk the live Hacker News lists. `item` looks up specific IDs, `user` loads profiles, `search` queries Hacker News history, `frontPage` reads a historical day, and `whoIsHiring` parses monthly hiring threads.",
+      "description": "What to scrape. Feeds walk live lists, `item` looks up specific IDs or URLs, `user` loads profiles, `search` queries Hacker News history, `frontPage` reads a historical Hacker News day, `whoIsHiring` parses monthly hiring threads, and `byTag` browses a Lobsters tag, Tildes group or Dev.to tag. Legacy mode names from earlier Hacker News and Lobsters actors are accepted and mapped automatically. Not every mode applies to every source; see the README.",
       "editor": "select",
       "enum": [
         "topStories",
@@ -224,7 +224,14 @@
         "user",
         "search",
         "frontPage",
-        "whoIsHiring"
+        "whoIsHiring",
+        "byTag",
+        "hottest",
+        "newest",
+        "searchStories",
+        "searchComments",
+        "byUser",
+        "getItem"
       ],
       "enumTitles": [
         "Top stories",
@@ -237,7 +244,14 @@
         "User profiles",
         "Search",
         "Historical front page",
-        "Who is hiring?"
+        "Who is hiring?",
+        "Browse by tag or group",
+        "Legacy: Lobsters hottest (maps to Top stories)",
+        "Legacy: Lobsters newest (maps to New stories)",
+        "Legacy: Hacker News story search (maps to Search)",
+        "Legacy: Hacker News comment search (maps to Search)",
+        "Legacy: Hacker News user submissions (maps to User profiles)",
+        "Legacy: Hacker News item lookup (maps to Items by ID)"
       ],
       "prefill": "topStories",
       "title": "Mode",
@@ -252,7 +266,7 @@
     },
     "searchQueries": {
       "default": [],
-      "description": "One or more keyword queries. Every query runs independently and the results are merged without duplicates. Leave empty to browse by tags, author, or story instead.",
+      "description": "One or more keyword queries for search mode on Hacker News, Tildes or Dev.to. Every query runs independently and results are merged without duplicates. Leave empty to browse by tags, author, or story instead; Tildes and Dev.to search require at least one query.",
       "editor": "stringList",
       "prefill": [],
       "title": "Search queries (mode=search)",
@@ -274,16 +288,38 @@
       "title": "Search order",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which tech community to scrape. `auto` detects the site from your start URLs and otherwise uses Hacker News; `lobsters`, `tildes` and `devto` select those communities explicitly.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "hackernews",
+        "lobsters",
+        "tildes",
+        "devto"
+      ],
+      "enumTitles": [
+        "Auto-detect from URLs (default Hacker News)",
+        "Hacker News",
+        "Lobsters",
+        "Tildes",
+        "DEV Community (dev.to)"
+      ],
+      "prefill": "auto",
+      "title": "Source",
+      "type": "string"
+    },
     "startUrls": {
       "default": [],
-      "description": "Hacker News links to read directly: item, user, historical front-page, and hiring-thread URLs. IDs and URLs are merged with the mode-specific lists.",
+      "description": "Links to read directly: Hacker News item, user, historical front-page and hiring-thread URLs; Lobsters story, tag and user URLs; Tildes topic, group and user URLs; or Dev.to article and user URLs. Parsed references are merged with the mode-specific lists.",
       "editor": "stringList",
       "prefill": [],
       "title": "Start URLs",
       "type": "array"
     },
     "storyId": {
-      "description": "Only return content attached to this story ID. Useful with `contentTypes` set to `comment` to search inside one thread.",
+      "description": "Hacker News story ID to restrict search to comments attached to one thread.",
       "editor": "textfield",
       "title": "Story ID (mode=search)",
       "type": "string"
@@ -306,9 +342,15 @@
       "title": "User submission types",
       "type": "string"
     },
+    "tag": {
+      "description": "Lobsters tag (for example `programming`, `rust` or `ask`), Tildes group (for example `tech`, `science` or `~music`) or Dev.to tag (for example `programming` or `webdev`).",
+      "editor": "textfield",
+      "title": "Tag or group (mode=byTag)",
+      "type": "string"
+    },
     "usernames": {
       "default": [],
-      "description": "Hacker News usernames whose profiles and, optionally, submissions you want.",
+      "description": "Usernames whose profiles you want (Hacker News, Lobsters, Tildes or Dev.to). Hacker News also emits recent submissions when includeSubmissions is enabled.",
       "editor": "stringList",
       "prefill": [],
       "title": "Usernames (mode=user)",
@@ -319,6 +361,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Hacker News Scraper Input",
+  "title": "Tech Community Scraper Input",
   "type": "object"
 }

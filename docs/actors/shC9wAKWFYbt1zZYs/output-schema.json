@@ -1,13 +1,13 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Stories, comments, jobs, polls, poll options, user profiles, and parsed Who is hiring? posts from Hacker News.",
+  "description": "Stories, comments, jobs, polls, poll options, user profiles and parsed hiring posts from Hacker News, Lobsters, Tildes and DEV Community. Every record carries a source field and omits empty values.",
   "properties": {
     "items": {
-      "description": "Dataset containing every scraped record. `recordType` identifies stories, comments, users, poll options, and hiring posts. Story rows include id, title, url, domain, score, author, numComments, rank, timestamps, text, pollOptions, and optional nested comments. Comment rows include id, storyId, parentId, depth, author, text, and story context. User rows include karma, account age, about text, and submission counts.",
+      "description": "Dataset containing every scraped record. `source` identifies hackernews, lobsters, tildes or devto; `recordType` identifies stories, comments, users, poll options and hiring posts. Story rows include id, title, url, domain, score, author, numComments, rank, timestamps, text, tags, pollOptions and optional nested comments. Comment rows include id, storyId, parentId, depth, author, text and story context. User rows include profile, karma or account age, about text and submission counts where the source provides them.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "Hacker News records",
+      "title": "Tech community records",
       "type": "string"
     }
   },
-  "title": "Hacker News Archive: Stories, Comments & Hiring Output"
+  "title": "Hacker News, Lobsters, Tildes & Dev.to Tech Scraper Output"
 }
