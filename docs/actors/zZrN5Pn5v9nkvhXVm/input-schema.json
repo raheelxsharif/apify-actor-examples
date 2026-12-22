@@ -1,77 +1,174 @@
 {
-  "description": "Find Medium articles by tag, author, publication, keyword search, or direct URL.",
+  "description": "Find articles across Medium, Dev.to, Juejin, Zenn, Qiita, HackerNoon and Substack by tag, author, publication, category or keyword, or look up exact article URLs and IDs. Shares filters for date, keyword, tags, reactions, comments, views and paywalls.",
   "properties": {
+    "articleIds": {
+      "default": [],
+      "description": "Article identifiers for mode=byArticleIds. Dev.to uses numeric IDs, Qiita uses item IDs, and Medium accepts hexadecimal article IDs. Provide one or more values.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Article IDs (mode=byArticleIds)",
+      "type": "array"
+    },
     "articleUrl": {
-      "description": "One or more article URLs, separated by new lines or commas. Medium URLs, custom-domain Medium articles, and `medium.com/p/...` links are accepted.",
+      "description": "One or more article URLs separated by new lines or commas. The platform is auto-detected from each URL host (Medium, Dev.to, Juejin, Zenn, Qiita, HackerNoon, Substack) so mixed lists work in one run.",
       "editor": "textarea",
-      "title": "Article URLs",
+      "title": "Article URLs (mode=byUrl)",
+      "type": "string"
+    },
+    "category": {
+      "default": "前端",
+      "description": "Juejin article category for mode=byCategory or to narrow recommended/search results. Pick one of Juejin's eight categories; the matching category ID is sent to the API.",
+      "editor": "select",
+      "enum": [
+        "前端",
+        "后端",
+        "人工智能",
+        "Android",
+        "iOS",
+        "运维",
+        "代码人生",
+        "阅读"
+      ],
+      "enumTitles": [
+        "前端 (Frontend)",
+        "后端 (Backend)",
+        "人工智能 (AI)",
+        "Android",
+        "iOS",
+        "运维 (DevOps)",
+        "代码人生 (Dev Life)",
+        "阅读 (Reading)"
+      ],
+      "prefill": "前端",
+      "title": "Category (Juejin)",
       "type": "string"
     },
     "containsKeyword": {
-      "description": "Only keep articles whose title or preview text contains this keyword (case-insensitive).",
+      "description": "Only keep articles whose title, subtitle, preview, description or brief contains this substring (case-insensitive). Applies to every source.",
       "editor": "textfield",
-      "title": "Title/preview contains",
+      "title": "Title / preview contains",
       "type": "string"
     },
     "customTag": {
-      "description": "Use any Medium tag slug that is not in the list above. When set, it overrides the Tag selection.",
+      "description": "Any tag, topic or keyword not in the dropdown. When set, it overrides `tag` for every source.",
       "editor": "textfield",
-      "title": "Custom tag slug (optional)",
+      "title": "Custom tag / topic (optional)",
       "type": "string"
     },
     "excludePaywalled": {
       "default": false,
-      "description": "When enabled, member-only (paywalled) articles are skipped.",
+      "description": "When enabled, articles flagged as paywalled (Medium member-only stories) are skipped.",
       "prefill": false,
       "title": "Exclude member-only articles",
       "type": "boolean"
     },
     "fromDate": {
-      "description": "Only keep articles published on or after this ISO date (for example `2025-01-01`).",
+      "description": "Only keep articles published on or after this ISO date (for example `2025-01-01`). Applies to every source.",
       "editor": "textfield",
+      "sectionCaption": "Shared filters",
+      "sectionDescription": "Client-side filters applied after records are parsed. Every source uses the same semantics; thresholds reject records whose source does not publish that metric.",
       "title": "Published on or after",
       "type": "string"
     },
+    "includeBody": {
+      "default": false,
+      "description": "Add bodyMarkdown and/or bodyHtml when the source publishes public article content. On Dev.to, Substack and Zenn this fetches an extra detail request per article; on Qiita and HackerNoon the content is already in the response.",
+      "prefill": false,
+      "sectionCaption": "Output",
+      "sectionDescription": "Choose enrichment and the hard record cap. Bodies are optional because they add requests, bandwidth and dataset size.",
+      "title": "Include article body / content",
+      "type": "boolean"
+    },
     "maxItems": {
       "default": 5,
-      "description": "Maximum number of article records to save. Pagination stops when this number is reached or the source runs out.",
+      "description": "Hard cap on emitted article records. Pagination stops when this number is reached or the source runs out. Default is 5; the daily test prefill requests 3.",
       "maximum": 5000,
       "minimum": 1,
-      "prefill": 5,
+      "prefill": 3,
       "title": "Maximum articles",
+      "type": "integer"
+    },
+    "minComments": {
+      "description": "Drop articles below this comment count. Uses responses on Medium, comments on Dev.to/Juejin/Zenn/Qiita and comment count on Substack. HackerNoon does not publish comment counts.",
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Minimum comments / responses",
+      "type": "integer"
+    },
+    "minReactions": {
+      "description": "Drop articles below this engagement threshold. Uses claps on Medium, public reactions on Dev.to, likes on Qiita, liked count on Zenn and digg count on Juejin. HackerNoon does not publish reaction counts.",
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Minimum reactions / claps / likes",
+      "type": "integer"
+    },
+    "minViews": {
+      "description": "Drop articles below this view count. Applies to platforms that publish views (Juejin and Qiita); other sources reject records when this threshold is set.",
+      "maximum": 1000000000,
+      "minimum": 0,
+      "title": "Minimum views",
       "type": "integer"
     },
     "mode": {
       "default": "byTag",
-      "description": "Choose how to find articles: browse a tag, list an author's posts, list a publication's posts, search by keyword, or look up article URLs.",
+      "description": "What to fetch. `byTag` browses a tag/topic (or searches the tag on Juejin/Substack); `byUser` lists an author's articles; `byPublication` lists a Medium publication or Substack archive; `search` searches articles by keyword; `byUrl` looks up article URLs and auto-detects the platform from the host (all sources except Juejin); `latest`, `topWeek`, `topMonth`, `topYear`, `trending`, `popular`, `recommended`, `byCategory`, `byOrganization` and `byArticleIds` map to the platforms that expose them (Dev.to, Zenn, Juejin, Qiita, HackerNoon, Substack, Medium).",
       "editor": "select",
       "enum": [
         "byTag",
         "byUser",
         "byPublication",
         "search",
-        "byUrl"
+        "byUrl",
+        "latest",
+        "topWeek",
+        "topMonth",
+        "topYear",
+        "byArticleIds",
+        "byOrganization",
+        "byCategory",
+        "recommended",
+        "trending",
+        "popular"
       ],
       "enumTitles": [
-        "Browse a tag",
+        "Browse a tag / topic",
         "List an author's articles",
-        "List a publication's articles",
+        "List a publication / archive",
         "Search articles by keyword",
-        "Look up article URLs"
+        "Look up article URLs",
+        "Latest articles",
+        "Top articles this week",
+        "Top articles this month",
+        "Top articles this year",
+        "Lookup by article IDs",
+        "List an organization's articles (Dev.to)",
+        "Browse a category (Juejin)",
+        "Recommended feed (Juejin)",
+        "Trending articles (Zenn)",
+        "Popular articles (Zenn)"
       ],
       "prefill": "byTag",
       "title": "Discovery mode",
       "type": "string"
     },
-    "publication": {
-      "description": "Publication slug as it appears in the URL (for example `towards-data-science`) or a full publication URL. Used by the publication mode.",
+    "organization": {
+      "description": "Dev.to organization slug such as `apideck` or `cloudflare`, used by mode=byOrganization. Lowercase and no @.",
       "editor": "textfield",
-      "title": "Publication slug or URL",
+      "title": "Organization slug (Dev.to)",
+      "type": "string"
+    },
+    "publication": {
+      "description": "Medium publication slug or URL (byPublication mode), or a Substack publication subdomain or custom domain such as `www.noahpinion.blog` or `https://www.noahpinion.blog`. Substack defaults to `www.noahpinion.blog` when omitted; custom-domain publications are recommended because bare `*.substack.com` hosts are blocked from cloud egress.",
+      "editor": "textfield",
+      "title": "Publication slug, subdomain or URL",
       "type": "string"
     },
     "query": {
       "default": "artificial intelligence",
-      "description": "Keywords to search for across Medium articles. Used by the search mode.",
+      "description": "Keywords to search for in search mode (Medium, Juejin, Zenn, Qiita, Substack). For Juejin and Substack the tag is also used as a search term in byTag mode.",
       "editor": "textfield",
       "prefill": "artificial intelligence",
       "title": "Search query",
@@ -79,7 +176,7 @@
     },
     "sortBy": {
       "default": "new",
-      "description": "Order for tag browsing: newest first, or the most-clapped stories from the past week, month, or year.",
+      "description": "Order for tag browsing and archives. Medium supports newest or top week/month/year; Substack maps newest to new and any top period to top. Other sources choose their period with `mode`.",
       "editor": "select",
       "enum": [
         "new",
@@ -89,17 +186,45 @@
       ],
       "enumTitles": [
         "Newest first",
-        "Top stories this week",
-        "Top stories this month",
-        "Top stories this year"
+        "Top this week",
+        "Top this month",
+        "Top this year"
       ],
       "prefill": "new",
-      "title": "Tag order",
+      "title": "Sort / period",
+      "type": "string"
+    },
+    "source": {
+      "default": "medium",
+      "description": "Which article platform to query. Medium covers tag, author, publication, search and URL lookup; Dev.to uses its public Forem API; Juejin covers recommended, category, search and author feeds; Zenn and Qiita add Japanese engineering articles; HackerNoon adds tech stories from RSS; Substack reads any public publication archive. An explicit source wins over source-specific fields; pasted URLs in byUrl mode route by host. When omitted, legacy keys infer the platform and default to Medium.",
+      "editor": "select",
+      "enum": [
+        "medium",
+        "devto",
+        "juejin",
+        "zenn",
+        "qiita",
+        "hackernoon",
+        "substack"
+      ],
+      "enumTitles": [
+        "Medium",
+        "Dev.to",
+        "Juejin (掘金)",
+        "Zenn (Japan)",
+        "Qiita (Japan)",
+        "HackerNoon",
+        "Substack"
+      ],
+      "prefill": "medium",
+      "sectionCaption": "Source & discovery",
+      "sectionDescription": "Pick a platform and a lookup mode. `byTag` works on every platform; other modes apply where the platform exposes them. Shared filters below run across all sources.",
+      "title": "Data source",
       "type": "string"
     },
     "tag": {
       "default": "programming",
-      "description": "Tag to browse. Pick a common topic or use the matching value in the dropdown; the latest or most-clapped stories for that tag are collected.",
+      "description": "Tag, topic or keyword to browse in byTag mode. Medium uses tag slugs; Dev.to, Zenn, Qiita and HackerNoon use their tag/topic names; Juejin and Substack use it as a search term. Pick a common tag or use `customTag` to override with any value.",
       "editor": "select",
       "enum": [
         "programming",
@@ -168,12 +293,25 @@
         "Food"
       ],
       "prefill": "programming",
-      "title": "Tag",
+      "title": "Tag / topic",
       "type": "string"
     },
+    "tagAnyOf": {
+      "default": [],
+      "description": "Only keep articles tagged with at least one of these values (case-insensitive). Applies to sources that publish article tags; empty means no tag filter.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Match any of these tags",
+      "type": "array"
+    },
     "username": {
-      "description": "Medium username (for example `towardsdatascience`) or a profile URL such as `https://medium.com/@towardsdatascience`. Used by the author mode.",
+      "description": "Author handle, username or profile URL used by byUser modes (Medium, Dev.to, Juejin numeric IDs, Zenn, Qiita). Leading @ and profile URLs are normalized.",
       "editor": "textfield",
+      "sectionCaption": "Lookup & query",
+      "sectionDescription": "Fields for the selected mode. Unused fields are ignored; mode-specific requirements fail soft with a clear status message.",
       "title": "Author username or profile URL",
       "type": "string"
     }
@@ -182,6 +320,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Medium Article Discovery & Metadata Input",
+  "title": "Multi-Source Blog Article Discovery Input",
   "type": "object"
 }

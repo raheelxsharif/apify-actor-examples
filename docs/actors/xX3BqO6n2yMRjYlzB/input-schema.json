@@ -1,15 +1,15 @@
 {
-  "description": "Choose what to collect from MagicBricks: city searches for sale or rent, pasted search-result URLs, or pasted property-detail URLs. Add optional BHK, price, area, furnishing, possession and locality filters.",
+  "description": "Choose a portal or let it be detected from links, then search Indian property listings for sale or rent, browse new projects, or fetch pasted listing and property URLs. Filter by city, locality, BHK, budget, area, furnishing, possession and more.",
   "properties": {
     "areaMax": {
-      "description": "Largest covered or carpet area in square feet (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Largest covered or carpet area in square feet.",
       "maximum": 1000000,
       "minimum": 0,
       "title": "Maximum area (sq.ft)",
       "type": "integer"
     },
     "areaMin": {
-      "description": "Smallest covered or carpet area in square feet (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Smallest covered or carpet area in square feet.",
       "maximum": 1000000,
       "minimum": 0,
       "title": "Minimum area (sq.ft)",
@@ -17,7 +17,7 @@
     },
     "bedrooms": {
       "default": "Any",
-      "description": "Bedroom count. 5+ is sent as 5, the site's maximum (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Number of bedrooms (BHK). 5+ is sent as 5 where the source uses numeric codes.",
       "editor": "select",
       "enum": [
         "Any",
@@ -41,7 +41,7 @@
     },
     "city": {
       "default": "Mumbai",
-      "description": "Indian city to search (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Indian city to search in city-search and new-project modes. The default is Mumbai.",
       "editor": "select",
       "enum": [
         "Mangalore",
@@ -269,7 +269,7 @@
     },
     "furnishing": {
       "default": "Any",
-      "description": "Furnishing state filter (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Furnishing state filter: Furnished, Semi-Furnished or Unfurnished.",
       "editor": "select",
       "enum": [
         "Any",
@@ -287,16 +287,35 @@
       "title": "Furnishing",
       "type": "string"
     },
+    "ids": {
+      "default": [],
+      "description": "Property listing IDs to look up directly (mode=byIds), for example a SquareYards listing ID or a NoBroker property ID.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Listing IDs",
+      "type": "array"
+    },
     "includeDetails": {
       "default": false,
-      "description": "Also open each listing's detail page for project, developer, RERA, full address, GPS, amenities, deposit and maintenance data (search modes).",
+      "description": "Also open each listing or project page for extra fields such as full address, RERA, amenities, GPS and cost details.",
       "editor": "checkbox",
       "prefill": false,
       "title": "Fetch detail pages",
       "type": "boolean"
     },
+    "includeProjects": {
+      "default": true,
+      "description": "When on, SquareYards listing pages also emit the new-project cards shown alongside resale and rental listings.",
+      "editor": "checkbox",
+      "prefill": true,
+      "title": "Include new-project cards",
+      "type": "boolean"
+    },
     "localities": {
-      "description": "Optional locality or neighbourhood names inside the city (mode=searchForSale, searchForRent, searchProperties). One search is run per locality.",
+      "description": "Optional locality or neighbourhood names inside the city. One search runs per locality where the source supports it.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -306,7 +325,7 @@
     },
     "maxItems": {
       "default": 50,
-      "description": "Hard cap on the number of property records returned.",
+      "description": "Hard cap on the number of property or project records returned.",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
@@ -315,21 +334,25 @@
     },
     "mode": {
       "default": "searchForSale",
-      "description": "What to collect. Search by city and filters, paste MagicBricks search-result URLs, or paste property-detail URLs.",
+      "description": "What to collect: homes for sale, homes for rent, both, new projects, pasted search/listing URLs, pasted property/project URLs, or listing IDs.",
       "editor": "select",
       "enum": [
         "searchForSale",
         "searchForRent",
         "searchProperties",
+        "newProjects",
         "bySearchUrl",
-        "byPropertyUrl"
+        "byPropertyUrl",
+        "byIds"
       ],
       "enumTitles": [
         "Search properties for sale",
         "Search properties for rent",
         "Search both sale and rent",
-        "Scrape MagicBricks search-result URLs",
-        "Scrape MagicBricks property URLs"
+        "New projects in a city",
+        "Scrape pasted search or listing URLs",
+        "Scrape pasted property or project URLs",
+        "Look up listings by ID"
       ],
       "prefill": "searchForSale",
       "title": "Mode",
@@ -337,17 +360,19 @@
     },
     "possessionStatus": {
       "default": "Any",
-      "description": "Ready-to-move or under-construction filter (mode=searchForSale, searchProperties).",
+      "description": "Possession or launch status filter: Ready to Move, Under Construction or New Launch.",
       "editor": "select",
       "enum": [
         "Any",
         "Ready to Move",
-        "Under Construction"
+        "Under Construction",
+        "New Launch"
       ],
       "enumTitles": [
         "Any",
         "Ready to move",
-        "Under construction"
+        "Under construction",
+        "New launch"
       ],
       "prefill": "Any",
       "title": "Possession",
@@ -355,7 +380,7 @@
     },
     "postedSince": {
       "default": "Any",
-      "description": "Only listings posted in the last 24 hours (mode=searchForSale, searchForRent, searchProperties). MagicBricks does not expose wider server-side posting windows.",
+      "description": "Only listings posted in the last 24 hours where the source exposes a listing date.",
       "editor": "select",
       "enum": [
         "Any",
@@ -370,14 +395,14 @@
       "type": "string"
     },
     "priceMax": {
-      "description": "Highest asking price in Indian Rupees (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Highest asking price in Indian Rupees (sale price, or monthly rent for rent searches).",
       "maximum": 1000000000000,
       "minimum": 0,
       "title": "Maximum price (INR)",
       "type": "integer"
     },
     "priceMin": {
-      "description": "Lowest asking price in Indian Rupees (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Lowest asking price in Indian Rupees (sale price, or monthly rent for rent searches).",
       "maximum": 1000000000000,
       "minimum": 0,
       "title": "Minimum price (INR)",
@@ -385,7 +410,7 @@
     },
     "propertyType": {
       "default": "Apartment",
-      "description": "Type of property to search (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Property type to search. Apartment covers flats; commercial types are supported by MagicBricks and NoBroker.",
       "editor": "select",
       "enum": [
         "Apartment",
@@ -423,7 +448,7 @@
     },
     "sortBy": {
       "default": "Relevance",
-      "description": "Order of search results (mode=searchForSale, searchForRent, searchProperties).",
+      "description": "Order of results: relevance, price, recency or rate per square foot.",
       "editor": "select",
       "enum": [
         "Relevance",
@@ -445,9 +470,31 @@
       "title": "Sort by",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Choose the property portal, or keep auto to detect it from pasted links. Auto defaults to MagicBricks for city searches.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "magicbricks",
+        "proptiger",
+        "squareyards",
+        "nobroker"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "MagicBricks",
+        "PropTiger",
+        "SquareYards",
+        "NoBroker"
+      ],
+      "prefill": "auto",
+      "title": "Data source",
+      "type": "string"
+    },
     "startUrls": {
       "default": [],
-      "description": "MagicBricks search-result or property-detail links (mode=bySearchUrl or byPropertyUrl).",
+      "description": "Pasted search-result, listing, project or property-detail links from MagicBricks, PropTiger, SquareYards or NoBroker (URL modes).",
       "editor": "requestListSources",
       "items": {
         "properties": {
@@ -460,12 +507,12 @@
         "type": "object"
       },
       "prefill": [],
-      "title": "Search or property URLs",
+      "title": "Search, listing or property URLs",
       "type": "array"
     },
     "tenantType": {
       "default": "Any",
-      "description": "Who the landlord accepts (mode=searchForRent and rent searches in searchProperties). MagicBricks exposes Bachelors and Family server-side.",
+      "description": "Tenant preference for rental searches where the source supports it (Bachelors or Family).",
       "editor": "select",
       "enum": [
         "Any",
@@ -486,6 +533,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "MagicBricks Property Listings Input",
+  "title": "India Property Listings Input",
   "type": "object"
 }
