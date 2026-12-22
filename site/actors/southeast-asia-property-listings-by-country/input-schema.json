@@ -1,9 +1,9 @@
 {
-  "description": "Search Singapore, Malaysia and Thailand property listings, or paste search, listing and project URLs. Filters, detail enrichment and listing limits are controlled here.",
+  "description": "Search Singapore, Malaysia, Thailand, Vietnam and Indonesia property listings from PropertyGuru, DDProperty, Homedy, Mudah.my and Pinhome, or pull Singapore HDB resale transactions, or scrape pasted URLs.",
   "properties": {
     "availability": {
       "default": "any",
-      "description": "Move-in availability (mode=search, rent only).",
+      "description": "Move-in availability (source=propertyguru, rent only).",
       "editor": "select",
       "enum": [
         "any",
@@ -27,7 +27,7 @@
     },
     "bathrooms": {
       "default": [],
-      "description": "Return any of these exact bathroom counts. Leave empty for all.",
+      "description": "Exact bathroom counts to include. Leave empty for all. Matches overlapping bathroom ranges on Pinhome.",
       "editor": "select",
       "items": {
         "enum": [
@@ -52,7 +52,7 @@
     },
     "bedrooms": {
       "default": [],
-      "description": "Return any of these exact bedroom counts. 0 means studio. Leave empty for all.",
+      "description": "Exact bedroom counts to include; 0 means studio. Leave empty for all. Matches overlapping bedroom ranges on Pinhome.",
       "editor": "select",
       "items": {
         "enum": [
@@ -77,9 +77,42 @@
       "title": "Bedrooms",
       "type": "array"
     },
+    "category": {
+      "default": "ban-nha-dat",
+      "description": "Homedy property and transaction category for source=homedy, mode=search.",
+      "editor": "select",
+      "enum": [
+        "ban-nha-dat",
+        "cho-thue-nha-dat",
+        "ban-can-ho-chung-cu",
+        "cho-thue-can-ho-chung-cu",
+        "ban-nha-rieng",
+        "cho-thue-nha-rieng",
+        "ban-biet-thu",
+        "ban-dat-nen-du-an",
+        "ban-dat",
+        "ban-van-phong",
+        "cho-thue-van-phong"
+      ],
+      "enumTitles": [
+        "All property for sale",
+        "All property for rent",
+        "Apartment for sale",
+        "Apartment for rent",
+        "House for sale",
+        "House for rent",
+        "Villa for sale",
+        "Project land for sale",
+        "Land for sale",
+        "Office for sale",
+        "Office for rent"
+      ],
+      "title": "Homedy category (source=homedy)",
+      "type": "string"
+    },
     "country": {
       "default": "SG",
-      "description": "Market to search (mode=search). Singapore and Malaysia use PropertyGuru; Thailand uses DDProperty.",
+      "description": "Market for source=propertyguru (mode=search): Singapore and Malaysia use PropertyGuru; Thailand uses DDProperty. Other sources infer their own country.",
       "editor": "select",
       "enum": [
         "SG",
@@ -92,12 +125,30 @@
         "Thailand (DDProperty)"
       ],
       "prefill": "SG",
-      "title": "Country",
+      "title": "PropertyGuru market",
+      "type": "string"
+    },
+    "customProvinceSlug": {
+      "description": "URL slug of any Vietnamese province not in the dropdown, for example 'thua-thien-hue' (source=homedy). Overrides province.",
+      "editor": "textfield",
+      "title": "Homedy custom province slug",
+      "type": "string"
+    },
+    "dateFrom": {
+      "description": "Only include HDB transactions from this month onward, for example '2024-01' (source=hdb).",
+      "editor": "textfield",
+      "title": "HDB date from (YYYY-MM)",
+      "type": "string"
+    },
+    "dateTo": {
+      "description": "Only include HDB transactions up to and including this month, for example '2024-12' (source=hdb).",
+      "editor": "textfield",
+      "title": "HDB date to (YYYY-MM)",
       "type": "string"
     },
     "district": {
       "default": "any",
-      "description": "Filter by Singapore district D01-D28 (mode=search). Ignored for Malaysia and Thailand.",
+      "description": "PropertyGuru Singapore district D01-D28 (source=propertyguru, mode=search). Ignored for other markets and sources.",
       "editor": "select",
       "enum": [
         "any",
@@ -165,9 +216,42 @@
       "title": "Singapore district",
       "type": "string"
     },
+    "districtSlug": {
+      "description": "District or ward slug within the selected Homedy province, for example 'quan-ba-dinh' or 'quan-1' (source=homedy, mode=search).",
+      "editor": "textfield",
+      "title": "Homedy district / ward slug",
+      "type": "string"
+    },
+    "flatType": {
+      "default": "",
+      "description": "HDB flat type for source=hdb; leave blank for all types.",
+      "editor": "select",
+      "enum": [
+        "",
+        "1 ROOM",
+        "2 ROOM",
+        "3 ROOM",
+        "4 ROOM",
+        "5 ROOM",
+        "EXECUTIVE",
+        "MULTI-GENERATION"
+      ],
+      "enumTitles": [
+        "All types",
+        "1 Room",
+        "2 Room",
+        "3 Room",
+        "4 Room",
+        "5 Room",
+        "Executive",
+        "Multi-Generation"
+      ],
+      "title": "HDB flat type (source=hdb)",
+      "type": "string"
+    },
     "floorLevel": {
       "default": "any",
-      "description": "Floor level of the unit (mode=search).",
+      "description": "Floor level of the unit (source=propertyguru, mode=search).",
       "editor": "select",
       "enum": [
         "any",
@@ -191,7 +275,7 @@
     },
     "furnishing": {
       "default": "any",
-      "description": "Furnishing level of the property (mode=search).",
+      "description": "Furnishing level (source=propertyguru, mode=search).",
       "editor": "select",
       "enum": [
         "any",
@@ -211,14 +295,14 @@
     },
     "includeDetails": {
       "default": true,
-      "description": "Open each listing page for description, agent mobile, coordinates, transit, schools, amenities and media. One extra request per listing.",
+      "description": "Open each listing detail page for description, agent contact, coordinates and extra media. One extra request per listing on PropertyGuru, Homedy, Mudah.my and Pinhome. Off gives the fastest run.",
       "prefill": false,
       "title": "Include detail enrichment",
       "type": "boolean"
     },
     "listingType": {
       "default": "sale",
-      "description": "Sale or rental listings (mode=search).",
+      "description": "Sale or rental listings for searchable sources.",
       "editor": "select",
       "enum": [
         "sale",
@@ -232,9 +316,22 @@
       "title": "Listing type",
       "type": "string"
     },
+    "locationSlug": {
+      "description": "Optional URL location slug for source=mudah (for example 'selangor', 'penang', 'johor') or source=pinhome (for example 'dki-jakarta/jakarta-selatan', 'bali/denpasar'). Leave blank for all of Malaysia or Indonesia.",
+      "editor": "textfield",
+      "title": "Location slug (Mudah.my / Pinhome)",
+      "type": "string"
+    },
+    "maxAreaM2": {
+      "description": "Maximum floor or land area in square metres for source=homedy or source=pinhome.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum area (m², Homedy / Pinhome)",
+      "type": "number"
+    },
     "maxDistanceToMrt": {
       "default": "any",
-      "description": "Maximum walking distance to an MRT/LRT station (Singapore and Thailand).",
+      "description": "Maximum walking distance to an MRT/LRT station (PropertyGuru Singapore and Thailand).",
       "editor": "select",
       "enum": [
         "any",
@@ -256,18 +353,25 @@
       "title": "Maximum distance to MRT",
       "type": "string"
     },
+    "maxFloorArea": {
+      "description": "Maximum HDB flat floor area in square metres (source=hdb).",
+      "maximum": 500,
+      "minimum": 0,
+      "title": "HDB maximum floor area (sqm)",
+      "type": "number"
+    },
     "maxItems": {
       "default": 100,
-      "description": "Stop after this many listings.",
+      "description": "Stop after this many records are emitted.",
       "maximum": 100000,
       "minimum": 1,
       "prefill": 2,
-      "title": "Maximum listings",
+      "title": "Maximum records",
       "type": "integer"
     },
     "maxPages": {
       "default": 50,
-      "description": "Stop after this many search-result pages. The site's own last page also stops the run.",
+      "description": "Stop after this many search-result pages. The source's own last page also stops the run.",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 1,
@@ -275,52 +379,92 @@
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Maximum asking price in the market's local currency (SGD, MYR or THB).",
-      "maximum": 1000000000,
+      "description": "Maximum price in the source's local currency: SGD/MYR/THB for PropertyGuru, SGD for HDB, MYR for Mudah.my, IDR for Pinhome. For Homedy use maxPriceBillionVnd.",
+      "maximum": 1000000000000,
       "minimum": 0,
       "title": "Maximum price",
       "type": "integer"
     },
+    "maxPriceBillionVnd": {
+      "description": "Maximum price in billion VND (ty) for source=homedy.",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Homedy maximum price (billion VND)",
+      "type": "number"
+    },
     "maxSize": {
-      "description": "Maximum floor area in square feet for Singapore and Malaysia, square metres for Thailand.",
+      "description": "Maximum floor area in square feet for PropertyGuru SG/MY and Mudah.my; square metres for PropertyGuru TH. For Homedy and Pinhome use maxAreaM2.",
       "maximum": 1000000,
       "minimum": 0,
-      "title": "Maximum floor area",
+      "title": "Maximum floor area (shared sqft)",
       "type": "integer"
     },
+    "minAreaM2": {
+      "description": "Minimum floor or land area in square metres for source=homedy or source=pinhome.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum area (m², Homedy / Pinhome)",
+      "type": "number"
+    },
+    "minFloorArea": {
+      "description": "Minimum HDB flat floor area in square metres (source=hdb).",
+      "maximum": 500,
+      "minimum": 0,
+      "title": "HDB minimum floor area (sqm)",
+      "type": "number"
+    },
     "minPrice": {
-      "description": "Minimum asking price in the market's local currency (SGD, MYR or THB).",
-      "maximum": 1000000000,
+      "description": "Minimum price in the source's local currency: SGD/MYR/THB for PropertyGuru, SGD for HDB, MYR for Mudah.my, IDR for Pinhome. For Homedy use minPriceBillionVnd.",
+      "maximum": 1000000000000,
       "minimum": 0,
       "title": "Minimum price",
       "type": "integer"
     },
+    "minPriceBillionVnd": {
+      "description": "Minimum price in billion VND (ty) for source=homedy. 2 means 2,000,000,000 VND. Listings without a parseable price pass.",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Homedy minimum price (billion VND)",
+      "type": "number"
+    },
     "minSize": {
-      "description": "Minimum floor area in square feet for Singapore and Malaysia, square metres for Thailand.",
+      "description": "Minimum floor area in square feet for PropertyGuru SG/MY and Mudah.my; square metres for PropertyGuru TH. For Homedy and Pinhome use minAreaM2.",
       "maximum": 1000000,
       "minimum": 0,
-      "title": "Minimum floor area",
+      "title": "Minimum floor area (shared sqft)",
       "type": "integer"
     },
     "mode": {
       "default": "search",
-      "description": "Search listings by filters, or scrape specific search, listing and project URLs.",
+      "description": "How to query: search by filters, scrape pasted URLs, fetch Homedy projects, or use HDB byTown. mode=project is for source=homedy only; mode=byTown is for source=hdb only.",
       "editor": "select",
       "enum": [
         "search",
-        "byUrl"
+        "byUrl",
+        "project",
+        "byTown"
       ],
       "enumTitles": [
-        "Search listings by filters",
-        "Scrape these URLs"
+        "Search by filters",
+        "Scrape pasted URLs",
+        "Homedy project overview",
+        "HDB town (source=hdb)"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "projectUrls": {
+      "default": [],
+      "description": "Full homedy.com project (du an) URLs ending in -pj<id>. Returns each development's overview: developer, land area, unit count, sale status and amenities.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Homedy project URLs (source=homedy, mode=project)",
+      "type": "array"
+    },
     "propertyType": {
       "default": "any",
-      "description": "Filter by property type (mode=search). Types a market does not have are ignored with a status note.",
+      "description": "Property type filter for searchable sources. Types a market does not carry are ignored with a status note; Pinhome maps houses, apartments and land to its catalog paths.",
       "editor": "select",
       "enum": [
         "any",
@@ -350,15 +494,58 @@
       "title": "Property type",
       "type": "string"
     },
+    "province": {
+      "default": "ha-noi",
+      "description": "Vietnamese province or city for source=homedy, mode=search. Leave blank for all Vietnam; use customProvinceSlug for any other province.",
+      "editor": "select",
+      "enum": [
+        "",
+        "ha-noi",
+        "tp-ho-chi-minh",
+        "da-nang",
+        "hai-phong",
+        "can-tho",
+        "binh-duong",
+        "dong-nai",
+        "khanh-hoa",
+        "quang-ninh",
+        "bac-ninh",
+        "long-an",
+        "ba-ria-vung-tau",
+        "lam-dong",
+        "thanh-hoa",
+        "nghe-an"
+      ],
+      "enumTitles": [
+        "All Vietnam",
+        "Ha Noi",
+        "Ho Chi Minh City",
+        "Da Nang",
+        "Hai Phong",
+        "Can Tho",
+        "Binh Duong",
+        "Dong Nai",
+        "Khanh Hoa",
+        "Quang Ninh",
+        "Bac Ninh",
+        "Long An",
+        "Ba Ria - Vung Tau",
+        "Lam Dong",
+        "Thanh Hoa",
+        "Nghe An"
+      ],
+      "title": "Homedy province / city (source=homedy)",
+      "type": "string"
+    },
     "searchQuery": {
-      "description": "Free-text area, project, MRT station or keyword, for example 'Thomson', 'Mont Kiara' or 'Sukhumvit' (mode=search).",
+      "description": "Free-text area, project, MRT station or keyword. Used by PropertyGuru, Homedy and Mudah.my server search; for Pinhome it filters fetched titles and addresses. Examples: 'Thomson', 'Mont Kiara', 'Sukhumvit', 'vinhomes', 'puchong'.",
       "editor": "textfield",
       "title": "Keyword or area",
       "type": "string"
     },
     "sort": {
       "default": "recommended",
-      "description": "Order of the results (mode=search).",
+      "description": "Order of search results. Price and size orders are honoured on Homedy, Mudah.my and Pinhome; price-per-area applies to PropertyGuru, Mudah.my and Pinhome. Unsupported orders for a source fall back to site order with a note.",
       "editor": "select",
       "enum": [
         "recommended",
@@ -384,14 +571,36 @@
       "title": "Sort order",
       "type": "string"
     },
+    "source": {
+      "default": "propertyguru",
+      "description": "Marketplace or dataset to use: PropertyGuru SG/MY and DDProperty TH, Homedy Vietnam, Singapore HDB resale transactions, Mudah.my Malaysia, or Pinhome Indonesia. Defaults to PropertyGuru so existing tasks keep running.",
+      "editor": "select",
+      "enum": [
+        "propertyguru",
+        "homedy",
+        "hdb",
+        "mudah",
+        "pinhome"
+      ],
+      "enumTitles": [
+        "PropertyGuru SG/MY & DDProperty TH",
+        "Homedy Vietnam",
+        "HDB Resale Singapore",
+        "Mudah.my Malaysia",
+        "Pinhome Indonesia"
+      ],
+      "prefill": "propertyguru",
+      "title": "Source",
+      "type": "string"
+    },
     "startUrls": {
       "default": [],
-      "description": "Paste PropertyGuru SG/MY or DDProperty TH search-result, listing or project URLs (mode=byUrl).",
+      "description": "Paste URLs for mode=byUrl: PropertyGuru/DDProperty search, listing or project URLs, Homedy listing or project URLs, and Mudah.my or Pinhome listing URLs. Hosts are auto-detected per URL when multiple sources are pasted.",
       "editor": "requestListSources",
       "items": {
         "properties": {
           "url": {
-            "description": "PropertyGuru or DDProperty URL.",
+            "description": "Search, listing or project URL.",
             "title": "URL",
             "type": "string"
           }
@@ -404,7 +613,7 @@
     },
     "tenure": {
       "default": "any",
-      "description": "Freehold or leasehold (mode=search, sale only).",
+      "description": "Freehold or leasehold (PropertyGuru sale searches and Mudah.my listings).",
       "editor": "select",
       "enum": [
         "any",
@@ -419,12 +628,77 @@
       "prefill": "any",
       "title": "Tenure",
       "type": "string"
+    },
+    "town": {
+      "default": "",
+      "description": "Singapore HDB town filter for source=hdb; leave blank for all towns. Required when mode=byTown.",
+      "editor": "select",
+      "enum": [
+        "",
+        "ANG MO KIO",
+        "BEDOK",
+        "BISHAN",
+        "BUKIT BATOK",
+        "BUKIT MERAH",
+        "BUKIT PANJANG",
+        "BUKIT TIMAH",
+        "CENTRAL AREA",
+        "CHOA CHU KANG",
+        "CLEMENTI",
+        "GEYLANG",
+        "HOUGANG",
+        "JURONG EAST",
+        "JURONG WEST",
+        "KALLANG/WHAMPOA",
+        "MARINE PARADE",
+        "PASIR RIS",
+        "PUNGGOL",
+        "QUEENSTOWN",
+        "SEMBAWANG",
+        "SENGKANG",
+        "SERANGOON",
+        "TAMPINES",
+        "TOA PAYOH",
+        "WOODLANDS",
+        "YISHUN"
+      ],
+      "enumTitles": [
+        "All towns",
+        "Ang Mo Kio",
+        "Bedok",
+        "Bishan",
+        "Bukit Batok",
+        "Bukit Merah",
+        "Bukit Panjang",
+        "Bukit Timah",
+        "Central Area",
+        "Choa Chu Kang",
+        "Clementi",
+        "Geylang",
+        "Hougang",
+        "Jurong East",
+        "Jurong West",
+        "Kallang/Whampoa",
+        "Marine Parade",
+        "Pasir Ris",
+        "Punggol",
+        "Queenstown",
+        "Sembawang",
+        "Sengkang",
+        "Serangoon",
+        "Tampines",
+        "Toa Payoh",
+        "Woodlands",
+        "Yishun"
+      ],
+      "title": "HDB town (source=hdb)",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "PropertyGuru & DDProperty Scraper Input",
+  "title": "Southeast Asia Property Listings Scraper Input",
   "type": "object"
 }

@@ -1,15 +1,15 @@
 {
-  "description": "Choose how to find games, then collect full Steam store details: pricing, system requirements, media, DLC, tags and reviews.",
+  "description": "Choose a data source and lookup mode, then collect Steam store records, SteamCharts player counts and history, Wikidata cross-platform metadata, SteamSpy owner and playtime stats, or Steam Web API player counts, news and achievements.",
   "properties": {
     "appIds": {
-      "description": "Numeric App IDs or store links. Example: 570 or https://store.steampowered.com/app/570/",
+      "description": "Numeric Steam App IDs or store links. Used by Steam App IDs, SteamCharts game details, SteamSpy app details and Steam Web API modes. Example: 570 or https://store.steampowered.com/app/570/",
       "editor": "stringList",
       "title": "Steam App IDs",
       "type": "array"
     },
     "appType": {
       "default": "",
-      "description": "Keep only one Steam app type in the results.",
+      "description": "Keep only one Steam app type in Steam results.",
       "editor": "select",
       "enum": [
         "",
@@ -39,12 +39,12 @@
         "Mods",
         "Advertising"
       ],
-      "title": "App type",
+      "title": "Steam app type",
       "type": "string"
     },
     "browseCategory": {
       "default": "topSellers",
-      "description": "Used by Browse Steam charts mode. Top sellers, new releases, current specials, coming soon and weeklong deals are available.",
+      "description": "Used by Steam browse mode. Top sellers, new releases, current specials, coming soon and weeklong deals are available.",
       "editor": "select",
       "enum": [
         "topSellers",
@@ -65,7 +65,7 @@
     },
     "country": {
       "default": "us",
-      "description": "Prices, availability and age ratings come from this Steam storefront.",
+      "description": "Prices, availability and age ratings come from this Steam storefront. Also used as the language/country hint for Steam Web API news.",
       "editor": "select",
       "enum": [
         "us",
@@ -164,24 +164,80 @@
       "title": "Store country",
       "type": "string"
     },
+    "fromYear": {
+      "description": "Only include Wikidata games released from this year onwards.",
+      "maximum": 2030,
+      "minimum": 1950,
+      "title": "From release year",
+      "type": "integer"
+    },
+    "gameUrl": {
+      "description": "Full Wikidata item URL for wikidataGameDetails mode; the Q-ID is read from the link.",
+      "editor": "textfield",
+      "title": "Wikidata game URL",
+      "type": "string"
+    },
+    "genre": {
+      "description": "Filter Wikidata results by video game genre. Used by wikidataSearch, wikidataByPlatform and wikidataRecentReleases modes.",
+      "editor": "select",
+      "enum": [
+        "action game",
+        "adventure game",
+        "role-playing video game",
+        "strategy video game",
+        "simulation video game",
+        "sports video game",
+        "racing video game",
+        "puzzle video game",
+        "platform game",
+        "first-person shooter",
+        "action-adventure game",
+        "fighting game",
+        "shoot 'em up"
+      ],
+      "enumTitles": [
+        "Action",
+        "Adventure",
+        "Role-Playing (RPG)",
+        "Strategy",
+        "Simulation",
+        "Sports",
+        "Racing",
+        "Puzzle",
+        "Platform / Platformer",
+        "First-Person Shooter (FPS)",
+        "Action-Adventure",
+        "Fighting",
+        "Shoot 'em Up"
+      ],
+      "title": "Genre filter",
+      "type": "string"
+    },
+    "includeFullHistory": {
+      "default": true,
+      "description": "Used by steamchartsGameDetails mode. Fetch the complete average-player history back to 2012; disable for a lighter response with only the monthly summary table.",
+      "prefill": true,
+      "title": "Include full player-count history",
+      "type": "boolean"
+    },
     "includeReviews": {
       "default": true,
       "description": "Collect the current Steam review summary (totals, label and score).",
       "prefill": true,
       "sectionCaption": "Extra data",
-      "title": "Include review stats",
+      "title": "Include Steam review stats",
       "type": "boolean"
     },
     "includeSimilarGames": {
       "default": true,
       "description": "Collect the games Steam recommends in the More like this carousel, with their titles.",
       "prefill": false,
-      "title": "Include similar games",
+      "title": "Include similar Steam games",
       "type": "boolean"
     },
     "language": {
       "default": "english",
-      "description": "Text language for descriptions, system requirements and review labels.",
+      "description": "Text language for Steam descriptions, system requirements and review labels. Also used as the language hint for Steam Web API news.",
       "editor": "select",
       "enum": [
         "english",
@@ -250,63 +306,281 @@
       "title": "Store language",
       "type": "string"
     },
+    "maxCurrentPlayers": {
+      "description": "Drop SteamCharts top, trending and search games with more current concurrent players than this.",
+      "maximum": 5000000,
+      "minimum": 0,
+      "title": "Maximum current players",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 10,
-      "description": "Stop after this many game records. Each record is one Steam app.",
+      "description": "Stop after this many records. Each record is one Steam app, player-count row, player-history item, Wikidata game or Steam Web API item.",
       "maximum": 1000,
       "minimum": 1,
       "prefill": 1,
-      "title": "Maximum games",
+      "sectionCaption": "Limits",
+      "title": "Maximum records",
       "type": "integer"
     },
     "maxResultsPerQuery": {
       "default": 10,
-      "description": "How many Steam search matches to consider for each game name. Used by search mode.",
+      "description": "How many Steam search matches to consider for each game name. Used by Steam search mode.",
       "maximum": 100,
       "minimum": 1,
-      "title": "Matches per name",
+      "title": "Steam matches per name",
+      "type": "integer"
+    },
+    "minCurrentPlayers": {
+      "description": "Drop SteamCharts top, trending and search games with fewer current concurrent players than this.",
+      "maximum": 5000000,
+      "minimum": 0,
+      "title": "Minimum current players",
       "type": "integer"
     },
     "mode": {
       "default": "urls",
-      "description": "Pick one lookup method. Steam store URLs, App IDs, keyword search and Steam charts are all supported.",
+      "description": "Pick one lookup mode. Steam's original four modes stay unchanged; other source modes are prefixed (steamcharts*, wikidata*, steamspy*, steamweb*).",
       "editor": "select",
       "enum": [
         "urls",
         "appIds",
         "search",
-        "browse"
+        "browse",
+        "steamchartsTopGames",
+        "steamchartsTrending",
+        "steamchartsSearch",
+        "steamchartsGameDetails",
+        "steamchartsTopRecords",
+        "wikidataSearch",
+        "wikidataGameDetails",
+        "wikidataByPlatform",
+        "wikidataRecentReleases",
+        "steamspyAppDetails",
+        "steamspyTop100",
+        "steamspyTop100Forever",
+        "steamspyTop100Owned",
+        "steamspyGenre",
+        "steamspyTag",
+        "steamspyAll",
+        "steamwebCurrentPlayers",
+        "steamwebNews",
+        "steamwebAchievements"
       ],
       "enumTitles": [
         "Steam store URLs",
         "Steam App IDs",
-        "Search by game name",
-        "Browse Steam charts"
+        "Search Steam by game name",
+        "Browse Steam charts",
+        "SteamCharts top games by current players",
+        "SteamCharts trending 24-hour gainers",
+        "Search games on SteamCharts",
+        "SteamCharts game details and player history",
+        "SteamCharts all-time peak records",
+        "Search games on Wikidata",
+        "Wikidata game details",
+        "Browse games on a Wikidata platform",
+        "Recent Wikidata game additions",
+        "SteamSpy app details",
+        "SteamSpy top 100 in 2 weeks",
+        "SteamSpy top 100 forever",
+        "SteamSpy top 100 owned",
+        "SteamSpy games by genre",
+        "SteamSpy games by tag",
+        "SteamSpy all apps (first 1000)",
+        "Steam Web API current player count",
+        "Steam Web API news",
+        "Steam Web API global achievements"
       ],
       "prefill": "urls",
-      "sectionCaption": "Games to collect",
       "title": "How to find games",
       "type": "string"
     },
+    "platform": {
+      "description": "Used by wikidataByPlatform, wikidataSearch and wikidataRecentReleases modes.",
+      "editor": "select",
+      "enum": [
+        "Windows",
+        "PlayStation 4",
+        "PlayStation 5",
+        "Xbox One",
+        "Xbox Series X",
+        "Nintendo Switch",
+        "iOS",
+        "Android",
+        "PlayStation 3",
+        "Xbox 360",
+        "PlayStation 2",
+        "Wii",
+        "Wii U",
+        "Game Boy",
+        "Game Boy Color",
+        "Game Boy Advance",
+        "Super Nintendo Entertainment System",
+        "Sega Genesis",
+        "Nintendo 64",
+        "Xbox",
+        "PlayStation",
+        "DOS",
+        "Amiga",
+        "Atari 2600",
+        "Nintendo Entertainment System"
+      ],
+      "enumTitles": [
+        "Windows PC",
+        "PlayStation 4",
+        "PlayStation 5",
+        "Xbox One",
+        "Xbox Series X/S",
+        "Nintendo Switch",
+        "iPhone / iOS",
+        "Android",
+        "PlayStation 3",
+        "Xbox 360",
+        "PlayStation 2",
+        "Wii",
+        "Wii U",
+        "Game Boy (Original)",
+        "Game Boy Color",
+        "Game Boy Advance",
+        "SNES",
+        "Sega Genesis / Mega Drive",
+        "Nintendo 64",
+        "Xbox (Original)",
+        "PlayStation (PSX)",
+        "DOS",
+        "Amiga",
+        "Atari 2600",
+        "NES"
+      ],
+      "title": "Platform filter",
+      "type": "string"
+    },
+    "query": {
+      "description": "Game title or phrase for wikidataSearch mode.",
+      "editor": "textfield",
+      "sectionCaption": "Wikidata game metadata",
+      "title": "Wikidata game name to search",
+      "type": "string"
+    },
     "searchQueries": {
-      "description": "Steam's search is used for each name. The top matches are collected and de-duplicated by App ID.",
+      "description": "Steam's search is used for each name in search mode. The top matches are collected and de-duplicated by App ID.",
       "editor": "stringList",
-      "title": "Game names to search",
+      "title": "Steam game names to search",
       "type": "array"
     },
+    "searchQuery": {
+      "description": "Game name or partial title for steamchartsSearch mode, for example counter-strike.",
+      "editor": "textfield",
+      "sectionCaption": "SteamCharts player counts",
+      "title": "SteamCharts search query",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which catalog to read: Steam Store, SteamCharts, Wikidata, SteamSpy or the Steam Web API. Auto picks the source from the mode, URLs or source-specific fields.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "steam",
+        "steamcharts",
+        "wikidata",
+        "steamspy",
+        "steamweb"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "Steam Store",
+        "SteamCharts",
+        "Wikidata",
+        "SteamSpy",
+        "Steam Web API"
+      ],
+      "prefill": "auto",
+      "sectionCaption": "What to scrape",
+      "title": "Data source",
+      "type": "string"
+    },
     "startUrls": {
-      "description": "Full Steam store page links, for example https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
+      "description": "Full Steam store page links, for example https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/. When source is Auto, SteamCharts, Wikidata, SteamSpy and Steam Web API URLs are also detected and the App ID or Wikidata item is read from the link.",
       "editor": "requestListSources",
       "prefill": [
         {
           "url": "https://store.steampowered.com/app/570/Dota_2/"
         }
       ],
+      "sectionCaption": "Games to collect",
       "title": "Steam store URLs",
       "type": "array"
+    },
+    "steamspyGenre": {
+      "description": "SteamSpy genre used by steamspyGenre mode. Only genres that currently return games are listed.",
+      "editor": "select",
+      "enum": [
+        "Action",
+        "Adventure",
+        "Casual",
+        "Early Access",
+        "Free To Play",
+        "Indie",
+        "Massively Multiplayer",
+        "Racing",
+        "RPG",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Video Production",
+        "Audio Production",
+        "Game Development",
+        "Photo Editing",
+        "Software Training",
+        "Utilities"
+      ],
+      "enumTitles": [
+        "Action",
+        "Adventure",
+        "Casual",
+        "Early Access",
+        "Free To Play",
+        "Indie",
+        "Massively Multiplayer",
+        "Racing",
+        "RPG",
+        "Simulation",
+        "Sports",
+        "Strategy",
+        "Video Production",
+        "Audio Production",
+        "Game Development",
+        "Photo Editing",
+        "Software Training",
+        "Utilities"
+      ],
+      "sectionCaption": "SteamSpy owner & playtime stats",
+      "title": "SteamSpy genre",
+      "type": "string"
+    },
+    "steamspyTag": {
+      "description": "SteamSpy tag used by steamspyTag mode, for example Multiplayer or Indie. SteamSpy tags are an open tag vocabulary, so this is free text.",
+      "editor": "textfield",
+      "title": "SteamSpy tag",
+      "type": "string"
+    },
+    "toYear": {
+      "description": "Only include Wikidata games released up to and including this year.",
+      "maximum": 2030,
+      "minimum": 1950,
+      "title": "To release year",
+      "type": "integer"
+    },
+    "wikidataId": {
+      "description": "Wikidata entity ID for wikidataGameDetails mode, for example Q1075592.",
+      "editor": "textfield",
+      "title": "Wikidata ID",
+      "type": "string"
     }
   },
   "schemaVersion": 1,
-  "title": "Steam Game Specs, Pricing & Media Input",
+  "title": "Steam Game Specs, Player Counts & Metadata Input",
   "type": "object"
 }

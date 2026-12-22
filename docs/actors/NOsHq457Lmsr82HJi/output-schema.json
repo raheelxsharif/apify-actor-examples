@@ -1,11 +1,17 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "PlugShare EV charging stations: coordinates, address, connectors and power, live outlet availability, structured charging prices, networks, PlugScore, driver reviews and photos.",
+  "description": "EV charging stations from PlugShare, Open Charge Map and OpenStreetMap with coordinates, connectors and power, live availability, prices, networks, PlugScore, reviews and photos; plus CityBikes bike-share networks and stations with free bikes, docks and e-bike counts.",
   "properties": {
     "availability": {
       "description": "Live charger status per station: available and in-use counts, outlet status, connectors and power.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=availability",
       "title": "Live availability",
+      "type": "string"
+    },
+    "bikeShare": {
+      "description": "CityBikes networks and live stations: free bikes, empty docks, e-bikes, payment methods and coordinates.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=bikeShare",
+      "title": "Bike-share",
       "type": "string"
     },
     "chargingStations": {
@@ -45,6 +51,6 @@
       "type": "string"
     }
   },
-  "title": "PlugShare EV Charger Finder with Live Status & Pricing Output",
+  "title": "PlugShare, Open Charge Map, OpenStreetMap & CityBikes EV Charger and Bike-Share Output",
   "type": "object"
 }

@@ -1,9 +1,9 @@
 {
-  "description": "Browse or search Remotive's public remote job catalog with filters and result-page pagination.",
+  "description": "Search remote job boards or look up jobs by ID or URL, with shared keyword, category, location, type, seniority, skills and recency filters.",
   "properties": {
     "category": {
       "default": "",
-      "description": "Keep jobs from one Remotive category. Legacy slugs such as software-dev are mapped automatically.",
+      "description": "Keep jobs from one category or industry. Remotive categories are listed; other boards accept their own category, industry or tag labels. Legacy slugs such as software-dev are mapped automatically.",
       "editor": "select",
       "enumSuggestedValues": [
         "",
@@ -85,10 +85,18 @@
     },
     "includeDetails": {
       "default": true,
-      "description": "Open each job page for the full description, expiry date, company website and eligible countries. Disable for a faster metadata-only run.",
+      "description": "Open each job page for full descriptions, expiry date, company website and eligible countries where the board exposes them. Disable for a faster metadata-only run.",
       "prefill": true,
       "title": "Fetch full descriptions",
       "type": "boolean"
+    },
+    "jobIds": {
+      "default": [],
+      "description": "Job IDs, slugs or full job URLs to resolve when Mode is 'Look up jobs by ID or URL'. Accepts mixed boards and removes duplicates.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Job IDs or URLs",
+      "type": "array"
     },
     "jobType": {
       "default": "",
@@ -130,7 +138,7 @@
     },
     "language": {
       "default": "",
-      "description": "Keep listings written in one language. Use an ISO 639-1 code such as en, de, fr, es, pt or ja.",
+      "description": "Keep listings written in one language (Remotive). Use an ISO 639-1 code such as en, de, fr, es, pt or ja.",
       "editor": "select",
       "enumSuggestedValues": [
         "",
@@ -174,7 +182,7 @@
     },
     "location": {
       "default": "",
-      "description": "Keep jobs whose candidate location includes this country or region, e.g. USA, Europe, Worldwide, Germany. Any Remotive location facet is accepted.",
+      "description": "Keep jobs open to this candidate country or region, e.g. USA, Europe, Worldwide, Germany, United Kingdom. Works across all boards.",
       "editor": "select",
       "enumSuggestedValues": [
         "",
@@ -237,15 +245,17 @@
     },
     "mode": {
       "default": "browse",
-      "description": "Browse the catalog or search with a keyword. Both modes accept all filters and paginate the public result pages.",
+      "description": "Browse the catalog, search with a keyword, or look up specific jobs by ID or URL. Every mode accepts the shared filters.",
       "editor": "select",
       "enumSuggestedValues": [
         "browse",
-        "search"
+        "search",
+        "getJob"
       ],
       "enumTitles": [
         "Browse all jobs",
-        "Search with a keyword"
+        "Search with a keyword",
+        "Look up jobs by ID or URL"
       ],
       "prefill": "browse",
       "title": "Mode",
@@ -262,7 +272,7 @@
     },
     "query": {
       "default": "",
-      "description": "Keyword matched by Remotive against job titles and descriptions. Leave blank to browse. Old inputs that use 'search' or 'keyword' still work.",
+      "description": "Keyword matched against job titles, companies, descriptions, categories and tags. Leave blank to browse. Old inputs that use 'search' or 'keyword' still work.",
       "editor": "textfield",
       "prefill": "",
       "title": "Search keyword",
@@ -328,9 +338,35 @@
       "prefill": [],
       "title": "Skills",
       "type": "array"
+    },
+    "source": {
+      "default": "remotive",
+      "description": "Which remote job board to read. Choose 'auto' to detect the board from a pasted job URL.",
+      "editor": "select",
+      "enumSuggestedValues": [
+        "remotive",
+        "remoteok",
+        "weworkremotely",
+        "himalayas",
+        "jobicy",
+        "workingnomads",
+        "auto"
+      ],
+      "enumTitles": [
+        "Remotive",
+        "Remote OK",
+        "We Work Remotely",
+        "Himalayas",
+        "Jobicy",
+        "Working Nomads",
+        "Auto-detect from URL"
+      ],
+      "prefill": "remotive",
+      "title": "Job board",
+      "type": "string"
     }
   },
   "schemaVersion": 1,
-  "title": "Remotive Remote Job Listings Input",
+  "title": "Multi-Board Remote Jobs Input",
   "type": "object"
 }

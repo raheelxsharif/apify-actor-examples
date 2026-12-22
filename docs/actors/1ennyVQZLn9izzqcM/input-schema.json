@@ -1,9 +1,9 @@
 {
-  "description": "Search PSA population reports, fetch a full set census, or look up specific spec numbers.",
+  "description": "Look up graded collectible populations across PSA cards, NGC coins, CGC cards, CGC comics and PMG banknotes by keyword, set/series URL, category or exact ID.",
   "properties": {
     "category": {
       "default": "all",
-      "description": "Limit search results and label records with the collectible category. Choose All to search every category.",
+      "description": "Limit PSA search results and label PSA records with the collectible category. Choose All to search every PSA category. Legacy sport is accepted in code.",
       "editor": "select",
       "enum": [
         "all",
@@ -55,12 +55,64 @@
       ],
       "prefill": "all",
       "sectionCaption": "Filters",
-      "title": "Collectible category",
+      "title": "PSA collectible category",
+      "type": "string"
+    },
+    "categoryId": {
+      "description": "NGC coin category ID, CGC card category ID, or PMG note category ID (with countryId). Use listCategories/listSubcategories to discover IDs.",
+      "maximum": 999999,
+      "minimum": 1,
+      "title": "Category ID",
+      "type": "integer"
+    },
+    "countryId": {
+      "description": "PMG country ID from listCategories; use it to list that country's note categories or, together with categoryId, its denominations.",
+      "maximum": 9999,
+      "minimum": 1,
+      "title": "PMG country ID (mode=listSubcategories)",
+      "type": "integer"
+    },
+    "designation": {
+      "default": "",
+      "description": "Filter NGC coins by designation. SP is filtered client-side and works with gradingScale.",
+      "editor": "select",
+      "enum": [
+        "",
+        "MS",
+        "PF",
+        "SP"
+      ],
+      "enumTitles": [
+        "All designations",
+        "MS (Mint State)",
+        "PF (Proof)",
+        "SP (Specimen)"
+      ],
+      "title": "Coin designation (NGC)",
+      "type": "string"
+    },
+    "gradingScale": {
+      "default": "all",
+      "description": "Which NGC population table to read: all standard grades, Details grades, Sheldon scale, or the NGCX 1–10 scale. Other sources ignore this field.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "details",
+        "sheldon",
+        "ngcx"
+      ],
+      "enumTitles": [
+        "All standard grades",
+        "Details grades",
+        "Sheldon scale",
+        "NGCX 10-point scale"
+      ],
+      "title": "NGC grading scale",
       "type": "string"
     },
     "headingIds": {
       "default": [],
-      "description": "Numeric PSA set IDs from a population URL's last path segment. Use when you already store set IDs.",
+      "description": "Numeric PSA set heading IDs (last path segment of a PSA pop URL). For NGC/CGC, numeric series/group IDs are also accepted here when seriesId is empty.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -69,11 +121,18 @@
       "title": "Set heading IDs",
       "type": "array"
     },
+    "includeGradeBreakdown": {
+      "default": true,
+      "description": "Include the nested gradeBreakdown (and PSA pop) object with each grade count. Turn off to keep only totals and flat grade fields.",
+      "prefill": true,
+      "title": "Include full grade breakdown",
+      "type": "boolean"
+    },
     "includeSetTotal": {
       "default": false,
-      "description": "Emit one extra row with the set-wide grade census (mode=setPopulation).",
+      "description": "Emit one extra row with the PSA set-wide grade census (mode=setPopulation).",
       "prefill": false,
-      "title": "Include set total",
+      "title": "Include PSA set total",
       "type": "boolean"
     },
     "isPsaDna": {
@@ -85,18 +144,18 @@
     },
     "maxEnrichSets": {
       "default": 10,
-      "description": "Maximum matching sets to fetch when keyword results need population counts (mode=searchCards).",
+      "description": "Maximum matching sets/series walked for population rows after a keyword search (PSA searchCards, NGC search). Set 0-equivalent via minimum 1.",
       "maximum": 100,
       "minimum": 1,
       "prefill": 10,
-      "title": "Maximum sets to enrich",
+      "title": "Maximum sets / series to enrich",
       "type": "integer"
     },
     "maxGrade10": {
-      "description": "Keep cards with at most this many PSA 10 copies.",
+      "description": "Keep records with at most this many top-grade copies.",
       "maximum": 10000000,
       "minimum": 0,
-      "title": "Maximum PSA 10 population",
+      "title": "Maximum top-grade count",
       "type": "integer"
     },
     "maxItems": {
@@ -112,7 +171,7 @@
     },
     "maxSearchPages": {
       "default": 5,
-      "description": "Maximum keyword-search pages to walk when matching sets need population enrichment.",
+      "description": "Maximum PSA keyword-search pages walked when matching sets need enrichment (mode=searchCards).",
       "maximum": 50,
       "minimum": 1,
       "prefill": 5,
@@ -121,7 +180,7 @@
     },
     "maxSetPages": {
       "default": 20,
-      "description": "Maximum 500-card pages to walk per set when resolving spec numbers.",
+      "description": "Maximum 500-card pages walked per set when resolving PSA spec numbers.",
       "maximum": 200,
       "minimum": 1,
       "prefill": 20,
@@ -129,21 +188,21 @@
       "type": "integer"
     },
     "maxTotal": {
-      "description": "Keep cards with at most this many graded copies.",
+      "description": "Keep records with at most this many graded copies. Legacy maxPopulation is accepted in code.",
       "maximum": 10000000,
       "minimum": 0,
       "title": "Maximum total graded",
       "type": "integer"
     },
     "minGrade10": {
-      "description": "Keep cards with at least this many PSA 10 copies.",
+      "description": "Keep records with at least this many top-grade copies: PSA 10, NGC 70 (+Star), CGC Gem Mint/Pristine/Perfect 10, PMG 70.",
       "maximum": 10000000,
       "minimum": 0,
-      "title": "Minimum PSA 10 population",
+      "title": "Minimum top-grade count",
       "type": "integer"
     },
     "minTotal": {
-      "description": "Keep cards with at least this many graded copies.",
+      "description": "Keep records with at least this many graded copies. Legacy minPopulation is accepted in code.",
       "maximum": 10000000,
       "minimum": 0,
       "title": "Minimum total graded",
@@ -151,84 +210,197 @@
     },
     "mode": {
       "default": "searchCards",
-      "description": "Search cards by keyword, fetch a full set population report, or look up specific spec numbers.",
+      "description": "search finds cards/coins/notes by keyword; population reads a set, series or category report; lookup resolves exact IDs; listCategories, listSubcategories and listSeries show the catalog. Legacy values searchBySet, searchCards, setPopulation, cardPopulation, searchCoinSeries, byCategoryId, searchSeries and listCoinTypes are accepted and mapped; recentGrades reports that PSA no longer publishes a recent-grades feed.",
       "editor": "select",
       "enum": [
         "searchCards",
+        "search",
+        "population",
+        "lookup",
+        "listCategories",
+        "listSubcategories",
+        "listSeries",
+        "listCoinTypes",
         "setPopulation",
         "cardPopulation",
         "searchBySet",
+        "searchCoinSeries",
+        "byCategoryId",
+        "searchSeries",
         "recentGrades"
       ],
       "enumTitles": [
-        "Search cards by keyword",
-        "Full set population report",
-        "Specific spec numbers",
-        "Full set population report (legacy name)",
+        "Search cards by keyword (PSA default)",
+        "Search by keyword (all sources)",
+        "Set, series or category population report",
+        "Look up by spec, population or note ID",
+        "List categories / countries",
+        "List subcategories / denominations",
+        "List series / sets",
+        "List coin types in an NGC series",
+        "Full set population report (PSA legacy)",
+        "Specific spec numbers (PSA legacy)",
+        "Full set population report (PSA legacy alias)",
+        "Search coin series (NGC legacy)",
+        "Population by category (NGC legacy)",
+        "Search series (NGC legacy)",
         "Recently graded (no longer available)"
       ],
       "prefill": "searchCards",
-      "sectionCaption": "Mode and lookup",
-      "title": "What to look up",
+      "title": "Mode",
       "type": "string"
+    },
+    "populationIds": {
+      "default": [],
+      "description": "Exact NGC population IDs, CGC population IDs or PMG note IDs for mode=lookup. The legacy populationId key is accepted in code.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Population / note IDs",
+      "type": "array"
     },
     "query": {
       "default": "1952 Topps Mickey Mantle",
-      "description": "Player, card, set or year to search, for example \"1952 Topps Mickey Mantle\" or \"Charizard\".",
+      "description": "Player, card, coin, comic, note, set or series keyword, for example \"1952 Topps Mickey Mantle\", \"Morgan Dollar\", \"Charizard\" or \"morgan\". The legacy keywords, searchTerm and searchQuery keys are accepted in code.",
       "editor": "textfield",
       "prefill": "1952 Topps Mickey Mantle",
+      "sectionCaption": "Query and lookup targets",
       "title": "Search query",
       "type": "string"
     },
     "requestDelaySecs": {
       "default": 0.8,
-      "description": "Pause between PSA requests to stay inside its rate limits.",
+      "description": "Pause between PSA requests to stay inside its rate limits. NGC, CGC and PMG JSON APIs use retry/backoff without a fixed pause.",
       "maximum": 5,
       "minimum": 0,
       "prefill": 0.8,
-      "title": "Delay between requests (seconds)",
+      "title": "Delay between PSA requests (seconds)",
       "type": "number"
+    },
+    "seriesId": {
+      "description": "NGC research group ID or CGC research group/set ID (population/listSeries). Use listSeries to discover IDs.",
+      "maximum": 999999,
+      "minimum": 1,
+      "title": "Series / group ID",
+      "type": "integer"
     },
     "setUrls": {
       "default": [],
-      "description": "PSA population set links, for example https://www.psacard.com/pop/baseball-cards/1952/topps/49722. Used by setPopulation and as the set context for cardPopulation.",
+      "description": "Pasted population-report page URLs. Supported hosts: psacard.com/pop, ngccoin.com/population-report, cgccards.com/population-report, cgccomics.com/population-report and pmgnotes.com/population-report. Source auto-detects from the URL host. Legacy popUrls, censusUrls and startUrls keys are accepted in code.",
       "editor": "stringList",
       "items": {
         "type": "string"
       },
       "prefill": [],
-      "sectionCaption": "Set and card lookup",
-      "title": "Population set URLs",
+      "title": "Report URLs",
       "type": "array"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which population report to read: PSA cards (default when no source or URL decides), NGC coins, CGC Cards (trading/sports/non-sports), CGC Comics (comics/magazines/pulps/concert posters/lobby cards), or PMG banknotes. Auto detects the source from pasted report URLs, legacy mode names, and otherwise uses PSA.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "psa",
+        "ngc",
+        "cgccards",
+        "cgccomics",
+        "pmg"
+      ],
+      "enumTitles": [
+        "Auto (detect from URL or inputs, else PSA)",
+        "PSA cards",
+        "NGC coins",
+        "CGC Cards",
+        "CGC Comics",
+        "PMG banknotes"
+      ],
+      "prefill": "auto",
+      "sectionCaption": "Source and mode",
+      "sectionDescription": "Pick a grader or let Auto choose from URLs and legacy inputs, then choose what to look up.",
+      "title": "Source",
+      "type": "string"
     },
     "specNumbers": {
       "default": [],
-      "description": "PSA spec IDs to pick out of the supplied set (mode=cardPopulation). Also accepts comma-separated values.",
+      "description": "PSA spec IDs to pick out of the supplied set (mode=cardPopulation or lookup). Also accepts comma-separated values.",
       "editor": "stringList",
       "items": {
         "type": "string"
       },
       "prefill": [],
-      "title": "Spec numbers",
+      "title": "PSA spec numbers",
       "type": "array"
     },
+    "subcategoryId": {
+      "description": "NGC subcategory ID, CGC set-family subcategory ID, or PMG denomination subcategory ID.",
+      "maximum": 999999,
+      "minimum": 1,
+      "title": "Subcategory / denomination ID",
+      "type": "integer"
+    },
     "subjectContains": {
-      "description": "Keep only cards whose player, character or subject contains this text.",
+      "description": "Keep only records whose player, character, coin, comic, note, set or category text contains this value (case-insensitive).",
       "editor": "textfield",
-      "title": "Subject contains",
+      "title": "Subject / name contains",
       "type": "string"
     },
     "varietyContains": {
-      "description": "Keep only cards whose variety, parallel or pedigree contains this text.",
+      "description": "Keep only records whose variety, parallel or variant contains this value (case-insensitive).",
       "editor": "textfield",
       "title": "Variety contains",
       "type": "string"
+    },
+    "vertical": {
+      "default": "auto",
+      "description": "CGC Cards vertical (trading-cards, sports-cards, non-sports-cards) or CGC Comics vertical (comics, magazines, pulps, concert-posters, lobby-cards). Auto picks trading-cards for CGC Cards and comics for CGC Comics; search with Auto checks all card verticals.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "trading-cards",
+        "sports-cards",
+        "non-sports-cards",
+        "comics",
+        "magazines",
+        "pulps",
+        "concert-posters",
+        "lobby-cards"
+      ],
+      "enumTitles": [
+        "Auto (source default / all card verticals for search)",
+        "CGC Cards — trading cards (Pokémon, MTG, One Piece, …)",
+        "CGC Cards — sports cards",
+        "CGC Cards — non-sports cards",
+        "CGC Comics — comic books",
+        "CGC Comics — magazines",
+        "CGC Comics — pulps",
+        "CGC Comics — concert posters",
+        "CGC Comics — lobby cards"
+      ],
+      "title": "CGC vertical",
+      "type": "string"
+    },
+    "yearFrom": {
+      "description": "Keep records whose numeric year is at least this value (coin, card, comic or note year).",
+      "maximum": 2100,
+      "minimum": 1000,
+      "title": "Year from",
+      "type": "integer"
+    },
+    "yearTo": {
+      "description": "Keep records whose numeric year is at most this value.",
+      "maximum": 2100,
+      "minimum": 1000,
+      "title": "Year to",
+      "type": "integer"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "PSA Card Population Lookup Input",
+  "title": "Graded Collectible Population Lookup Input",
   "type": "object"
 }

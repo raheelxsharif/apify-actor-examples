@@ -1,29 +1,120 @@
 {
-  "description": "Look up RockAuto parts by keyword, part number, vehicle fitment, or a pasted RockAuto URL. Returns prices, core charges, fitment notes and optional part details.",
+  "description": "Look up auto parts and tires by keyword, part number, vehicle fitment, tire size or pasted URL across RockAuto, JEGS, SimpleTire and Advance Auto Parts. Returns live prices, fitment, specifications and optional enrichment.",
   "properties": {
+    "availability": {
+      "description": "Advance Auto Parts fulfillment filter: any, free in-store pickup (pickup) or ship to home (ship).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "pickup",
+        "ship"
+      ],
+      "enumTitles": [
+        "Any availability",
+        "Free in-store pickup",
+        "Ship to home"
+      ],
+      "title": "Availability (Advance)",
+      "type": "string"
+    },
+    "category": {
+      "description": "Category slug for `browseByCategory`: one of Advance Auto Parts' 35 top-level categories (e.g. `braking`, `batteries-and-chargers`, `wheels-and-tires`) or a JEGS category path (e.g. `Engine_&_Drivetrain`).",
+      "editor": "textfield",
+      "title": "Category",
+      "type": "string"
+    },
     "categoryFilter": {
-      "description": "Only keep records whose category, part type, part group or description matches this text (case-insensitive), e.g. `Brake Pad`, `Oil Filter`.",
+      "description": "Only keep RockAuto and SimpleTire records whose category, part type, part group or description matches this text (case-insensitive), e.g. `Brake Pad`, `Oil Filter`, `winter`.",
       "editor": "textfield",
       "title": "Category / part-type filter",
       "type": "string"
     },
+    "categoryIds": {
+      "description": "Advance `browseByCategoryId` inputs: numeric category group IDs (e.g. `81637`) or full category URLs. Each category is walked with full pagination.",
+      "editor": "stringList",
+      "title": "Category IDs or URLs",
+      "type": "array"
+    },
     "customProxyUrls": {
-      "description": "Optional premium proxy URLs in `http://user:pass@host:port` form to try before Apify's residential pool. Not needed for normal use.",
+      "description": "Optional premium proxy URLs in `http://user:pass@host:port` form tried by RockAuto before Apify's built-in fallback. Not needed for normal use.",
       "editor": "json",
       "isSecret": true,
       "title": "Custom proxy URLs (advanced)",
       "type": "array"
     },
+    "detailLevel": {
+      "description": "Advance output depth: overview (fast search fields) or full (adds list price, online availability and store stock).",
+      "editor": "select",
+      "enum": [
+        "overview",
+        "full"
+      ],
+      "enumTitles": [
+        "Overview",
+        "Full (price and inventory enrichment)"
+      ],
+      "title": "Detail level (Advance)",
+      "type": "string"
+    },
+    "diameter": {
+      "description": "SimpleTire byTireSize rim diameter in inches, e.g. 17 in 225/45R17.",
+      "editor": "select",
+      "enum": [
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "24",
+        "26"
+      ],
+      "enumTitles": [
+        "13\"",
+        "14\"",
+        "15\"",
+        "16\"",
+        "17\"",
+        "18\"",
+        "19\"",
+        "20\"",
+        "21\"",
+        "22\"",
+        "24\"",
+        "26\""
+      ],
+      "title": "Rim diameter in inches (SimpleTire)",
+      "type": "string"
+    },
     "enrichWithPartDetails": {
       "default": false,
-      "description": "Also fetch each part's more-info page for specifications, warranty, OEM / interchange numbers, features and product images. Adds one request per emitted part.",
+      "description": "Also fetch each RockAuto part's more-info page for specifications, warranty, OEM / interchange numbers, features and product images. Adds one request per emitted part.",
       "prefill": false,
-      "title": "Fetch part detail pages",
+      "title": "Fetch RockAuto part detail pages",
       "type": "boolean"
     },
+    "fitment": {
+      "description": "Advance Auto Parts fitment filter when a vehicle is also supplied: any, exact fit or not fitted.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "exact",
+        "notFitted"
+      ],
+      "enumTitles": [
+        "Any fitment",
+        "Exact fit",
+        "Not fitted"
+      ],
+      "title": "Fitment (Advance)",
+      "type": "string"
+    },
     "gradeFilter": {
-      "default": "",
-      "description": "Only keep records in this RockAuto quality group. Applies to catalog and URL modes, which carry RockAuto's grade labels. Leave empty for all grades.",
+      "description": "Only keep RockAuto records in this quality group. Applies to RockAuto catalog and URL modes. Leave empty for all grades.",
       "editor": "select",
       "enum": [
         "",
@@ -41,28 +132,34 @@
         "High Performance",
         "Heavy Duty"
       ],
-      "title": "Quality grade",
+      "title": "RockAuto quality grade",
       "type": "string"
     },
     "inStockOnly": {
       "default": false,
-      "description": "Drop records RockAuto explicitly marks out of stock.",
+      "description": "Drop RockAuto records explicitly marked out of stock.",
       "prefill": false,
-      "title": "In stock only",
+      "title": "In stock only (RockAuto)",
       "type": "boolean"
     },
     "includeFitment": {
       "default": false,
-      "description": "Also fetch each part's buyer's-guide fitment table (make, model, year range). Adds one request per emitted part.",
+      "description": "Also fetch each RockAuto part's buyer's-guide fitment table (make, model, year range). Adds one request per emitted part.",
       "prefill": false,
-      "title": "Fetch fitment applications",
+      "title": "Fetch RockAuto fitment applications",
       "type": "boolean"
     },
+    "interchangePartNumber": {
+      "description": "Advance Auto Parts `searchByKeyword` interchange lookup; replaces free-text queries when set.",
+      "editor": "textfield",
+      "title": "Interchange part number",
+      "type": "string"
+    },
     "manufacturerFilter": {
-      "description": "Only keep records whose manufacturer matches this text (case-insensitive). In `search` mode it is also sent to RockAuto so the 50-result page is filtered at the source.",
+      "description": "Only keep RockAuto and Advance Auto Parts records whose manufacturer or brand matches this text (case-insensitive). For RockAuto search it is also sent at the source; for Advance it is sent as the brand facet.",
       "editor": "textfield",
       "sectionCaption": "Filters",
-      "title": "Manufacturer filter",
+      "title": "Manufacturer / brand filter",
       "type": "string"
     },
     "maxPrice": {
@@ -74,8 +171,8 @@
     },
     "maxResults": {
       "default": 50,
-      "description": "Hard cap on parts emitted across all inputs, after deduplication and filtering.",
-      "maximum": 500,
+      "description": "Hard cap on records emitted across all inputs, after deduplication and filtering.",
+      "maximum": 100000,
       "minimum": 1,
       "prefill": 3,
       "sectionCaption": "Output",
@@ -89,34 +186,57 @@
       "title": "Minimum price (USD)",
       "type": "number"
     },
+    "minRating": {
+      "description": "Drop SimpleTire and Advance Auto Parts records whose average customer rating is below this value (0-5). SimpleTire keeps unrated records; Advance drops them.",
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Minimum customer rating",
+      "type": "number"
+    },
     "mode": {
-      "description": "How to look up parts. `search` runs a keyword or part-number search; `catalog` walks a vehicle (year/make/model/engine) to a part type; `partNumber` finds interchange equivalents; `urls` scrapes pasted RockAuto URLs. When omitted, the actor infers the mode from the fields you filled in.",
+      "description": "How to look up parts. RockAuto: `search`, `catalog`, `partNumber`, `urls`. JEGS: `search`, `browseByCategory`, `byUrl`. SimpleTire: `byTireSize`, `byVehicle`, `byBrand`. Advance Auto Parts: `searchByKeyword` (or `search`), `browseByCategory`, `browseByCategoryId`, `browseCategoryTree`, `byUrl`. When omitted the actor infers the mode from the fields you filled in.",
       "editor": "select",
       "enum": [
         "search",
         "catalog",
         "partNumber",
-        "urls"
+        "urls",
+        "browseByCategory",
+        "browseByCategoryId",
+        "browseCategoryTree",
+        "byUrl",
+        "byTireSize",
+        "byVehicle",
+        "byBrand",
+        "searchByKeyword"
       ],
       "enumTitles": [
-        "Keyword / part-number search",
-        "Vehicle catalog lookup",
-        "Part-number interchange lookup",
-        "Scrape RockAuto URLs"
+        "Search by keyword / part number",
+        "RockAuto vehicle catalog lookup",
+        "RockAuto part-number interchange lookup",
+        "Scrape RockAuto URLs",
+        "Browse a JEGS / Advance category",
+        "Browse Advance category IDs or URLs",
+        "Map Advance category tree",
+        "Fetch products by URL",
+        "SimpleTire search by tire size",
+        "SimpleTire search by vehicle",
+        "SimpleTire browse by brand",
+        "Advance keyword or interchange search"
       ],
       "prefill": "search",
       "sectionCaption": "Lookup",
-      "title": "Lookup mode",
+      "title": "Mode",
       "type": "string"
     },
     "partNumbers": {
-      "description": "Part numbers for `partNumber` mode (e.g. `PH2808`, `51334`). RockAuto returns matching parts from every brand, with live prices and a fitment buyer's guide.",
+      "description": "Part numbers for RockAuto `partNumber` mode (e.g. `PH2808`, `51334`). RockAuto returns matching parts from every brand with live prices and a fitment buyer's guide.",
       "editor": "stringList",
       "title": "Part numbers",
       "type": "array"
     },
     "queries": {
-      "description": "One or more search terms. In `search` mode use part numbers, brands, or categories (e.g. `BREMBO P28004`, `oil filter`, `brake pads`). In `catalog` mode use the part type to open for the chosen vehicle (e.g. `brake pad`, `alternator`, `cabin air filter`).",
+      "description": "One or more search terms. RockAuto: part numbers, brands or categories in `search` mode, or part types such as `brake pad` in `catalog` mode. JEGS: keywords in `search` mode. Advance Auto Parts: keywords or part numbers in `searchByKeyword` mode.",
       "editor": "stringList",
       "prefill": [
         "brake pads"
@@ -124,40 +244,402 @@
       "title": "Search queries / part terms",
       "type": "array"
     },
+    "ratio": {
+      "description": "SimpleTire byTireSize aspect ratio, e.g. 45 in 225/45R17.",
+      "editor": "select",
+      "enum": [
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+        "60",
+        "65",
+        "70",
+        "75",
+        "80",
+        "85"
+      ],
+      "enumTitles": [
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+        "60",
+        "65",
+        "70",
+        "75",
+        "80",
+        "85"
+      ],
+      "title": "Tire aspect ratio (SimpleTire)",
+      "type": "string"
+    },
+    "runFlatOnly": {
+      "default": false,
+      "description": "Only emit SimpleTire tires marked as run-flat.",
+      "prefill": false,
+      "title": "Run-flat tires only (SimpleTire)",
+      "type": "boolean"
+    },
+    "saleOnly": {
+      "default": false,
+      "description": "Only emit Advance Auto Parts products currently flagged on sale.",
+      "prefill": false,
+      "title": "On sale only (Advance)",
+      "type": "boolean"
+    },
+    "sizeBrandFilter": {
+      "description": "Optional SimpleTire byTireSize brand restriction. Leave blank to include every brand for that size.",
+      "editor": "select",
+      "enum": [
+        "",
+        "bridgestone",
+        "continental",
+        "continental-mitas",
+        "cooper",
+        "dunlop",
+        "falken",
+        "federal",
+        "firestone",
+        "general",
+        "goodyear",
+        "gt-radial",
+        "hankook",
+        "hercules",
+        "ironman",
+        "kelly",
+        "kenda",
+        "kumho",
+        "landsail",
+        "laufenn",
+        "lexani",
+        "maxxis",
+        "mastercraft",
+        "mickey-thompson",
+        "milestar",
+        "mrf",
+        "multi-mile",
+        "national",
+        "nexen",
+        "nitto",
+        "nokian",
+        "pirelli",
+        "roadmaster",
+        "sailun",
+        "starfire",
+        "sumitomo",
+        "toyo",
+        "triangle",
+        "westlake",
+        "yokohama",
+        "atturo",
+        "accelera"
+      ],
+      "enumTitles": [
+        "(none — all brands)",
+        "Bridgestone",
+        "Continental",
+        "Continental Mitas",
+        "Cooper",
+        "Dunlop",
+        "Falken",
+        "Federal",
+        "Firestone",
+        "General",
+        "Goodyear",
+        "GT Radial",
+        "Hankook",
+        "Hercules",
+        "Ironman",
+        "Kelly",
+        "Kenda",
+        "Kumho",
+        "Landsail",
+        "Laufenn",
+        "Lexani",
+        "Maxxis",
+        "Mastercraft",
+        "Mickey Thompson",
+        "Milestar",
+        "MRF",
+        "Multi Mile",
+        "National",
+        "Nexen",
+        "Nitto",
+        "Nokian",
+        "Pirelli",
+        "Roadmaster",
+        "Sailun",
+        "Starfire",
+        "Sumitomo",
+        "Toyo",
+        "Triangle",
+        "Westlake",
+        "Yokohama",
+        "Atturo",
+        "Accelera"
+      ],
+      "title": "Size brand filter (SimpleTire)",
+      "type": "string"
+    },
+    "sort": {
+      "description": "Order of emitted records. JEGS supports relevance, price and name orders; Advance also supports most popular and top rated.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "price_asc",
+        "price_desc",
+        "name_asc",
+        "name_desc",
+        "most_popular",
+        "rating_desc"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Price: low to high",
+        "Price: high to low",
+        "Name: A-Z",
+        "Name: Z-A",
+        "Most popular",
+        "Top rated"
+      ],
+      "title": "Sort order",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which retailer or catalog to read. `auto` detects the source from pasted URLs and the mode or fields you filled in; explicit `rockauto`, `jegs`, `simpletire` or `advanceautoparts` routes every input to that source.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "rockauto",
+        "jegs",
+        "simpletire",
+        "advanceautoparts"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "RockAuto",
+        "JEGS",
+        "SimpleTire",
+        "Advance Auto Parts"
+      ],
+      "sectionCaption": "Source",
+      "title": "Data source",
+      "type": "string"
+    },
     "startUrls": {
-      "description": "Paste RockAuto part-search, catalog or more-info URLs. A part-type URL returns that page; a category or engine URL is expanded into its part-type pages until `maxResults` is reached; a more-info URL returns that part's detail record.",
+      "description": "Paste RockAuto part-search/catalog/more-info URLs, JEGS product URLs, or Advance Auto Parts product/category URLs. `source=auto` detects the site from the host; mode aliases `urls` and `byUrl` both work.",
       "editor": "stringList",
       "sectionCaption": "URLs",
-      "title": "RockAuto URLs",
+      "title": "Pasted URLs",
       "type": "array"
     },
+    "storeId": {
+      "description": "Optional Advance Auto Parts store ID for live store quantity in detailLevel=full.",
+      "editor": "textfield",
+      "title": "Store ID (Advance)",
+      "type": "string"
+    },
+    "tireBrand": {
+      "description": "SimpleTire byBrand tire manufacturer to browse.",
+      "editor": "select",
+      "enum": [
+        "bridgestone",
+        "continental",
+        "continental-mitas",
+        "cooper",
+        "dunlop",
+        "falken",
+        "federal",
+        "firestone",
+        "general",
+        "goodyear",
+        "gt-radial",
+        "hankook",
+        "hercules",
+        "ironman",
+        "kelly",
+        "kenda",
+        "kumho",
+        "landsail",
+        "laufenn",
+        "lexani",
+        "maxxis",
+        "mastercraft",
+        "mickey-thompson",
+        "milestar",
+        "mrf",
+        "multi-mile",
+        "national",
+        "nexen",
+        "nitto",
+        "nokian",
+        "pirelli",
+        "roadmaster",
+        "sailun",
+        "starfire",
+        "sumitomo",
+        "toyo",
+        "triangle",
+        "westlake",
+        "yokohama",
+        "atturo",
+        "accelera"
+      ],
+      "enumTitles": [
+        "Bridgestone",
+        "Continental",
+        "Continental Mitas",
+        "Cooper",
+        "Dunlop",
+        "Falken",
+        "Federal",
+        "Firestone",
+        "General",
+        "Goodyear",
+        "GT Radial",
+        "Hankook",
+        "Hercules",
+        "Ironman",
+        "Kelly",
+        "Kenda",
+        "Kumho",
+        "Landsail",
+        "Laufenn",
+        "Lexani",
+        "Maxxis",
+        "Mastercraft",
+        "Mickey Thompson",
+        "Milestar",
+        "MRF",
+        "Multi Mile",
+        "National",
+        "Nexen",
+        "Nitto",
+        "Nokian",
+        "Pirelli",
+        "Roadmaster",
+        "Sailun",
+        "Starfire",
+        "Sumitomo",
+        "Toyo",
+        "Triangle",
+        "Westlake",
+        "Yokohama",
+        "Atturo",
+        "Accelera"
+      ],
+      "prefill": "goodyear",
+      "title": "Tire brand to browse (SimpleTire)",
+      "type": "string"
+    },
     "vehicleEngine": {
-      "description": "Catalog mode: engine, e.g. `2.5L L4`, `5.7L V8 Hemi`. Optional — the first matching engine is used when omitted.",
+      "description": "Engine used to disambiguate a vehicle in RockAuto catalog or Advance vehicle fitment, e.g. `2.5L L4`. Optional; the first matching engine is used when omitted.",
       "editor": "textfield",
       "title": "Vehicle engine",
       "type": "string"
     },
     "vehicleMake": {
-      "description": "Catalog mode: vehicle make, e.g. `Toyota`, `Ford`, `Honda`.",
+      "description": "Vehicle make used by RockAuto `catalog` mode, SimpleTire `byVehicle` mode and Advance vehicle fitment, e.g. `Toyota`, `Ford`, `Honda`.",
       "editor": "textfield",
       "title": "Vehicle make",
       "type": "string"
     },
     "vehicleModel": {
-      "description": "Catalog mode: vehicle model, e.g. `Camry`, `F-150`, `Civic`.",
+      "description": "Vehicle model used by RockAuto `catalog`, SimpleTire `byVehicle` and Advance vehicle fitment, e.g. `Camry`, `F-150`, `Civic`.",
       "editor": "textfield",
       "title": "Vehicle model",
       "type": "string"
     },
+    "vehicleType": {
+      "description": "Advance vehicle fitment type: car or motorcycle.",
+      "editor": "select",
+      "enum": [
+        "car",
+        "motorcycle"
+      ],
+      "enumTitles": [
+        "Car / truck",
+        "Motorcycle"
+      ],
+      "title": "Vehicle type (Advance)",
+      "type": "string"
+    },
     "vehicleYear": {
-      "description": "Catalog mode: model year, e.g. `2020`.",
+      "description": "Model year for RockAuto catalog, SimpleTire byVehicle or Advance vehicle fitment, e.g. `2020`.",
       "maximum": 2030,
       "minimum": 1900,
       "title": "Vehicle year",
       "type": "integer"
+    },
+    "width": {
+      "description": "SimpleTire byTireSize section width in millimeters, e.g. 225 in 225/45R17.",
+      "editor": "select",
+      "enum": [
+        "125",
+        "135",
+        "145",
+        "155",
+        "165",
+        "175",
+        "185",
+        "195",
+        "205",
+        "215",
+        "225",
+        "235",
+        "245",
+        "255",
+        "265",
+        "275",
+        "285",
+        "295",
+        "305",
+        "315",
+        "325",
+        "335",
+        "345",
+        "355"
+      ],
+      "enumTitles": [
+        "125",
+        "135",
+        "145",
+        "155",
+        "165",
+        "175",
+        "185",
+        "195",
+        "205",
+        "215",
+        "225",
+        "235",
+        "245",
+        "255",
+        "265",
+        "275",
+        "285",
+        "295",
+        "305",
+        "315",
+        "325",
+        "335",
+        "345",
+        "355"
+      ],
+      "title": "Tire width in mm (SimpleTire)",
+      "type": "string"
     }
   },
+  "required": [],
   "schemaVersion": 1,
-  "title": "RockAuto Catalog Price & Fitment Lookup Input",
+  "title": "RockAuto, JEGS, SimpleTire & Advance Auto Parts Price and Fitment Input",
   "type": "object"
 }

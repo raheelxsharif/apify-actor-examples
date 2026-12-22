@@ -46,6 +46,10 @@
             "format": "object",
             "label": "Outlet status"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "sourceUrl": {
             "format": "link",
             "label": "PlugShare page"
@@ -63,6 +67,7 @@
       "title": "Live availability",
       "transformation": {
         "fields": [
+          "source",
           "name",
           "address",
           "status",
@@ -75,6 +80,115 @@
           "isFastCharger",
           "open247",
           "hours",
+          "sourceUrl"
+        ]
+      }
+    },
+    "bikeShare": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "city": {
+            "format": "text",
+            "label": "City"
+          },
+          "country": {
+            "format": "text",
+            "label": "Country"
+          },
+          "ebikes": {
+            "format": "number",
+            "label": "E-bikes"
+          },
+          "emptySlots": {
+            "format": "number",
+            "label": "Empty docks"
+          },
+          "freeBikes": {
+            "format": "number",
+            "label": "Free bikes"
+          },
+          "hasEbikes": {
+            "format": "boolean",
+            "label": "Has e-bikes"
+          },
+          "lastUpdated": {
+            "format": "text",
+            "label": "Updated"
+          },
+          "latitude": {
+            "format": "number",
+            "label": "Latitude"
+          },
+          "locked": {
+            "format": "boolean",
+            "label": "Locked"
+          },
+          "longitude": {
+            "format": "number",
+            "label": "Longitude"
+          },
+          "networkName": {
+            "format": "text",
+            "label": "Network"
+          },
+          "paymentMethods": {
+            "format": "array",
+            "label": "Payment methods"
+          },
+          "recordType": {
+            "format": "text",
+            "label": "Type"
+          },
+          "renting": {
+            "format": "boolean",
+            "label": "Renting"
+          },
+          "returning": {
+            "format": "boolean",
+            "label": "Returning"
+          },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
+          "sourceUrl": {
+            "format": "link",
+            "label": "API URL"
+          },
+          "stationName": {
+            "format": "text",
+            "label": "Station"
+          },
+          "totalSlots": {
+            "format": "number",
+            "label": "Total docks"
+          }
+        }
+      },
+      "title": "Bike-share networks and stations",
+      "transformation": {
+        "fields": [
+          "source",
+          "recordType",
+          "networkId",
+          "networkName",
+          "stationId",
+          "stationName",
+          "city",
+          "country",
+          "latitude",
+          "longitude",
+          "freeBikes",
+          "emptySlots",
+          "totalSlots",
+          "ebikes",
+          "hasEbikes",
+          "locked",
+          "renting",
+          "returning",
+          "paymentMethods",
+          "lastUpdated",
           "sourceUrl"
         ]
       }
@@ -99,6 +213,10 @@
             "format": "object",
             "label": "Summary"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "sourceUrl": {
             "format": "link",
             "label": "PlugShare page"
@@ -112,6 +230,7 @@
       "title": "Community summaries",
       "transformation": {
         "fields": [
+          "source",
           "name",
           "city",
           "plugscore",
@@ -181,6 +300,10 @@
             "format": "text",
             "label": "Search area"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "sourceUrl": {
             "format": "link",
             "label": "PlugShare page"
@@ -198,6 +321,7 @@
       "title": "Locations",
       "transformation": {
         "fields": [
+          "source",
           "name",
           "street",
           "city",
@@ -226,21 +350,49 @@
             "format": "text",
             "label": "Address"
           },
+          "addressLine1": {
+            "format": "text",
+            "label": "Address line 1"
+          },
           "changeType": {
             "format": "text",
             "label": "Change"
+          },
+          "city": {
+            "format": "text",
+            "label": "City"
           },
           "connectorTypes": {
             "format": "array",
             "label": "Connectors"
           },
+          "country": {
+            "format": "text",
+            "label": "Country"
+          },
+          "countryCode": {
+            "format": "text",
+            "label": "Country code"
+          },
           "distanceKm": {
             "format": "number",
             "label": "Distance (km)"
           },
+          "emptySlots": {
+            "format": "number",
+            "label": "Empty docks"
+          },
+          "freeBikes": {
+            "format": "number",
+            "label": "Free bikes"
+          },
           "hasCost": {
             "format": "boolean",
             "label": "Paid"
+          },
+          "isOperational": {
+            "format": "boolean",
+            "label": "Operational"
           },
           "latitude": {
             "format": "number",
@@ -266,6 +418,10 @@
             "format": "text",
             "label": "Opening hours"
           },
+          "operator": {
+            "format": "text",
+            "label": "Operator"
+          },
           "outletStatusCounts": {
             "format": "object",
             "label": "Live outlet status"
@@ -290,27 +446,47 @@
             "format": "text",
             "label": "Search area"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "sourceUrl": {
             "format": "link",
             "label": "PlugShare page"
           },
+          "title": {
+            "format": "text",
+            "label": "Station title"
+          },
           "totalReviews": {
             "format": "number",
             "label": "Reviews"
+          },
+          "town": {
+            "format": "text",
+            "label": "Town"
           }
         }
       },
-      "title": "Charging stations",
+      "title": "Charging stations and bike-share",
       "transformation": {
         "fields": [
+          "source",
           "name",
+          "title",
           "address",
+          "addressLine1",
+          "town",
+          "city",
+          "country",
+          "countryCode",
           "latitude",
           "longitude",
           "distanceKm",
           "connectorTypes",
-          "maxPowerKw",
+          "maxPowerKW",
           "primaryNetwork",
+          "operator",
           "outletStatusCounts",
           "hasCost",
           "minEnergyPricePerKwh",
@@ -319,6 +495,9 @@
           "totalReviews",
           "reviewSummary",
           "openingHours",
+          "isOperational",
+          "freeBikes",
+          "emptySlots",
           "searchArea",
           "changeType",
           "sourceUrl"
@@ -345,6 +524,10 @@
             "format": "link",
             "label": "Full size"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "sourceUrl": {
             "format": "link",
             "label": "PlugShare page"
@@ -358,6 +541,7 @@
       "title": "Photos (photos mode)",
       "transformation": {
         "fields": [
+          "source",
           "thumbnailUrl",
           "locationName",
           "caption",
@@ -423,6 +607,10 @@
             "format": "text",
             "label": "Network"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "sourceUrl": {
             "format": "link",
             "label": "PlugShare page"
@@ -436,6 +624,7 @@
       "title": "Prices",
       "transformation": {
         "fields": [
+          "source",
           "name",
           "city",
           "primaryNetwork",
@@ -494,6 +683,10 @@
             "format": "text",
             "label": "Driver"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "sourceUrl": {
             "format": "link",
             "label": "PlugShare page"
@@ -507,6 +700,7 @@
       "title": "Reviews (reviews mode)",
       "transformation": {
         "fields": [
+          "source",
           "locationName",
           "createdAt",
           "ratingLabel",
