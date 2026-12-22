@@ -1,5 +1,5 @@
 {
-  "description": "Fetch official MLB data from statsapi.mlb.com — teams, rosters, schedules, standings, stat lines, box scores, leaders, and reference data.",
+  "description": "Fetch MLB team, player, schedule, standing, box-score and leader data from the official MLB Stats API, Statcast leaderboards from Baseball Savant, advanced leaderboards from FanGraphs, and scoreboard, teams and standings from ESPN. No key, login or proxy needed.",
   "properties": {
     "endDate": {
       "description": "End date in YYYY-MM-DD format. Used by schedule, box score, and player stats (statType=byDateRange).",
@@ -9,7 +9,7 @@
     },
     "gamePks": {
       "default": [],
-      "description": "MLB game IDs (gamePk), e.g. 822974. Used by mode=getBoxscore. Leave empty to derive games from seasons, dates, or teams.",
+      "description": "MLB game IDs (gamePk), e.g. 822974, used by mode=getBoxscore. Leave empty to derive games from seasons, dates or teams.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -176,7 +176,7 @@
     },
     "leagueId": {
       "default": "both",
-      "description": "Filter standings and leaders to the American League, National League, or both.",
+      "description": "Filter standings, leaders and FanGraphs/ESPN standings by league.",
       "editor": "select",
       "enum": [
         "both",
@@ -201,9 +201,26 @@
       "title": "Maximum records",
       "type": "integer"
     },
+    "minIP": {
+      "default": 0,
+      "description": "Minimum innings pitched for FanGraphs pitching leaderboards (0 selects FanGraphs' own qualified set).",
+      "maximum": 300,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum innings pitched",
+      "type": "integer"
+    },
+    "minPA": {
+      "default": "q",
+      "description": "Minimum plate appearances or pitches seen. Baseball Savant accepts 'q' for the league qualifier or a number such as '100'; FanGraphs accepts a number (0 or 'q' means FanGraphs' own qualified set).",
+      "editor": "textfield",
+      "prefill": "q",
+      "title": "Minimum PA / qualifier",
+      "type": "string"
+    },
     "mode": {
       "default": "getPlayerStats",
-      "description": "What to fetch. Nine modes cover teams, players/rosters, player stats, game logs, schedules, standings, box scores, leaders, and reference data.",
+      "description": "What to fetch. Modes belong to the selected source (or are auto-routed by mode): MLB Stats API has nine modes for teams, players/rosters, player stats, game logs, schedules, standings, box scores, leaders and reference data; Baseball Savant has expected stats, sprint speed, percentile rankings and Statcast; FanGraphs has batting, pitching and fielding leaderboards; ESPN has scoreboard, teams and standings.",
       "editor": "select",
       "enum": [
         "getTeams",
@@ -214,18 +231,38 @@
         "getStandings",
         "getBoxscore",
         "getLeaders",
-        "getReference"
+        "getReference",
+        "xStats",
+        "sprintSpeed",
+        "percentileRankings",
+        "statcast",
+        "battingStats",
+        "pitchingStats",
+        "fieldingStats",
+        "espnScoreboard",
+        "espnTeams",
+        "espnStandings"
       ],
       "enumTitles": [
-        "Teams",
-        "Players and rosters",
-        "Player stats (season, career, splits)",
-        "Player game-by-game log",
-        "Schedule and scores",
-        "Standings",
-        "Box score stat lines",
-        "League leaders",
-        "Reference data (venues, leagues, divisions, seasons)"
+        "Teams (MLB)",
+        "Players and rosters (MLB)",
+        "Player stats — season, career, splits (MLB)",
+        "Player game-by-game log (MLB)",
+        "Schedule and scores (MLB)",
+        "Standings (MLB)",
+        "Box score stat lines (MLB)",
+        "League leaders (MLB)",
+        "Reference data — venues, leagues, divisions, seasons (MLB)",
+        "Expected stats — xBA, xSLG, xwOBA, xERA (Baseball Savant)",
+        "Sprint speed leaderboard (Baseball Savant)",
+        "Percentile rankings (Baseball Savant)",
+        "Statcast leaderboard — exit velocity, barrels, hard-hit (Baseball Savant)",
+        "Batting leaderboard — AVG, OBP, SLG, WAR, wOBA (FanGraphs)",
+        "Pitching leaderboard — ERA, FIP, xFIP, WHIP, WAR (FanGraphs)",
+        "Fielding leaderboard — DRS, UZR, OAA (FanGraphs)",
+        "Scoreboard — games, odds, broadcasts (ESPN)",
+        "Teams (ESPN)",
+        "Standings (ESPN)"
       ],
       "prefill": "getPlayers",
       "title": "Mode",
@@ -233,7 +270,7 @@
     },
     "playerIds": {
       "default": [],
-      "description": "MLB player IDs, e.g. 660271 for Shohei Ohtani. Used by players, player stats, and game log modes. Use Search query to find a player ID by name.",
+      "description": "MLB player IDs, e.g. 660271 for Shohei Ohtani. Used by MLB players, player stats and game log modes. Use Search query to find a player ID by name.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -241,6 +278,22 @@
       "prefill": [],
       "title": "Player IDs",
       "type": "array"
+    },
+    "playerSide": {
+      "default": "batter",
+      "description": "Batter or pitcher leaderboard for Baseball Savant modes (xStats, percentileRankings, statcast).",
+      "editor": "select",
+      "enum": [
+        "batter",
+        "pitcher"
+      ],
+      "enumTitles": [
+        "Batter",
+        "Pitcher"
+      ],
+      "prefill": "batter",
+      "title": "Player side",
+      "type": "string"
     },
     "referenceType": {
       "default": "venues",
@@ -292,7 +345,7 @@
     },
     "seasons": {
       "default": [],
-      "description": "Season years, e.g. 2024 or 2025. Leave empty for the current season. Stats cover 1876 onward; schedules cover 1901 onward. Multiple seasons can be fetched in one run (mode=getTeams, getPlayers, getPlayerStats, getSchedule, getStandings, getLeaders, getReference).",
+      "description": "Season years, e.g. 2024 or 2025. Leave empty for the current season. Stats cover 1876 onward; schedules cover 1901 onward; Baseball Savant covers 2015 onward; FanGraphs covers 2000 onward. Multiple seasons can be fetched in one run.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -300,6 +353,26 @@
       "prefill": [],
       "title": "Seasons",
       "type": "array"
+    },
+    "source": {
+      "default": "mlb",
+      "description": "Which data source to query. Defaults to MLB's official Stats API.",
+      "editor": "select",
+      "enum": [
+        "mlb",
+        "baseballsavant",
+        "fangraphs",
+        "espn"
+      ],
+      "enumTitles": [
+        "MLB Stats API (official MLB data)",
+        "Baseball Savant (Statcast leaderboards)",
+        "FanGraphs (advanced leaderboards)",
+        "ESPN (scoreboard, teams, standings)"
+      ],
+      "prefill": "mlb",
+      "title": "Data source",
+      "type": "string"
     },
     "startDate": {
       "description": "Start date in YYYY-MM-DD format. Used by schedule, box score, and player stats (statType=byDateRange). A single date can be set in either date field.",
@@ -327,7 +400,7 @@
     },
     "statType": {
       "default": "season",
-      "description": "Scope for mode=getPlayerStats. Season, career, and date-range stats work for the whole player pool; season-by-season, month, day-of-week, and home/away splits require playerIds or teamIds.",
+      "description": "Scope for mode=getPlayerStats. Season, career and date-range stats work for the whole player pool; season-by-season, month, day-of-week and home-and-away splits require playerIds or teamIds.",
       "editor": "select",
       "enum": [
         "season",
@@ -353,7 +426,7 @@
     },
     "teamIds": {
       "default": [],
-      "description": "Filter by MLB team IDs (147 = Yankees), team names (Yankees), abbreviations (NYY), or team URLs (https://www.mlb.com/yankees). Leave empty for all teams. Used by teams, players, player stats, schedule, standings, box score, and leaders modes.",
+      "description": "Filter by MLB team IDs (147 = Yankees), team names (Yankees), abbreviations (NYY), or team URLs (https://www.mlb.com/yankees). Leave empty for all teams. Used by MLB modes and as a client filter for ESPN teams, standings and scoreboard.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -367,6 +440,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Official MLB Team, Schedule & Stat Line Scraper Input",
+  "title": "MLB Stats, Statcast & FanGraphs Leaderboard Scraper Input",
   "type": "object"
 }
