@@ -1,9 +1,9 @@
 {
-  "description": "Collect Domain.com.au sale, rent and sold listings, listing details, agent profiles and agency profiles. No cookies, logins or API keys are required.",
+  "description": "Collect Australian and New Zealand property listings, details, agents and agencies from Domain.com.au, realestate.com.au, realcommercial.com.au, commercialrealestate.com.au, view.com.au and Harcourts. No cookies, logins or API keys are required.",
   "properties": {
     "agencyUrls": {
       "default": [],
-      "description": "Domain agency profile URLs, for example https://www.domain.com.au/real-estate-agencies/raywhiteoakleigh-12122/",
+      "description": "Agency profile URLs for supported sites: Domain.com.au, realestate.com.au, realcommercial.com.au and view.com.au.",
       "editor": "stringList",
       "prefill": [],
       "title": "Agency profile URLs (mode=agencies)",
@@ -11,7 +11,7 @@
     },
     "agentUrls": {
       "default": [],
-      "description": "Domain agent profile URLs, for example https://www.domain.com.au/real-estate-agent/david-hua-1895120",
+      "description": "Agent profile URLs for supported sites: Domain.com.au, realestate.com.au, realcommercial.com.au, view.com.au and Harcourts (use mode=urls or getByUrl with harcourts URLs).",
       "editor": "stringList",
       "prefill": [],
       "title": "Agent profile URLs (mode=agents)",
@@ -19,7 +19,7 @@
     },
     "bathrooms": {
       "default": "any",
-      "description": "Optional minimum bathroom count.",
+      "description": "Minimum bathrooms for Domain searches (any, 1+, ...). Other sources also accept minBaths.",
       "editor": "select",
       "enum": [
         "any",
@@ -41,7 +41,7 @@
     },
     "bedrooms": {
       "default": "any",
-      "description": "Optional minimum bedroom count.",
+      "description": "Minimum bedrooms for Domain searches (any, 1+, 2+, ...). Other sources also accept minBeds; legacy realestate minBeds maps here.",
       "editor": "select",
       "enum": [
         "any",
@@ -65,7 +65,7 @@
     },
     "carspaces": {
       "default": "any",
-      "description": "Optional minimum car-space count.",
+      "description": "Minimum car spaces for Domain searches (any, 1+, ...). Other sources also accept minCars.",
       "editor": "select",
       "enum": [
         "any",
@@ -85,11 +85,211 @@
       "title": "Minimum car spaces",
       "type": "string"
     },
+    "commercialChannel": {
+      "default": "forSale",
+      "description": "Commercial listing type for realcommercial.com.au and commercialrealestate.com.au: forSale, forLease, sold, or business (business-for-sale is commercialrealestate.com.au only).",
+      "editor": "select",
+      "enum": [
+        "forSale",
+        "forLease",
+        "sold",
+        "business"
+      ],
+      "enumTitles": [
+        "For sale",
+        "For lease",
+        "Sold",
+        "Business for sale"
+      ],
+      "prefill": "forSale",
+      "title": "Commercial channel",
+      "type": "string"
+    },
+    "commercialPropertyTypes": {
+      "default": [],
+      "description": "Optional commercial property-type filter for mode=commercialSearch on realcommercial.com.au and commercialrealestate.com.au. Leave empty for all types. Legacy realestate values map onto these.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "offices",
+          "industrial-warehouse",
+          "retail",
+          "development-land",
+          "rural-commercial-farming",
+          "showrooms-bulky-goods",
+          "medical-consulting",
+          "hotel-leisure",
+          "parking-car-space",
+          "serviced-offices",
+          "other",
+          "industrialWarehouse",
+          "landDevelopment",
+          "hotelMotelLeisure",
+          "medicalConsulting",
+          "showroomsBulkyGoods",
+          "commercialFarming"
+        ],
+        "enumTitles": [
+          "Offices",
+          "Industrial / Warehouse",
+          "Shop & Retail",
+          "Development / Land",
+          "Rural Commercial / Farming",
+          "Showrooms / Bulky Goods",
+          "Medical / Consulting",
+          "Hotel / Leisure",
+          "Parking / Car Space",
+          "Serviced Offices",
+          "Other",
+          "Industrial / Warehouse (legacy realestate alias)",
+          "Land / Development (legacy realestate alias)",
+          "Hotel / Motel / Leisure (legacy realestate alias)",
+          "Medical / Consulting (legacy realestate alias)",
+          "Showrooms / Bulky Goods (legacy realestate alias)",
+          "Commercial Farming (legacy realestate alias)"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Commercial property types",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "constructionStatus": {
+      "default": "any",
+      "description": "Residential buy search construction filter (realestate.com.au): any, new or established. Legacy channel=newHomes maps to new construction.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "new",
+        "established"
+      ],
+      "enumTitles": [
+        "Any",
+        "New construction",
+        "Established"
+      ],
+      "prefill": "any",
+      "title": "Construction status",
+      "type": "string"
+    },
+    "country": {
+      "default": "au",
+      "description": "Harcourts country site: au (Australia) or nz (New Zealand). Inferred from each URL in URL modes.",
+      "editor": "select",
+      "enum": [
+        "au",
+        "nz"
+      ],
+      "enumTitles": [
+        "Australia (harcourts.net/au)",
+        "New Zealand (harcourts.net/nz)"
+      ],
+      "prefill": "au",
+      "title": "Country",
+      "type": "string"
+    },
     "excludeUnderOffer": {
       "default": false,
-      "description": "Hide listings marked under offer or under contract.",
+      "description": "Hide listings marked under offer or under contract. Also honours legacy excludeUnderContract.",
       "prefill": false,
       "title": "Exclude under-offer listings",
+      "type": "boolean"
+    },
+    "features": {
+      "default": [],
+      "description": "Only return residential properties advertising these features (realestate.com.au). Leave empty for all. Other sources do not expose a feature filter and ignore this field.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "swimmingPool",
+          "garage",
+          "balcony",
+          "outdoorArea",
+          "undercoverParking",
+          "shed",
+          "fullyFenced",
+          "outdoorSpa",
+          "tennisCourt",
+          "ensuite",
+          "dishwasher",
+          "study",
+          "builtInRobes",
+          "alarmSystem",
+          "broadband",
+          "floorboards",
+          "gym",
+          "rumpusRoom",
+          "workshop",
+          "airConditioning",
+          "solarPanels",
+          "heating",
+          "fireplace",
+          "highEnergyEfficiency",
+          "waterTank",
+          "solarHotWater",
+          "singleStorey",
+          "stepFreeEntry",
+          "wideDoorways",
+          "elevator",
+          "rollInShower",
+          "bathroomGrabRails",
+          "accessibleParking"
+        ],
+        "enumTitles": [
+          "Swimming pool",
+          "Garage",
+          "Balcony",
+          "Outdoor area",
+          "Undercover parking",
+          "Shed",
+          "Fully fenced",
+          "Outdoor spa",
+          "Tennis court",
+          "Ensuite",
+          "Dishwasher",
+          "Study",
+          "Built-in robes",
+          "Alarm system",
+          "Broadband",
+          "Floorboards",
+          "Gym",
+          "Rumpus room",
+          "Workshop",
+          "Air conditioning",
+          "Solar panels",
+          "Heating",
+          "Fireplace",
+          "High energy efficiency",
+          "Water tank",
+          "Solar hot water",
+          "Single storey",
+          "Step-free entry",
+          "Wide doorways",
+          "Elevator",
+          "Roll-in shower",
+          "Bathroom grab rails",
+          "Accessible parking"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Property features",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "includeAgencyListings": {
+      "default": false,
+      "description": "Mode=agencies for realestate.com.au and view.com.au: also emit the listings embedded on the agency profile (up to 25 on realestate.com.au; the profile carousel on view.com.au).",
+      "prefill": false,
+      "title": "Include agency carousel listings",
+      "type": "boolean"
+    },
+    "includeAgentDetails": {
+      "default": false,
+      "description": "realestate.com.au only: open each listing agent's public profile to add phone/mobile. Extra page load per agent.",
+      "prefill": false,
+      "title": "Fetch agent phone numbers",
       "type": "boolean"
     },
     "includeProjectListings": {
@@ -101,13 +301,13 @@
     },
     "includeSurroundingSuburbs": {
       "default": true,
-      "description": "When searching a suburb, include nearby suburbs as Domain does by default. Turn off to keep results inside the exact location.",
+      "description": "Include nearby/surrounding suburbs as each site does by default (Domain and realestate.com.au). Turn off to keep results inside the exact location. Also honours legacy surroundingSuburbs.",
       "prefill": true,
       "title": "Include surrounding suburbs",
       "type": "boolean"
     },
     "keywords": {
-      "description": "Optional free-text keywords matched inside listing descriptions (for example 'pool' or 'waterfront').",
+      "description": "Optional free-text keywords matched in listing descriptions/titles (for example 'pool' or 'waterfront'). Supported by Domain, realestate.com.au/commercial, commercialrealestate.com.au and Harcourts search; view.com.au search has no keyword parameter and ignores this field.",
       "editor": "textfield",
       "prefill": "",
       "title": "Keywords",
@@ -115,27 +315,29 @@
     },
     "listingType": {
       "default": "sale",
-      "description": "Sale, rent or recently sold listings.",
+      "description": "Sale, rent or sold listings. 'buy' is a legacy alias for sale. For realestate.com.au, new-homes construction uses constructionStatus=new (or legacy channel=newHomes).",
       "editor": "select",
       "enum": [
         "sale",
         "rent",
-        "sold"
+        "sold",
+        "buy"
       ],
       "enumTitles": [
         "For sale",
         "For rent",
-        "Sold listings"
+        "Sold listings",
+        "For sale (buy alias)"
       ],
       "prefill": "sale",
-      "title": "Listing type (mode=search)",
+      "title": "Listing type",
       "type": "string"
     },
     "locations": {
       "default": [
         "sydney-region-nsw"
       ],
-      "description": "Suburbs, postcodes, regions or Domain location slugs. Examples: 'Bondi Beach NSW 2026', 'bondi-beach-nsw-2026', 'sydney-region-nsw', '2000'.",
+      "description": "Suburbs, postcodes, regions, states or site slugs. Domain examples: 'Bondi Beach NSW 2026', 'bondi-beach-nsw-2026', 'sydney-region-nsw', '2000'. realestate.com.au examples: 'Bondi Beach, NSW 2026', '2000', 'NSW'. View examples: 'Melbourne VIC', 'Bondi Beach NSW 2026', 'VIC'. Commercial sources accept AU state codes/names or a location slug. Harcourts uses the location name plus Country/State.",
       "editor": "stringList",
       "prefill": [
         "sydney-region-nsw"
@@ -143,9 +345,16 @@
       "title": "Locations (mode=search)",
       "type": "array"
     },
+    "maxBeds": {
+      "description": "Maximum bedrooms for realestate.com.au searches; leave empty for any.",
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Maximum bedrooms",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of records to collect per run.",
+      "description": "Maximum records to collect per run across all URLs/sources.",
       "editor": "number",
       "maximum": 500,
       "minimum": 1,
@@ -153,9 +362,16 @@
       "title": "Max records",
       "type": "integer"
     },
+    "maxLandSize": {
+      "description": "Maximum land size in square metres (realestate.com.au, view.com.au); leave empty for any.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Maximum land size (m²)",
+      "type": "integer"
+    },
     "maxPages": {
       "default": 10,
-      "description": "Maximum search-result pages to visit per URL. Domain caps region searches at 50 pages (about 1,000 listings), so split by suburb for deeper coverage.",
+      "description": "Maximum search-result pages to visit per search URL. Domain caps region searches at 50 pages; view.com.au search results stop after 8 pages; commercialrealestate.com.au pages hold 20 listings and its search cap is 10,000 rows.",
       "editor": "number",
       "maximum": 50,
       "minimum": 1,
@@ -164,14 +380,42 @@
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Optional maximum price in whole Australian dollars. For rentals this is the weekly rent.",
+      "description": "Optional maximum price in whole AUD. For rentals this is weekly rent.",
       "maximum": 100000000,
       "minimum": 0,
       "title": "Maximum price (AUD)",
       "type": "integer"
     },
+    "minBaths": {
+      "description": "Minimum bathrooms across sources (realestate.com.au, view.com.au, Domain via bathrooms); leave empty for any.",
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Minimum bathrooms",
+      "type": "integer"
+    },
+    "minBeds": {
+      "description": "Minimum bedrooms across sources that support numeric bedroom filters (realestate.com.au, view.com.au/commercial where supported). 0 means studio; leave empty for any.",
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Minimum bedrooms",
+      "type": "integer"
+    },
+    "minCars": {
+      "description": "Minimum car spaces across sources (realestate.com.au, view.com.au, Domain via carspaces); leave empty for any.",
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Minimum car spaces",
+      "type": "integer"
+    },
+    "minLandSize": {
+      "description": "Minimum land size in square metres (realestate.com.au, view.com.au); leave empty for any.",
+      "maximum": 100000000,
+      "minimum": 0,
+      "title": "Minimum land size (m²)",
+      "type": "integer"
+    },
     "minPrice": {
-      "description": "Optional minimum price in whole Australian dollars. For rentals this is the weekly rent.",
+      "description": "Optional minimum price in whole AUD. For rentals this is weekly rent; commercial sources apply it where the site supports price filters.",
       "maximum": 100000000,
       "minimum": 0,
       "title": "Minimum price (AUD)",
@@ -179,19 +423,27 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to collect. 'search' builds a Domain search from locations + filters. 'urls' accepts any Domain search, listing, agent or agency URL. 'agents' and 'agencies' take profile URLs.",
+      "description": "What to collect. 'search' builds a residential search from locations and filters. 'commercialSearch' searches commercial portals. 'urls' auto-routes pasted Domain, realestate.com.au, realcommercial.com.au, view.com.au, commercialrealestate.com.au or harcourts.net URLs. 'agents' and 'agencies' open profile URLs. 'details', 'searchListings' and 'getByUrl' are legacy aliases kept working.",
       "editor": "select",
       "enum": [
         "search",
+        "commercialSearch",
         "urls",
         "agents",
-        "agencies"
+        "agencies",
+        "details",
+        "searchListings",
+        "getByUrl"
       ],
       "enumTitles": [
-        "Search by location and filters",
-        "Any Domain URLs",
+        "Search residential listings",
+        "Search commercial listings",
+        "Any URLs (auto-route by site)",
         "Agent profile URLs",
-        "Agency profile URLs"
+        "Agency profile URLs",
+        "Listing detail URLs (legacy details)",
+        "Harcourts search listings (legacy alias)",
+        "Harcourts get by URL (legacy alias)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -199,7 +451,7 @@
     },
     "propertyTypes": {
       "default": [],
-      "description": "Optional property-type filter. Leave empty for all types.",
+      "description": "Optional residential property-type filter. Leave empty for all types. Values map onto each site's own type filters (Domain maps townhouse to town-house, acreage to rural, new-house-and-land to new-house-land, new-townhouse to town-house, and retirement to the retirement flag; realestate.com.au maps apartment-unit-flat/block-of-units; View supports a subset). Legacy realestate apartmentUnit/blockOfUnits aliases remain accepted.",
       "editor": "select",
       "items": {
         "enum": [
@@ -217,7 +469,9 @@
           "block-of-units",
           "new-apartments",
           "new-house-and-land",
-          "new-townhouse"
+          "new-townhouse",
+          "apartmentUnit",
+          "blockOfUnits"
         ],
         "enumTitles": [
           "House",
@@ -234,7 +488,9 @@
           "Block of units",
           "New apartments",
           "New house and land",
-          "New townhouse"
+          "New townhouse",
+          "Apartment / unit (legacy realestate alias)",
+          "Block of units (legacy realestate alias)"
         ],
         "type": "string"
       },
@@ -247,7 +503,7 @@
       "default": {
         "useApifyProxy": false
       },
-      "description": "Optional Apify proxy override. Leave off: the actor automatically uses the right Apify proxy for Domain's anti-bot layer.",
+      "description": "Optional Apify proxy override. Leave off: the actor automatically climbs its no-proxy/free/Apify proxy ladder per site; Domain and CommercialRealEstate use Apify's unblocker automatically only after a real block, and realestate.com.au uses its browser session.",
       "editor": "proxy",
       "prefill": {
         "useApifyProxy": false
@@ -257,14 +513,14 @@
     },
     "scrapeDetails": {
       "default": false,
-      "description": "Open each search result's detail page for agent phone/email, description, floor plans, schools, inspection and auction details. Adds one request per listing.",
+      "description": "Open each search result's detail page for extra fields (description, agent contacts, floor plans, schools, inspection/auction details). Adds one request per listing; View detail pages use the browser session. Also honours legacy includeDetails.",
       "prefill": false,
       "title": "Fetch listing detail pages",
       "type": "boolean"
     },
     "searchUrls": {
       "default": [],
-      "description": "Domain.com.au search URLs, listing URLs, agent profile URLs or agency profile URLs. Search URLs support all of Domain's own filter query parameters.",
+      "description": "Any property URLs: search URLs, listing URLs, agent profile URLs or agency profile URLs from Domain.com.au, realestate.com.au, realcommercial.com.au, harcourts.net, view.com.au or commercialrealestate.com.au. Each URL is routed to the right site and parser. Search URLs keep every filter already in the URL.",
       "editor": "stringList",
       "prefill": [],
       "title": "Domain URLs (legacy / mode=urls)",
@@ -272,20 +528,136 @@
     },
     "sort": {
       "default": "default",
-      "description": "Result ordering. 'default' keeps Domain's featured order.",
+      "description": "Result ordering. Each site maps the shared values onto its own sort; unsupported orders fall back to the site default.",
       "editor": "select",
       "enum": [
         "default",
+        "relevance",
         "price-asc",
-        "price-desc"
+        "price-desc",
+        "newest",
+        "oldest",
+        "priceLowToHigh",
+        "priceHighToLow",
+        "nextInspection",
+        "nextAuction",
+        "featured"
       ],
       "enumTitles": [
-        "Featured (Domain default)",
+        "Featured (site default)",
+        "Most relevant",
         "Price: low to high",
-        "Price: high to low"
+        "Price: high to low",
+        "Newest first",
+        "Oldest first",
+        "Price: low to high (realestate alias)",
+        "Price: high to low (realestate alias)",
+        "Next inspection",
+        "Next auction",
+        "Featured (legacy)"
       ],
       "prefill": "default",
-      "title": "Sort order (mode=search)",
+      "title": "Sort order",
+      "type": "string"
+    },
+    "source": {
+      "default": "domain",
+      "description": "Which property site to use in search modes (or a default hint for URLs). domain = Domain.com.au; realestate = realestate.com.au; realcommercial = realcommercial.com.au; harcourts = harcourts.net (AU/NZ); view = view.com.au; commercialrealestate = commercialrealestate.com.au; auto = detect from each URL.",
+      "editor": "select",
+      "enum": [
+        "domain",
+        "realestate",
+        "realcommercial",
+        "harcourts",
+        "view",
+        "commercialrealestate",
+        "auto"
+      ],
+      "enumTitles": [
+        "Domain.com.au",
+        "realestate.com.au",
+        "realcommercial.com.au",
+        "Harcourts AU/NZ (harcourts.net)",
+        "VIEW (view.com.au)",
+        "CommercialRealEstate.com.au",
+        "Auto-detect from URL"
+      ],
+      "prefill": "domain",
+      "title": "Source",
+      "type": "string"
+    },
+    "state": {
+      "default": "all",
+      "description": "Harcourts state/territory (AU) or region (NZ), used with Country; also maps an Australian state for view.com.au and commercialrealestate.com.au searches. Accepts full region slugs or AU abbreviations (nsw, vic, qld, sa, wa, tas, act, nt). 'all' returns national results.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "australian-capital-territory",
+        "new-south-wales",
+        "northern-territory",
+        "queensland",
+        "south-australia",
+        "tasmania",
+        "victoria",
+        "western-australia",
+        "northland",
+        "auckland",
+        "waikato",
+        "bay-of-plenty",
+        "gisborne",
+        "hawkes-bay",
+        "taranaki",
+        "manawatu-whanganui",
+        "wellington",
+        "marlborough",
+        "west-coast",
+        "canterbury",
+        "otago",
+        "southland",
+        "nsw",
+        "vic",
+        "qld",
+        "sa",
+        "wa",
+        "tas",
+        "act",
+        "nt"
+      ],
+      "enumTitles": [
+        "All states / regions",
+        "Australian Capital Territory (AU/ACT)",
+        "New South Wales (AU/NSW)",
+        "Northern Territory (AU/NT)",
+        "Queensland (AU/QLD)",
+        "South Australia (AU/SA)",
+        "Tasmania (AU/TAS)",
+        "Victoria (AU/VIC)",
+        "Western Australia (AU/WA)",
+        "Northland (NZ)",
+        "Auckland (NZ)",
+        "Waikato (NZ)",
+        "Bay of Plenty (NZ)",
+        "Gisborne (NZ)",
+        "Hawke's Bay (NZ)",
+        "Taranaki (NZ)",
+        "Manawatu-Whanganui (NZ)",
+        "Wellington (NZ)",
+        "Marlborough (NZ)",
+        "West Coast (NZ)",
+        "Canterbury (NZ)",
+        "Otago (NZ)",
+        "Southland (NZ)",
+        "New South Wales (NSW abbr)",
+        "Victoria (VIC abbr)",
+        "Queensland (QLD abbr)",
+        "South Australia (SA abbr)",
+        "Western Australia (WA abbr)",
+        "Tasmania (TAS abbr)",
+        "Australian Capital Territory (ACT abbr)",
+        "Northern Territory (NT abbr)"
+      ],
+      "prefill": "all",
+      "title": "State / Region",
       "type": "string"
     }
   },
@@ -293,6 +665,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Domain.com.au Scraper Input",
+  "title": "Australian Property Listings Scraper Input",
   "type": "object"
 }

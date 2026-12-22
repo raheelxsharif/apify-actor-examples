@@ -1,6 +1,125 @@
 {
   "actorSpecification": 1,
   "views": {
+    "charities": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "charityNumber": {
+            "label": "Charity number"
+          },
+          "city": {
+            "label": "City"
+          },
+          "ein": {
+            "label": "EIN"
+          },
+          "name": {
+            "label": "Charity"
+          },
+          "organizationSize": {
+            "label": "Size"
+          },
+          "ratingScore": {
+            "label": "Score"
+          },
+          "reportStatus": {
+            "label": "Give.org status"
+          },
+          "source": {
+            "label": "Source"
+          },
+          "starRating": {
+            "label": "Stars"
+          },
+          "state": {
+            "label": "State"
+          },
+          "url": {
+            "format": "link",
+            "label": "Profile"
+          },
+          "website": {
+            "format": "link",
+            "label": "Website"
+          }
+        }
+      },
+      "title": "Charities",
+      "transformation": {
+        "fields": [
+          "source",
+          "name",
+          "ein",
+          "charityNumber",
+          "city",
+          "state",
+          "ratingScore",
+          "starRating",
+          "reportStatus",
+          "organizationSize",
+          "website",
+          "url"
+        ]
+      }
+    },
+    "complaints": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "company": {
+            "label": "Company"
+          },
+          "companyResponse": {
+            "label": "Response"
+          },
+          "complaintId": {
+            "label": "Complaint"
+          },
+          "dateReceived": {
+            "label": "Received"
+          },
+          "issue": {
+            "label": "Issue"
+          },
+          "product": {
+            "label": "Product"
+          },
+          "state": {
+            "label": "State"
+          },
+          "subProduct": {
+            "label": "Sub-product"
+          },
+          "submittedVia": {
+            "label": "Channel"
+          },
+          "timely": {
+            "label": "Timely"
+          },
+          "url": {
+            "format": "link",
+            "label": "Complaint page"
+          }
+        }
+      },
+      "title": "Complaints",
+      "transformation": {
+        "fields": [
+          "complaintId",
+          "dateReceived",
+          "product",
+          "subProduct",
+          "issue",
+          "company",
+          "state",
+          "companyResponse",
+          "timely",
+          "submittedVia",
+          "url"
+        ]
+      }
+    },
     "contacts": {
       "display": {
         "component": "table",
@@ -29,6 +148,9 @@
           "socialLinks": {
             "label": "Social"
           },
+          "source": {
+            "label": "Source"
+          },
           "url": {
             "format": "link",
             "label": "BBB profile"
@@ -42,6 +164,7 @@
       "title": "Contacts",
       "transformation": {
         "fields": [
+          "source",
           "name",
           "contactName",
           "contactTitle",
@@ -86,6 +209,9 @@
           "reviewCount": {
             "label": "Reviews"
           },
+          "source": {
+            "label": "Source"
+          },
           "url": {
             "format": "link",
             "label": "BBB profile"
@@ -99,9 +225,10 @@
           }
         }
       },
-      "title": "Businesses",
+      "title": "Businesses, charities and complaints",
       "transformation": {
         "fields": [
+          "source",
           "name",
           "rating",
           "accreditationStatus",

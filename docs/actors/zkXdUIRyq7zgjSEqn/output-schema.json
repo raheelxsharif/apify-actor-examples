@@ -1,19 +1,31 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "One record per BBB business with rating, accreditation, contacts, address, licences, hours, and review and complaint counts. Empty fields are omitted.",
+  "description": "One record per BBB business, Give.org charity report, CFPB complaint, ProPublica organization, Charity Navigator rating, UK charity or SmartCustomer business. Every record carries source, type, recordType, url, sourceUrl and scrapedAt; empty fields are omitted.",
   "properties": {
     "businesses": {
-      "description": "All BBB business records.",
+      "description": "BBB businesses and SmartCustomer business ratings/reviews.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "Businesses",
+      "title": "Businesses and reviews",
+      "type": "string"
+    },
+    "charities": {
+      "description": "Give.org, ProPublica, Charity Navigator and UK Charity Commission charity records.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=charities",
+      "title": "Charities view",
+      "type": "string"
+    },
+    "complaints": {
+      "description": "CFPB consumer financial complaint records.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=complaints",
+      "title": "CFPB complaints view",
       "type": "string"
     },
     "contacts": {
-      "description": "Contact person, phones, emails, website and social links per business.",
+      "description": "Contact person, phones, emails, website and social links for businesses.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=contacts",
       "title": "Contacts view",
       "type": "string"
     }
   },
-  "title": "BBB Business Ratings, Accreditation & Complaints Finder Output"
+  "title": "BBB Ratings, Charity Reports, Reviews & CFPB Complaints Output"
 }
