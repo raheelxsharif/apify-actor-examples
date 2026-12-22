@@ -1,10 +1,10 @@
 {
   "additionalProperties": true,
-  "description": "Search homes for sale or rent on Century21.com by city/county/neighborhood/ZIP, look up a specific property by address, or fetch full details by listing ID.",
+  "description": "Search homes for sale or rent from Century 21, Coldwell Banker, Redfin, Realtor.com and Corcoran by location, address, listing ID or URL.",
   "properties": {
     "addresses": {
       "default": [],
-      "description": "Full street addresses to look up, e.g. `13521 Sea Biscuit Dr, Del Valle, TX`.",
+      "description": "Full street addresses to look up in mode=byAddress (exact match on Century 21; address search on Realtor.com). Coldwell Banker, Redfin and Corcoran use byUrl/byListingId or location search.",
       "editor": "stringList",
       "prefill": [],
       "title": "Street addresses (mode=byAddress)",
@@ -34,57 +34,69 @@
     },
     "hasOpenHouses": {
       "default": false,
-      "description": "Only listings with an upcoming open house.",
+      "description": "Only listings with an upcoming open house (honoured across sources where open-house data is published).",
       "prefill": false,
       "title": "Has open house (mode=search)",
       "type": "boolean"
     },
     "includeFullDetails": {
       "default": false,
-      "description": "Fetch the full property detail (description, taxes, HOA, schools, appliances, all photos) for every search result. Slower — makes one extra request per listing.",
+      "description": "Fetch the full property detail (description, taxes, HOA, schools, appliances, all photos, room details) for every search result. Slower — makes one extra request per listing. Legacy source keys `fetchDetails`, `scrapeDetails` and `includeDetails` are mapped to this field.",
       "prefill": false,
       "title": "Include full listing details",
       "type": "boolean"
     },
     "isNewConstruction": {
       "default": false,
-      "description": "Only new-construction listings.",
+      "description": "Only new-construction listings (honoured where the source exposes a new-construction flag).",
       "prefill": false,
       "title": "New construction only (mode=search)",
       "type": "boolean"
     },
     "isVirtualTourAvailable": {
       "default": false,
-      "description": "Only listings with a virtual tour.",
+      "description": "Only listings with a virtual tour (honoured where the source exposes a tour flag or URL).",
       "prefill": false,
       "title": "Has virtual tour (mode=search)",
       "type": "boolean"
     },
+    "keyword": {
+      "description": "Optional case-insensitive keyword matched against address, description, tags, subdivision and agent/office text. Applied by each source where supported and re-checked in the actor.",
+      "editor": "textfield",
+      "title": "Keyword filter",
+      "type": "string"
+    },
     "listingIds": {
       "default": [],
-      "description": "Century 21 internal listing IDs (from a previous run's `listingId` field), e.g. `P00800000HF6cD2iLtM7DTj91VD8KUzhnfCsy0Wx`.",
+      "description": "Listing IDs or full listing URLs for mode=byListingId. Century 21 accepts bare IDs and listing URLs; Coldwell Banker needs full listing URLs (slug required); Redfin accepts property IDs or listing URLs; Realtor.com accepts property IDs and listing URLs; Corcoran accepts IDs and listing URLs.",
       "editor": "stringList",
       "prefill": [],
       "title": "Listing IDs (mode=byListingId)",
       "type": "array"
     },
     "listingType": {
-      "description": "Search for-sale or for-rent listings. Rentals use Century 21's rental index.",
+      "description": "Search for-sale listings, for-rent listings, or both (Coldwell Banker, Redfin, Realtor.com, Corcoran and Century 21 search).",
       "editor": "select",
       "enum": [
         "forSale",
-        "forRent"
+        "forRent",
+        "all",
+        "for-sale",
+        "rentals"
       ],
       "enumTitles": [
         "For sale",
-        "For rent"
+        "For rent",
+        "Both (for sale + rent)",
+        "For sale (legacy Coldwell Banker value)",
+        "For rent (legacy Coldwell Banker value)"
       ],
       "prefill": "forSale",
       "title": "Listing type (mode=search)",
       "type": "string"
     },
     "location": {
-      "description": "City, county, neighborhood or ZIP code, e.g. `Austin, TX`, `Miami-Dade County, FL`, `78617`.",
+      "description": "City and state (`Austin, TX`), county, neighborhood, ZIP code, or state. Century 21 accepts any US place; Coldwell Banker requires `City, ST` or `ZIP, ST`; Redfin accepts seeded city/ZIP/neighborhood/URL/region tokens; Realtor.com accepts city, ZIP or address; Corcoran uses `regionIds` plus optional city/ZIP.",
       "editor": "textfield",
       "prefill": "Austin, TX",
       "title": "Location (mode=search)",
@@ -92,7 +104,7 @@
     },
     "luxuryOnly": {
       "default": false,
-      "description": "Only Century 21 Fine Homes & Estates luxury listings.",
+      "description": "Only Century 21 Fine Homes & Estates luxury listings (Century 21 only; other sources have no equivalent flag).",
       "prefill": false,
       "title": "Luxury listings only (mode=search)",
       "type": "boolean"
@@ -145,6 +157,26 @@
       "title": "Max lot size (acres)",
       "type": "string"
     },
+    "maxBathrooms": {
+      "description": "Only listings with at most this many bathrooms.",
+      "editor": "select",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "enumTitles": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "title": "Max bathrooms",
+      "type": "string"
+    },
     "maxBedrooms": {
       "description": "Only listings with at most this many bedrooms.",
       "editor": "select",
@@ -169,7 +201,7 @@
     },
     "maxItems": {
       "default": 30,
-      "description": "Hard cap on emitted records.",
+      "description": "Hard cap on emitted records (1-5000).",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 3,
@@ -458,27 +490,69 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch. `search` resolves a place and pages its listings; `byUrl` reads pasted Century 21 search or listing URLs; `byAddress` requires an exact street-address match; `byListingId` accepts IDs or listing URLs.",
+      "description": "What to fetch. `search` searches by place/city/ZIP; `byUrl` reads pasted search or listing URLs; `byAddress` requires an exact street-address match; `byListingId` accepts listing IDs or listing URLs; `browseRegions` lists Corcoran regions.",
       "editor": "select",
       "enum": [
         "search",
         "byUrl",
         "byAddress",
-        "byListingId"
+        "byListingId",
+        "browseRegions",
+        "searchListings",
+        "address",
+        "addresses",
+        "listing",
+        "listings",
+        "url",
+        "urls",
+        "byIds",
+        "forSale",
+        "recentlySold",
+        "forRent",
+        "BUY",
+        "RENT",
+        "SOLD",
+        "PENDING",
+        "CONTINGENT",
+        "COMING_SOON",
+        "OFF_MARKET",
+        "READY_TO_BUILD"
       ],
       "enumTitles": [
         "Search by location (city, county, neighborhood, ZIP, state)",
-        "Search or fetch from Century 21 URLs",
+        "Search or fetch from pasted URLs",
         "Lookup by exact street address",
-        "Lookup by listing ID or listing URL"
+        "Lookup by listing ID or listing URL",
+        "Browse Corcoran regions (source=corcoran)",
+        "Legacy: Century 21 searchListings alias",
+        "Legacy: Century 21 address alias",
+        "Legacy: Century 21 addresses alias",
+        "Legacy: Century 21 listing alias",
+        "Legacy: Century 21 listings alias",
+        "Legacy: Century 21 url alias",
+        "Legacy: Century 21 urls alias",
+        "Legacy: Corcoran byIds alias",
+        "Legacy: Redfin for-sale search",
+        "Legacy: Redfin recently sold search",
+        "Legacy: Redfin rental search",
+        "Legacy: Realtor.com for-sale search",
+        "Legacy: Realtor.com rental search",
+        "Legacy: Realtor.com sold search",
+        "Legacy: Realtor.com pending search",
+        "Legacy: Realtor.com contingent search",
+        "Legacy: Realtor.com coming-soon search",
+        "Legacy: Realtor.com off-market search",
+        "Legacy: Realtor.com ready-to-build search"
       ],
       "prefill": "search",
+      "sectionCaption": "What to scrape",
+      "sectionDescription": "Pick a source and mode, then fill the fields that mode uses.",
       "title": "Mode",
       "type": "string"
     },
     "propertyTypes": {
       "default": [],
-      "description": "Restrict to these property types. Leave empty for all types.",
+      "description": "Restrict to these property types. Leave empty for all types. Filters are mapped to each source's own type vocabulary.",
       "editor": "select",
       "items": {
         "enum": [
@@ -507,6 +581,120 @@
       "title": "Property types (mode=search, For sale only)",
       "type": "array"
     },
+    "regionIds": {
+      "default": [],
+      "description": "Corcoran-only: one or more regions to search (e.g. `1` = New York City, `2` = South Florida, `100` = Northern California). Leave empty to resolve regions from `location` or default to New York City. Use browseRegions mode for the full directory.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "6",
+          "100",
+          "102",
+          "103",
+          "104",
+          "106",
+          "107",
+          "108",
+          "109",
+          "111",
+          "112",
+          "113",
+          "114",
+          "117",
+          "118",
+          "120",
+          "121",
+          "122",
+          "124",
+          "125",
+          "128",
+          "129",
+          "130",
+          "131",
+          "132",
+          "133",
+          "134",
+          "135",
+          "136",
+          "137",
+          "138",
+          "139",
+          "140",
+          "141",
+          "142",
+          "143",
+          "144",
+          "145",
+          "146",
+          "147",
+          "148",
+          "149"
+        ],
+        "enumTitles": [
+          "New York City",
+          "South Florida",
+          "The Hamptons",
+          "International",
+          "Other US",
+          "Northern California",
+          "Central Florida",
+          "Chicago",
+          "Northwest Florida",
+          "Hudson Valley",
+          "Hawaii",
+          "Westchester",
+          "Denver",
+          "British Virgin Islands",
+          "Rockland/Orange/NJ",
+          "Charlotte",
+          "St Barth",
+          "Bahamas",
+          "Puerto Rico",
+          "Sarasota/St. Petersburg",
+          "Savannah",
+          "Greenwich",
+          "Cayman Islands",
+          "Athens, GA",
+          "Nashville, TN",
+          "Charleston, SC",
+          "Jersey City/Hoboken",
+          "Northeast Italy",
+          "Bergen County",
+          "Houston",
+          "Ontario",
+          "Central NJ/Bucks County, PA",
+          "Houston Suburbs",
+          "Boston, MA",
+          "Portland, OR",
+          "Wilmington, NC",
+          "Raleigh, NC",
+          "Washington Metro Area",
+          "Los Cabos",
+          "Portugal",
+          "Frankfurt",
+          "New Mexico",
+          "Rhode Island",
+          "Central Virginia",
+          "Costa Blanca, Costa Cálida, and Costa Almería",
+          "Nassau and Western Suffolk County"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Corcoran region IDs",
+      "type": "array"
+    },
+    "soldWithinDays": {
+      "description": "Recency window for sold or rented listings on Redfin, Realtor.com and Corcoran (1-3650 days). Defaults to 180 days on Redfin and 30 days on Corcoran; Realtor.com applies it when set.",
+      "maximum": 3650,
+      "minimum": 1,
+      "title": "Sold/rented within days",
+      "type": "integer"
+    },
     "sortBy": {
       "description": "Order in which listings are returned/paginated.",
       "editor": "select",
@@ -524,30 +712,40 @@
       "title": "Sort order (mode=search)",
       "type": "string"
     },
+    "source": {
+      "description": "Which site to scrape. `auto` detects the source from pasted URLs (defaults to Century 21). Coldwell Banker, Redfin, Realtor.com and Corcoran are selected explicitly or by URL.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "century21",
+        "coldwellbanker",
+        "redfin",
+        "realtor",
+        "corcoran"
+      ],
+      "enumTitles": [
+        "Auto-detect from URLs",
+        "Century 21",
+        "Coldwell Banker",
+        "Redfin",
+        "Realtor.com",
+        "Corcoran"
+      ],
+      "prefill": "century21",
+      "title": "Source",
+      "type": "string"
+    },
     "startUrls": {
       "default": [],
-      "description": "Paste Century 21 search URLs (e.g. https://www.century21.com/homes/list/city/tx/austin) or listing URLs. Search URLs honour their type/state/area path and query filters; listing URLs fetch full details.",
-      "editor": "requestListSources",
-      "items": {
-        "properties": {
-          "url": {
-            "description": "Century 21 search or listing URL",
-            "title": "URL",
-            "type": "string"
-          }
-        },
-        "required": [
-          "url"
-        ],
-        "type": "object"
-      },
+      "description": "Paste search or listing URLs for any supported source (Century 21, Coldwell Banker, Redfin, Realtor.com, Corcoran). Accepts a JSON array of URL strings or {\"url\": \"...\"} objects. Search URLs honour their path and query filters; listing URLs fetch full details. Use `source=auto` to detect the site.",
+      "editor": "json",
       "prefill": [],
-      "title": "Century 21 URLs (mode=byUrl)",
+      "title": "Search or listing URLs (mode=byUrl)",
       "type": "array"
     },
     "statuses": {
       "default": [],
-      "description": "Restrict to these listing statuses. Leave empty for Active + Pending + Coming soon. Sold, Expired and Inactive are also available from Century 21's public index. Applied to rentals too when set.",
+      "description": "Restrict to these listing statuses. Leave empty for active/pending/coming-soon defaults. Sold, expired, inactive, withdrawn, rented and canceled are available where the source's public index exposes them (Century 21 and Realtor.com support all; Redfin supports active/sold; Corcoran supports active/pre-listing/contract/sold/rented; Coldwell Banker exposes active inventory).",
       "editor": "select",
       "items": {
         "enum": [
