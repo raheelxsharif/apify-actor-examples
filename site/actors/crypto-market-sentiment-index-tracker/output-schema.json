@@ -1,13 +1,13 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Fear & Greed readings from alternative.me, CoinMarketCap or CFGI: 0-100 value, canonical classification, unix timestamp, ISO dates, source context and (for CFGI) the 10 component scores.",
+  "description": "Fear & Greed readings from alternative.me, CoinMarketCap, CFGI and CryptoKeyhole, dated Whale Alert Bitcoin on-chain analytics, CoinGecko market snapshots, daily coin history and trending lists, Deribit DVOL volatility and Hyperliquid funding snapshots and hourly funding rates. Every row carries source, indexName, sourceUrl, recordType and scrapedAt.",
   "properties": {
     "readings": {
-      "description": "Dataset with one record per reading. Reading fields include value, valueClassification, timestamp, date, datetimeUtc, source, indexName, derived trend statistics, and source-native context such as BTC price/volume (CoinMarketCap) or market cap and component scores (CFGI). Bad date input or an unavailable source produces a typed error record.",
+      "description": "Dataset with one record per reading, on-chain point, market snapshot, daily coin price point, DVOL point or funding snapshot/rate. Fear & Greed rows carry value, valueClassification, timestamp, date, datetimeUtc, source and indexName, plus exact values, reading status, previous snapshots and component scores where published. Whale Alert rows carry chartType, blockchain, symbol, duration, binSizeSeconds, analyticsUrl, metric fields and a series summary on the newest row. CoinGecko rows carry market cap, volume, dominance, trending lists and daily price/volume history. Deribit rows carry open/high/low/close DVOL values. Hyperliquid rows carry mark/oracle price, funding, open interest, premium, volume and max leverage or hourly funding rates. Bad date input, an unavailable source or an unknown coin produces a typed error record.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "Fear & Greed readings",
+      "title": "Crypto sentiment and on-chain readings",
       "type": "string"
     }
   },
-  "title": "Crypto Market Sentiment Index Tracker Output"
+  "title": "Crypto Fear & Greed Index and On-Chain Analytics Tracker Output"
 }

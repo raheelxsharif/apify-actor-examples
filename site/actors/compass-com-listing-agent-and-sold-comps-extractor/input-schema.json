@@ -1,9 +1,17 @@
 {
-  "description": "Browse Compass.com homes for sale or for rent by city/neighborhood/ZIP, or fetch full details for specific listing URLs.",
+  "description": "Browse homes for sale or rent across Compass, Douglas Elliman, Corcoran, Redfin, Realtor.com and Coldwell Banker, fetch full listing details by URL, or pull Compass agent profiles with active and sold listings.",
   "properties": {
+    "addresses": {
+      "default": [],
+      "description": "Exact street addresses for source=realtor (mode=byAddress). Redfin, Corcoran and Coldwell Banker do not support exact address lookup.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Street addresses (mode=byAddress)",
+      "type": "array"
+    },
     "agentUrls": {
       "default": [],
-      "description": "Compass.com agent profile URLs, e.g. `https://www.compass.com/agents/shannon-reeve/`.",
+      "description": "Compass.com agent profile URLs, e.g. `https://www.compass.com/agents/david-aceves/`.",
       "editor": "stringList",
       "prefill": [],
       "title": "Agent profile URLs (mode=agentProfile)",
@@ -11,7 +19,7 @@
     },
     "amenities": {
       "default": [],
-      "description": "Only show listings with ALL selected amenities/features. Supported for both for-sale and for-rent.",
+      "description": "Only show listings with ALL selected amenities/features (Compass search).",
       "editor": "select",
       "items": {
         "enum": [
@@ -49,6 +57,41 @@
       "title": "Coming soon only",
       "type": "boolean"
     },
+    "daysOnMarket": {
+      "description": "Only show listings on the market at most this many days (source-dependent).",
+      "editor": "select",
+      "enum": [
+        "1",
+        "7",
+        "14",
+        "30",
+        "60",
+        "90"
+      ],
+      "enumTitles": [
+        "1 day",
+        "7 days",
+        "14 days",
+        "30 days",
+        "60 days",
+        "90 days"
+      ],
+      "title": "Maximum days on market",
+      "type": "string"
+    },
+    "includeFullDetails": {
+      "default": false,
+      "description": "Fetch the full property detail page for every search result where supported (Elliman, Corcoran, Redfin, Realtor.com, Coldwell Banker). Slower - makes one extra request per listing.",
+      "prefill": false,
+      "title": "Include full listing details",
+      "type": "boolean"
+    },
+    "keyword": {
+      "description": "Only keep listings whose address, description, property type, MLS number or agent text contains this text. Legacy `containsKeyword` is mapped here.",
+      "editor": "textfield",
+      "title": "Keyword filter",
+      "type": "string"
+    },
     "listingCategory": {
       "default": "forSale",
       "description": "Browse homes for sale, or homes for rent.",
@@ -65,9 +108,17 @@
       "title": "For sale or for rent",
       "type": "string"
     },
+    "listingIds": {
+      "default": [],
+      "description": "Listing IDs or listing URLs for source=corcoran, redfin, realtor or coldwellbanker.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Listing IDs (mode=byListingId)",
+      "type": "array"
+    },
     "listingType": {
       "default": "any",
-      "description": "Restrict results to how the listing is being sold: through the MLS, as a Compass Platform Exclusive (not on the MLS), or For Sale By Owner.",
+      "description": "Restrict results to how the listing is being sold: through the MLS, as a Compass Platform Exclusive (not on the MLS), or For Sale By Owner (Compass search).",
       "editor": "select",
       "enum": [
         "any",
@@ -87,18 +138,65 @@
     },
     "listingUrls": {
       "default": [],
-      "description": "Compass.com listing detail URLs, e.g. `https://www.compass.com/homedetails/14916-Copper-Ridge-Ln-Austin-TX-78734/1FAMQS_pid/`.",
+      "description": "Listing URLs or IDs for Compass, Douglas Elliman, Corcoran, Redfin, Realtor.com or Coldwell Banker. With source=auto each URL is routed by host. Legacy `startUrls` are mapped here.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Listing URLs (mode=listingDetail)",
+      "title": "Listing or search URLs (mode=listingDetail)",
       "type": "array"
     },
     "location": {
       "default": "Austin, TX",
-      "description": "City, neighborhood, or ZIP to browse. Accepts a plain name like `Austin, TX` / `Miami Beach, FL`, or a Compass URL slug like `austin-tx` / `austin-tx-78734`. A ZIP code alone (e.g. `78734`) is not enough - append it to a city slug (`austin-tx-78734`) or just use `City, ST`.",
+      "description": "City, neighborhood, ZIP or Compass slug for Compass; a Douglas Elliman market slug such as `new-york-ny` or `florida`; or a city/state/ZIP for Corcoran, Redfin, Realtor.com and Coldwell Banker. A bare ZIP needs a city on Compass (`austin-tx-78734`).",
       "editor": "textfield",
       "prefill": "Austin, TX",
-      "title": "Location (mode=search)",
+      "title": "Location or market (mode=search)",
+      "type": "string"
+    },
+    "luxuryOnly": {
+      "default": false,
+      "description": "Only show listings flagged as luxury by the source where that flag exists.",
+      "prefill": false,
+      "title": "Luxury only",
+      "type": "boolean"
+    },
+    "maxAcreage": {
+      "description": "Drop listings with more lot acres than this (where lot size is published).",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum lot size (acres)",
+      "type": "number"
+    },
+    "maxBaths": {
+      "description": "Drop listings with more bathrooms than this.",
+      "maximum": 20,
+      "minimum": 0,
+      "title": "Maximum bathrooms",
+      "type": "number"
+    },
+    "maxBeds": {
+      "default": "any",
+      "description": "Only show listings with at most this many bedrooms.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "enumTitles": [
+        "Any",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "prefill": "any",
+      "title": "Maximum bedrooms",
       "type": "string"
     },
     "maxItems": {
@@ -106,7 +204,7 @@
       "description": "Hard cap on emitted records.",
       "maximum": 5000,
       "minimum": 1,
-      "prefill": 60,
+      "prefill": 3,
       "title": "Max items",
       "type": "integer"
     },
@@ -123,6 +221,20 @@
       "minimum": 0,
       "title": "Maximum square feet",
       "type": "integer"
+    },
+    "maxYearBuilt": {
+      "description": "Drop listings built after this year (where year built is published).",
+      "maximum": 2100,
+      "minimum": 1700,
+      "title": "Maximum year built",
+      "type": "integer"
+    },
+    "minAcreage": {
+      "description": "Drop listings with fewer lot acres than this (where lot size is published).",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum lot size (acres)",
+      "type": "number"
     },
     "minBaths": {
       "description": "Drop listings with fewer bathrooms than this (e.g. 1.5).",
@@ -171,19 +283,36 @@
       "title": "Minimum square feet",
       "type": "integer"
     },
+    "minYearBuilt": {
+      "description": "Drop listings built before this year (where year built is published).",
+      "maximum": 2100,
+      "minimum": 1700,
+      "title": "Minimum year built",
+      "type": "integer"
+    },
     "mode": {
       "default": "search",
-      "description": "Browse listings for a location, fetch full details for specific listing URLs, or fetch agent profiles (bio + active/sold listings).",
+      "description": "What to fetch: browse listings by location/market, fetch full listing details for URLs, fetch Compass agent profiles, look up by listing ID or street address, or list Corcoran regions.",
       "editor": "select",
       "enum": [
         "search",
         "listingDetail",
-        "agentProfile"
+        "agentProfile",
+        "byListingId",
+        "byAddress",
+        "browseRegions",
+        "browse",
+        "byUrl"
       ],
       "enumTitles": [
-        "Search listings by location",
+        "Search listings by location or market",
         "Get full details for listing URLs",
-        "Get agent profiles (bio, active & sold listings)"
+        "Get Compass agent profiles (bio, active & sold listings)",
+        "Lookup listings by ID",
+        "Lookup listing by street address",
+        "Browse Corcoran regions",
+        "Legacy Elliman browse (search)",
+        "Legacy Elliman byUrl (listingDetail)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -191,21 +320,21 @@
     },
     "newConstructionOnly": {
       "default": false,
-      "description": "Only show newly built/new-construction listings. Supported for both for-sale and for-rent.",
+      "description": "Only show newly built/new-construction listings.",
       "prefill": false,
       "title": "New construction only",
       "type": "boolean"
     },
     "newListingOnly": {
       "default": false,
-      "description": "Only show listings freshly marked \"New\" by Compass. Supported for both for-sale and for-rent.",
+      "description": "Only show listings freshly marked \"New\".",
       "prefill": false,
       "title": "New listings only",
       "type": "boolean"
     },
     "noFeeOnly": {
       "default": false,
-      "description": "Only show rentals with no broker/landlord fee (\"No Fee\" badge — common in NYC rental markets). Only supported when \"For sale or for rent\" is set to For rent.",
+      "description": "Only show rentals with no broker/landlord fee (\"No Fee\" badge). Compass supports this for for-rent only.",
       "prefill": false,
       "title": "No fee only",
       "type": "boolean"
@@ -219,21 +348,21 @@
     },
     "pendingOnly": {
       "default": false,
-      "description": "Only show listings that are under contract or pending (not yet sold/closed). Supported for both for-sale and for-rent. Mutually exclusive with \"Sold only\".",
+      "description": "Only show listings that are under contract or pending (not yet sold/closed). Mutually exclusive with \"Sold only\".",
       "prefill": false,
       "title": "Pending / under contract only",
       "type": "boolean"
     },
     "petFriendlyOnly": {
       "default": false,
-      "description": "Only show rentals that allow pets. Only supported when \"For sale or for rent\" is set to For rent — Compass doesn't expose a pet-friendly filter for home sales.",
+      "description": "Only show rentals that allow pets. Compass supports this for for-rent only.",
       "prefill": false,
       "title": "Pet friendly only",
       "type": "boolean"
     },
     "propertyType": {
       "default": "any",
-      "description": "Restrict results to a property type.",
+      "description": "Restrict results to a property type. Mapped to each source's own property-type vocabulary.",
       "editor": "select",
       "enum": [
         "any",
@@ -243,7 +372,9 @@
         "multiFamily",
         "land",
         "luxury",
-        "coop"
+        "coop",
+        "mobileHome",
+        "farm"
       ],
       "enumTitles": [
         "Any type",
@@ -253,22 +384,215 @@
         "Multi-family",
         "Land",
         "Luxury",
-        "Co-op"
+        "Co-op",
+        "Mobile / manufactured",
+        "Farm"
       ],
       "prefill": "any",
       "title": "Property type",
       "type": "string"
     },
+    "regionIds": {
+      "default": [],
+      "description": "Corcoran-only: one or more regions to search. Leave empty to resolve regions from `location` or default to New York City. Use browseRegions mode for the full directory.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "6",
+          "100",
+          "102",
+          "103",
+          "104",
+          "106",
+          "107",
+          "108",
+          "109",
+          "111",
+          "112",
+          "113",
+          "114",
+          "117",
+          "118",
+          "120",
+          "121",
+          "122",
+          "124",
+          "125",
+          "128",
+          "129",
+          "130",
+          "131",
+          "132",
+          "133",
+          "134",
+          "135",
+          "136",
+          "137",
+          "138",
+          "139",
+          "140",
+          "141",
+          "142",
+          "143",
+          "144",
+          "145",
+          "146",
+          "147",
+          "148",
+          "149"
+        ],
+        "enumTitles": [
+          "New York City",
+          "South Florida",
+          "The Hamptons",
+          "International",
+          "Other US",
+          "Northern California",
+          "Central Florida",
+          "Chicago",
+          "Northwest Florida",
+          "Hudson Valley",
+          "Hawaii",
+          "Westchester",
+          "Denver",
+          "British Virgin Islands",
+          "Rockland/Orange/NJ",
+          "Charlotte",
+          "St Barth",
+          "Bahamas",
+          "Puerto Rico",
+          "Sarasota/St. Petersburg",
+          "Savannah",
+          "Greenwich",
+          "Cayman Islands",
+          "Athens, GA",
+          "Nashville, TN",
+          "Charleston, SC",
+          "Jersey City/Hoboken",
+          "Northeast Italy",
+          "Bergen County",
+          "Houston",
+          "Ontario",
+          "Central NJ/Bucks County, PA",
+          "Houston Suburbs",
+          "Boston, MA",
+          "Portland, OR",
+          "Wilmington, NC",
+          "Raleigh, NC",
+          "Washington Metro Area",
+          "Los Cabos",
+          "Portugal",
+          "Frankfurt",
+          "New Mexico",
+          "Rhode Island",
+          "Central Virginia",
+          "Costa Blanca, Costa Cálida, and Costa Almería",
+          "Nassau and Western Suffolk County"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Corcoran region IDs",
+      "type": "array"
+    },
     "soldOnly": {
       "default": false,
-      "description": "Only show recently sold/closed listings (comps). Only supported when \"For sale or for rent\" is set to For sale — Compass doesn't expose a reliable sold filter for rentals.",
+      "description": "Only show recently sold/closed listings (comps). Supported for Compass for-sale search and expanded sources that expose sold status.",
       "prefill": false,
       "title": "Sold only",
       "type": "boolean"
     },
+    "soldWithinDays": {
+      "description": "When listing status is Sold, restrict to listings sold within this many days (Realtor.com and Corcoran).",
+      "maximum": 3650,
+      "minimum": 1,
+      "title": "Sold within days",
+      "type": "integer"
+    },
+    "sortBy": {
+      "default": "newest",
+      "description": "Order in which search results are returned where the source supports sorting.",
+      "editor": "select",
+      "enum": [
+        "newest",
+        "priceHighToLow",
+        "priceLowToHigh"
+      ],
+      "enumTitles": [
+        "Newest",
+        "Price: high to low",
+        "Price: low to high"
+      ],
+      "prefill": "newest",
+      "title": "Sort order",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which site to scrape. `auto` detects the site from pasted URLs or legacy Elliman keys and defaults to Compass.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "compass",
+        "elliman",
+        "corcoran",
+        "redfin",
+        "realtor",
+        "coldwellbanker"
+      ],
+      "enumTitles": [
+        "Auto-detect from URLs",
+        "Compass",
+        "Douglas Elliman",
+        "Corcoran",
+        "Redfin",
+        "Realtor.com",
+        "Coldwell Banker"
+      ],
+      "prefill": "compass",
+      "title": "Source",
+      "type": "string"
+    },
+    "statuses": {
+      "default": [],
+      "description": "Restrict to these listing statuses. Leave empty for the source default. Sold, pending and coming-soon map to Compass flags; expanded sources use their own status indexes.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "ACTIVE",
+          "PENDING",
+          "COMING_SOON",
+          "EXPIRED",
+          "INACTIVE",
+          "WITHDRAWN",
+          "SOLD",
+          "RENTED",
+          "CANCELED"
+        ],
+        "enumTitles": [
+          "Active",
+          "Pending / Under contract",
+          "Coming soon",
+          "Expired",
+          "Inactive",
+          "Withdrawn",
+          "Sold",
+          "Rented",
+          "Canceled"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Listing statuses",
+      "type": "array"
+    },
     "virtualTourOnly": {
       "default": false,
-      "description": "Only show listings that have a virtual tour. Supported for both for-sale and for-rent.",
+      "description": "Only show listings that have a virtual tour.",
       "prefill": false,
       "title": "Virtual tour only",
       "type": "boolean"
@@ -278,6 +602,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Compass Real Estate Scraper Input",
+  "title": "Compass, Douglas Elliman & US Home Listings Input",
   "type": "object"
 }

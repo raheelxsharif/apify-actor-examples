@@ -1,9 +1,9 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "Compass.com real estate records covering listing search results, full per-listing MLS detail, and agent profiles with active and sold listings.",
+  "description": "Real estate records covering listing search results, full per-listing MLS detail, Compass agent profiles with active and sold listings, and Corcoran region directory entries across six sources.",
   "properties": {
     "agents": {
-      "description": "Agent bio and track-record view: name, title, contact details, market, active and closed listing counts.",
+      "description": "Compass agent bio and track-record view: name, title, contact details, market, active and closed listing counts.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=agents",
       "title": "Agent profiles view",
       "type": "string"
@@ -15,9 +15,15 @@
       "type": "string"
     },
     "listings": {
-      "description": "Dataset containing all scraped Compass.com listings.",
+      "description": "Dataset containing scraped home listings from Compass, Douglas Elliman, Corcoran, Redfin, Realtor.com and Coldwell Banker.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "Compass listings",
+      "title": "Listings",
+      "type": "string"
+    },
+    "regions": {
+      "description": "Corcoran region directory view for browseRegions mode: region ID, name and URL.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=regions",
+      "title": "Corcoran regions view",
       "type": "string"
     },
     "soldComps": {
@@ -27,6 +33,6 @@
       "type": "string"
     }
   },
-  "title": "Compass.com Listing, Agent & Sold-Comps Extractor Output",
+  "title": "Compass, Douglas Elliman & US Home Listings Output",
   "type": "object"
 }

@@ -9,6 +9,7 @@
       "title": "Agent profiles",
       "transformation": {
         "fields": [
+          "source",
           "agentName",
           "title",
           "phone",
@@ -28,6 +29,8 @@
       "title": "Listing details",
       "transformation": {
         "fields": [
+          "source",
+          "listingId",
           "address",
           "city",
           "state",
@@ -48,15 +51,39 @@
       "title": "Listings",
       "transformation": {
         "fields": [
+          "source",
+          "listingId",
           "address",
           "city",
           "state",
+          "stateCode",
+          "postalCode",
           "price",
           "bedrooms",
           "bathrooms",
           "squareFeet",
+          "livingAreaSqFt",
           "propertyType",
+          "propertyTypeLabel",
           "status",
+          "listingStatus",
+          "sourceUrl"
+        ]
+      }
+    },
+    "regions": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Corcoran regions",
+      "transformation": {
+        "fields": [
+          "source",
+          "regionId",
+          "regionName",
+          "regionUrl",
+          "recordType",
           "sourceUrl"
         ]
       }
@@ -69,11 +96,14 @@
       "title": "Sold comps",
       "transformation": {
         "fields": [
+          "source",
+          "listingId",
           "address",
           "city",
           "state",
           "price",
           "status",
+          "listingStatus",
           "sourceUrl"
         ]
       }

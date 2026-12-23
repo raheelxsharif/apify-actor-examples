@@ -1,6 +1,13 @@
 {
-  "description": "Search Daft.ie by county, price, bedrooms, bathrooms and recency, or paste Daft.ie search and listing URLs. Every record is one property.",
+  "description": "Search Irish property listings on Daft.ie and MyHome.ie by county, price, bedrooms, size and listing type, or pull official Property Price Register sold prices. Every record is one property listing or sale.",
   "properties": {
+    "auctionOnly": {
+      "default": false,
+      "description": "Only applies to source=myhome and mode=searchForSale. Return only properties listed for public auction (AMV pricing).",
+      "prefill": false,
+      "title": "Auction listings only (MyHome.ie)",
+      "type": "boolean"
+    },
     "bathroomsMax": {
       "description": "Only return properties with at most this many bathrooms. Leave empty for no maximum.",
       "maximum": 50,
@@ -31,7 +38,7 @@
     },
     "county": {
       "default": "Dublin",
-      "description": "Irish county or city to search. Choose All Ireland for a nationwide search.",
+      "description": "Irish county or city to search. Choose All Ireland for a nationwide search. Daft.ie covers all 32 counties; MyHome.ie covers the 26 counties of the Republic of Ireland and the Property Price Register covers the Republic of Ireland only.",
       "editor": "select",
       "enum": [
         "Dublin",
@@ -117,15 +124,29 @@
       "title": "County or city",
       "type": "string"
     },
+    "excludeNotFullMarketPrice": {
+      "default": false,
+      "description": "Only applies to source=propertypriceregister. Leave out sales marked as not at full market price, such as family transfers.",
+      "prefill": false,
+      "title": "Exclude not-full-market-price sales",
+      "type": "boolean"
+    },
     "includeDetails": {
       "default": false,
-      "description": "Visit each property page to add the full description, feature list, Eircode, publish and update dates, view count and exact address. Slower and uses more requests.",
+      "description": "Visit each Daft.ie or MyHome.ie property page to add the full description, feature list, Eircode, floor plans, publish/update dates and view count. Slower and uses more requests.",
       "prefill": false,
       "title": "Include full listing details",
       "type": "boolean"
     },
+    "keywords": {
+      "description": "Optional free-text filter: MyHome.ie keyword search across descriptions, or Property Price Register address/Eircode search. Leave blank to skip.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Keywords",
+      "type": "string"
+    },
     "location": {
-      "description": "Optional Daft.ie location slug for a town, suburb or Dublin postal district, for example dublin-2-dublin, blackrock-cork or maynooth-kildare. Overrides County or city when set.",
+      "description": "Optional sub-county area: a Daft.ie area slug such as dublin-2-dublin, blackrock-cork or maynooth-kildare, or a MyHome.ie town/suburb name such as Balbriggan, Rathmines or Salthill. Overrides County or city when set.",
       "editor": "textfield",
       "prefill": "",
       "title": "Advanced location slug",
@@ -133,16 +154,30 @@
     },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of property records to save.",
+      "description": "Maximum number of property listings or sold-price records to save.",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 3,
       "title": "Maximum listings",
       "type": "integer"
     },
+    "maxSizeSqM": {
+      "description": "Maximum floor area in square metres (source=myhome). Leave unset for no maximum.",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Maximum size (sqm)",
+      "type": "integer"
+    },
+    "minSizeSqM": {
+      "description": "Minimum floor area in square metres (source=myhome). Leave unset for no minimum.",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Minimum size (sqm)",
+      "type": "integer"
+    },
     "mode": {
       "default": "searchForSale",
-      "description": "Which Daft.ie market to search: homes for sale, rentals, house shares, new homes, student accommodation, or commercial property.",
+      "description": "Which market or record set to search: Daft.ie and MyHome.ie property sections (homes for sale, rentals, house shares, new homes, student accommodation, commercial sale or rent) or official Property Price Register sold prices.",
       "editor": "select",
       "enum": [
         "searchForSale",
@@ -151,7 +186,10 @@
         "searchNewHomes",
         "searchStudentRent",
         "searchCommercialSale",
-        "searchCommercialRent"
+        "searchCommercialRent",
+        "buy",
+        "rent",
+        "soldPrices"
       ],
       "enumTitles": [
         "Homes for sale",
@@ -160,7 +198,10 @@
         "New homes for sale",
         "Student accommodation",
         "Commercial property for sale",
-        "Commercial property to rent"
+        "Commercial property to rent",
+        "Legacy MyHome.ie buy search (same as Homes for sale)",
+        "Legacy MyHome.ie rent search (same as Homes to rent)",
+        "Sold prices (Property Price Register)"
       ],
       "prefill": "searchForSale",
       "title": "Search mode",
@@ -180,9 +221,27 @@
       "title": "Minimum price (EUR)",
       "type": "integer"
     },
+    "propertyCondition": {
+      "default": "",
+      "description": "Only applies to source=propertypriceregister. Filter official sold-price records to new or second-hand dwellings.",
+      "editor": "select",
+      "enum": [
+        "",
+        "new",
+        "secondHand"
+      ],
+      "enumTitles": [
+        "All dwellings",
+        "New dwelling",
+        "Second-hand dwelling"
+      ],
+      "prefill": "",
+      "title": "Build type (Property Price Register)",
+      "type": "string"
+    },
     "propertyType": {
       "default": "",
-      "description": "Optional property type. Residential types work in residential modes; commercial types work in commercial modes. Leave on All types for every type.",
+      "description": "Optional property type. Daft.ie uses residential/commercial style slugs; MyHome.ie also supports country houses, farms, cottages, penthouses, dormers, period houses and mews. Leave on All types for every type.",
       "editor": "select",
       "enum": [
         "",
@@ -206,7 +265,31 @@
         "agricultural-land",
         "development-land",
         "industrial-sites",
-        "investment-properties"
+        "investment-properties",
+        "country-houses",
+        "farms",
+        "cottages",
+        "penthouses",
+        "dormers",
+        "period-houses",
+        "mews",
+        "Apartment",
+        "Terraced House",
+        "Semi-Detached House",
+        "Detached House",
+        "Bungalow",
+        "Country House",
+        "Farm",
+        "Site",
+        "End of Terrace House",
+        "Cottage",
+        "Duplex",
+        "Townhouse",
+        "Penthouse",
+        "Studio",
+        "Dormer",
+        "Period House",
+        "Mews"
       ],
       "enumTitles": [
         "All types",
@@ -230,7 +313,31 @@
         "Agricultural land",
         "Development land",
         "Industrial sites",
-        "Investment properties"
+        "Investment properties",
+        "Country houses",
+        "Farms",
+        "Cottages",
+        "Penthouses",
+        "Dormers",
+        "Period houses",
+        "Mews",
+        "Apartment (MyHome.ie legacy label)",
+        "Terraced House (MyHome.ie legacy label)",
+        "Semi-Detached House (MyHome.ie legacy label)",
+        "Detached House (MyHome.ie legacy label)",
+        "Bungalow (MyHome.ie legacy label)",
+        "Country House (MyHome.ie legacy label)",
+        "Farm (MyHome.ie legacy label)",
+        "Site (MyHome.ie legacy label)",
+        "End of Terrace House (MyHome.ie legacy label)",
+        "Cottage (MyHome.ie legacy label)",
+        "Duplex (MyHome.ie legacy label)",
+        "Townhouse (MyHome.ie legacy label)",
+        "Penthouse (MyHome.ie legacy label)",
+        "Studio (MyHome.ie legacy label)",
+        "Dormer (MyHome.ie legacy label)",
+        "Period House (MyHome.ie legacy label)",
+        "Mews (MyHome.ie legacy label)"
       ],
       "prefill": "",
       "title": "Property type",
@@ -238,7 +345,7 @@
     },
     "publishedSince": {
       "default": "",
-      "description": "Only return listings first published within this window.",
+      "description": "Only return listings first published within this window (Daft.ie and MyHome.ie listing sources).",
       "editor": "select",
       "enum": [
         "",
@@ -260,9 +367,39 @@
       "title": "Added in last",
       "type": "string"
     },
+    "saleStatus": {
+      "default": "forSale",
+      "description": "Only applies to source=myhome and mode=searchForSale. Filter sale listings by status; rent and share results are always to let.",
+      "editor": "select",
+      "enum": [
+        "forSale",
+        "saleAgreed",
+        "sold"
+      ],
+      "enumTitles": [
+        "For Sale",
+        "Sale Agreed",
+        "Sold"
+      ],
+      "prefill": "forSale",
+      "title": "Sale status (MyHome.ie)",
+      "type": "string"
+    },
+    "soldFrom": {
+      "description": "Earliest sale date to include, in YYYY-MM-DD format (source=propertypriceregister). Leave unset to search recent years newest first.",
+      "editor": "datepicker",
+      "title": "Sold from (Property Price Register)",
+      "type": "string"
+    },
+    "soldTo": {
+      "description": "Latest sale date to include, in YYYY-MM-DD format (source=propertypriceregister). Leave unset for the latest available sales.",
+      "editor": "datepicker",
+      "title": "Sold to (Property Price Register)",
+      "type": "string"
+    },
     "sort": {
       "default": "bestMatch",
-      "description": "How Daft.ie should order the search results.",
+      "description": "How results should be ordered. Daft.ie uses its native sort; MyHome.ie maps to most recent, price low to high or price high to low. Sold prices are always newest first.",
       "editor": "select",
       "enum": [
         "bestMatch",
@@ -280,9 +417,29 @@
       "title": "Sort order",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which website to read. Auto-detect uses pasted Daft.ie or MyHome.ie URLs, chooses the Property Price Register for sold-price mode, and otherwise keeps Daft.ie so existing tasks run unchanged.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "daft",
+        "myhome",
+        "propertypriceregister"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "Daft.ie",
+        "MyHome.ie",
+        "Property Price Register"
+      ],
+      "prefill": "auto",
+      "title": "Property source",
+      "type": "string"
+    },
     "startUrls": {
       "default": [],
-      "description": "Optional Daft.ie search URLs or individual property URLs. Search URLs keep the filters set on Daft.ie and are paginated automatically. When supplied, start URLs override the mode, county and filter fields above.",
+      "description": "Optional Daft.ie or MyHome.ie search URLs or individual property URLs. Search URLs keep the filters set on the site and are paginated automatically. Mixed lists are routed by website when source=auto.",
       "editor": "stringList",
       "prefill": [],
       "title": "Daft.ie search or listing URLs",
@@ -293,6 +450,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Daft.ie Property Search Input",
+  "title": "Irish Property Search Input",
   "type": "object"
 }

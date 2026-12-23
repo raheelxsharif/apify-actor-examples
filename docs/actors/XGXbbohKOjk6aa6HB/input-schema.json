@@ -1,9 +1,9 @@
 {
-  "description": "Discover Dailymotion videos by keyword, topic, channel, playlist or ID — with language, country, date, duration, verification and live filters.",
+  "description": "Discover videos by keyword, topic, channel, speaker, playlist or ID across Dailymotion, TED Talks, Internet Archive, Vimeo and PeerTube — with language, country, date, duration, view and tag filters.",
   "properties": {
     "country": {
       "default": "",
-      "description": "Only include videos published from this country (mode=search, trending). Leave as All countries for every country.",
+      "description": "Only include Dailymotion videos published from this country (mode=search, trending). Leave as All countries for every country; other sources ignore this filter with a warning.",
       "editor": "select",
       "enum": [
         "",
@@ -513,20 +513,20 @@
       "type": "string"
     },
     "createdAfter": {
-      "description": "Only include videos published on or after this date, as `YYYY-MM-DD` (mode=search, trending, byTopic, byUser). Long ranges are fetched automatically in overlapping windows. Dailymotion applies date filters in ~5-minute buckets, so a day boundary can include up to five minutes of neighbouring content.",
+      "description": "Only include videos published on or after this date, as `YYYY-MM-DD`. Applied server-side on Dailymotion and client-side on TED and the other sources. Long Dailymotion ranges are fetched automatically in overlapping windows (date filters use ~5-minute buckets).",
       "editor": "textfield",
       "title": "Published after",
       "type": "string"
     },
     "createdBefore": {
-      "description": "Only include videos published on or before this date, as `YYYY-MM-DD` (mode=search, trending, byTopic, byUser). Long ranges are fetched automatically in overlapping windows. Dailymotion applies date filters in ~5-minute buckets, so a day boundary can include up to five minutes of neighbouring content.",
+      "description": "Only include videos published on or before this date, as `YYYY-MM-DD`. Applied server-side on Dailymotion and client-side on TED and the other sources. Long Dailymotion ranges are fetched automatically in overlapping windows (date filters use ~5-minute buckets).",
       "editor": "textfield",
       "title": "Published before",
       "type": "string"
     },
     "language": {
       "default": "",
-      "description": "Only include videos in this language. Leave as All languages for every language.",
+      "description": "Only include videos in this language. Leave as All languages for every language. Dailymotion maps zh-cn/zh-tw to zh; other sources apply the closest language match.",
       "editor": "select",
       "enum": [
         "",
@@ -559,7 +559,13 @@
         "ro",
         "cs",
         "hu",
-        "uk"
+        "uk",
+        "bn",
+        "ms",
+        "tl",
+        "sw",
+        "zh-cn",
+        "zh-tw"
       ],
       "enumTitles": [
         "All languages",
@@ -592,20 +598,26 @@
         "Romanian",
         "Czech",
         "Hungarian",
-        "Ukrainian"
+        "Ukrainian",
+        "Bengali",
+        "Malay",
+        "Tagalog",
+        "Swahili",
+        "Chinese (Simplified)",
+        "Chinese (Traditional)"
       ],
       "title": "Language",
       "type": "string"
     },
     "liveOnly": {
       "default": false,
-      "description": "Only include live streams instead of on-demand videos.",
+      "description": "Only include Dailymotion live streams instead of on-demand videos. Other sources ignore this filter with a warning.",
       "prefill": false,
       "title": "Live streams only",
       "type": "boolean"
     },
     "maxDuration": {
-      "description": "Only include videos at most this many seconds long.",
+      "description": "Only include videos at most this many seconds long (applies to every video source).",
       "maximum": 86400,
       "minimum": 0,
       "title": "Maximum duration (seconds)",
@@ -613,7 +625,7 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of records to return. Up to 1,000 comes from a single query; higher values automatically sweep Dailymotion's date windows (search/topic/channel modes, newest-first or oldest-first order). Playlist and channel-search modes stay capped at 1,000 per query.",
+      "description": "Maximum number of records to return. Dailymotion supports up to 10,000 per run via date-window sweeps (1,000 per query ceiling; byPlaylist/searchUsers cap at 1,000). TED/Archive/Vimeo/PeerTube use their own page caps and report when a source ceiling is reached.",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
@@ -621,15 +633,22 @@
       "type": "integer"
     },
     "minDuration": {
-      "description": "Only include videos at least this many seconds long.",
+      "description": "Only include videos at least this many seconds long (applies to every video source).",
       "maximum": 86400,
       "minimum": 0,
       "title": "Minimum duration (seconds)",
       "type": "integer"
     },
+    "minViews": {
+      "description": "Only include videos with at least this many views (Dailymotion views, TED views, Internet Archive downloads, Vimeo plays, PeerTube views).",
+      "maximum": 10000000000,
+      "minimum": 0,
+      "title": "Minimum views",
+      "type": "integer"
+    },
     "mode": {
       "default": "search",
-      "description": "What to fetch from Dailymotion.",
+      "description": "What to fetch. Dailymotion modes: search, trending, byTopic, byUser, byPlaylist, byVideoIds, searchUsers. TED modes: byUrls, byTopic, bySearch, bySpeaker, byPlaylist, browse. Shared modes used by Internet Archive/Vimeo/PeerTube: search, trending, byTopic, byUser, byPlaylist, byVideoIds, browse.",
       "editor": "select",
       "enum": [
         "search",
@@ -638,31 +657,87 @@
         "byUser",
         "byPlaylist",
         "byVideoIds",
-        "searchUsers"
+        "searchUsers",
+        "byUrls",
+        "bySearch",
+        "bySpeaker",
+        "browse"
       ],
       "enumTitles": [
         "Search videos by keyword",
-        "Trending videos",
-        "Browse a topic/category",
-        "Videos from a channel (username)",
-        "Videos in a playlist",
+        "Trending videos / popular feed",
+        "Browse a topic/category/subject",
+        "Videos from a channel / creator / user",
+        "Videos in a playlist / collection / channel",
         "Look up specific videos by ID or URL",
-        "Search channels/users"
+        "Search channels/users (Dailymotion)",
+        "TED Talks: lookup talk URLs/slugs",
+        "TED Talks: search talks by keyword",
+        "TED Talks: talks by speaker",
+        "Browse a feed (TED talks / recent videos)"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "peerTubeCategory": {
+      "description": "PeerTube's 19 content categories. Used by byTopic and as a category filter on PeerTube discovery modes when set.",
+      "editor": "select",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19"
+      ],
+      "enumTitles": [
+        "Music",
+        "Films",
+        "Vehicles",
+        "Art",
+        "Sports",
+        "Travels",
+        "Gaming",
+        "People",
+        "Comedy",
+        "Entertainment",
+        "News & Politics",
+        "How To",
+        "Education",
+        "Activism",
+        "Science & Technology",
+        "Animals",
+        "Kids",
+        "Food",
+        "Adult"
+      ],
+      "title": "PeerTube category (mode=byTopic, source=peertube)",
+      "type": "string"
+    },
     "playlists": {
       "default": [],
-      "description": "One or more playlists to fetch (mode=byPlaylist). Accepts playlist URLs (`https://www.dailymotion.com/playlist/x6pu6c`) or bare playlist IDs. Existing tasks with the old `playlist` field keep working.",
+      "description": "One or more playlists/collections/channels (mode=byPlaylist). Accepts Dailymotion playlist URLs/IDs, TED playlist IDs/URLs, Internet Archive collection names, Vimeo channel URLs/names, or PeerTube playlist URLs/IDs. Existing tasks with the old `playlist` field keep working.",
       "editor": "stringList",
       "prefill": [],
       "title": "Playlist URLs or IDs",
       "type": "array"
     },
     "searchQueries": {
-      "description": "One or more keywords to search (mode=search, mode=searchUsers). Each query is paginated up to Max items. Existing tasks with the old `searchQuery` field keep working.",
+      "description": "One or more keywords to search (mode=search, bySearch, searchUsers). Each query is paginated up to Max items. Existing tasks with the old `searchQuery` field keep working.",
       "editor": "stringList",
       "prefill": [
         "technology news"
@@ -672,7 +747,7 @@
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Result order. Values apply where the Dailymotion API supports them: `relevance` needs mode=search/searchUsers; `popular` is mode=searchUsers only; `old`/`id-asc` are not available in trending mode. Unsupported values fall back to the mode's default order and the run note says so. Runs with maxItems above 1,000 always use a recent/old time-ordered sweep.",
+      "description": "Result order. Dailymotion values apply where its API supports them; other sources map the closest reliable order (recent/old, visited/popular/trending) and warn when a value is unsupported. Dailymotion runs with maxItems above 1,000 always use a recent/old time-ordered sweep.",
       "editor": "select",
       "enum": [
         "relevance",
@@ -706,15 +781,41 @@
       "title": "Sort order",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which site to read. `auto` detects TED modes/fields, URL hosts and the selected topic; Dailymotion is the default for target modes. Explicitly pick a source to use shared modes like search/byTopic/byUser/byPlaylist/byVideoIds against Internet Archive, Vimeo, PeerTube or YouTube (YouTube supports search, byUser, byPlaylist and byVideoIds).",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "dailymotion",
+        "tedtalks",
+        "internetarchive",
+        "vimeo",
+        "peertube",
+        "youtube"
+      ],
+      "enumTitles": [
+        "Auto-detect (default)",
+        "Dailymotion",
+        "TED Talks",
+        "Internet Archive",
+        "Vimeo",
+        "PeerTube",
+        "YouTube"
+      ],
+      "prefill": "auto",
+      "title": "Source",
+      "type": "string"
+    },
     "tag": {
-      "description": "Only include videos carrying this tag (mode=search, byTopic, byUser, byPlaylist). Example: `jazz`.",
+      "description": "Only include records carrying this tag/subject (Dailymotion tags, Internet Archive subject, PeerTube tags, Vimeo tags, TED topics/speakers). Example: `jazz`.",
       "editor": "textfield",
       "title": "Tag filter",
       "type": "string"
     },
     "topic": {
       "default": "news",
-      "description": "Dailymotion category to browse (mode=byTopic).",
+      "description": "Dailymotion category (17 built-ins), TED topic slug (source=tedtalks), or a subject keyword when source=internetarchive and mode=byTopic. Vimeo/PeerTube categories use vimeoCategory / peerTubeCategory.",
       "editor": "select",
       "enum": [
         "news",
@@ -733,7 +834,55 @@
         "shortfilms",
         "travel",
         "tv",
-        "webcam"
+        "webcam",
+        "creativity",
+        "business",
+        "education",
+        "science",
+        "psychology",
+        "technology",
+        "design",
+        "health",
+        "culture",
+        "art",
+        "politics",
+        "economics",
+        "climate-change",
+        "ai",
+        "humanity",
+        "innovation",
+        "leadership",
+        "motivation",
+        "philosophy",
+        "productivity",
+        "relationships",
+        "space",
+        "storytelling",
+        "sustainability",
+        "women",
+        "work",
+        "writing",
+        "activism",
+        "architecture",
+        "brain",
+        "cities",
+        "communication",
+        "community",
+        "data",
+        "democracy",
+        "economy",
+        "energy",
+        "environment",
+        "family",
+        "future",
+        "global-issues",
+        "government",
+        "history",
+        "human-body",
+        "identity",
+        "language",
+        "medicine",
+        "nature"
       ],
       "enumTitles": [
         "News",
@@ -752,14 +901,62 @@
         "Movies",
         "Travel",
         "TV",
-        "Webcam"
+        "Webcam",
+        "Creativity",
+        "Business",
+        "Education",
+        "Science",
+        "Psychology",
+        "Technology",
+        "Design",
+        "Health",
+        "Culture",
+        "Art",
+        "Politics",
+        "Economics",
+        "Climate Change",
+        "Artificial Intelligence",
+        "Humanity",
+        "Innovation",
+        "Leadership",
+        "Motivation",
+        "Philosophy",
+        "Productivity",
+        "Relationships",
+        "Space",
+        "Storytelling",
+        "Sustainability",
+        "Women",
+        "Work",
+        "Writing",
+        "Activism",
+        "Architecture",
+        "Brain",
+        "Cities",
+        "Communication",
+        "Community",
+        "Data",
+        "Democracy",
+        "Economy",
+        "Energy",
+        "Environment",
+        "Family",
+        "Future",
+        "Global Issues",
+        "Government",
+        "History",
+        "Human Body",
+        "Identity",
+        "Language",
+        "Medicine",
+        "Nature"
       ],
       "title": "Topic / category",
       "type": "string"
     },
     "usernames": {
       "default": [],
-      "description": "One or more Dailymotion channels to fetch uploads from (mode=byUser). Accepts usernames (`euronews-en`), profile URLs (`https://www.dailymotion.com/user/euronews-en`), or profile IDs. Existing tasks with the old `username` field keep working.",
+      "description": "One or more channels/creators/speakers/users (mode=byUser, bySpeaker). Accepts Dailymotion channels, TED speaker slugs/URLs, Internet Archive creator names, Vimeo profile URLs/usernames, or PeerTube channel/account URLs/handles. Existing tasks with the old `username` field keep working.",
       "editor": "stringList",
       "prefill": [],
       "title": "Channel usernames or URLs",
@@ -767,24 +964,54 @@
     },
     "verifiedOnly": {
       "default": false,
-      "description": "Only include videos from verified Dailymotion channels (mode=search, trending).",
+      "description": "Only include Dailymotion videos from verified channels (mode=search, trending). Other sources ignore this filter with a warning.",
       "prefill": false,
       "title": "Verified channels only",
       "type": "boolean"
     },
     "videoIds": {
       "default": [],
-      "description": "Specific videos to look up (mode=byVideoIds). Accepts bare IDs (`x4d4447`), dailymotion.com/video/... links, or dai.ly links. Unavailable IDs are skipped.",
+      "description": "Specific videos to look up (mode=byVideoIds, or TED byUrls). Accepts Dailymotion IDs/URLs, TED talk URLs/slugs, archive.org identifiers/URLs, Vimeo video IDs/URLs, or PeerTube watch URLs/UUIDs. Unavailable IDs are skipped.",
       "editor": "stringList",
       "prefill": [],
       "title": "Video IDs or URLs",
       "type": "array"
+    },
+    "vimeoCategory": {
+      "description": "Vimeo's 10 top-level categories. Used by byTopic and as a client-side filter on other Vimeo modes when set.",
+      "editor": "select",
+      "enum": [
+        "adsandcommercials",
+        "animation",
+        "brandedcontent",
+        "comedy",
+        "documentary",
+        "experimental",
+        "music",
+        "narrative",
+        "sports",
+        "travel"
+      ],
+      "enumTitles": [
+        "Ads and Commercials",
+        "Animation",
+        "Branded Content",
+        "Comedy",
+        "Documentary",
+        "Experimental",
+        "Music",
+        "Narrative",
+        "Sports",
+        "Travel"
+      ],
+      "title": "Vimeo category (mode=byTopic, source=vimeo)",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Dailymotion Scraper Input",
+  "title": "Video Discovery Scraper Input",
   "type": "object"
 }

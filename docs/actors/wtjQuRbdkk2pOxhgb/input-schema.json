@@ -1,8 +1,64 @@
 {
-  "description": "Fetch the current Crypto Fear & Greed Index, its history, a date range, or an intraday CFGI view. Choose alternative.me, CoinMarketCap or CFGI. No API key, login or proxy.",
+  "description": "Fetch crypto Fear & Greed readings from alternative.me, CoinMarketCap, CFGI or CryptoKeyhole, on-chain analytics from Whale Alert, market context and trending coins from CoinGecko, Deribit volatility (DVOL) and Hyperliquid perpetual funding. No API key, login or proxy.",
   "properties": {
+    "chartType": {
+      "default": "realized-profit",
+      "description": "The on-chain analytics chart to return as dated rows for source=whaleAlert. Realized/unrealized profit, average buy price, HODL, SOPR, transaction count/volume, price, supply, market cap and stablecoin mints/burns are available. The two legacy potential-profit values are accepted as aliases of unrealized-profit and unrealized-profit-token.",
+      "editor": "select",
+      "enum": [
+        "realized-profit",
+        "realized-profit-token",
+        "unrealized-profit",
+        "unrealized-profit-token",
+        "realised-sopr-ratio",
+        "average-buy-price",
+        "continuous-hodl",
+        "realized-hodl-token",
+        "short-long-term-hodl",
+        "transaction-count",
+        "transaction-volume-usd",
+        "transaction-volume-token",
+        "transaction-average-volume-usd",
+        "transaction-average-volume-token",
+        "mints-and-burns",
+        "mints-only",
+        "net-supply-change",
+        "price",
+        "supply",
+        "market-cap",
+        "potential-profit",
+        "potential-profit-token"
+      ],
+      "enumTitles": [
+        "Realized Profit",
+        "Realized Profit per Token",
+        "Unrealized Profit (potential profit)",
+        "Unrealized Profit per Token",
+        "Average Buy Profit Ratio (SOPR / ABPR)",
+        "Average Buy Price",
+        "Continuous HODL",
+        "Realized HODL",
+        "Short vs Long Term HODL",
+        "Transaction Count",
+        "Transaction Volume (USD)",
+        "Transaction Volume (token)",
+        "Average Transaction Size (USD)",
+        "Average Transaction Size (token)",
+        "Stablecoin Mints and Burns",
+        "Stablecoin Mints Only",
+        "Stablecoin Net Supply Change",
+        "Historical Price",
+        "Total Supply",
+        "Market Cap",
+        "Unrealized Profit (legacy potential-profit alias)",
+        "Unrealized Profit per Token (legacy potential-profit-token alias)"
+      ],
+      "prefill": "realized-profit",
+      "title": "Whale Alert chart (source=whaleAlert)",
+      "type": "string"
+    },
     "classificationFilter": {
-      "description": "Keep only readings in one sentiment band (historical and dateRange modes). Leave empty to keep every band.",
+      "description": "Keep only Fear & Greed readings in one sentiment band (historical and dateRange modes). Records without a sentiment classification from non-index sources pass through unchanged. Leave empty to keep every band.",
       "editor": "select",
       "enum": [
         "",
@@ -23,35 +79,161 @@
       "title": "Classification filter",
       "type": "string"
     },
+    "coinId": {
+      "default": "bitcoin",
+      "description": "CoinGecko coin id used for historical and dateRange modes, e.g. bitcoin, ethereum, solana. The latest mode returns the global market snapshot instead.",
+      "editor": "textfield",
+      "example": "bitcoin",
+      "prefill": "bitcoin",
+      "title": "CoinGecko coin ID (source=coingecko)",
+      "type": "string"
+    },
+    "cryptoKeyholeCoin": {
+      "description": "Optional coin symbol for a single-coin CryptoKeyhole Fear & Greed index, e.g. btc, eth, sol, xrp. Leave empty for the overall crypto market index. Supported symbols are listed at cryptokeyhole.com/api/v1/fear-and-greed/coins.",
+      "editor": "textfield",
+      "example": "btc",
+      "title": "CryptoKeyhole coin (source=cryptoKeyhole)",
+      "type": "string"
+    },
+    "deribitCurrency": {
+      "default": "BTC",
+      "description": "Which DVOL volatility index to read from Deribit.",
+      "editor": "select",
+      "enum": [
+        "BTC",
+        "ETH"
+      ],
+      "enumTitles": [
+        "Bitcoin (BTC)",
+        "Ethereum (ETH)"
+      ],
+      "prefill": "BTC",
+      "title": "Deribit currency (source=deribit)",
+      "type": "string"
+    },
+    "deribitResolution": {
+      "default": "1D",
+      "description": "Volatility index candle interval for source=deribit. Deribit returns at most 1,000 points per request; the actor pages backwards across windows when allowed.",
+      "editor": "select",
+      "enum": [
+        "1D",
+        "43200",
+        "3600",
+        "60",
+        "1"
+      ],
+      "enumTitles": [
+        "Daily (1D)",
+        "12 hours (43200s)",
+        "1 hour (3600s)",
+        "1 minute (60s)",
+        "1 second (1s)"
+      ],
+      "prefill": "1D",
+      "title": "Deribit resolution (source=deribit)",
+      "type": "string"
+    },
+    "duration": {
+      "default": "all",
+      "description": "Time window for the Whale Alert series. Short windows return intraday or daily granularity; long windows return weekly or daily points as published by Whale Alert.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "5y",
+        "1y",
+        "3m",
+        "1m",
+        "7d",
+        "3d",
+        "1d",
+        "6h",
+        "1h"
+      ],
+      "enumTitles": [
+        "All time",
+        "5 years",
+        "1 year",
+        "3 months",
+        "1 month",
+        "7 days",
+        "3 days",
+        "1 day",
+        "6 hours",
+        "1 hour"
+      ],
+      "prefill": "all",
+      "title": "Whale Alert window (source=whaleAlert)",
+      "type": "string"
+    },
     "endDate": {
-      "description": "Inclusive end of the range, e.g. 2024-12-31 (mode=dateRange).",
+      "description": "Inclusive end of the date range, e.g. 2024-12-31 (mode=dateRange).",
       "editor": "textfield",
       "example": "2024-12-31",
       "title": "End date (date range)",
       "type": "string"
     },
+    "hyperliquidCoin": {
+      "default": "BTC",
+      "description": "Perpetual coin symbol on Hyperliquid, e.g. BTC, ETH, SOL, ATOM, DOGE. latest returns the current funding/open-interest snapshot; historical and dateRange return hourly funding-rate history.",
+      "editor": "textfield",
+      "example": "BTC",
+      "prefill": "BTC",
+      "title": "Hyperliquid coin (source=hyperliquid)",
+      "type": "string"
+    },
+    "includePrice": {
+      "default": false,
+      "description": "Attach USD price and Bitcoin price context at each row to Whale Alert charts that do not already include price.",
+      "prefill": false,
+      "title": "Include price (source=whaleAlert)",
+      "type": "boolean"
+    },
+    "includeSupply": {
+      "default": false,
+      "description": "Attach Bitcoin supply at each row to any Whale Alert chart. For transaction, mints and price charts the actor makes one extra request to the balance payload to align supply by timestamp.",
+      "prefill": false,
+      "title": "Include supply (source=whaleAlert)",
+      "type": "boolean"
+    },
+    "includeTrending": {
+      "default": false,
+      "description": "For CoinGecko latest mode, also call the trending endpoint and attach trending coins, NFTs, categories and RWAs to the market snapshot (one extra request).",
+      "prefill": false,
+      "title": "Include trending lists (source=coingecko)",
+      "type": "boolean"
+    },
     "limit": {
       "default": 30,
-      "description": "How many of the most recent readings to return in historical mode. One reading per day for daily sources.",
+      "description": "How many of the most recent readings or points to return in historical mode. CoinGecko's public API caps daily history at 365 points; all other time-series sources honour up to 5,000.",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 30,
-      "title": "Number of readings (historical)",
+      "title": "Number of readings or points (historical)",
       "type": "integer"
     },
     "mode": {
       "default": "latest",
-      "description": "What to fetch: the current reading, the last N readings, or a custom date range.",
+      "description": "What to fetch: the current reading or snapshot, the last N readings or points, or a custom date range. The five legacy Whale Alert mode names (analytics, price, supply, marketCap, hodl) are accepted as source=whaleAlert aliases and map to latest with the matching chartType.",
       "editor": "select",
       "enum": [
         "latest",
         "historical",
-        "dateRange"
+        "dateRange",
+        "analytics",
+        "price",
+        "supply",
+        "marketCap",
+        "hodl"
       ],
       "enumTitles": [
-        "Latest — current reading",
-        "Historical — last N readings",
-        "Date range — readings between two dates"
+        "Latest — current reading or snapshot",
+        "Historical — last N readings or points",
+        "Date range — readings or points between two dates",
+        "Whale Alert analytics (legacy alias — latest reading)",
+        "Whale Alert price series (legacy alias — latest price point)",
+        "Whale Alert supply series (legacy alias — latest supply point)",
+        "Whale Alert market cap series (legacy alias — latest market cap point)",
+        "Whale Alert HODL ratio series (legacy alias — latest HODL point)"
       ],
       "prefill": "latest",
       "title": "Mode",
@@ -59,24 +241,34 @@
     },
     "source": {
       "default": "alternativeMe",
-      "description": "Which publisher to read. alternative.me has daily history since 2018; CoinMarketCap since 2023 with BTC price and volume; CFGI has daily history since 2022 plus short rolling 4h/1h/15m windows, a 10-component breakdown and market cap.",
+      "description": "Which publisher to read. alternative.me, CoinMarketCap and CFGI are Fear & Greed indices; CryptoKeyhole is a market or per-coin Fear & Greed index with components and daily history since 2011; Whale Alert publishes dated Bitcoin on-chain analytics; CoinGecko provides global market context, trending lists and daily coin history; Deribit gives BTC/ETH volatility (DVOL); Hyperliquid gives perpetual funding and open interest.",
       "editor": "select",
       "enum": [
         "alternativeMe",
         "coinmarketcap",
-        "cfgi"
+        "cfgi",
+        "cryptoKeyhole",
+        "whaleAlert",
+        "coingecko",
+        "deribit",
+        "hyperliquid"
       ],
       "enumTitles": [
-        "alternative.me — daily history since 2018 (default)",
-        "CoinMarketCap — daily history since 2023 + BTC context",
-        "CFGI — daily or intraday + component scores"
+        "alternative.me — daily Fear & Greed history since 2018 (default)",
+        "CoinMarketCap — daily Fear & Greed since 2023 + BTC context",
+        "CFGI — daily or intraday Fear & Greed + 10 components",
+        "CryptoKeyhole — market or per-coin Fear & Greed since 2011",
+        "Whale Alert — dated Bitcoin on-chain analytics",
+        "CoinGecko — global market snapshot, trending lists, daily coin history",
+        "Deribit — BTC/ETH volatility index (DVOL)",
+        "Hyperliquid — perpetual funding rates and open-interest snapshot"
       ],
       "prefill": "alternativeMe",
-      "title": "Index source",
+      "title": "Data source",
       "type": "string"
     },
     "startDate": {
-      "description": "Inclusive start of the range, e.g. 2024-01-01. Slash dates and US dates are also accepted (mode=dateRange).",
+      "description": "Inclusive start of the date range, e.g. 2024-01-01. Slash dates and US dates are also accepted (mode=dateRange). CoinGecko's public API only covers the last 365 days.",
       "editor": "textfield",
       "example": "2024-01-01",
       "title": "Start date (date range)",
@@ -84,7 +276,7 @@
     },
     "timeframe": {
       "default": "1d",
-      "description": "Reading interval for the CFGI source only: daily, 4-hour, hourly or 15-minute. CFGI intraday history is a short rolling window; other sources always return daily readings.",
+      "description": "Reading interval for source=cfgi only: daily, 4-hour, hourly or 15-minute. Other sources use their own native interval.",
       "editor": "select",
       "enum": [
         "1d",
@@ -107,6 +299,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Crypto Fear & Greed Index Scraper Input",
+  "title": "Crypto Fear & Greed Index and On-Chain Analytics Tracker Input",
   "type": "object"
 }

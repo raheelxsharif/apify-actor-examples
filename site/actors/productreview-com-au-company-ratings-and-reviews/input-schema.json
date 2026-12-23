@@ -1,13 +1,32 @@
 {
-  "description": "Search Australian companies on ProductReview.com.au and collect their ratings and customer reviews.",
+  "description": "Search ProductReview.com.au, Word of Mouth, Trustburn and SmartCustomer, then collect ratings, review counts and full customer reviews.",
   "properties": {
     "category": {
       "default": "",
-      "description": "Optional category shortcut for mode=searchCompanies. It is combined with the query, or used alone when the query is empty.",
+      "description": "Optional category for mode=searchCompanies. On ProductReview.com.au it restricts and browses the catalogue; on other sources it narrows the keyword search.",
       "editor": "select",
       "enum": [
         "",
         "insurance",
+        "appliances",
+        "electronics",
+        "laptops",
+        "software",
+        "telecommunications",
+        "health-beauty",
+        "health-products",
+        "automotive",
+        "babies-kids",
+        "computers",
+        "gaming",
+        "home-garden",
+        "furniture-bedding",
+        "kitchenware",
+        "sports-outdoor",
+        "travel",
+        "food-drink",
+        "beauty-products",
+        "watches",
         "car-insurance",
         "home-and-contents-insurance",
         "health-insurance",
@@ -15,6 +34,13 @@
         "travel-insurance",
         "pet-insurance",
         "business-insurance",
+        "funeral-insurance",
+        "income-insurance",
+        "landlord-insurance",
+        "motorcycle-insurance",
+        "caravan-insurance",
+        "boat-insurance",
+        "bicycle-insurance",
         "finance",
         "financial-services",
         "credit-cards",
@@ -33,6 +59,25 @@
       "enumTitles": [
         "— No category filter —",
         "Insurance",
+        "Appliances",
+        "Electronics",
+        "Laptops",
+        "Software",
+        "Telecommunications",
+        "Health & Beauty",
+        "Health Products",
+        "Automotive",
+        "Babies & Kids",
+        "Computers",
+        "Gaming",
+        "Home & Garden",
+        "Furniture & Bedding",
+        "Kitchenware",
+        "Sports & Outdoor",
+        "Travel",
+        "Food & Drink",
+        "Beauty Products",
+        "Watches",
         "Car Insurance",
         "Home & Contents Insurance",
         "Health Insurance",
@@ -40,6 +85,13 @@
         "Travel Insurance",
         "Pet Insurance",
         "Business Insurance",
+        "Funeral Insurance",
+        "Income Insurance",
+        "Landlord Insurance",
+        "Motorcycle Insurance",
+        "Caravan Insurance",
+        "Boat Insurance",
+        "Bicycle Insurance",
         "Finance",
         "Financial Services",
         "Credit Cards",
@@ -61,9 +113,9 @@
     },
     "companySlugs": {
       "default": [],
-      "description": "Companies to collect reviews for (mode=getReviews). Accepts ProductReview.com.au listing URLs or slugs, e.g. 'amazon' or 'https://www.productreview.com.au/listings/nrma-car-insurance'.",
+      "description": "Companies, listings or businesses to fetch in mode=getReviews or getCompanies. Accepts ProductReview.com.au listing URLs/slugs, Word of Mouth review URLs/slugs, Trustburn review URLs/slugs, or SmartCustomer/Sitejabber business domains and URLs.",
       "editor": "stringList",
-      "title": "Company slugs or URLs",
+      "title": "Company slugs, domains or URLs",
       "type": "array"
     },
     "dateFrom": {
@@ -107,40 +159,48 @@
     },
     "mode": {
       "default": "searchCompanies",
-      "description": "Search for companies, or collect the reviews of specific companies.",
+      "description": "Search companies, products or local businesses, fetch profiles for pasted URLs/slugs, or collect reviews.",
       "editor": "select",
       "enum": [
         "searchCompanies",
         "getReviews",
+        "getCompanies",
         "search",
-        "reviews"
+        "reviews",
+        "byCategory",
+        "productReviews",
+        "byUrl"
       ],
       "enumTitles": [
-        "Search companies by keyword or category",
-        "Get reviews for specific companies",
-        "Search companies (legacy alias)",
-        "Get reviews (legacy alias)"
+        "Search companies, products or businesses",
+        "Get reviews for companies or businesses",
+        "Get company or business profiles",
+        "Search (legacy alias)",
+        "Get reviews (legacy alias)",
+        "Browse by category (legacy alias)",
+        "Get product reviews (legacy alias)",
+        "Fetch listings by URL (legacy alias)"
       ],
       "prefill": "searchCompanies",
       "title": "Mode",
       "type": "string"
     },
     "query": {
-      "description": "Keyword to search for, such as 'travel insurance' or 'online electronics'. Used in mode=searchCompanies.",
+      "description": "Keyword to search for, such as 'travel insurance', 'online electronics', 'plumber' or a company name. Used in mode=searchCompanies.",
       "editor": "textfield",
       "prefill": "insurance",
       "title": "Search query",
       "type": "string"
     },
     "reviewKeyword": {
-      "description": "Only include reviews whose text matches this keyword in mode=getReviews.",
+      "description": "Only include reviews whose title or text contains this keyword.",
       "editor": "textfield",
       "title": "Review keyword",
       "type": "string"
     },
     "reviewSort": {
       "default": "overview",
-      "description": "Order of reviews in mode=getReviews.",
+      "description": "Order of reviews in mode=getReviews (ProductReview.com.au and supported review sources).",
       "editor": "select",
       "enum": [
         "overview",
@@ -162,7 +222,7 @@
     },
     "searchSort": {
       "default": "relevance",
-      "description": "Order of company results in mode=searchCompanies.",
+      "description": "Order of company/business results in mode=searchCompanies (ProductReview.com.au and SmartCustomer).",
       "editor": "select",
       "enum": [
         "relevance",
@@ -184,16 +244,38 @@
       "title": "Company sort order",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which review site to scrape. 'auto' picks the site from a pasted URL and defaults to ProductReview.com.au.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "productreview",
+        "wordofmouth",
+        "trustburn",
+        "smartcustomer"
+      ],
+      "enumTitles": [
+        "Auto-detect from URL (default ProductReview.com.au)",
+        "ProductReview.com.au",
+        "Word of Mouth (Australia)",
+        "Trustburn",
+        "SmartCustomer / Sitejabber"
+      ],
+      "prefill": "auto",
+      "title": "Review source",
+      "type": "string"
+    },
     "verifiedOnly": {
       "default": false,
-      "description": "Only include reviews from verified reviewers in mode=getReviews.",
+      "description": "Only include reviews marked verified by the source, where the source exposes a verification signal.",
       "prefill": false,
       "title": "Verified reviews only",
       "type": "boolean"
     },
     "withAttachmentsOnly": {
       "default": false,
-      "description": "Only include reviews that have at least one attached photo in mode=getReviews.",
+      "description": "Only include reviews that have at least one attached photo.",
       "prefill": false,
       "title": "Reviews with photos only",
       "type": "boolean"
@@ -203,6 +285,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "ProductReview.com.au Company Ratings & Reviews Input",
+  "title": "Product, Company & Local Business Reviews Input",
   "type": "object"
 }

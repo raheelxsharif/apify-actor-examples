@@ -1,9 +1,9 @@
 {
-  "description": "Search Decrypt's crypto, Web3 and AI news archive by keyword, category, tag, coin, author or article ID. Date ranges and sort order run on the source.",
+  "description": "Search crypto, Web3 and AI news across Decrypt, CryptoSlate and ten more outlets by keyword, category, tag, coin or author, or look up articles by URL/ID. Dates, sort order and full text are supported without credentials.",
   "properties": {
     "articleIds": {
       "default": [],
-      "description": "Article IDs or decrypt.co URLs (mode=byId). Accepts bare IDs, /id/slug, localized /es/id/slug, ?p=id and /resources/slug URLs.",
+      "description": "Article IDs or URLs (mode=byId or articleDetails). Accepts Decrypt IDs and localized URLs, or article URLs/slugs from the selected source. Legacy articleUrl is also accepted.",
       "editor": "stringList",
       "prefill": [
         "375656"
@@ -13,7 +13,7 @@
     },
     "authorSlugs": {
       "default": [],
-      "description": "Filter by author slugs, e.g. jose, stephengraves. Author names are not accepted; use the slugs returned in each record.",
+      "description": "Filter by author slugs, e.g. jose, waynej. Decrypt uses native author slugs (returned in each record); other outlets map bylines to slugs.",
       "editor": "stringList",
       "prefill": [],
       "title": "Author slugs",
@@ -21,7 +21,7 @@
     },
     "categories": {
       "default": [],
-      "description": "Filter by several category slugs at once. Applies to search, latest, tag, coin and author modes.",
+      "description": "Filter by several category or topic slugs at once. Applies to the selected source; unknown slugs for a source simply match nothing.",
       "editor": "select",
       "items": {
         "enum": [
@@ -71,7 +71,14 @@
           "the-distributed-future",
           "the-people",
           "wallets",
-          "web3"
+          "web3",
+          "bitcoin",
+          "ethereum",
+          "altcoins",
+          "regulation",
+          "market",
+          "analysis",
+          "security"
         ],
         "enumTitles": [
           "Artificial Intelligence",
@@ -120,7 +127,14 @@
           "The Future",
           "The People",
           "Wallets",
-          "web3"
+          "web3",
+          "Bitcoin",
+          "Ethereum",
+          "Altcoins",
+          "Regulation",
+          "Market",
+          "Analysis",
+          "Security"
         ],
         "type": "string"
       },
@@ -131,7 +145,7 @@
     },
     "category": {
       "default": "",
-      "description": "One Decrypt category slug (mode=browseByCategory and as a filter in other modes). Leave empty for any category.",
+      "description": "One category or topic slug (mode=browseByCategory and as a filter in other modes). Decrypt uses its 47 validated categories; extra topic slugs (bitcoin, ethereum, altcoins, regulation, market, analysis, security) and CryptoSlate/other outlet sections map to the source's own category or tag. Leave empty for any category.",
       "editor": "select",
       "enum": [
         "",
@@ -181,7 +195,14 @@
         "the-distributed-future",
         "the-people",
         "wallets",
-        "web3"
+        "web3",
+        "bitcoin",
+        "ethereum",
+        "altcoins",
+        "regulation",
+        "market",
+        "analysis",
+        "security"
       ],
       "enumTitles": [
         "Any category",
@@ -231,7 +252,14 @@
         "The Future",
         "The People",
         "Wallets",
-        "web3"
+        "web3",
+        "Bitcoin",
+        "Ethereum",
+        "Altcoins",
+        "Regulation",
+        "Market",
+        "Analysis",
+        "Security"
       ],
       "prefill": "news",
       "title": "Category",
@@ -239,7 +267,7 @@
     },
     "coinSlugs": {
       "default": [],
-      "description": "Filter by coin slugs, e.g. bitcoin, ethereum, solana. Names and ticker symbols are also accepted and mapped to slugs. The source can match articles with no explicit coin relation; those rows omit coins and coinSlugs.",
+      "description": "Filter by coin slugs, names or ticker symbols, e.g. bitcoin, ethereum, SOL. Decrypt uses its native coin relation (and can return rows whose article omits coins); other sources match coin names/symbols in the article or its tags. mode=coins filters the CryptoSlate market table.",
       "editor": "select",
       "items": {
         "enum": [
@@ -496,27 +524,27 @@
       "uniqueItems": true
     },
     "dateRangeFrom": {
-      "description": "Only articles published on or after this date (YYYY-MM-DD). The date range is applied by the source.",
+      "description": "Only articles published on or after this date (YYYY-MM-DD). Server-side on Decrypt and WordPress sources; filtered on the recent feed window for RSS-only outlets.",
       "editor": "datepicker",
       "title": "Published from",
       "type": "string"
     },
     "dateRangeTo": {
-      "description": "Only articles published on or before this date (YYYY-MM-DD). The date range is applied by the source.",
+      "description": "Only articles published on or before this date (YYYY-MM-DD). Server-side on Decrypt and WordPress sources; filtered on the recent feed window for RSS-only outlets.",
       "editor": "datepicker",
       "title": "Published until",
       "type": "string"
     },
     "includeContent": {
       "default": true,
-      "description": "Include full HTML and plain-text article bodies, TL;DR content and word count. Turn off for a lighter dataset.",
+      "description": "Include full HTML and plain-text article bodies, word count and reading time. Turn off for a lighter dataset. Modes without a full body still return titles, summaries and metadata.",
       "prefill": true,
       "title": "Include article body",
       "type": "boolean"
     },
     "locale": {
       "default": "",
-      "description": "Article language. Leave empty to include every locale.",
+      "description": "Article language. Decrypt supports en, es, fr, ar and zh-hans; other sources publish English content (selecting another locale with a non-Decrypt source returns a clear message).",
       "editor": "select",
       "enum": [
         "",
@@ -540,7 +568,7 @@
     },
     "maxItems": {
       "default": 10,
-      "description": "Maximum number of articles to return (1-10,000).",
+      "description": "Maximum number of records to return (1-10,000). Decrypt and WordPress sources paginate their archive; RSS-only outlets are limited to their current feed pages.",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 1,
@@ -550,7 +578,7 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch. Search matches titles, excerpts and article bodies. The latest mode returns the newest stories.",
+      "description": "What to fetch for the selected source. Decrypt supports all article modes; CryptoSlate adds coins and article URL lookup; RSS outlets support latest, search, category/tag/coin/author filters and article URL lookup (recent feed window). news/searchNews/articleDetails are legacy aliases.",
       "editor": "select",
       "enum": [
         "search",
@@ -559,7 +587,11 @@
         "trending",
         "byTag",
         "byCoin",
-        "byAuthor"
+        "byAuthor",
+        "coins",
+        "news",
+        "searchNews",
+        "articleDetails"
       ],
       "enumTitles": [
         "Search articles",
@@ -568,7 +600,11 @@
         "Latest articles",
         "Browse a tag",
         "Browse a coin",
-        "Browse an author"
+        "Browse an author",
+        "Coin market table (CryptoSlate)",
+        "Latest news (alias of latest)",
+        "Search news (alias of search)",
+        "Article detail by URL (alias of lookup)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -576,7 +612,7 @@
     },
     "onlyNew": {
       "default": false,
-      "description": "Skip article IDs returned by earlier runs of this actor. Useful for scheduled monitoring. State is kept automatically.",
+      "description": "Skip IDs from earlier runs of this actor, keyed per source. Useful for scheduled monitoring. State is kept automatically.",
       "prefill": false,
       "title": "Only new articles",
       "type": "boolean"
@@ -592,7 +628,7 @@
     },
     "searchQuery": {
       "default": "",
-      "description": "Keyword or phrase matched against article titles, excerpts and bodies (mode=search). E.g. bitcoin, ethereum, NFT.",
+      "description": "Keyword or phrase matched against titles, excerpts and bodies (mode=search). E.g. bitcoin, ethereum, NFT. On non-Decrypt sources an empty query returns the latest articles.",
       "editor": "textfield",
       "prefill": "bitcoin",
       "title": "Search query",
@@ -600,7 +636,7 @@
     },
     "sortBy": {
       "default": "newest",
-      "description": "Newest first, oldest first, or best match. Best match needs a search query; otherwise newest is used.",
+      "description": "Newest first, oldest first, or best match. Best match needs a search query (on RSS feeds it ranks by keyword occurrences); otherwise newest is used.",
       "editor": "select",
       "enum": [
         "newest",
@@ -616,9 +652,47 @@
       "title": "Sort order",
       "type": "string"
     },
+    "source": {
+      "default": "",
+      "description": "Outlet to read. Leave the default Auto to use Decrypt, or detect CryptoSlate automatically for legacy CryptoSlate modes/inputs; choose a source explicitly to force it. Decrypt has the full 5-language archive; CryptoSlate adds news plus its live coin table; the other outlets read their public WordPress/RSS feeds.",
+      "editor": "select",
+      "enum": [
+        "",
+        "decrypt",
+        "cryptoslate",
+        "cryptopotato",
+        "bitcoinmagazine",
+        "cryptonews",
+        "ambcrypto",
+        "dailycoin",
+        "coinjournal",
+        "cointelegraph",
+        "newsbtc",
+        "beincrypto",
+        "theblock"
+      ],
+      "enumTitles": [
+        "Auto (Decrypt unless legacy CryptoSlate input)",
+        "Decrypt (full archive, 5 languages)",
+        "CryptoSlate (news, search & coin table)",
+        "CryptoPotato",
+        "Bitcoin Magazine",
+        "CryptoNews",
+        "AMBCrypto",
+        "DailyCoin",
+        "CoinJournal",
+        "Cointelegraph",
+        "NewsBTC",
+        "BeInCrypto",
+        "The Block"
+      ],
+      "prefill": "decrypt",
+      "title": "News source",
+      "type": "string"
+    },
     "tagSlugs": {
       "default": [],
-      "description": "Filter by Decrypt tag slugs, e.g. bitcoin, ethereum, regulation. Tag names are not accepted; use the slugs returned in each record.",
+      "description": "Filter by tag slugs, e.g. bitcoin, ethereum, regulation. Decrypt tags are native; WordPress outlets resolve tags natively and RSS feeds filter their current items. Slugs returned in each record can be reused.",
       "editor": "stringList",
       "prefill": [],
       "title": "Tag slugs",
@@ -629,6 +703,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Decrypt Crypto News Finder Input",
+  "title": "Crypto News Finder Input",
   "type": "object"
 }
