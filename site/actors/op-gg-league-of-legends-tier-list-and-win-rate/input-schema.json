@@ -1,8 +1,65 @@
 {
-  "description": "Scrape OP.GG League of Legends champion tier lists, win rates, counters, and champion statistics by region, rank, queue, lane, and patch.",
+  "description": "Fetch OP.GG League of Legends tier lists, champion stats and counters, Riot Data Dragon champion profiles, or OpenDota Dota 2 hero stats, matchups, public matches, match details and player ranks without an API key or login.",
   "properties": {
+    "accountId": {
+      "description": "Steam 32-bit account ID for OpenDota player lookup (source=opendota, mode=byPlayer), not the 64-bit SteamID. Example: 86745912.",
+      "maximum": 4294967295,
+      "minimum": 1,
+      "title": "Steam account ID",
+      "type": "integer"
+    },
+    "attackType": {
+      "default": "any",
+      "description": "Filter Dota 2 heroes by attack type (source=opendota, mode=heroes or heroStats).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "Melee",
+        "Ranged"
+      ],
+      "enumTitles": [
+        "Any attack type",
+        "Melee",
+        "Ranged"
+      ],
+      "prefill": "any",
+      "title": "Dota attack type",
+      "type": "string"
+    },
+    "bracket": {
+      "default": "pub",
+      "description": "Skill bracket for OpenDota hero stats (source=opendota, mode=heroStats). pub covers all public matchmaking; 1 to 7 select Herald through Divine; turbo and pro cover their separate pools. Immortal (8) currently has no OpenDota heroStats counts, so use pub for top play.",
+      "editor": "select",
+      "enum": [
+        "pub",
+        "turbo",
+        "pro",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "enumTitles": [
+        "Public matchmaking (all ranks)",
+        "Turbo",
+        "Professional",
+        "Herald (1)",
+        "Guardian (2)",
+        "Crusader (3)",
+        "Archon (4)",
+        "Legend (5)",
+        "Ancient (6)",
+        "Divine (7)"
+      ],
+      "prefill": "pub",
+      "title": "Dota meta bracket",
+      "type": "string"
+    },
     "champions": {
-      "description": "Champion names, keys, or OP.GG build URLs to fetch every matchup for (mode=fullCounters). Example: Ahri, jinx, https://op.gg/lol/champions/ahri/build/mid.",
+      "description": "OP.GG champion names, keys or build URLs for mode=fullCounters (source=opgg), or champion names, keys, IDs or slugs to select and fetch full details for mode=championCatalog (source=riot). Duplicates are removed and unknown entries are reported. Example: Ahri, jinx, 103, K'Sante.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -11,18 +68,165 @@
       "title": "Champions",
       "type": "array"
     },
+    "heroes": {
+      "description": "Dota 2 hero names, IDs or hero URLs for mode=heroMatchups (source=opendota). Example: Anti-Mage, 1, https://www.dota2.com/hero/anti-mage. Duplicates are removed and unknown entries are reported.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Dota heroes",
+      "type": "array"
+    },
+    "language": {
+      "default": "en_US",
+      "description": "Locale for Riot Data Dragon championCatalog records (source=riot). OP.GG and OpenDota data is English.",
+      "editor": "select",
+      "enum": [
+        "en_US",
+        "cs_CZ",
+        "de_DE",
+        "el_GR",
+        "en_AU",
+        "en_GB",
+        "en_PH",
+        "en_SG",
+        "es_AR",
+        "es_ES",
+        "es_MX",
+        "fr_FR",
+        "hu_HU",
+        "it_IT",
+        "ja_JP",
+        "ko_KR",
+        "pl_PL",
+        "pt_BR",
+        "ro_RO",
+        "ru_RU",
+        "th_TH",
+        "tr_TR",
+        "vi_VN",
+        "zh_CN",
+        "zh_MY",
+        "zh_TW"
+      ],
+      "enumTitles": [
+        "English (United States)",
+        "Czech",
+        "German",
+        "Greek",
+        "English (Australia)",
+        "English (United Kingdom)",
+        "English (Philippines)",
+        "English (Singapore)",
+        "Spanish (Argentina)",
+        "Spanish (Spain)",
+        "Spanish (Mexico)",
+        "French",
+        "Hungarian",
+        "Italian",
+        "Japanese",
+        "Korean",
+        "Polish",
+        "Portuguese (Brazil)",
+        "Romanian",
+        "Russian",
+        "Thai",
+        "Turkish",
+        "Vietnamese",
+        "Chinese (Simplified)",
+        "Chinese (Malaysia)",
+        "Chinese (Traditional)"
+      ],
+      "prefill": "en_US",
+      "title": "Language (Riot)",
+      "type": "string"
+    },
+    "matchId": {
+      "description": "Single Dota 2 match ID for OpenDota match detail (source=opendota, mode=byMatch). Combined with matchIds and deduplicated.",
+      "maximum": 99999999999,
+      "minimum": 1,
+      "title": "Match ID",
+      "type": "integer"
+    },
+    "matchIds": {
+      "description": "Multiple Dota 2 match IDs for OpenDota match detail (source=opendota, mode=byMatch). Invalid entries and duplicates are ignored. Example: [9162891363, 9162893454].",
+      "editor": "json",
+      "title": "Match IDs",
+      "type": "array"
+    },
     "maxItems": {
       "default": 100,
-      "description": "Hard cap on emitted records. OP.GG returns at most 271 tier rows or 173 stat rows per filter.",
+      "description": "Hard cap on emitted records. OP.GG returns at most 271 tier rows, 173 stat rows or about 61 counters per champion; Dota has 128 heroes and Riot has 173 champions.",
       "maximum": 1000,
       "minimum": 1,
       "prefill": 20,
       "title": "Max items",
       "type": "integer"
     },
+    "maxRank": {
+      "default": "all",
+      "description": "Keep OpenDota public matches at or below this average rank bracket (source=opendota, mode=publicMatches). Immortal maps to OpenDota's top reported public rank tier (75 to 80).",
+      "editor": "select",
+      "enum": [
+        "all",
+        "herald",
+        "guardian",
+        "crusader",
+        "archon",
+        "legend",
+        "ancient",
+        "divine",
+        "immortal"
+      ],
+      "enumTitles": [
+        "Any rank",
+        "Herald",
+        "Guardian",
+        "Crusader",
+        "Archon",
+        "Legend",
+        "Ancient",
+        "Divine",
+        "Immortal"
+      ],
+      "prefill": "all",
+      "title": "Maximum Dota rank",
+      "type": "string"
+    },
+    "minRank": {
+      "default": "all",
+      "description": "Keep OpenDota public matches at or above this average rank bracket (source=opendota, mode=publicMatches). Immortal maps to OpenDota's top reported public rank tier (75 to 80).",
+      "editor": "select",
+      "enum": [
+        "all",
+        "herald",
+        "guardian",
+        "crusader",
+        "archon",
+        "legend",
+        "ancient",
+        "divine",
+        "immortal"
+      ],
+      "enumTitles": [
+        "Any rank",
+        "Herald",
+        "Guardian",
+        "Crusader",
+        "Archon",
+        "Legend",
+        "Ancient",
+        "Divine",
+        "Immortal"
+      ],
+      "prefill": "all",
+      "title": "Minimum Dota rank",
+      "type": "string"
+    },
     "minTier": {
       "default": "all",
-      "description": "Tier-list cutoff. OP is the strongest, then 1 through 5. Lower numbers keep stronger champions.",
+      "description": "OP.GG tierList cutoff (source=opgg). OP is the strongest, then 1 through 5. Lower numbers keep stronger champions.",
       "editor": "select",
       "enum": [
         "all",
@@ -48,19 +252,33 @@
     },
     "mode": {
       "default": "tierList",
-      "description": "What to fetch: a champion tier list, champion statistics, or every matchup for selected champions. `byPosition` is a legacy alias for a position-scoped tier list.",
+      "description": "What to fetch. OP.GG modes apply with source=opgg; OpenDota modes apply with source=opendota (legacy Dota inputs route automatically); championCatalog applies with source=riot. An invalid source/mode pair falls back to the source's default mode and reports a note.",
       "editor": "select",
       "enum": [
         "tierList",
         "championStats",
         "fullCounters",
-        "byPosition"
+        "byPosition",
+        "heroes",
+        "heroStats",
+        "heroMatchups",
+        "publicMatches",
+        "byPlayer",
+        "byMatch",
+        "championCatalog"
       ],
       "enumTitles": [
-        "Champion tier list (win/pick/ban rates, counters, rank movement)",
-        "Champion statistics (games, KDA, CS, gold)",
-        "Full counters (every matchup for selected champions)",
-        "By position (legacy alias)"
+        "OP.GG tier list (tier, win/pick/ban rates, counters, rank movement)",
+        "OP.GG champion statistics (games, KDA, CS, gold)",
+        "OP.GG full counters (every matchup for selected champions)",
+        "OP.GG tier list by position (legacy alias for tierList)",
+        "OpenDota Dota 2 hero roster with attribute filters",
+        "OpenDota Dota 2 hero win, pick and ban rates by bracket",
+        "OpenDota Dota 2 hero matchups (counters) for selected heroes",
+        "OpenDota Dota 2 recent public matches with rank filters",
+        "OpenDota Dota 2 player profile, rank and win/loss record",
+        "OpenDota Dota 2 match detail by match ID",
+        "Riot Data Dragon League of Legends champion catalog"
       ],
       "prefill": "tierList",
       "title": "Mode",
@@ -68,7 +286,7 @@
     },
     "patch": {
       "default": "latest",
-      "description": "Tier-list and fullCounter patch. OP.GG keeps the latest and previous patch; Classic has no patch history.",
+      "description": "Read the latest or previous game patch for OP.GG tierList/fullCounters and Riot Data Dragon championCatalog. OP.GG Classic has no patch history and returns its current table.",
       "editor": "select",
       "enum": [
         "latest",
@@ -84,7 +302,7 @@
     },
     "period": {
       "default": "month",
-      "description": "Time window for champion statistics (mode=championStats).",
+      "description": "Time window for OP.GG champion statistics (source=opgg, mode=championStats).",
       "editor": "select",
       "enum": [
         "month",
@@ -102,7 +320,7 @@
     },
     "position": {
       "default": "ALL",
-      "description": "Lane to read. ALL returns every lane; in fullCounters it uses each champion's primary lane.",
+      "description": "OP.GG lane to read (source=opgg). ALL returns every lane; in fullCounters it uses each champion's primary lane.",
       "editor": "select",
       "enum": [
         "ALL",
@@ -124,9 +342,31 @@
       "title": "Position",
       "type": "string"
     },
+    "primaryAttr": {
+      "default": "any",
+      "description": "Filter Dota 2 heroes by primary attribute (source=opendota, mode=heroes or heroStats).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "str",
+        "agi",
+        "int",
+        "all"
+      ],
+      "enumTitles": [
+        "Any attribute",
+        "Strength (str)",
+        "Agility (agi)",
+        "Intelligence (int)",
+        "Universal (all)"
+      ],
+      "prefill": "any",
+      "title": "Dota primary attribute",
+      "type": "string"
+    },
     "queueType": {
       "default": "ranked",
-      "description": "Queue to read. Classic applies to tierList and fullCounters; ARAM applies to championStats.",
+      "description": "OP.GG queue to read (source=opgg). Classic applies to tierList and fullCounters; ARAM applies to championStats.",
       "editor": "select",
       "enum": [
         "ranked",
@@ -146,7 +386,7 @@
     },
     "rankTier": {
       "default": "emerald_plus",
-      "description": "Only include games from this rank. Champion stats mode uses the base tier for plus tiers (e.g. Emerald+ → Emerald).",
+      "description": "OP.GG player rank filter (source=opgg). Champion stats mode uses the base tier for plus tiers (for example Emerald+ becomes Emerald).",
       "editor": "select",
       "enum": [
         "all",
@@ -190,7 +430,7 @@
     },
     "region": {
       "default": "global",
-      "description": "Server to read. Global combines every server OP.GG tracks.",
+      "description": "OP.GG server to read (source=opgg). Global combines every server OP.GG tracks.",
       "editor": "select",
       "enum": [
         "global",
@@ -231,12 +471,62 @@
       "prefill": "global",
       "title": "Region",
       "type": "string"
+    },
+    "role": {
+      "default": "any",
+      "description": "Filter Dota 2 heroes by role (source=opendota, mode=heroes or heroStats). OpenDota's current roster has no Jungler-tagged heroes, so Jungler returns 0 rows with a status message.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "Carry",
+        "Support",
+        "Nuker",
+        "Disabler",
+        "Jungler",
+        "Durable",
+        "Escape",
+        "Pusher",
+        "Initiator"
+      ],
+      "enumTitles": [
+        "any",
+        "Carry",
+        "Support",
+        "Nuker",
+        "Disabler",
+        "Jungler",
+        "Durable",
+        "Escape",
+        "Pusher",
+        "Initiator"
+      ],
+      "prefill": "any",
+      "title": "Dota hero role",
+      "type": "string"
+    },
+    "source": {
+      "default": "opgg",
+      "description": "Where to read data from. OP.GG is the default and keeps the original actor's behavior; legacy inputs that use a Dota 2 mode route to OpenDota automatically.",
+      "editor": "select",
+      "enum": [
+        "opgg",
+        "opendota",
+        "riot"
+      ],
+      "enumTitles": [
+        "OP.GG - League of Legends tier lists, stats and counters",
+        "OpenDota - Dota 2 heroes, stats, matchups, matches and players",
+        "Riot Data Dragon - League of Legends champion catalog"
+      ],
+      "prefill": "opgg",
+      "title": "Data source",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "OP.GG Scraper Input",
+  "title": "League of Legends & Dota 2 Stats Scraper Input",
   "type": "object"
 }

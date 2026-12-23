@@ -1,5 +1,5 @@
 {
-  "description": "Search the U.S. Small Business Administration's public Small Business Search directory by name/keyword, US state, NAICS industry code, or federal certification. No login required.",
+  "description": "Search US small businesses in the SBA Small Business Search directory by name, state, NAICS code or federal certification, and certified organic operations from USDA Organic INTEGRITY, EU TRACES and CCOF. No login, cookies or API key required.",
   "properties": {
     "activeSamOnly": {
       "default": false,
@@ -8,8 +8,216 @@
       "title": "Active SAM.gov registration only",
       "type": "boolean"
     },
+    "activities": {
+      "default": [],
+      "description": "EU TRACES (source=euTraces): restrict to certificates covering one or more of these activities.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "production",
+          "preparation",
+          "distribution",
+          "distribution_placing_on_the_market",
+          "export",
+          "_import",
+          "storing"
+        ],
+        "enumTitles": [
+          "Production",
+          "Preparation",
+          "Distribution",
+          "Distribution/Placing on the market",
+          "Export",
+          "Import",
+          "Storing"
+        ],
+        "type": "string"
+      },
+      "title": "EU economic activities",
+      "type": "array"
+    },
+    "businessType": {
+      "default": [],
+      "description": "USDA Organic: restrict to operations offering one or more of these services/business types. Farm and Livestock cannot be verified from USDA's export.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Broker",
+          "Community Supported Agriculture (CSA)",
+          "Co-Packer",
+          "Dairy",
+          "Distributor",
+          "Farm",
+          "Grower Group",
+          "Livestock",
+          "Marketer/Trader",
+          "Poultry",
+          "Private Labeler",
+          "Restaurant",
+          "Retail Food Establishment",
+          "Slaughterhouse",
+          "Storage"
+        ],
+        "enumTitles": [
+          "Broker",
+          "Community Supported Agriculture (CSA)",
+          "Co-Packer",
+          "Dairy",
+          "Distributor",
+          "Farm",
+          "Grower Group",
+          "Livestock",
+          "Marketer/Trader",
+          "Poultry",
+          "Private Labeler",
+          "Restaurant",
+          "Retail Food Establishment",
+          "Slaughterhouse",
+          "Storage"
+        ],
+        "type": "string"
+      },
+      "title": "USDA business type",
+      "type": "array"
+    },
+    "ccofCertifications": {
+      "default": [],
+      "description": "CCOF (source=ccof): only members holding one or more of these CCOF certification programs/services.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Canada Organic Regime (COR)",
+          "CCOF Certified Transitional Program",
+          "CCOF Transitional Program",
+          "COR Compliant Services",
+          "COR Food Processing",
+          "COR Organic Packaging and Labeling",
+          "Crops",
+          "EU & UK Equivalence",
+          "EU & UK Equivalence - wine",
+          "GLOBAL GAP (Food Safety)",
+          "GLOBALG.A.P. HPSS",
+          "GLOBALG.A.P. IFA v5",
+          "GLOBALG.A.P. IFA v6 SMART",
+          "GLOBALG.A.P. IFA v6-GFS",
+          "GLOBALG.A.P. PHA",
+          "Handling",
+          "Handling (Restaurant)",
+          "Handling (Retail)",
+          "IFA Option 2 w/ QMS Option 2",
+          "Japan Equivalence",
+          "Korea Equivalence",
+          "Livestock",
+          "Mexico Compliance Program",
+          "Mexico Compliance Program - LPO",
+          "Mexico/Canada Equivalence",
+          "OCal",
+          "OCal Crops",
+          "PrimusGFS (Food Safety)",
+          "PrimusGFS Cooler & Cold Storage",
+          "PrimusGFS Farm",
+          "PrimusGFS Harvest Crew",
+          "PrimusGFS Indoor Agriculture",
+          "PrimusGFS Packinghouse",
+          "PrimusGFS Processing",
+          "PrimusGFS Storage & Distribution Center",
+          "ROC (Regenerative Organic Certification)",
+          "ROC Animal Welfare",
+          "ROC Social Welfare",
+          "ROC Soil",
+          "Swiss Equivalence",
+          "Taiwan Equivalence",
+          "US/Canada Equivalence",
+          "US/Korea Equivalence",
+          "US/Swiss Equivalence - wine",
+          "USDA NOP",
+          "Wild Crop"
+        ],
+        "enumTitles": [
+          "Canada Organic Regime (COR)",
+          "CCOF Certified Transitional Program",
+          "CCOF Transitional Program",
+          "COR Compliant Services",
+          "COR Food Processing",
+          "COR Organic Packaging and Labeling",
+          "Crops",
+          "EU & UK Equivalence",
+          "EU & UK Equivalence - wine",
+          "GLOBAL GAP (Food Safety)",
+          "GLOBALG.A.P. HPSS",
+          "GLOBALG.A.P. IFA v5",
+          "GLOBALG.A.P. IFA v6 SMART",
+          "GLOBALG.A.P. IFA v6-GFS",
+          "GLOBALG.A.P. PHA",
+          "Handling",
+          "Handling (Restaurant)",
+          "Handling (Retail)",
+          "IFA Option 2 w/ QMS Option 2",
+          "Japan Equivalence",
+          "Korea Equivalence",
+          "Livestock",
+          "Mexico Compliance Program",
+          "Mexico Compliance Program - LPO",
+          "Mexico/Canada Equivalence",
+          "OCal",
+          "OCal Crops",
+          "PrimusGFS (Food Safety)",
+          "PrimusGFS Cooler & Cold Storage",
+          "PrimusGFS Farm",
+          "PrimusGFS Harvest Crew",
+          "PrimusGFS Indoor Agriculture",
+          "PrimusGFS Packinghouse",
+          "PrimusGFS Processing",
+          "PrimusGFS Storage & Distribution Center",
+          "ROC (Regenerative Organic Certification)",
+          "ROC Animal Welfare",
+          "ROC Social Welfare",
+          "ROC Soil",
+          "Swiss Equivalence",
+          "Taiwan Equivalence",
+          "US/Canada Equivalence",
+          "US/Korea Equivalence",
+          "US/Swiss Equivalence - wine",
+          "USDA NOP",
+          "Wild Crop"
+        ],
+        "type": "string"
+      },
+      "title": "CCOF certifications",
+      "type": "array"
+    },
+    "certificateNumber": {
+      "description": "USDA Organic: filter by an exact certificate number issued by the certifier.",
+      "editor": "textfield",
+      "title": "Certificate number",
+      "type": "string"
+    },
+    "certificateStatuses": {
+      "default": [
+        "ISSUED"
+      ],
+      "description": "EU TRACES (source=euTraces): certificate statuses to include. Defaults to Issued only; select all four to include every status.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "ISSUED",
+          "SUSPENDED",
+          "WITHDRAWN",
+          "EXPIRED"
+        ],
+        "enumTitles": [
+          "Issued",
+          "Suspended",
+          "Withdrawn",
+          "Expired"
+        ],
+        "type": "string"
+      },
+      "title": "EU certificate statuses",
+      "type": "array"
+    },
     "certificationFilter": {
-      "description": "Extra client-side filter: only keep records with this active certification.",
+      "description": "Extra client-side SBA filter: only keep records with this active SBA certification.",
       "editor": "select",
       "enum": [
         "8A",
@@ -57,6 +265,30 @@
       "type": "array",
       "uniqueItems": true
     },
+    "certifiedProductsKeyword": {
+      "description": "Product keyword. USDA Organic: free-text keyword across certified product listings (e.g. coffee, apples); EU TRACES: product name filter; CCOF: keyword over certified crops and products/services.",
+      "editor": "textfield",
+      "title": "Certified products keyword",
+      "type": "string"
+    },
+    "certifierClientId": {
+      "description": "USDA Organic: the operation's exact Client ID as assigned by its certifier (e.g. OT-007554).",
+      "editor": "textfield",
+      "title": "Certifier client ID",
+      "type": "string"
+    },
+    "certifierName": {
+      "description": "Certifier name filter. USDA Organic: certifying agent name (e.g. CCOF, Ecocert); EU TRACES: case-insensitive control-body/competent-authority name substring.",
+      "editor": "textfield",
+      "title": "Certifier",
+      "type": "string"
+    },
+    "city": {
+      "description": "City filter. USDA Organic: client-side physical-address city; EU TRACES and CCOF: case-insensitive city substring; SBA: client-side city substring.",
+      "editor": "textfield",
+      "title": "City",
+      "type": "string"
+    },
     "congressionalDistricts": {
       "default": [],
       "description": "Restrict results to these US congressional districts, e.g. `TX-21` or `Texas-21`. Use `-00` for at-large single-district states (e.g. `Wyoming-00`) and `-98` for the non-voting delegate districts of DC, Puerto Rico, Guam, the US Virgin Islands, American Samoa, and the Northern Mariana Islands.",
@@ -65,6 +297,24 @@
       "title": "US congressional districts",
       "type": "array"
     },
+    "contactLastName": {
+      "description": "USDA Organic: filter by the operation's primary contact last name.",
+      "editor": "textfield",
+      "title": "Contact last name",
+      "type": "string"
+    },
+    "country": {
+      "description": "Country filter. USDA Organic: physical-address country name; EU TRACES: ISO 2-letter code or country name; CCOF: ISO 2-letter code or common country name; SBA: US-only (US names pass, other countries return no records).",
+      "editor": "textfield",
+      "title": "Country",
+      "type": "string"
+    },
+    "county": {
+      "description": "County filter. USDA Organic: physical-address county name; SBA: client-side county substring; not published by EU TRACES or CCOF.",
+      "editor": "textfield",
+      "title": "County",
+      "type": "string"
+    },
     "countyFips": {
       "default": [],
       "description": "Restrict results to these 5-digit US county FIPS codes (2-digit state + 3-digit county), e.g. `48453` for Travis County, TX. Look up codes on the Census Bureau's county FIPS reference.",
@@ -72,6 +322,18 @@
       "prefill": [],
       "title": "Counties (5-digit FIPS codes)",
       "type": "array"
+    },
+    "exactProductName": {
+      "description": "USDA Organic: restrict to operations certified for this exact product name (not a substring), e.g. Coffee.",
+      "editor": "textfield",
+      "title": "Exact product name",
+      "type": "string"
+    },
+    "expiresAfter": {
+      "description": "EU TRACES (source=euTraces): only certificates whose expiry date is on or after this YYYY-MM-DD date.",
+      "editor": "textfield",
+      "title": "EU expires on or after",
+      "type": "string"
     },
     "includePreviousCertifications": {
       "default": false,
@@ -110,8 +372,8 @@
     },
     "maxItems": {
       "default": 25,
-      "description": "Hard cap on emitted business records.",
-      "maximum": 5000,
+      "description": "Hard cap on emitted records. SBA caps each run at 5,000; USDA Organic at 20,000 (its export ceiling); EU TRACES at 10,000 per query; CCOF at 10,000.",
+      "maximum": 20000,
       "minimum": 1,
       "prefill": 25,
       "title": "Max items",
@@ -146,7 +408,7 @@
       "type": "integer"
     },
     "minYearEstablished": {
-      "description": "Drop businesses established before this year.",
+      "description": "Extra client-side SBA filter: drop businesses established before this year.",
       "maximum": 2100,
       "minimum": 1800,
       "title": "Post-filter: min year established",
@@ -154,19 +416,21 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch.",
+      "description": "What to fetch. SBA: `search`, `byState`, `byNaicsCode`, `byCertification`. USDA Organic: `search`, `byOperationId`. EU TRACES and CCOF: `search`.",
       "editor": "select",
       "enum": [
         "search",
         "byState",
         "byNaicsCode",
-        "byCertification"
+        "byCertification",
+        "byOperationId"
       ],
       "enumTitles": [
-        "Search by name/keyword/UEI/CAGE",
-        "Browse by US state",
-        "Browse by NAICS industry code",
-        "Browse by federal certification"
+        "Search / filter records",
+        "SBA: browse by US state",
+        "SBA: browse by NAICS industry code",
+        "SBA: browse by federal certification",
+        "USDA Organic: lookup by NOP Operation ID"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -189,7 +453,7 @@
       "type": "array"
     },
     "naicsPrefixFilter": {
-      "description": "Extra client-side filter: only keep records with a NAICS code starting with this prefix.",
+      "description": "Extra client-side SBA filter: only keep records with a NAICS code starting with this prefix.",
       "editor": "textfield",
       "title": "Post-filter: NAICS code prefix",
       "type": "string"
@@ -259,6 +523,153 @@
       "title": "NAICS sector (mode=byNaicsCode)",
       "type": "string"
     },
+    "operationIds": {
+      "default": [],
+      "description": "USDA Organic exact 10-digit NOP Operation IDs to look up (mode=byOperationId, source=usdaOrganic). Up to 20 IDs per run.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "NOP Operation IDs (mode=byOperationId)",
+      "type": "array"
+    },
+    "operationStatus": {
+      "default": [
+        "Certified"
+      ],
+      "description": "USDA Organic: restrict to operations with these overall certification statuses. Defaults to Certified only.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Certified",
+          "Surrendered",
+          "Suspended",
+          "Revoked"
+        ],
+        "enumTitles": [
+          "Certified",
+          "Surrendered",
+          "Suspended",
+          "Revoked"
+        ],
+        "type": "string"
+      },
+      "title": "USDA operation status",
+      "type": "array"
+    },
+    "operatorIdentifier": {
+      "description": "EU TRACES (source=euTraces): exact operator number assigned by the control body (e.g. 528-0005405).",
+      "editor": "textfield",
+      "title": "EU operator identifier",
+      "type": "string"
+    },
+    "productCategories": {
+      "default": [],
+      "description": "EU TRACES (source=euTraces): restrict to certificates covering one or more of these product categories (Annex I groups a-g).",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "UNPROCESSED_PLANT_PRODUCTS_INCLUDING_SEEDS",
+          "LIVESTOCK_AND_UNPROCESSED_LIVESTOCK_PRODUCTS",
+          "ALGAE_AND_UNPROCESSED_AQUACULTURE_PRODUCTS",
+          "PROCESSED_AGRICULTURAL_PRODUCTS_INCLUDING_AQUACULTURE_FOR_USE_AS_FOOD",
+          "FEED",
+          "WINE",
+          "OTHER_PRODUCTS_NOT_COVERED_BY_PREVIOUS_CATEGORIES"
+        ],
+        "enumTitles": [
+          "(a) Unprocessed plants and plant products, including seeds and other plant reproductive material",
+          "(b) Livestock and unprocessed livestock products",
+          "(c) Algae and unprocessed aquaculture products",
+          "(d) Processed agricultural products, including aquaculture products, for use as food",
+          "(e) Feed",
+          "(f) Wine",
+          "(g) Other products listed in Annex I to Regulation (EU) 2018/848 or not covered by the previous categories"
+        ],
+        "type": "string"
+      },
+      "title": "EU product categories",
+      "type": "array"
+    },
+    "program": {
+      "default": "USDA-NOP",
+      "description": "USDA Organic: which national/regional organic program accredited the certifier.",
+      "editor": "select",
+      "enum": [
+        "USDA-NOP",
+        "USDA-MPI",
+        "USDA-PPIS",
+        "CFIA-COR",
+        "JAS",
+        "SWISS Organic",
+        "South Korea",
+        "Taiwan",
+        "UK",
+        "EU Austria",
+        "EU Belgium",
+        "EU Bulgaria",
+        "EU Croatia",
+        "EU Cyprus",
+        "EU Czechia",
+        "EU Denmark",
+        "EU Estonia",
+        "EU Finland",
+        "EU France",
+        "EU Germany",
+        "EU Greece",
+        "EU Hungary",
+        "EU Ireland",
+        "EU Italy",
+        "EU Latvia",
+        "EU Lithuania",
+        "EU Luxembourg",
+        "EU Netherlands",
+        "EU Poland",
+        "EU Portugal",
+        "EU Romania",
+        "EU Slovakia",
+        "EU Slovenia",
+        "EU Spain",
+        "EU Sweden"
+      ],
+      "enumTitles": [
+        "USDA-NOP",
+        "USDA-MPI",
+        "USDA-PPIS",
+        "CFIA-COR",
+        "JAS",
+        "SWISS Organic",
+        "South Korea",
+        "Taiwan",
+        "UK",
+        "EU Austria",
+        "EU Belgium",
+        "EU Bulgaria",
+        "EU Croatia",
+        "EU Cyprus",
+        "EU Czechia",
+        "EU Denmark",
+        "EU Estonia",
+        "EU Finland",
+        "EU France",
+        "EU Germany",
+        "EU Greece",
+        "EU Hungary",
+        "EU Ireland",
+        "EU Italy",
+        "EU Latvia",
+        "EU Lithuania",
+        "EU Luxembourg",
+        "EU Netherlands",
+        "EU Poland",
+        "EU Portugal",
+        "EU Romania",
+        "EU Slovakia",
+        "EU Slovenia",
+        "EU Spain",
+        "EU Sweden"
+      ],
+      "title": "USDA accreditation program",
+      "type": "string"
+    },
     "qualityStandards": {
       "default": [],
       "description": "Restrict to businesses that hold these quality assurance certifications.",
@@ -286,13 +697,97 @@
     },
     "requireWebsite": {
       "default": false,
-      "description": "Only keep records that have a public website URL.",
+      "description": "Only keep records that have a public website URL (source=sba or usdaOrganic; EU TRACES/CCOF feeds have no website field).",
       "prefill": false,
       "title": "Require a website",
       "type": "boolean"
     },
+    "salesMethods": {
+      "default": [],
+      "description": "CCOF (source=ccof): only members using one or more of these sales methods.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Co-packing Services (CS)",
+          "Community Supported Agriculture (CSA)",
+          "Export (EX)",
+          "Farmers' Market (FM)",
+          "Ingredients (Ing)",
+          "Internet (WWW)",
+          "Other (O)",
+          "Produce Stand (PS)",
+          "Public-Facing Email",
+          "Retail (R)",
+          "Tasting Room/Winery",
+          "U-Pick (UP)",
+          "Wholesale (WS)"
+        ],
+        "enumTitles": [
+          "Co-packing Services (CS)",
+          "Community Supported Agriculture (CSA)",
+          "Export (EX)",
+          "Farmers' Market (FM)",
+          "Ingredients (Ing)",
+          "Internet (WWW)",
+          "Other (O)",
+          "Produce Stand (PS)",
+          "Public-Facing Email",
+          "Retail (R)",
+          "Tasting Room/Winery",
+          "U-Pick (UP)",
+          "Wholesale (WS)"
+        ],
+        "type": "string"
+      },
+      "title": "CCOF sales methods",
+      "type": "array"
+    },
+    "scope": {
+      "default": [],
+      "description": "USDA Organic: restrict to operations certified in one or more of these product scopes.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Crops",
+          "Handling",
+          "Livestock",
+          "Wild Crops"
+        ],
+        "enumTitles": [
+          "Crops",
+          "Handling",
+          "Livestock",
+          "Wild Crops"
+        ],
+        "type": "string"
+      },
+      "title": "USDA product scope",
+      "type": "array"
+    },
+    "scopeStatus": {
+      "default": [],
+      "description": "USDA Organic: restrict to operations whose per-scope (Crops/Handling/Livestock/Wild Crops) status matches one of these. Note: Not Certified/Specified never matches because an uncertified scope has no exported row.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "Certified",
+          "Surrendered",
+          "Suspended",
+          "Not Certified/Specified"
+        ],
+        "enumTitles": [
+          "Certified",
+          "Surrendered",
+          "Suspended",
+          "Not Certified/Specified"
+        ],
+        "type": "string"
+      },
+      "title": "USDA scope status",
+      "type": "array"
+    },
     "searchTerm": {
-      "description": "Business name, UEI, CAGE code, or keyword (matches capabilities narrative and tags too). Note: SBA's own search does raw substring matching across a large free-text narrative field, not word-boundary matching — a common term (e.g. \"bakery\") can surface loosely-related businesses whose name or narrative merely contains a similar-looking substring (e.g. a firm with \"Baker\" in its name). This is an upstream search-relevance characteristic, not something this actor filters — for precise results, combine with `states`/`naicsCodes`/`certifications`.",
+      "description": "Free-text query. SBA: legal/DBA name, UEI, CAGE code or keyword (SBA matches raw substrings across a large capabilities narrative, so pair common terms with filters). USDA Organic: operation name (legacy `operationName` is mapped here). EU TRACES: operator name or certificate reference. CCOF: member name or description keyword.",
       "editor": "textfield",
       "prefill": "bakery",
       "title": "Search term",
@@ -335,15 +830,66 @@
       "type": "array",
       "uniqueItems": true
     },
+    "sortBy": {
+      "default": "-issuedOn",
+      "description": "EU TRACES (source=euTraces): ordering of certificates returned.",
+      "editor": "select",
+      "enum": [
+        "-issuedOn",
+        "issuedOn",
+        "expiresOn",
+        "-expiresOn",
+        "lastUpdateOn",
+        "-lastUpdateOn",
+        "operator.name",
+        "reference",
+        "-reference"
+      ],
+      "enumTitles": [
+        "Newest issued first",
+        "Oldest issued first",
+        "Expires soonest",
+        "Expires latest",
+        "Oldest update first",
+        "Newest update first",
+        "Operator name A-Z",
+        "Certificate reference A-Z",
+        "Certificate reference Z-A"
+      ],
+      "title": "EU sort order",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which directory to query. `auto` detects USDA Organic from legacy/USDA-specific fields, EU TRACES from certificate filters, CCOF from member filters, and otherwise uses SBA Small Business Search.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "sba",
+        "usdaOrganic",
+        "euTraces",
+        "ccof"
+      ],
+      "enumTitles": [
+        "Auto-detect from inputs",
+        "SBA Small Business Search (US federal contractors)",
+        "USDA Organic INTEGRITY (certified organic operations)",
+        "EU TRACES organic operator certificates",
+        "CCOF Organic Member Directory"
+      ],
+      "prefill": "auto",
+      "title": "Data source",
+      "type": "string"
+    },
     "stateFilter": {
-      "description": "Extra client-side filter: drop records not located in this state (2-letter code or full name). Useful alongside other modes.",
+      "description": "Extra client-side SBA filter: drop records not located in this state (2-letter code or full name).",
       "editor": "textfield",
       "title": "Post-filter: state",
       "type": "string"
     },
     "states": {
       "default": [],
-      "description": "Restrict results to businesses located in these states/territories.",
+      "description": "Restrict to businesses/operations in these US states or territories. SBA applies this server-side; USDA Organic and CCOF filter the exported/member records client-side. Not applicable to EU TRACES (use `country`).",
       "editor": "select",
       "items": {
         "enum": [
@@ -470,16 +1016,35 @@
         ],
         "type": "string"
       },
-      "title": "US states (mode=byState)",
+      "title": "US states / territories",
       "type": "array",
       "uniqueItems": true
     },
+    "statusEffectiveDateFrom": {
+      "description": "USDA Organic: drop operations whose status became effective before this MM/DD/YYYY date.",
+      "editor": "textfield",
+      "title": "USDA status effective date from",
+      "type": "string"
+    },
+    "statusEffectiveDateTo": {
+      "description": "USDA Organic: drop operations whose status became effective after this MM/DD/YYYY date.",
+      "editor": "textfield",
+      "title": "USDA status effective date to",
+      "type": "string"
+    },
+    "structuredNameSearch": {
+      "default": true,
+      "description": "USDA Organic (source=usdaOrganic): use USDA's word-aware name matching instead of raw substring matching.",
+      "prefill": true,
+      "title": "USDA structured name search",
+      "type": "boolean"
+    },
     "zipCodes": {
       "default": [],
-      "description": "Restrict results to these 5-digit ZIP codes.",
+      "description": "5-digit ZIP codes (SBA, USDA Organic, CCOF) or postal codes (EU TRACES supports a single code server-side; multiple values are filtered client-side). Legacy `zipcode` is mapped here for USDA Organic tasks.",
       "editor": "stringList",
       "prefill": [],
-      "title": "ZIP codes",
+      "title": "ZIP / postal codes",
       "type": "array"
     }
   },
@@ -487,6 +1052,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "SBA Small Business Search Scraper Input",
+  "title": "SBA Small Business, Federal Contractor & Organic Lookup Input",
   "type": "object"
 }

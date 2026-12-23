@@ -1,9 +1,9 @@
 {
-  "description": "Search or browse Sephora products, fetch product URLs, exports reviews or questions. Choose a mode, then set keywords, categories, brands, market, filters and optional detail enrichment.",
+  "description": "Search or browse Sephora, Cult Beauty, Ulta, Dermstore and LOOKFANTASTIC beauty products by keyword, category, brand or product URL. Filter by price, rating, new, bestseller or sale; optionally enrich product details, variants, images, reviews, stats and Q&A.",
   "properties": {
     "brands": {
       "default": [],
-      "description": "Brand names, slugs or Sephora brand URLs (mode=brand; also an optional filter in other listing modes). Example: `Rare Beauty` or `/brand/rare-beauty-by-selena-gomez`.",
+      "description": "Brand names, slugs or brand URLs (mode=brand; also an optional filter in listing modes). Supports Sephora brands, Cult Beauty slugs, Ulta slugs, and Dermstore/LOOKFANTASTIC brands.",
       "editor": "stringList",
       "prefill": [],
       "title": "Brands",
@@ -11,7 +11,7 @@
     },
     "categories": {
       "default": [],
-      "description": "Category slugs, `cat...` IDs or Sephora category URLs (mode=category, bestsellers, newArrivals, sale; also a filter in search). Empty browse modes use the six top-level categories.",
+      "description": "Category slugs, paths or storefront URLs (mode=category, bestsellers, newArrivals, sale; also a filter in Sephora search). Supports Sephora slugs/IDs, Cult Beauty curated slugs or paths, Ulta taxonomy paths, and Dermstore/LOOKFANTASTIC paths or URLs. Empty uses sensible source defaults.",
       "editor": "stringList",
       "prefill": [],
       "title": "Categories",
@@ -64,6 +64,20 @@
       "description": "Add recent or most-helpful review samples to product records, and fetch review samples in reviews mode.",
       "prefill": false,
       "title": "Include review samples",
+      "type": "boolean"
+    },
+    "includeSyndicatedReviews": {
+      "default": false,
+      "description": "Include syndicated reviews in addition to native ones (Ulta review modes).",
+      "prefill": false,
+      "title": "Include syndicated reviews",
+      "type": "boolean"
+    },
+    "includeVariantPrices": {
+      "default": false,
+      "description": "Fetch each shade/size variant price with one extra request per variant.",
+      "prefill": false,
+      "title": "Fetch variant prices (Ulta)",
       "type": "boolean"
     },
     "market": {
@@ -134,11 +148,18 @@
       "maximum": 5,
       "minimum": 1,
       "title": "Minimum rating",
+      "type": "number"
+    },
+    "minReviewCount": {
+      "description": "Only include products with at least this many reviews.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Minimum review count",
       "type": "integer"
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch: keyword search, category or brand browse, product URLs, bestsellers, new arrivals, sale, reviews or questions.",
+      "description": "What to fetch: keyword search, category or brand browse, product URLs, bestsellers, new arrivals, sale, reviews or questions. Legacy Ulta modes (byCategory, byBrand, productDetails, productReviews, productQuestions) are accepted.",
       "editor": "select",
       "enum": [
         "search",
@@ -149,18 +170,28 @@
         "newArrivals",
         "sale",
         "reviews",
-        "questions"
+        "questions",
+        "byCategory",
+        "byBrand",
+        "productDetails",
+        "productReviews",
+        "productQuestions"
       ],
       "enumTitles": [
         "Search products by keyword",
         "Browse categories",
         "Browse brands",
         "Fetch product URLs or IDs",
-        "Bestsellers by category",
-        "New arrivals by category",
+        "Bestsellers",
+        "New arrivals",
         "Products on sale",
         "Reviews for product URLs",
-        "Questions and answers for product URLs"
+        "Questions and answers for product URLs",
+        "Browse by category (legacy alias)",
+        "Browse by brand (legacy alias)",
+        "Product details (legacy alias)",
+        "Product reviews (legacy alias)",
+        "Product questions (legacy alias)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -173,23 +204,84 @@
       "title": "Only new products",
       "type": "boolean"
     },
+    "preferences": {
+      "default": [],
+      "description": "Ulta Clean/Vegan/Cruelty-Free and ingredient preferences; applied as server-side Ulta facets.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "clean_ingredients",
+          "cruelty_free",
+          "vegan",
+          "sustainable_packaging",
+          "give_back",
+          "aha_glycolic_acid",
+          "alcohol_free",
+          "antioxidants",
+          "cbd",
+          "fragrance_free",
+          "gluten_free",
+          "hyaluronic_acid",
+          "mineral",
+          "niacinamide",
+          "non_comedogenic",
+          "oil_free",
+          "paraben_free",
+          "peptides",
+          "phthalate_free",
+          "salicylic_acid",
+          "silicone_free",
+          "sulfate_free",
+          "talc_free"
+        ],
+        "enumTitles": [
+          "Clean ingredients",
+          "Cruelty free",
+          "Vegan",
+          "Sustainable packaging",
+          "Give back",
+          "AHA / glycolic acid",
+          "Alcohol free",
+          "Antioxidants",
+          "CBD",
+          "Fragrance free",
+          "Gluten free",
+          "Hyaluronic acid",
+          "Mineral",
+          "Niacinamide",
+          "Non-comedogenic",
+          "Oil free",
+          "Paraben free",
+          "Peptides",
+          "Phthalate free",
+          "Salicylic acid",
+          "Silicone free",
+          "Sulfate free",
+          "Talc free"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Product preferences (Ulta)",
+      "type": "array"
+    },
     "priceMax": {
-      "description": "Only include products whose current price is at or below this amount, in the selected market's currency.",
+      "description": "Only include products whose current price is at or below this amount in the selected source currency.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Maximum price",
-      "type": "integer"
+      "type": "number"
     },
     "priceMin": {
-      "description": "Only include products whose current price is at or above this amount, in the selected market's currency.",
+      "description": "Only include products whose current price is at or above this amount in the selected source currency.",
       "maximum": 100000,
       "minimum": 0,
       "title": "Minimum price",
-      "type": "integer"
+      "type": "number"
     },
     "productUrls": {
       "default": [],
-      "description": "Sephora product URLs or `P...` IDs (mode=product, reviews, questions). A `?skuId=` in the URL selects that variant.",
+      "description": "Product URLs or IDs (mode=product, reviews, questions). Accepts Sephora product URLs/IDs, Cult Beauty, Ulta, Dermstore and LOOKFANTASTIC product URLs; mixed lists are routed by host when source=auto.",
       "editor": "stringList",
       "prefill": [],
       "title": "Product URLs or IDs",
@@ -207,6 +299,28 @@
       "title": "Proxy configuration",
       "type": "object"
     },
+    "questionSearch": {
+      "description": "Only fetch questions matching this keyword (Ulta question modes).",
+      "editor": "textfield",
+      "title": "Question keyword",
+      "type": "string"
+    },
+    "questionSort": {
+      "default": "newest",
+      "description": "Ordering for question rows (Ulta question mode).",
+      "editor": "select",
+      "enum": [
+        "newest",
+        "oldest"
+      ],
+      "enumTitles": [
+        "Newest first",
+        "Oldest first"
+      ],
+      "prefill": "newest",
+      "title": "Question order",
+      "type": "string"
+    },
     "refinements": {
       "default": [],
       "description": "Optional Sephora facet values, e.g. `filters[skinType]=drySk` or `filters[ingredientPreferences]=crueltyFree`. Up to 20.",
@@ -222,6 +336,19 @@
       "title": "Reset saved state",
       "type": "boolean"
     },
+    "reviewRating": {
+      "description": "Only fetch reviews with this star rating (Ulta review modes).",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Review rating filter",
+      "type": "integer"
+    },
+    "reviewSearch": {
+      "description": "Only fetch reviews matching this keyword (Ulta review modes).",
+      "editor": "textfield",
+      "title": "Review keyword",
+      "type": "string"
+    },
     "reviewsSort": {
       "default": "mostHelpful",
       "description": "Ordering for review rows and review samples.",
@@ -231,18 +358,31 @@
         "newest",
         "oldest",
         "highestRating",
-        "lowestRating"
+        "lowestRating",
+        "most_helpful",
+        "highest_rating",
+        "lowest_rating"
       ],
       "enumTitles": [
         "Most helpful",
         "Newest first",
         "Oldest first",
         "Highest rating",
-        "Lowest rating"
+        "Lowest rating",
+        "Most helpful (legacy alias)",
+        "Highest rating (legacy alias)",
+        "Lowest rating (legacy alias)"
       ],
       "prefill": "mostHelpful",
       "title": "Review order",
       "type": "string"
+    },
+    "reviewsWithMediaOnly": {
+      "default": false,
+      "description": "Only include reviews with photos or video (Ulta review modes).",
+      "prefill": false,
+      "title": "Reviews with media only",
+      "type": "boolean"
     },
     "saleOnly": {
       "default": false,
@@ -253,7 +393,7 @@
     },
     "searchQueries": {
       "default": [],
-      "description": "Keywords to search (mode=search). Enter one or more terms, e.g. `moisturizer`, `vitamin c serum`.",
+      "description": "Keywords to search (mode=search) on any source. Legacy single searchQuery, searchQuery, or Ulta/Cult Beauty search fields are mapped in code.",
       "editor": "stringList",
       "prefill": [
         "moisturizer"
@@ -261,9 +401,73 @@
       "title": "Search keywords",
       "type": "array"
     },
+    "shoppingPreference": {
+      "default": "",
+      "description": "Ulta shopping facet such as exclusive, K-Beauty or online only.",
+      "editor": "select",
+      "enum": [
+        "",
+        "exclusive",
+        "dermatologist_recommended",
+        "k_beauty",
+        "online_only",
+        "refill",
+        "refillable"
+      ],
+      "enumTitles": [
+        "Any",
+        "Only at Ulta",
+        "Dermatologist recommended",
+        "K-Beauty",
+        "Online only",
+        "Refill",
+        "Refillable"
+      ],
+      "prefill": "",
+      "title": "Shopping preference (Ulta)",
+      "type": "string"
+    },
+    "skinConcerns": {
+      "default": "any",
+      "description": "Restrict Cult Beauty category/search/brand results to a skin-concern page; other sources may use it as a keyword hint.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "dry-skin",
+        "oily-skin",
+        "combination-skin",
+        "sensitive-skin",
+        "dehydrated-skin",
+        "acne-blemish-prone",
+        "fine-lines-wrinkles",
+        "dull-skin",
+        "hyperpigmentation",
+        "redness-rosacea",
+        "dark-circles",
+        "visible-pores"
+      ],
+      "enumTitles": [
+        "Any",
+        "Dry skin",
+        "Oily skin",
+        "Combination skin",
+        "Sensitive skin",
+        "Dehydrated skin",
+        "Acne & blemish-prone",
+        "Fine lines & wrinkles",
+        "Dull skin",
+        "Hyperpigmentation",
+        "Redness & rosacea",
+        "Dark circles & puffiness",
+        "Visible pores"
+      ],
+      "prefill": "any",
+      "title": "Skin concern",
+      "type": "string"
+    },
     "sortBy": {
       "default": "relevance",
-      "description": "Result ordering for listing modes. Bestsellers and sale default to best selling; new arrivals default to newest.",
+      "description": "Result ordering. Unsupported orders are applied client-side or mapped to the source nearest equivalent.",
       "editor": "select",
       "enum": [
         "relevance",
@@ -271,7 +475,15 @@
         "topRated",
         "priceLowToHigh",
         "priceHighToLow",
-        "newArrivals"
+        "newArrivals",
+        "discountHighToLow",
+        "nameAlphabetically",
+        "best_sellers",
+        "price_asc",
+        "price_desc",
+        "new_arrivals",
+        "top_rated",
+        "ratingHighToLow"
       ],
       "enumTitles": [
         "Relevance",
@@ -279,10 +491,60 @@
         "Top rated",
         "Price: low to high",
         "Price: high to low",
-        "Newest first"
+        "Newest first",
+        "Discount: high to low",
+        "Name: A to Z",
+        "Best sellers (legacy alias)",
+        "Price ascending (legacy alias)",
+        "Price descending (legacy alias)",
+        "New arrivals (legacy alias)",
+        "Top rated (legacy alias)",
+        "Rating: high to low (legacy alias)"
       ],
       "prefill": "relevance",
       "title": "Sort order",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which retailer to scrape. Auto detects from pasted URLs and legacy source-specific inputs; defaults to Sephora so existing tasks keep working.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "sephora",
+        "cultbeauty",
+        "ulta",
+        "dermstore",
+        "lookfantastic"
+      ],
+      "enumTitles": [
+        "Auto-detect (Sephora default)",
+        "Sephora (US & Canada)",
+        "Cult Beauty (UK)",
+        "Ulta Beauty (US)",
+        "Dermstore (US)",
+        "LOOKFANTASTIC (UK)"
+      ],
+      "prefill": "auto",
+      "title": "Beauty retailer source",
+      "type": "string"
+    },
+    "specialOffer": {
+      "default": "",
+      "description": "Ulta special-offer facet.",
+      "editor": "select",
+      "enum": [
+        "",
+        "gwp",
+        "bmsm"
+      ],
+      "enumTitles": [
+        "Any",
+        "Gift with purchase",
+        "Buy more, save more"
+      ],
+      "prefill": "",
+      "title": "Special offer (Ulta)",
       "type": "string"
     },
     "stateKey": {
@@ -292,12 +554,19 @@
       "prefill": "default",
       "title": "State key",
       "type": "string"
+    },
+    "verifiedOnly": {
+      "default": false,
+      "description": "Only include reviews marked as verified buyer (Ulta review modes).",
+      "prefill": false,
+      "title": "Verified buyers only",
+      "type": "boolean"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Sephora Catalog Price & Rating Finder Input",
+  "title": "Beauty Catalog Price & Rating Finder Input",
   "type": "object"
 }

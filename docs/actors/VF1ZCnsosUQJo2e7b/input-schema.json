@@ -1,9 +1,9 @@
 {
-  "description": "Search Myntra by keyword, browse categories or brands, or fetch listings, product URLs, and product IDs.",
+  "description": "Scrape Indian fashion products from Myntra, LimeRoad, AJIO, Flipkart and Bewakoof by search, category, brand, URL or product ID. No login, cookies or API key required.",
   "properties": {
     "brands": {
       "default": [],
-      "description": "One or more brands to browse (mode=browseByBrand), e.g. `nike`, `levis`, `tommy hilfiger`. Spaces and punctuation are normalized automatically.",
+      "description": "One or more brands to browse (mode=browseByBrand), e.g. `nike`, `levis`, `tommy hilfiger`, `janasya`. Spaces and punctuation are normalized automatically.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -14,7 +14,7 @@
     },
     "categories": {
       "default": [],
-      "description": "One or more category listings (mode=browseByCategory).",
+      "description": "One or more category listings or category keywords (mode=browseByCategory). Myntra uses its category slug; other sources map the slug to a category search.",
       "editor": "select",
       "items": {
         "enum": [
@@ -65,7 +65,25 @@
           "stoles",
           "lehengas",
           "mens-grooming",
-          "beauty"
+          "beauty",
+          "ethnic-sets",
+          "salwar-suits",
+          "blouses",
+          "churidars-salwars",
+          "tunics",
+          "jumpsuits",
+          "jeans-jeggings",
+          "palazzos",
+          "cardigans-pullovers",
+          "winterwear",
+          "kids-clothing",
+          "kids-footwear",
+          "kids-toys",
+          "bedsheets",
+          "towels",
+          "curtains",
+          "cushions-throws",
+          "kitchen"
         ],
         "enumTitles": [
           "T-shirts",
@@ -115,7 +133,25 @@
           "Stoles",
           "Lehengas",
           "Men's grooming",
-          "Beauty"
+          "Beauty",
+          "Ethnic sets",
+          "Salwar suits",
+          "Blouses",
+          "Churidars & salwars",
+          "Tunics",
+          "Jumpsuits",
+          "Jeans & jeggings",
+          "Palazzos",
+          "Cardigans & pullovers",
+          "Winter wear",
+          "Kids clothing",
+          "Kids footwear",
+          "Kids toys",
+          "Bedsheets",
+          "Towels",
+          "Curtains",
+          "Cushions & throws",
+          "Kitchen & dining"
         ],
         "type": "string"
       },
@@ -131,9 +167,16 @@
       "title": "Keyword in product name",
       "type": "string"
     },
+    "fAssuredOnly": {
+      "default": false,
+      "description": "For Flipkart searches, keep only Flipkart Assured listings. Other sources ignore this filter.",
+      "prefill": false,
+      "title": "Flipkart Assured only",
+      "type": "boolean"
+    },
     "gender": {
       "default": "",
-      "description": "Restrict listing results to one gender segment. Applied on Myntra's side.",
+      "description": "Restrict results to one gender segment where the source supports it. Applied server-side on Myntra and client-side elsewhere.",
       "editor": "select",
       "enum": [
         "",
@@ -155,14 +198,14 @@
     },
     "includeDetails": {
       "default": true,
-      "description": "Open each product page to add sellers, addresses, per-size stock and measurements, specifications, rating breakdown, policies, videos, and tags. Slower but much richer. URL and product-ID modes always fetch details.",
+      "description": "Open each product page to add sellers, addresses, per-size stock and measurements, specifications, rating breakdown, policies, videos, and tags where the source exposes them. Slower but richer. URL and product-ID modes always fetch details.",
       "prefill": true,
       "title": "Fetch product details",
       "type": "boolean"
     },
     "includeReviews": {
       "default": false,
-      "description": "Emit one row per written review with recordType `review`, in addition to product rows.",
+      "description": "Emit one row per written review with recordType `review`, in addition to product rows. Supported on Myntra, Flipkart and AJIO.",
       "prefill": false,
       "title": "Include written reviews",
       "type": "boolean"
@@ -178,7 +221,7 @@
     },
     "maxPrice": {
       "default": 0,
-      "description": "Only products whose selling price is at most this amount. 0 means no maximum.",
+      "description": "Only products whose selling price is at most this amount in INR. 0 means no maximum.",
       "maximum": 10000000,
       "minimum": 0,
       "prefill": 0,
@@ -205,7 +248,7 @@
     },
     "minPrice": {
       "default": 0,
-      "description": "Only products whose selling price is at least this amount. 0 means no minimum.",
+      "description": "Only products whose selling price is at least this amount in INR. 0 means no minimum.",
       "maximum": 10000000,
       "minimum": 0,
       "prefill": 0,
@@ -223,7 +266,7 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch. Each mode has its own input list below.",
+      "description": "What to fetch. Every source supports `search`, `browseByCategory`, `browseByBrand`, `byUrl` (listing/search/product URLs) and `byProductIds` (IDs or URLs), subject to what that site exposes.",
       "editor": "select",
       "enum": [
         "search",
@@ -245,7 +288,7 @@
     },
     "productIds": {
       "default": [],
-      "description": "Numeric Myntra product IDs or product URLs (mode=byProductIds), e.g. `36674095`.",
+      "description": "Product IDs or product URLs (mode=byProductIds): numeric Myntra/LimeRoad/Bewakoof IDs, AJIO product codes, or Flipkart PIDs/URLs.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -264,7 +307,7 @@
     },
     "searchQueries": {
       "default": [],
-      "description": "One or more keyword searches (mode=search), e.g. `tshirts`, `printed kurtas`, `nike running shoes`. Each query is fetched separately and duplicates are removed.",
+      "description": "One or more keyword searches (mode=search), e.g. `tshirts`, `printed kurtas`, `nike running shoes`. Each query is fetched separately and duplicates are removed across sources.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -277,7 +320,7 @@
     },
     "sortBy": {
       "default": "",
-      "description": "How Myntra orders listing results.",
+      "description": "How listing results are ordered. Sources that expose a native sort honor it; others sort the fetched page where possible.",
       "editor": "select",
       "enum": [
         "",
@@ -301,16 +344,40 @@
       "title": "Sort order",
       "type": "string"
     },
+    "source": {
+      "default": "myntra",
+      "description": "Which Indian fashion site to scrape: `myntra` (default), `limeroad`, `ajio`, `flipkart` or `bewakoof`; `auto` detects the source from pasted URLs and source-specific inputs.",
+      "editor": "select",
+      "enum": [
+        "myntra",
+        "limeroad",
+        "ajio",
+        "flipkart",
+        "bewakoof",
+        "auto"
+      ],
+      "enumTitles": [
+        "Myntra",
+        "LimeRoad",
+        "AJIO",
+        "Flipkart",
+        "Bewakoof",
+        "Auto-detect from URL/input"
+      ],
+      "prefill": "myntra",
+      "title": "Source",
+      "type": "string"
+    },
     "splitLargeSearches": {
       "default": true,
-      "description": "Go past the per-filter result cap by fetching gender, price-band, and sort slices, then removing duplicates. Recommended for deep exports.",
+      "description": "Go past the per-filter result cap on Myntra by fetching gender, price-band, and sort slices, then removing duplicates. Recommended for deep exports.",
       "prefill": false,
       "title": "Split large searches",
       "type": "boolean"
     },
     "startUrls": {
       "default": [],
-      "description": "Myntra listing, search, category, brand, or product URLs (mode=byUrl). Product URLs are fetched as products; everything else is fetched as a listing.",
+      "description": "Listing, search, category, brand, or product URLs (mode=byUrl). Paste Myntra, LimeRoad, AJIO, Flipkart or Bewakoof links; product URLs are fetched as products, everything else as listings or searches.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -322,6 +389,6 @@
   },
   "required": [],
   "schemaVersion": 1,
-  "title": "Myntra Scraper Input",
+  "title": "Multi-Source Indian Fashion Price Scraper Input",
   "type": "object"
 }

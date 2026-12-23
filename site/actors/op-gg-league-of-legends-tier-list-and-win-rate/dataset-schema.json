@@ -1,14 +1,40 @@
 {
   "actorSpecification": 1,
   "views": {
+    "championCatalog": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Riot champion catalog",
+      "transformation": {
+        "fields": [
+          "source",
+          "championName",
+          "championId",
+          "championSlug",
+          "championTitle",
+          "tags",
+          "resourceType",
+          "attack",
+          "defense",
+          "magic",
+          "difficulty",
+          "imageUrl",
+          "patch",
+          "language"
+        ]
+      }
+    },
     "championStats": {
       "display": {
         "component": "table",
         "properties": {}
       },
-      "title": "Champion statistics",
+      "title": "OP.GG champion statistics",
       "transformation": {
         "fields": [
+          "source",
           "championName",
           "position",
           "gamesPlayed",
@@ -25,14 +51,124 @@
         ]
       }
     },
+    "dotaHeroMatchups": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Dota 2 hero matchups",
+      "transformation": {
+        "fields": [
+          "source",
+          "heroName",
+          "opponentHeroName",
+          "opponentHeroId",
+          "gamesPlayed",
+          "wins",
+          "losses",
+          "winRate",
+          "advantage",
+          "sourceUrl"
+        ]
+      }
+    },
+    "dotaHeroStats": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Dota 2 hero meta stats",
+      "transformation": {
+        "fields": [
+          "source",
+          "heroId",
+          "name",
+          "primaryAttr",
+          "attackType",
+          "bracket",
+          "pickCount",
+          "winCount",
+          "winRate",
+          "pickRate",
+          "banCount",
+          "sourceUrl"
+        ]
+      }
+    },
+    "dotaHeroes": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Dota 2 heroes",
+      "transformation": {
+        "fields": [
+          "source",
+          "heroId",
+          "name",
+          "internalName",
+          "primaryAttr",
+          "attackType",
+          "roles",
+          "legs",
+          "imageUrl",
+          "sourceUrl"
+        ]
+      }
+    },
+    "dotaMatches": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Dota 2 matches",
+      "transformation": {
+        "fields": [
+          "source",
+          "matchId",
+          "radiantWin",
+          "startTimeIso",
+          "durationMinutes",
+          "gameMode",
+          "lobbyType",
+          "avgRankTier",
+          "radiantScore",
+          "direScore",
+          "sourceUrl"
+        ]
+      }
+    },
+    "dotaPlayers": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "Dota 2 players",
+      "transformation": {
+        "fields": [
+          "source",
+          "accountId",
+          "personaname",
+          "computedMmr",
+          "rankTier",
+          "rankTierLabel",
+          "leaderboardRank",
+          "wins",
+          "losses",
+          "winRate",
+          "sourceUrl"
+        ]
+      }
+    },
     "fullCounters": {
       "display": {
         "component": "table",
         "properties": {}
       },
-      "title": "Full counters",
+      "title": "OP.GG full counters",
       "transformation": {
         "fields": [
+          "source",
           "targetChampionName",
           "championName",
           "position",
@@ -51,9 +187,10 @@
         "component": "table",
         "properties": {}
       },
-      "title": "Champion tier rows",
+      "title": "OP.GG champion tiers",
       "transformation": {
         "fields": [
+          "source",
           "championName",
           "position",
           "tier",

@@ -25,6 +25,28 @@
       "title": "Fund categories",
       "type": "array"
     },
+    "fundSlug": {
+      "description": "Fundrise fund page slug used with source=fundrise. Ignored by PitchBook and SEC Form D. When mode=byFund is supplied without this field, vcx is used.",
+      "editor": "select",
+      "enum": [
+        "vcx",
+        "innovation-fund",
+        "private-credit",
+        "venture",
+        "real-estate-strategies",
+        "real-estate"
+      ],
+      "enumTitles": [
+        "VCX — Innovation Fund (NYSE)",
+        "Innovation Fund",
+        "Income Real Estate Fund (Private Credit)",
+        "Venture strategy",
+        "Real Estate Strategies",
+        "Real Estate (alias)"
+      ],
+      "title": "Fundrise fund (Fundrise source)",
+      "type": "string"
+    },
     "fundStatuses": {
       "description": "Keep only funds in one of these lifecycle states, for example Liquidated or Open.",
       "editor": "select",
@@ -101,6 +123,14 @@
       "title": "Fund types",
       "type": "array"
     },
+    "includeReturnsHistory": {
+      "default": false,
+      "description": "When true, Fundrise records include the full daily simulated return history (date, total value, contributions, returns). Off by default to keep records small.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Include Fundrise daily return history",
+      "type": "boolean"
+    },
     "maxFundSize": {
       "description": "Maximum published fund size in millions of the fund's native currency. Leave empty for no upper bound.",
       "editor": "number",
@@ -135,6 +165,14 @@
       "title": "Minimum fund size",
       "type": "number"
     },
+    "minNavReturn": {
+      "description": "Keep Fundrise funds whose disclosed 1-year NAV return (or since-inception annualized return when 1-year is absent) is at least this percent. Records without any return are passed through; ignored by PitchBook and SEC Form D.",
+      "editor": "number",
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Minimum 1-year NAV return (%)",
+      "type": "integer"
+    },
     "minVintage": {
       "description": "Minimum vintage year. Leave empty for no lower bound.",
       "editor": "number",
@@ -144,18 +182,16 @@
       "type": "integer"
     },
     "profileUrls": {
-      "description": "PitchBook fund profile links or bare IDs (for example https://pitchbook.com/profiles/fund/11295-73F or 11295-73F). When supplied, every listed fund is processed and the other source fields are ignored.",
+      "description": "Fund profile links or IDs for any supported source: PitchBook fund links or bare IDs (e.g. https://pitchbook.com/profiles/fund/11295-73F or 11295-73F), Fundrise fund links/slugs (e.g. https://fundrise.com/vcx or vcx) or SEC Form D filing URLs / CIK:accession. When supplied, every listed item is processed and other source fields are ignored. Mixed-source lists are supported in auto mode.",
       "editor": "stringList",
       "prefill": [
         "11295-73F"
       ],
-      "sectionCaption": "Fund sources",
-      "sectionDescription": "Choose one source: a list of profiles, a keyword, or the full public sitemap.",
-      "title": "Fund profile URLs or IDs",
+      "title": "Fund profile URLs, IDs or filing links",
       "type": "array"
     },
     "searchQuery": {
-      "description": "Fund name, manager or strategy keyword, for example 'Sequoia Capital Fund XV', 'growth equity' or 'buyout europe'. PitchBook's public best match is tried first, then public profiles are scanned for more matches. Used only when no profile URLs are supplied.",
+      "description": "Keyword for PitchBook fund profiles (public best match then public profile scan), Fundrise fund names (e.g. 'innovation', 'credit', 'eREIT') or SEC EDGAR Form D full-text search (e.g. 'private fund', 'Sequoia Capital'). Leave empty on PitchBook for sitemap scan and on SEC Form D for the latest filings.",
       "editor": "textfield",
       "title": "Keyword search",
       "type": "string"
@@ -165,9 +201,31 @@
       "editor": "textfield",
       "title": "Text filter",
       "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which source to read. Auto-detect (recommended) reads PitchBook IDs and links, Fundrise links/slugs and SEC EDGAR filing links. If omitted with no recognised URL, PitchBook is used. Legacy Fundrise inputs without a source are auto-detected as Fundrise.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "pitchbook",
+        "fundrise",
+        "sec-form-d"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "PitchBook public fund profiles",
+        "Fundrise public fund API",
+        "SEC EDGAR Form D filings"
+      ],
+      "prefill": "auto",
+      "sectionCaption": "Fund sources",
+      "sectionDescription": "Choose a data source, or paste profile/filing URLs and let the actor detect each source.",
+      "title": "Data source",
+      "type": "string"
     }
   },
   "schemaVersion": 1,
-  "title": "PitchBook Fund Profile Input",
+  "title": "PitchBook, Fundrise & SEC Private Fund Data Input",
   "type": "object"
 }

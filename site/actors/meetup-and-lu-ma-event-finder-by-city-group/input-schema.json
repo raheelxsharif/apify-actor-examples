@@ -1,6 +1,12 @@
 {
-  "description": "Find events on Meetup and Lu.ma by keyword, city, group, calendar, URL, or event ID. No login or API key required.",
+  "description": "Find events on Meetup, Lu.ma, Partiful, Posh, Eventbrite and DICE by keyword, city, group, calendar, organizer, URL or event ID. No login, cookies or API key required.",
   "properties": {
+    "category": {
+      "description": "Free-text category or section filter for Partiful sections, Posh categories, Eventbrite/DICE titles and descriptions. On Meetup this maps to the topic category; on Lu.ma it maps to the category slug when recognized.",
+      "editor": "textfield",
+      "title": "Category or section filter",
+      "type": "string"
+    },
     "country": {
       "description": "Optional ISO country code used when resolving a Meetup location.",
       "editor": "select",
@@ -85,14 +91,14 @@
     },
     "enrichDetails": {
       "default": false,
-      "description": "Fetch each Lu.ma event's detail endpoint for description, ticket tiers, and featured guests. Off by default for speed.",
+      "description": "Fetch each event detail page/endpoint for richer descriptions, hosts, venues and ticket prices on Lu.ma, Partiful, Posh, Eventbrite and DICE. Off by default for speed.",
       "prefill": false,
       "title": "Enrich Lu.ma details",
       "type": "boolean"
     },
     "eventIds": {
       "default": [],
-      "description": "Numeric Meetup event IDs or Lu.ma `evt-...` ids. Meetup numeric IDs can be used alone or index-aligned with `slugs` (group urlnames).",
+      "description": "Numeric Meetup event IDs, Lu.ma `evt-...` ids, Partiful event ids, Eventbrite numeric event ids or DICE event ids. Meetup IDs can be paired index-aligned with `slugs`.",
       "editor": "stringList",
       "title": "Event IDs",
       "type": "array"
@@ -117,7 +123,7 @@
     },
     "eventType": {
       "default": "any",
-      "description": "Meetup server-side event format filter. Lu.ma location types are not reliable, so Lu.ma ignores this field.",
+      "description": "Event format filter. Applied to Meetup, Eventbrite and DICE; Lu.ma, Partiful and Posh ignore it when no reliable type is exposed.",
       "editor": "select",
       "enum": [
         "any",
@@ -171,7 +177,7 @@
       "type": "number"
     },
     "location": {
-      "description": "City, state, or country. Meetup resolves it server-side; Lu.ma resolves the featured city. Examples: `san francisco`, `New York, NY`, `London, UK`.",
+      "description": "City, state, country or region. Resolves the Meetup area, Lu.ma featured city, Partiful region, Posh metro, Eventbrite location slug and DICE city. Examples: `san francisco`, `New York, NY`, `London, UK`.",
       "editor": "textfield",
       "prefill": "san francisco",
       "title": "Location",
@@ -404,6 +410,13 @@
       "title": "Max items",
       "type": "integer"
     },
+    "maxPrice": {
+      "description": "Optional price ceiling for Posh search and client-side filtering of known prices, in the event currency.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum ticket price",
+      "type": "number"
+    },
     "meetupCategory": {
       "description": "Browse or filter Meetup by a live topic category. Use `all` with a query for no category filter.",
       "editor": "select",
@@ -465,7 +478,7 @@
     },
     "mode": {
       "default": "searchEvents",
-      "description": "What to scrape: search, specific event/group/calendar URLs, group/calendar event lists, nearby discovery, or auto-routed URLs.",
+      "description": "What to scrape: keyword/city search, specific event URLs, group/calendar/organizer profiles, event lists, nearby/trending discovery, or auto-routed URLs. Legacy Partiful/Posh mode values are accepted and mapped to the unified modes.",
       "editor": "select",
       "enum": [
         "searchEvents",
@@ -475,17 +488,31 @@
         "byCalendar",
         "discoverNearby",
         "discoverTrending",
-        "byUrl"
+        "byUrl",
+        "partifulCity",
+        "partifulEvent",
+        "partifulOrganizer",
+        "mixedUrls",
+        "poshCity",
+        "poshEvent",
+        "poshOrganizer"
       ],
       "enumTitles": [
         "Search events",
         "By event URL/slug/ID",
-        "By group or calendar profile",
-        "Group/calendar event list",
+        "By group, calendar or organizer",
+        "Group/calendar/organizer event list",
         "By calendar (profile + events)",
         "Discover nearby",
         "Discover trending",
-        "By URL (auto-routes)"
+        "By URL (auto-routes)",
+        "Legacy Partiful city feed",
+        "Legacy Partiful event URLs",
+        "Legacy Partiful organizer profile",
+        "Legacy mixed URLs",
+        "Legacy Posh city feed",
+        "Legacy Posh event URLs",
+        "Legacy Posh organizer profile"
       ],
       "prefill": "searchEvents",
       "title": "Mode",
@@ -498,24 +525,109 @@
       "title": "Only new since last run",
       "type": "boolean"
     },
+    "partifulCity": {
+      "description": "Partiful city explore region used for Partiful searches. When omitted, `location` is used; falls back to `nyc`. `partifulRegion` overrides it for unlisted slugs.",
+      "editor": "select",
+      "enum": [
+        "nyc",
+        "la",
+        "sf",
+        "chi",
+        "atx",
+        "mia",
+        "lon",
+        "dc",
+        "bos"
+      ],
+      "enumTitles": [
+        "New York City",
+        "Los Angeles",
+        "San Francisco",
+        "Chicago",
+        "Austin",
+        "Miami",
+        "London",
+        "Washington, D.C.",
+        "Boston"
+      ],
+      "title": "Partiful city",
+      "type": "string"
+    },
+    "partifulRegion": {
+      "description": "Optional Partiful explore slug when you need a region not listed above, e.g. `sea`.",
+      "editor": "textfield",
+      "title": "Partiful region override",
+      "type": "string"
+    },
     "platform": {
       "default": "meetup",
-      "description": "Which platform to query. All modes are HTTP-only and need no login.",
+      "description": "Which event source to query. `all` searches every source in one run for keyword/city modes. DICE covers music events; `byUrl` auto-routes links from any source.",
       "editor": "select",
       "enum": [
         "meetup",
-        "luma"
+        "luma",
+        "partiful",
+        "posh",
+        "eventbrite",
+        "dice",
+        "all"
       ],
       "enumTitles": [
         "Meetup.com",
-        "Lu.ma"
+        "Lu.ma",
+        "Partiful",
+        "Posh",
+        "Eventbrite",
+        "DICE",
+        "All sources"
       ],
       "prefill": "meetup",
-      "title": "Platform",
+      "title": "Source platform",
+      "type": "string"
+    },
+    "poshCity": {
+      "description": "Posh metro center used for Posh searches. When omitted, `location` or `lat`/`lng` is used; falls back to `new_york_city`. Use `all_locations` for the full Posh feed.",
+      "editor": "select",
+      "enum": [
+        "new_york_city",
+        "miami",
+        "los_angeles",
+        "washington_dc",
+        "boston",
+        "atlanta",
+        "all_locations"
+      ],
+      "enumTitles": [
+        "New York City",
+        "Miami",
+        "Los Angeles",
+        "Washington DC",
+        "Boston",
+        "Atlanta",
+        "All locations"
+      ],
+      "title": "Posh city",
+      "type": "string"
+    },
+    "poshWhen": {
+      "default": "This Month",
+      "description": "Date filter for the Posh explore feed.",
+      "editor": "select",
+      "enum": [
+        "Today",
+        "This Week",
+        "This Month"
+      ],
+      "enumTitles": [
+        "Today",
+        "This week",
+        "This month"
+      ],
+      "title": "Posh date window",
       "type": "string"
     },
     "query": {
-      "description": "Free-text keyword. Required for Meetup search. Lu.ma keyword search caps at 50 results per run.",
+      "description": "Free-text keyword. Used by Meetup search, Lu.ma keyword search, Eventbrite search and Posh/Partiful/DICE category matching. Lu.ma keyword search caps at 50 results per run.",
       "editor": "textfield",
       "prefill": "tech",
       "title": "Search query",
@@ -530,14 +642,14 @@
     },
     "slugs": {
       "default": [],
-      "description": "Meetup group urlnames or Lu.ma event/calendar slugs. For Meetup events, pair index-aligned with `eventIds`.",
+      "description": "Meetup group urlnames, Lu.ma event/calendar slugs, Partiful event/organizer ids, Posh event/group slugs, Eventbrite event/organizer ids, or DICE event ids.",
       "editor": "stringList",
       "title": "Slugs",
       "type": "array"
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Meetup sorts server-side. Lu.ma sorts client-side by start date; relevance keeps source order.",
+      "description": "Sort order. Meetup sorts server-side; other sources sort client-side by start date; relevance keeps source order.",
       "editor": "select",
       "enum": [
         "relevance",
@@ -553,9 +665,15 @@
       "title": "Sort order",
       "type": "string"
     },
+    "timezone": {
+      "description": "Optional IANA timezone for the Posh date window, e.g. `America/New_York`.",
+      "editor": "textfield",
+      "title": "Timezone override",
+      "type": "string"
+    },
     "urls": {
       "default": [],
-      "description": "One or more Meetup or Lu.ma URLs. `mode=byUrl` auto-routes each one; `byEvent`, `byGroup`, and calendar modes also accept URLs.",
+      "description": "One or more event/group/calendar/organizer URLs from Meetup, Lu.ma, Partiful, Posh, Eventbrite or DICE. `mode=byUrl` auto-routes each one; `byEvent` and profile modes also accept matching URLs.",
       "editor": "stringList",
       "title": "Event / group / calendar URLs",
       "type": "array"
@@ -566,6 +684,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Meetup + Lu.ma Events Scraper Input",
+  "title": "Multi-Source Events Scraper Input",
   "type": "object"
 }
