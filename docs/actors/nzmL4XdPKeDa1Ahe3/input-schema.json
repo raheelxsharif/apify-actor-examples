@@ -1,9 +1,45 @@
 {
   "description": "Find local businesses on Google Maps and read their own websites for emails, phone numbers and social profiles.",
   "properties": {
+    "businessType": {
+      "default": "none",
+      "description": "Ready-made healthcare business preset. Takes priority over category; choose Custom to use your own term in keyword.",
+      "editor": "select",
+      "enum": [
+        "none",
+        "Dentist",
+        "Doctor",
+        "Clinic",
+        "Orthodontist",
+        "Chiropractor",
+        "Veterinarian",
+        "Pharmacy",
+        "Physical Therapist",
+        "Dermatologist",
+        "Optometrist",
+        "Custom"
+      ],
+      "enumTitles": [
+        "No preset (use category or keyword)",
+        "Dentist",
+        "Doctor",
+        "Clinic",
+        "Orthodontist",
+        "Chiropractor",
+        "Veterinarian",
+        "Pharmacy",
+        "Physical Therapist",
+        "Dermatologist",
+        "Optometrist",
+        "Custom term in keyword"
+      ],
+      "prefill": "none",
+      "title": "Business type preset",
+      "type": "string"
+    },
     "category": {
       "default": "bakery",
-      "description": "Business category such as bakery, dentist or plumber. Used when keyword and search phrases are empty.",
+      "description": "Business category such as bakery, dentist or plumber. Used when search phrases, keyword and businessType are empty.",
       "editor": "textfield",
       "prefill": "bakery",
       "title": "Category",
@@ -67,8 +103,15 @@
       "title": "Find emails and social profiles",
       "type": "boolean"
     },
+    "extractSocials": {
+      "default": true,
+      "description": "Collect Facebook, Instagram, LinkedIn, X, YouTube, TikTok, Pinterest, Threads, WhatsApp and Telegram profile links from the business website.",
+      "prefill": true,
+      "title": "Find social profiles",
+      "type": "boolean"
+    },
     "keyword": {
-      "description": "Custom search term such as 'boutique coffee' or 'pet grooming'. Takes priority over category.",
+      "description": "Custom search term such as 'boutique coffee' or 'pet grooming'. Takes priority over businessType and category.",
       "editor": "textfield",
       "title": "Keyword (overrides category)",
       "type": "string"
@@ -238,7 +281,7 @@
       "type": "string"
     },
     "locationQuery": {
-      "description": "Adds a shared location to every search phrase, for example 'Austin, TX, USA'. Leave empty when your phrases already name the place.",
+      "description": "Shared location added to every search, for example 'Austin, TX, USA'. Required for Hotfrog and GelbeSeiten search mode; the legacy 'location' key is accepted.",
       "editor": "textfield",
       "prefill": "",
       "title": "Location (optional)",
@@ -317,6 +360,24 @@
       "title": "Which places to save",
       "type": "string"
     },
+    "outputFormat": {
+      "default": "full",
+      "description": "Full lead record, or CRM-ready HubSpot or Salesforce lead field names.",
+      "editor": "select",
+      "enum": [
+        "full",
+        "hubspot",
+        "salesforce"
+      ],
+      "enumTitles": [
+        "Full lead record",
+        "HubSpot lead fields",
+        "Salesforce lead fields"
+      ],
+      "prefill": "full",
+      "title": "Output layout",
+      "type": "string"
+    },
     "placeIds": {
       "description": "Canonical Google Place IDs starting with 'ChIJ'.",
       "editor": "stringList",
@@ -340,7 +401,7 @@
       "type": "array"
     },
     "searchQueries": {
-      "description": "Natural-language searches such as 'coffee shops in Austin TX'. Include the place in each phrase, or use the location field below.",
+      "description": "Natural-language searches such as 'coffee shops in Austin TX'. Include the place in each phrase, or use the location field below. For directory sources, each phrase is a search term and locationQuery supplies the place.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -357,6 +418,28 @@
       "prefill": false,
       "title": "Skip closed places",
       "type": "boolean"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Search Google Maps, the Hotfrog business directory, the German GelbeSeiten directory or OpenStreetMap. Auto-detect recognizes pasted Hotfrog, GelbeSeiten and OpenStreetMap profile links in specific-place mode.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "googleMaps",
+        "hotfrog",
+        "gelbeSeiten",
+        "openStreetMap"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "Google Maps",
+        "Hotfrog directory",
+        "GelbeSeiten directory (Germany)",
+        "OpenStreetMap"
+      ],
+      "prefill": "auto",
+      "title": "Where to search",
+      "type": "string"
     },
     "state": {
       "default": "All",

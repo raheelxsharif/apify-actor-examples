@@ -1,35 +1,35 @@
 {
-  "description": "Search Hepsiburada, browse category pages, or look up products. Collect prices, list prices, discounts, ratings, sellers, stock, shipping, installments, variants, specifications, and images.",
+  "description": "Search Hepsiburada, N11 or Trendyol, browse category pages, look up products, or collect best sellers. Collect TRY prices, list prices, discounts, ratings, sellers, stock, shipping, installments, variants, specifications, and images.",
   "properties": {
     "brands": {
-      "description": "Exact brand names to include, e.g. Lenovo, Asus. Leave empty for all brands.",
+      "description": "Exact brand names to include, e.g. Lenovo, Asus, Casio. Leave empty for all brands. Applied server-side where supported and client-side otherwise.",
       "editor": "stringList",
       "title": "Brands",
       "type": "array"
     },
     "categoryUrls": {
-      "description": "Hepsiburada category page URLs (mode=category), e.g. https://www.hepsiburada.com/laptop-notebook-dizustu-bilgisayarlar-c-98",
+      "description": "Marketplace category page URLs (mode=category). Hepsiburada category URLs, N11 category URLs, and Trendyol category URLs or category IDs are accepted. Legacy categoryUrl is accepted as a fallback.",
       "editor": "stringList",
       "title": "Category URLs",
       "type": "array"
     },
     "discountedOnly": {
       "default": false,
-      "description": "Keep only products Hepsiburada marks as advantageous or discounted.",
+      "description": "Keep only products the marketplace marks as discounted or advantageous; N11 and Trendyol also require discount evidence in normalized record fields.",
       "prefill": false,
       "title": "Discounted products only",
       "type": "boolean"
     },
     "fastDeliveryOnly": {
       "default": false,
-      "description": "Keep only products with Hepsiburada's fast-delivery signal.",
+      "description": "Keep only products with a fast or same-day delivery signal.",
       "prefill": false,
       "title": "Fast delivery only",
       "type": "boolean"
     },
     "includeProductDetails": {
       "default": false,
-      "description": "Open each product page to add description, specifications, variants, stock count, seller rating, shipping cost, and return policy. One extra request per record.",
+      "description": "Open each product page to add description, specifications, variants, stock count, seller details, shipping cost, and return policy where available. One extra request per record.",
       "prefill": false,
       "title": "Include full product details",
       "type": "boolean"
@@ -54,7 +54,7 @@
     },
     "maximizeCoverage": {
       "default": false,
-      "description": "Split broad searches into price bands to go beyond the site's single-query result limit.",
+      "description": "Split broad searches into price bands to go beyond a single-query result limit (Hepsiburada and N11).",
       "prefill": false,
       "title": "Maximize coverage",
       "type": "boolean"
@@ -69,7 +69,7 @@
     },
     "minRating": {
       "default": "",
-      "description": "Only include products rated at or above this many stars.",
+      "description": "Only include products rated at or above this many stars (0-5 scale).",
       "editor": "select",
       "enum": [
         "",
@@ -89,12 +89,13 @@
     },
     "mode": {
       "default": "search",
-      "description": "Choose keyword search, category browsing, or product lookup.",
+      "description": "Choose keyword search, category browsing, product lookup, or best-selling products. Legacy N11 modes categoryBrowse and topSellers are accepted and mapped in code.",
       "editor": "select",
       "enumSuggestedValues": [
         "search",
         "category",
-        "productDetails"
+        "productDetails",
+        "bestSellers"
       ],
       "prefill": "search",
       "title": "What to scrape",
@@ -108,13 +109,13 @@
       "type": "boolean"
     },
     "productUrls": {
-      "description": "Product page URLs, short product URLs, or bare product/SKU IDs (mode=productDetails).",
+      "description": "Product page URLs or bare product IDs (mode=productDetails). Hepsiburada URLs/IDs, N11 product URLs, and Trendyol product URLs/IDs are accepted. Mixed URLs are routed by source when source=auto.",
       "editor": "stringList",
       "title": "Product URLs or IDs",
       "type": "array"
     },
     "searchQueries": {
-      "description": "One or more product searches (mode=search). Each query is collected separately.",
+      "description": "One or more product searches (mode=search or bestSellers). Each query is collected separately. Legacy keyword is accepted as a fallback.",
       "editor": "stringList",
       "prefill": [
         "laptop"
@@ -123,14 +124,14 @@
       "type": "array"
     },
     "sellers": {
-      "description": "Exact seller names to include, e.g. Hepsiburada. Leave empty for all sellers.",
+      "description": "Exact seller names to include, e.g. Hepsiburada, n11, Trendyol. Leave empty for all sellers.",
       "editor": "stringList",
       "title": "Sellers",
       "type": "array"
     },
     "sortBy": {
       "default": "recommended",
-      "description": "Result order for search and category modes.",
+      "description": "Result order for search, category, and bestSellers modes. Legacy enum values such as MOST_POPULAR, LOWEST_PRICE, HIGHEST_PRICE, MOST_RECENT, BEST_RATED, SCORE, and PRICE_BY_ASC are mapped in code.",
       "editor": "select",
       "enumSuggestedValues": [
         "recommended",
@@ -145,12 +146,32 @@
       "prefill": "recommended",
       "title": "Sort by",
       "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which Turkish marketplace to collect from. Auto detects the source from pasted Hepsiburada, N11 or Trendyol product/category URLs; keyword searches default to Hepsiburada. Legacy N11-style keyword and categoryUrl inputs are mapped automatically.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "hepsiburada",
+        "n11",
+        "trendyol"
+      ],
+      "enumTitles": [
+        "Auto-detect from URLs (default Hepsiburada)",
+        "Hepsiburada",
+        "N11",
+        "Trendyol"
+      ],
+      "prefill": "auto",
+      "title": "Marketplace source",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Hepsiburada Scraper Input",
+  "title": "Hepsiburada, N11 & Trendyol Marketplace Scraper Input",
   "type": "object"
 }

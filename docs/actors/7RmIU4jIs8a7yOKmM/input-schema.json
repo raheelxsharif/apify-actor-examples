@@ -1,8 +1,8 @@
 {
-  "description": "Search Hcareers jobs by keyword, location, state/province, category or brand, walk the site's full jobs index, fetch specific job posting URLs, or scrape employer profiles.",
+  "description": "Search hospitality jobs across Hcareers, Poached, CoolWorks, Hospitality Online and Hozpitality by keyword, location, state/province, category, brand or pay; walk the full job inventory, fetch specific job URLs, or scrape Hcareers employer profiles.",
   "properties": {
     "brand": {
-      "description": "Restrict to jobs at properties of a specific hotel brand or group. (mode=search)",
+      "description": "Restrict to jobs at properties of a hotel brand or group. Hcareers uses its brand filter; other sources match the employer/brand name.",
       "editor": "select",
       "enum": [
         "ac-hotels",
@@ -110,7 +110,7 @@
       "type": "string"
     },
     "category": {
-      "description": "Restrict to a specific hospitality job category. (mode=search)",
+      "description": "Restrict to a hospitality job category. Hcareers categories use the site's own taxonomy; Poached categories match its job-card sections; CoolWorks, Hospitality Online and Hozpitality match the role title/industry.",
       "editor": "select",
       "enum": [
         "administrative",
@@ -138,7 +138,18 @@
         "security",
         "spa",
         "technology",
-        "transportation"
+        "transportation",
+        "kitchen",
+        "bar",
+        "counter",
+        "hotel",
+        "management",
+        "floor",
+        "support",
+        "delivery",
+        "beverage",
+        "banquet",
+        "barista"
       ],
       "enumTitles": [
         "Administrative",
@@ -166,7 +177,18 @@
         "Security",
         "Spa",
         "Technology/IT",
-        "Transportation"
+        "Transportation",
+        "Kitchen (Poached)",
+        "Bar (Poached)",
+        "Counter (Poached)",
+        "Hotel (Poached)",
+        "Management (Poached)",
+        "Floor (Poached)",
+        "Support (Poached)",
+        "Delivery (Poached)",
+        "Beverage (Poached)",
+        "Banquet (Poached)",
+        "Barista (Poached)"
       ],
       "title": "Job category",
       "type": "string"
@@ -181,7 +203,7 @@
     },
     "employmentTypes": {
       "default": [],
-      "description": "Keep only jobs whose listing badges match one of the selected types. (mode=search)",
+      "description": "Keep only jobs matching one of the selected employment types (matched across each source's full-time/part-time/seasonal/contract labels).",
       "editor": "select",
       "items": {
         "enum": [
@@ -206,63 +228,81 @@
     },
     "fetchFullDescription": {
       "default": true,
-      "description": "In mode=search, visit each job's detail page for the full description, pay, apply link, photos and property profile. Always on for mode=allJobs and mode=byUrls. (mode=search)",
+      "description": "Visit each job's detail page for the full description, pay, employment type, apply link, photos and employer details. Always used in mode=allJobs and mode=byUrls.",
       "prefill": true,
       "title": "Fetch full job descriptions",
       "type": "boolean"
     },
     "includeEmployerJobs": {
       "default": true,
-      "description": "Also collect each employer's open job postings beside its profile. (mode=employers)",
+      "description": "Also collect each employer's open job postings beside its profile (mode=employers, source=hcareers).",
       "prefill": true,
       "title": "Include employer's open jobs",
       "type": "boolean"
     },
     "jobUrls": {
       "default": [],
-      "description": "Direct Hcareers job posting URLs or job IDs, e.g. `https://www.hcareers.com/jobs/4239412-bell-person` or `4239412`.",
+      "description": "Direct job posting URLs (or Hcareers numeric job IDs), e.g. `https://www.hcareers.com/jobs/4239412-bell-person`, `https://poachedjobs.com/jobs/...`, `https://www.coolworks.com/.../highlighted-job/...`, `https://www.hospitalityonline.com/jobs/...`, `https://www.hozpitality.com/jobs/details/...`. With source=auto, mixed URLs route to each board automatically.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Job URLs (mode=byUrls)",
+      "title": "Job URLs or IDs (mode=byUrls)",
       "type": "array"
     },
     "keywords": {
-      "description": "Free-text search terms (job title, skill, employer/brand name). Leave empty to browse by category/state/brand only. (mode=search)",
+      "description": "Free-text search terms (job title, skill, employer/brand name). Leave empty to browse by category/state/brand/filters.",
       "editor": "textfield",
       "prefill": "chef",
       "title": "Keywords",
       "type": "string"
     },
     "location": {
-      "description": "City, region, or landmark to search near (e.g. `New York, NY`, `Miami Beach`). (mode=search)",
+      "description": "City, state/province, region or country to search near (e.g. `New York, NY`, `Miami Beach`, `London`, `United Arab Emirates`).",
       "editor": "textfield",
       "title": "Location",
       "type": "string"
     },
     "maxItems": {
       "default": 24,
-      "description": "Hard cap on emitted records (jobs plus employer profiles).",
+      "description": "Hard cap on emitted records (jobs plus Hcareers employer profiles).",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 24,
       "title": "Max items",
       "type": "integer"
     },
+    "maxPay": {
+      "description": "Keep jobs whose posted maximum pay is at most this amount (in the source's posted currency and period). Jobs without posted pay pass through, per the actor's filter convention.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum pay",
+      "type": "integer"
+    },
+    "minPay": {
+      "description": "Keep jobs whose posted minimum pay is at least this amount (in the source's posted currency and period). Jobs without posted pay pass through, per the actor's filter convention.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum pay",
+      "type": "integer"
+    },
     "mode": {
       "default": "search",
-      "description": "What to fetch.",
+      "description": "What to fetch. `search` browses or searches with the filters; `allJobs` walks the source's full open-job index; `byUrls` fetches specific job postings; `employers` reads Hcareers company profiles.",
       "editor": "select",
       "enum": [
         "search",
         "allJobs",
         "byUrls",
-        "employers"
+        "employers",
+        "jobs",
+        "byUrl"
       ],
       "enumTitles": [
         "Search / browse jobs",
         "Every open job (full inventory)",
         "Fetch specific job URLs",
-        "Company / employer profiles"
+        "Company / employer profiles (Hcareers)",
+        "Browse jobs (legacy Poached alias for search)",
+        "Fetch job by URL (legacy Poached alias for byUrls)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -270,15 +310,40 @@
     },
     "remoteOnly": {
       "default": false,
-      "description": "Only remote-eligible positions. On its own this uses Hcareers' dedicated remote list; combined with other filters it keeps only remote matches of the combined search. (mode=search)",
+      "description": "Only remote-eligible positions. On Hcareers without other filters this uses the site's dedicated remote list; elsewhere it keeps records marked remote.",
       "prefill": false,
       "title": "Remote jobs only",
       "type": "boolean"
     },
-    "state": {
-      "description": "Restrict to a US state or Canadian province. Oregon, Puerto Rico and Quebec are kept for older saved tasks; they have no current Hcareers postings. (mode=search)",
+    "source": {
+      "default": "hcareers",
+      "description": "Which hospitality job board to read. Choose 'auto' in mode=byUrls to route a mixed list of pasted URLs to each board automatically.",
       "editor": "select",
       "enum": [
+        "hcareers",
+        "poached",
+        "coolworks",
+        "hospitalityonline",
+        "hozpitality",
+        "auto"
+      ],
+      "enumTitles": [
+        "Hcareers (US & Canada)",
+        "Poached (US restaurants & bars)",
+        "CoolWorks (US seasonal & resort jobs)",
+        "Hospitality Online (US hotels & resorts)",
+        "Hozpitality (global, Middle East & Asia)",
+        "Auto-detect from pasted URLs"
+      ],
+      "prefill": "hcareers",
+      "title": "Job board source",
+      "type": "string"
+    },
+    "state": {
+      "description": "Restrict to a US state or Canadian province (Hcareers, CoolWorks, Poached and Hospitality Online; Hozpitality uses country pages). Oregon, Puerto Rico and Quebec are kept for older saved tasks; some states/provinces may have no current postings at a given time.",
+      "editor": "select",
+      "enum": [
+        "AK",
         "AL",
         "AR",
         "AZ",
@@ -307,6 +372,8 @@
         "MS",
         "MT",
         "NC",
+        "ND",
+        "NE",
         "NH",
         "NJ",
         "NM",
@@ -322,6 +389,7 @@
         "QC",
         "RI",
         "SC",
+        "SD",
         "TN",
         "TX",
         "UT",
@@ -333,6 +401,7 @@
         "WY"
       ],
       "enumTitles": [
+        "Alaska (CoolWorks/other boards)",
         "Alabama",
         "Arkansas",
         "Arizona",
@@ -361,6 +430,8 @@
         "Mississippi",
         "Montana",
         "North Carolina",
+        "North Dakota (CoolWorks/other boards)",
+        "Nebraska (CoolWorks/other boards)",
         "New Hampshire",
         "New Jersey",
         "New Mexico",
@@ -370,12 +441,13 @@
         "Ohio",
         "Oklahoma",
         "Ontario (Canada)",
-        "Oregon (no current postings)",
+        "Oregon (no current Hcareers postings)",
         "Pennsylvania",
-        "Puerto Rico (no current postings)",
-        "Quebec (Canada, no current postings)",
+        "Puerto Rico (no current Hcareers postings)",
+        "Quebec (Canada, no current Hcareers postings)",
         "Rhode Island",
         "South Carolina",
+        "South Dakota (CoolWorks/other boards)",
         "Tennessee",
         "Texas",
         "Utah",
@@ -390,9 +462,9 @@
       "type": "string"
     },
     "updatedSince": {
-      "description": "Optional cutoff for incremental runs — a date `2026-10-11` or a full timestamp `2026-10-11T08:30:00`. Only jobs whose Hcareers index entry changed on/after it are returned.",
+      "description": "Optional incremental cutoff — a date `2026-10-11` or a full timestamp `2026-10-11T08:30:00`. Hcareers mode=allJobs compares the sitemap lastmod; other sources compare the posting date.",
       "editor": "textfield",
-      "title": "Only jobs updated since (mode=allJobs)",
+      "title": "Only jobs updated since",
       "type": "string"
     }
   },
@@ -400,6 +472,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Hcareers Hospitality Jobs Scraper Input",
+  "title": "Hospitality Jobs Scraper Input",
   "type": "object"
 }

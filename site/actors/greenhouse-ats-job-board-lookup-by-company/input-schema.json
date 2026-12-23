@@ -1,8 +1,8 @@
 {
-  "description": "Scrape jobs from Greenhouse company boards by token, board URL, job URL, company name or domain. Get structured pay, locations, departments, questions and dates.",
+  "description": "Scrape jobs from Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio, Teamtailor, BambooHR, Breezy HR and Pinpoint company boards by slug, URL, name or domain. Get pay, locations, departments, dates, descriptions and apply links.",
   "properties": {
     "companies": {
-      "description": "Board tokens, board URLs, embed URLs, job URLs, company names or domains. Examples: \"stripe\", \"https://job-boards.greenhouse.io/figma\", \"Airbnb\", \"jobs.elastic.co\".",
+      "description": "Board tokens, board URLs, job URLs, company names or domains. Examples: \"stripe\", \"instawork\", \"https://job-boards.greenhouse.io/figma\", \"https://jobs.lever.co/wealthfront\", \"https://jobs.ashbyhq.com/ramp\", \"Airbnb\", \"jobs.elastic.co\". Use source to name the platform when the input is not a URL.",
       "editor": "stringList",
       "prefill": [
         "airbnb"
@@ -12,7 +12,7 @@
     },
     "content": {
       "default": false,
-      "description": "Include the full job description. Departments and offices are always included (fetched separately when descriptions are off).",
+      "description": "Include the full job description (HTML) for every source. Departments and offices remain included when descriptions are off.",
       "prefill": false,
       "title": "Include job descriptions",
       "type": "boolean"
@@ -45,7 +45,7 @@
     },
     "employmentType": {
       "default": "any",
-      "description": "Keep full-time, part-time, contract, internship or temporary roles when the employer states it.",
+      "description": "Keep full-time, part-time, contract, internship, temporary, volunteer or other roles when the employer states it.",
       "editor": "select",
       "enum": [
         "any",
@@ -53,7 +53,16 @@
         "part-time",
         "contract",
         "internship",
-        "temporary"
+        "temporary",
+        "volunteer",
+        "other",
+        "FULL_TIME",
+        "PART_TIME",
+        "CONTRACT",
+        "INTERNSHIP",
+        "TEMPORARY",
+        "VOLUNTEER",
+        "OTHER"
       ],
       "enumTitles": [
         "Any",
@@ -61,7 +70,16 @@
         "Part-time",
         "Contract",
         "Internship",
-        "Temporary"
+        "Temporary",
+        "Volunteer",
+        "Other",
+        "Full-time (legacy alias)",
+        "Part-time (legacy alias)",
+        "Contract (legacy alias)",
+        "Internship (legacy alias)",
+        "Temporary (legacy alias)",
+        "Volunteer (legacy alias)",
+        "Other (legacy alias)"
       ],
       "prefill": "any",
       "title": "Employment type",
@@ -75,13 +93,13 @@
     },
     "includeQuestions": {
       "default": false,
-      "description": "Fetch each job's application form questions. Adds one request per emitted job.",
+      "description": "Fetch application questions for Greenhouse jobs. Adds one request per emitted Greenhouse job; other platforms do not publish this field.",
       "prefill": false,
       "title": "Include application questions",
       "type": "boolean"
     },
     "jobUrls": {
-      "description": "Full Greenhouse job URLs to fetch one by one. A company board URL alone is not enough; include /jobs/<id>.",
+      "description": "Full job-page URLs to fetch one by one across Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio, Teamtailor, BambooHR, Breezy HR or Pinpoint. A company board URL alone is not enough; include the specific job address or ID.",
       "editor": "stringList",
       "title": "Job URLs (mode=jobDetails)",
       "type": "array"
@@ -126,18 +144,34 @@
         "jobDetails",
         "companySearch",
         "getJobs",
-        "getJob"
+        "getJob",
+        "search",
+        "browseByCategory",
+        "browseByLocation",
+        "byCompany",
+        "byUrl"
       ],
       "enumTitles": [
         "Jobs from company boards",
         "Specific jobs by URL or ID",
         "Company board lookup",
         "All jobs from company boards (legacy alias)",
-        "Specific job by company + ID (legacy alias)"
+        "Specific job by company + ID (legacy alias)",
+        "Search jobs on a company board (legacy alias)",
+        "Browse by department (legacy alias)",
+        "Browse by office (legacy alias)",
+        "All jobs from the board (legacy alias)",
+        "Fetch specific jobs by URL (legacy alias)"
       ],
       "prefill": "companyJobs",
       "title": "Mode",
       "type": "string"
+    },
+    "offices": {
+      "description": "Keep jobs in offices that contain any of these words, e.g. London, New York, Remote.",
+      "editor": "stringList",
+      "title": "Offices",
+      "type": "array"
     },
     "onlyWithSalary": {
       "default": false,
@@ -229,9 +263,9 @@
       "type": "string"
     },
     "searchQuery": {
-      "description": "Name or token text to match against the built-in company directory. Leave empty to resolve the Companies list instead.",
+      "description": "Keyword filter for job modes (title, company, location, department, office and description when content is on) or company directory text in mode=companySearch. Leave empty to skip it.",
       "editor": "textfield",
-      "title": "Company search (mode=companySearch)",
+      "title": "Search query",
       "type": "string"
     },
     "sortBy": {
@@ -254,6 +288,44 @@
       ],
       "prefill": "board",
       "title": "Sort results",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which applicant-tracking platform the companies use. Auto detects the platform from pasted board or job URLs and uses Greenhouse for bare tokens, names and domains.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "greenhouse",
+        "lever",
+        "ashby",
+        "workable",
+        "smartrecruiters",
+        "recruitee",
+        "personio",
+        "teamtailor",
+        "bamboohr",
+        "breezy",
+        "pinpoint",
+        "rippling"
+      ],
+      "enumTitles": [
+        "Detect automatically",
+        "Greenhouse",
+        "Lever",
+        "Ashby",
+        "Workable",
+        "SmartRecruiters",
+        "Recruitee",
+        "Personio",
+        "Teamtailor",
+        "BambooHR",
+        "Breezy HR",
+        "Pinpoint",
+        "Rippling"
+      ],
+      "prefill": "auto",
+      "title": "Job board platform",
       "type": "string"
     },
     "titleKeywords": {
