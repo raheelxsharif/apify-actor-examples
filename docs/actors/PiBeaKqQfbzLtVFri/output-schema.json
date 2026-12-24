@@ -1,6 +1,6 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "One unified job record per position, a source summary per fetched source, and an append-only change log in the named index dataset.",
+  "description": "One unified job record per position across ATS feeds and job boards, one source summary per fetched source, and an append-only change log in the named index dataset.",
   "properties": {
     "changeLog": {
       "description": "Append-only new / changed / closed events in the named dataset `job-index-<indexName>`.",
@@ -9,7 +9,7 @@
       "type": "string"
     },
     "dataset": {
-      "description": "The requested index view (all / new / changed / closed) plus one summary record per source. Read it through the Apify dataset API.",
+      "description": "The requested index view (all / new / changed / closed) plus one source summary record per fetched source. Every record carries its source. Read it through the Apify dataset API.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
       "title": "Jobs and source summaries",
       "type": "string"

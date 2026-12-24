@@ -1,32 +1,86 @@
 {
-  "description": "Scrape Sherdog fighter profiles, full fight histories, event cards, and promotion event lists.",
+  "description": "Collect fighter profiles, fight histories, rankings, event cards, match results, rosters, champions and promotion data from Sherdog, Tapology, BoxRec, Cagematch, WWE, AEW and NJPW. Cookieless, no login or API key required.",
   "properties": {
     "association": {
       "default": "",
-      "description": "Restrict a search to fighters listed with this gym, e.g. `American Top Team`. Sherdog matches the text partially, so affiliates are included.",
+      "description": "Restrict a Sherdog search to fighters listed with this gym, e.g. `American Top Team`. Sherdog matches the text partially, so affiliates are included.",
       "editor": "textfield",
       "prefill": "",
-      "title": "Gym or team",
+      "title": "Gym or team (Sherdog)",
+      "type": "string"
+    },
+    "containsKeyword": {
+      "description": "Only keep records whose name, title, location, venue or ranking contains this text.",
+      "editor": "textfield",
+      "title": "Keyword filter (Cagematch, ESPN)",
+      "type": "string"
+    },
+    "contentType": {
+      "default": "news",
+      "description": "Which AEW listing to search: news posts, events, or both.",
+      "editor": "select",
+      "enum": [
+        "news",
+        "events",
+        "all"
+      ],
+      "enumTitles": [
+        "News posts",
+        "Events",
+        "Both news and events"
+      ],
+      "title": "AEW content type (mode=search)",
       "type": "string"
     },
     "dateFrom": {
-      "description": "Keep fights or events on or after this date. Format `YYYY-MM-DD`.",
+      "description": "Keep fights, events or ranking entries on or after this date. Format `YYYY-MM-DD`.",
       "editor": "textfield",
       "title": "From date",
       "type": "string"
     },
     "dateTo": {
-      "description": "Keep fights or events on or before this date. Format `YYYY-MM-DD`.",
+      "description": "Keep fights, events or ranking entries on or before this date. Format `YYYY-MM-DD`.",
       "editor": "textfield",
       "title": "To date",
       "type": "string"
     },
     "enrichOpponents": {
       "default": false,
-      "description": "For per-fight rows from fighter sources, fetch each distinct opponent's public profile and add their record, nationality, gym, division, height and weight. Adds one request per unique opponent.",
+      "description": "For per-fight rows from Sherdog fighter sources, fetch each distinct opponent's public profile and add their record, nationality, gym, division, height and weight.",
       "prefill": false,
-      "title": "Add opponent profile data",
+      "title": "Add opponent profile data (Sherdog)",
       "type": "boolean"
+    },
+    "entityType": {
+      "default": "wrestler",
+      "description": "What kind of Cagematch ID is in `ids`.",
+      "editor": "select",
+      "enum": [
+        "wrestler",
+        "event",
+        "promotion"
+      ],
+      "enumTitles": [
+        "Wrestler",
+        "Event",
+        "Promotion"
+      ],
+      "title": "Cagematch ID type (mode=byId)",
+      "type": "string"
+    },
+    "eventName": {
+      "description": "Event name to search on Cagematch, e.g. `WrestleMania 39`.",
+      "editor": "textfield",
+      "title": "Cagematch event name (mode=browseEvents)",
+      "type": "string"
+    },
+    "eventSlugs": {
+      "default": [],
+      "description": "AEW event IDs, slugs or full event URLs, e.g. `36` or `https://www.allelitewrestling.com/events/36`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "AEW event IDs/slugs (browseByEvent / byId)",
+      "type": "array"
     },
     "eventStatus": {
       "default": "all",
@@ -43,7 +97,7 @@
         "Completed only"
       ],
       "prefill": "all",
-      "title": "Event status (events mode)",
+      "title": "Event status (Sherdog events mode)",
       "type": "string"
     },
     "eventUrls": {
@@ -56,7 +110,7 @@
     },
     "fighterIds": {
       "default": [],
-      "description": "Sherdog numeric fighter IDs, e.g. `27944` for Jon Jones. Found at the end of a profile URL.",
+      "description": "Sherdog numeric fighter IDs, e.g. `27944` for Jon Jones.",
       "editor": "stringList",
       "prefill": [
         "27944"
@@ -74,46 +128,157 @@
     },
     "finishesOnly": {
       "default": false,
-      "description": "Keep only KO/TKO and submission finishes in per-fight rows.",
+      "description": "Keep only KO/TKO and submission finishes in Sherdog per-fight rows.",
       "prefill": false,
-      "title": "Finishes only",
+      "title": "Finishes only (Sherdog)",
       "type": "boolean"
+    },
+    "idType": {
+      "default": "wrestler",
+      "description": "What kind of record the IDs/slugs in `ids` refer to.",
+      "editor": "select",
+      "enum": [
+        "wrestler",
+        "news",
+        "tournament",
+        "superstar",
+        "article",
+        "event"
+      ],
+      "enumTitles": [
+        "NJPW wrestler",
+        "NJPW news article",
+        "NJPW tournament/event",
+        "WWE superstar slug",
+        "WWE article slug",
+        "WWE event slug / NJPW tournament"
+      ],
+      "title": "ID type (NJPW / WWE byId)",
+      "type": "string"
+    },
+    "ids": {
+      "default": [],
+      "description": "Cagematch IDs or profile URLs, NJPW post IDs, or WWE superstar/article/event slugs.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "IDs or slugs (Cagematch / NJPW / WWE byId)",
+      "type": "array"
     },
     "includeAmateurFights": {
       "default": false,
       "description": "Include Sherdog's separate amateur record in fight history and per-fight rows, tagged `division: amateur`.",
       "prefill": false,
-      "title": "Include amateur fights",
+      "title": "Include amateur fights (Sherdog)",
+      "type": "boolean"
+    },
+    "includeBody": {
+      "default": true,
+      "description": "Include the full news body text in AEW byId news records.",
+      "prefill": true,
+      "title": "Include AEW post body",
       "type": "boolean"
     },
     "includeFightHistory": {
       "default": true,
       "description": "Attach the full bout-by-bout career history to each fighter row. Turn off for a lighter profile-only dataset.",
       "prefill": true,
-      "title": "Include fight history in fighter rows",
+      "title": "Include fight history in Sherdog fighter rows",
       "type": "boolean"
+    },
+    "includePromotions": {
+      "default": false,
+      "description": "Also emit promotion results found by the Cagematch search.",
+      "prefill": false,
+      "title": "Include promotions (Cagematch search)",
+      "type": "boolean"
+    },
+    "includeStables": {
+      "default": false,
+      "description": "Also emit stable results found by the Cagematch search.",
+      "prefill": false,
+      "title": "Include stables (Cagematch search)",
+      "type": "boolean"
+    },
+    "includeStats": {
+      "default": true,
+      "description": "Fetch each matched WWE superstar's profile for height, weight, hometown and signature move.",
+      "prefill": true,
+      "title": "WWE full profile stats (mode=search)",
+      "type": "boolean"
+    },
+    "includeTagTeams": {
+      "default": false,
+      "description": "Also emit tag-team results found by the Cagematch search.",
+      "prefill": false,
+      "title": "Include tag teams (Cagematch search)",
+      "type": "boolean"
+    },
+    "includeTitles": {
+      "default": false,
+      "description": "Also emit title results found by the Cagematch search.",
+      "prefill": false,
+      "title": "Include titles (Cagematch search)",
+      "type": "boolean"
+    },
+    "keyword": {
+      "description": "Substring filter matched against AEW news titles (server-side) and event names/descriptions/venues. Also accepted as a fallback for `containsKeyword`.",
+      "editor": "textfield",
+      "title": "Keyword (AEW search)",
+      "type": "string"
+    },
+    "league": {
+      "default": "all",
+      "description": "Continental Classic league filter.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "blue",
+        "gold"
+      ],
+      "enumTitles": [
+        "All leagues",
+        "Blue League",
+        "Gold League"
+      ],
+      "title": "AEW league (mode=standings)",
+      "type": "string"
+    },
+    "maxEpisodes": {
+      "default": 3,
+      "description": "How many recent episodes of the selected WWE show to fetch results for.",
+      "maximum": 20,
+      "minimum": 1,
+      "title": "WWE episodes to fetch (mode=results)",
+      "type": "integer"
     },
     "maxItems": {
       "default": 50,
-      "description": "Hard cap on emitted records (1–1000).",
+      "description": "Hard cap on emitted records (1–1000). For Cagematch this also replaces the source's `maxResults`.",
       "maximum": 1000,
       "minimum": 1,
       "prefill": 1,
       "title": "Max records",
       "type": "integer"
     },
+    "maxRank": {
+      "description": "Drop ranking entries ranked above this position.",
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Maximum rank",
+      "type": "integer"
+    },
     "maxSearchPages": {
       "default": 25,
-      "description": "How many 20-result search pages to read while resolving a name. Raise it for common surnames.",
+      "description": "How many 20-result Sherdog Fight Finder pages to read while resolving a name. Raise it for common surnames.",
       "maximum": 100,
       "minimum": 1,
       "prefill": 25,
-      "title": "Maximum Fight Finder pages per name",
+      "title": "Maximum Sherdog search pages per name",
       "type": "integer"
     },
     "methodFilter": {
       "default": "any",
-      "description": "Keep only fights in this method category. Applies to per-fight rows.",
+      "description": "Keep only Sherdog per-fight rows in this method category.",
       "editor": "select",
       "enum": [
         "any",
@@ -134,11 +299,25 @@
         "Draw"
       ],
       "prefill": "any",
-      "title": "Finish method filter",
+      "title": "Finish method filter (Sherdog)",
       "type": "string"
     },
+    "minRank": {
+      "description": "Drop ranking entries ranked below this position.",
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Minimum rank",
+      "type": "integer"
+    },
+    "minRating": {
+      "description": "Drop Cagematch results rated below this value (0–10).",
+      "maximum": 10,
+      "minimum": 0,
+      "title": "Minimum rating (Cagematch)",
+      "type": "number"
+    },
     "minWins": {
-      "description": "Keep only fighter profiles with at least this many career wins.",
+      "description": "Keep only Sherdog fighters or ESPN ranked fighters with at least this many career wins.",
       "maximum": 999,
       "minimum": 0,
       "title": "Minimum wins",
@@ -146,31 +325,76 @@
     },
     "mode": {
       "default": "fighters",
-      "description": "`fighters` searches the Fight Finder by name, division, or gym. `byFighterIds` and `byFighterUrls` load known fighters directly. `events` lists a promotion's upcoming or past events. `fightDetails` reads one or more event cards bout by bout.",
+      "description": "Mode for the chosen source. Sherdog: `fighters`, `byFighterIds`, `byFighterUrls`, `events`, `fightDetails`. Shared/source modes: `search`, `browseByEvent`, `browseBySeason`, `standings`, `byId`, `browseEvents`, `browseByRanking`, `results`. Values not supported by the selected source fall back to that source's default mode.",
       "editor": "select",
       "enum": [
         "fighters",
         "byFighterIds",
         "byFighterUrls",
         "events",
-        "fightDetails"
+        "fightDetails",
+        "search",
+        "browseByEvent",
+        "browseBySeason",
+        "standings",
+        "byId",
+        "browseEvents",
+        "browseByRanking",
+        "results"
       ],
       "enumTitles": [
-        "Search fighters by name / division / gym",
-        "Fighters by Sherdog numeric ID",
-        "Fighters by Sherdog profile URL",
-        "Promotion event list",
-        "Event fight card"
+        "Sherdog: search fighters by name / division / gym",
+        "Sherdog: fighters by numeric ID",
+        "Sherdog: fighters by profile URL",
+        "Sherdog: promotion event list",
+        "Sherdog: event fight card",
+        "Search (AEW, Cagematch, NJPW, WWE)",
+        "Browse events (AEW, WWE)",
+        "Browse events by season (AEW, NJPW)",
+        "Standings / champions (AEW, NJPW)",
+        "Look up by ID or slug (AEW, Cagematch, NJPW, WWE)",
+        "Browse events by name (Cagematch)",
+        "ESPN MMA rankings",
+        "Weekly show match results (WWE)"
       ],
       "prefill": "byFighterIds",
       "title": "What to scrape",
       "type": "string"
     },
     "nationality": {
-      "description": "Keep only fighters whose country contains this text, e.g. `Brazil`.",
+      "description": "Keep only Sherdog fighters whose country contains this text, e.g. `Brazil`.",
       "editor": "textfield",
-      "title": "Nationality filter",
+      "title": "Nationality filter (Sherdog)",
       "type": "string"
+    },
+    "newsCategory": {
+      "default": "all",
+      "description": "Restrict NJPW news to a single category.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "topics",
+        "media",
+        "column",
+        "info"
+      ],
+      "enumTitles": [
+        "All categories",
+        "TOPICS",
+        "MEDIA",
+        "COLUMN",
+        "INFO"
+      ],
+      "title": "NJPW news category (mode=search)",
+      "type": "string"
+    },
+    "newsSlugs": {
+      "default": [],
+      "description": "AEW news slugs or full post URLs, e.g. `aew-dynamite-holiday-bash-results-december-23-2026`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "AEW news post slugs (mode=byId)",
+      "type": "array"
     },
     "organization": {
       "default": "UFC",
@@ -195,7 +419,7 @@
         "Pride FC (historical)"
       ],
       "prefill": "UFC",
-      "title": "Promotion",
+      "title": "Promotion (Sherdog events)",
       "type": "string"
     },
     "organizationUrl": {
@@ -204,9 +428,15 @@
       "title": "Promotion URL (overrides Promotion)",
       "type": "string"
     },
+    "proxyConfiguration": {
+      "description": "Optional Apify proxy settings used only when a source blocks the direct request (403/429). Never required.",
+      "editor": "proxy",
+      "title": "Optional proxy configuration",
+      "type": "object"
+    },
     "resultFilter": {
       "default": "any",
-      "description": "Keep only fights with this result. Applies to per-fight rows; leave on Any to keep everything.",
+      "description": "Keep only Sherdog per-fight rows with this result.",
       "editor": "select",
       "enum": [
         "any",
@@ -225,12 +455,12 @@
         "Upcoming"
       ],
       "prefill": "any",
-      "title": "Fight result filter",
+      "title": "Fight result filter (Sherdog)",
       "type": "string"
     },
     "resultType": {
       "default": "auto",
-      "description": "`auto` keeps each mode's natural shape: fighter profiles for fighter sources, event rows for promotion lists, bout rows for event cards. `fighters` forces one profile row per fighter (on event cards, every fighter on the card). `fights` forces one flat row per bout.",
+      "description": "`auto` keeps each mode's natural shape: fighter profiles for fighter sources, event rows for promotion lists, bout rows for event cards. `fighters` forces one profile row per fighter; `fights` forces one flat row per bout.",
       "editor": "select",
       "enum": [
         "auto",
@@ -243,27 +473,157 @@
         "One row per fight"
       ],
       "prefill": "auto",
-      "title": "Result shape",
+      "title": "Sherdog result shape",
       "type": "string"
     },
     "searchQueries": {
       "default": [],
-      "description": "Names to look up in the Fight Finder, e.g. `Jon Jones`. An exact full-name match is preferred; when none exists, matching name results are returned. Leave empty to browse a whole division or gym with the filters below.",
+      "description": "Names to look up in Sherdog's Fight Finder, e.g. `Jon Jones`. An exact full-name match is preferred; otherwise close name matches are returned. Other sources also accept the first value as their search text.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Fighter names or nicknames (search)",
+      "title": "Fighter names or nicknames (Sherdog search)",
       "type": "array"
+    },
+    "searchQuery": {
+      "description": "Keyword for AEW, Cagematch, NJPW, WWE and ESPN. For Sherdog this legacy key is mapped into `searchQueries` in code.",
+      "editor": "textfield",
+      "title": "Search text (non-Sherdog sources)",
+      "type": "string"
+    },
+    "season": {
+      "default": "",
+      "description": "Restrict NJPW records to one calendar season; choose Any season for all.",
+      "editor": "select",
+      "enum": [
+        "",
+        "2028",
+        "2027",
+        "2026",
+        "2025",
+        "2024",
+        "2023",
+        "2022",
+        "2021",
+        "2020",
+        "2019",
+        "2018",
+        "2017",
+        "2016"
+      ],
+      "enumTitles": [
+        "Any season",
+        "2028",
+        "2027",
+        "2026",
+        "2025",
+        "2024",
+        "2023",
+        "2022",
+        "2021",
+        "2020",
+        "2019",
+        "2018",
+        "2017",
+        "2016"
+      ],
+      "title": "NJPW season",
+      "type": "string"
+    },
+    "seasonYear": {
+      "description": "Only keep AEW news and events whose date falls in this year.",
+      "maximum": 2028,
+      "minimum": 2019,
+      "title": "AEW season year (mode=browseBySeason / search)",
+      "type": "integer"
+    },
+    "show": {
+      "default": "raw",
+      "description": "Weekly WWE show whose episode results to pull.",
+      "editor": "select",
+      "enum": [
+        "raw",
+        "smackdown",
+        "wwenxt"
+      ],
+      "enumTitles": [
+        "Monday Night Raw",
+        "Friday Night SmackDown",
+        "WWE NXT"
+      ],
+      "title": "WWE show (mode=results)",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "newest",
+      "description": "Order NJPW news records by date.",
+      "editor": "select",
+      "enum": [
+        "newest",
+        "oldest"
+      ],
+      "enumTitles": [
+        "Newest first",
+        "Oldest first"
+      ],
+      "title": "Sort order (NJPW)",
+      "type": "string"
+    },
+    "sortOrder": {
+      "default": "newest",
+      "description": "Order AEW news and event records by date.",
+      "editor": "select",
+      "enum": [
+        "newest",
+        "oldest"
+      ],
+      "enumTitles": [
+        "Newest first",
+        "Oldest first"
+      ],
+      "title": "AEW sort order",
+      "type": "string"
+    },
+    "source": {
+      "default": "sherdog",
+      "description": "Which combat-sports database to read. `sherdog` covers MMA fighter records, full fight histories, promotion schedules and event cards. `cagematch` adds pro-wrestling wrestlers, promotions, titles, events and match ratings. `wwe` adds superstar rosters, events, weekly show results and articles. `aew` adds AEW news, event listings and Continental Classic pages. `njpw` adds NJPW news, season schedules, champions and wrestler profiles. `espn` adds ESPN's public MMA rankings feed.",
+      "editor": "select",
+      "enum": [
+        "sherdog",
+        "cagematch",
+        "wwe",
+        "aew",
+        "njpw",
+        "espn"
+      ],
+      "enumTitles": [
+        "Sherdog (MMA records, fight histories, fight cards)",
+        "Cagematch (pro-wrestling profiles, events, ratings)",
+        "WWE (superstars, events, show results, articles)",
+        "AEW (news, events, Continental Classic)",
+        "NJPW (news, schedule, champions, wrestlers)",
+        "ESPN MMA rankings (public feed)"
+      ],
+      "prefill": "sherdog",
+      "title": "Data source",
+      "type": "string"
     },
     "titleFightsOnly": {
       "default": false,
-      "description": "Keep only the title bout on an event card. Sherdog marks title fights on the main event of a card.",
+      "description": "Keep only the title bout on a Sherdog event card.",
       "prefill": false,
-      "title": "Title fights only (event cards)",
+      "title": "Title fights only (Sherdog event cards)",
+      "type": "boolean"
+    },
+    "useProxyFallback": {
+      "default": false,
+      "description": "Retry a blocked NJPW request (403/429) through the Apify proxy.",
+      "prefill": false,
+      "title": "Use proxy fallback (NJPW)",
       "type": "boolean"
     },
     "weightClass": {
       "default": "",
-      "description": "Restrict a search to one division, or browse every fighter in that division when no name is given.",
+      "description": "Restrict a Sherdog search to one division, or browse every fighter in that division when no name is given.",
       "editor": "select",
       "enum": [
         "",
@@ -298,7 +658,7 @@
         "Minimumweight"
       ],
       "prefill": "",
-      "title": "Weight class",
+      "title": "Weight class (Sherdog)",
       "type": "string"
     }
   },
@@ -306,6 +666,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Sherdog MMA Scraper Input",
+  "title": "Sherdog MMA Multi-Source Scraper Input",
   "type": "object"
 }

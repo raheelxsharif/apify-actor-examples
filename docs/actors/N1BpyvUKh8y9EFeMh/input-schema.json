@@ -1,8 +1,8 @@
 {
-  "description": "Scrape Slickdeals hot deals, front-page picks, keyword searches, store feeds, category feeds, or specific deal URLs. Every deal comes with prices, discount, votes, comments, views, store, category, and optional detail/comments enrichment.",
+  "description": "Scrape deals and coupon codes from Slickdeals, DealNews, Ben's Bargains, Groupon, HotUKDeals, Pepper sites, RetailMeNot and additional deal feeds (Preisjäger, Promodescuentos, OzBargain, Cheapies, TechBargains, 9to5Toys, Hip2Save) with shared filters and one record schema.",
   "properties": {
     "category": {
-      "description": "Category slug, name, or category URL (mode=categoryDeals). Pick a common category here or paste a category URL in `startUrls`.",
+      "description": "Category slug or name for categoryDeals. Includes Slickdeals, DealNews, Groupon, HotUKDeals, RetailMeNot, Pepper and expanded source categories; use categorySlug for locale-specific slugs.",
       "editor": "select",
       "enum": [
         "3d-printer",
@@ -439,7 +439,55 @@
         "xbox-games",
         "xbox-one-deals",
         "xbox-series-x",
-        "young-mens"
+        "young-mens",
+        "computers",
+        "laptops",
+        "electronics",
+        "phones",
+        "tvs",
+        "gaming",
+        "clothing",
+        "home-garden",
+        "food-drink",
+        "travel",
+        "attractions",
+        "womens-clothing",
+        "mens-clothing",
+        "health-beauty",
+        "gifts",
+        "sports-outdoors",
+        "department-stores",
+        "office-supplies",
+        "kids-baby",
+        "fashion",
+        "groceries",
+        "home-living",
+        "garden-diy",
+        "sports-fitness",
+        "services-contracts",
+        "broadband-phone-service",
+        "car-motorcycle",
+        "personal-finance",
+        "clothing-shoes-accessories",
+        "homeandgarden",
+        "food-grocery",
+        "baby",
+        "health-wellness",
+        "jewelry-accessories",
+        "books-music",
+        "toys-games",
+        "elektronik",
+        "fashion-accessoires",
+        "reisen",
+        "informatique",
+        "mode-beaute",
+        "alimentation",
+        "maison",
+        "loisirs",
+        "salud-y-cosmeticos",
+        "deportes-y-ejercicio",
+        "technology",
+        "deals"
       ],
       "enumTitles": [
         "3D Printers",
@@ -876,9 +924,85 @@
         "Xbox 360",
         "Xbox One",
         "Xbox Series X and Series S",
-        "Young Men's"
+        "Young Men's",
+        "Computers (DealNews)",
+        "Laptops (DealNews)",
+        "Electronics (DealNews/Groupon/RetailMeNot/community)",
+        "Phones (DealNews)",
+        "TVs (DealNews)",
+        "Gaming (DealNews/HotUKDeals/Pepper)",
+        "Clothing (DealNews)",
+        "Home & Garden (DealNews/Groupon)",
+        "Food & Drink (DealNews/Groupon)",
+        "Travel (DealNews/Groupon/RetailMeNot/HotUKDeals)",
+        "Attractions (Groupon)",
+        "Women's Clothing (Groupon)",
+        "Men's Clothing (Groupon)",
+        "Health & Beauty (Groupon)",
+        "Gifts (Groupon)",
+        "Sports & Outdoors (Groupon)",
+        "Department Stores (Groupon)",
+        "Office Supplies (Groupon)",
+        "Kids & Baby (Groupon)",
+        "Fashion & Accessories (HotUKDeals/Pepper)",
+        "Groceries & Food (HotUKDeals/Pepper)",
+        "Home & Living (HotUKDeals/Pepper)",
+        "Garden & DIY (HotUKDeals)",
+        "Sports & Fitness (HotUKDeals/RetailMeNot)",
+        "Services & Contracts (HotUKDeals)",
+        "Broadband & Phone Service (HotUKDeals)",
+        "Car & Motorcycle (HotUKDeals)",
+        "Personal Finance (HotUKDeals)",
+        "Clothing, Shoes & Accessories (RetailMeNot)",
+        "Home & Garden (RetailMeNot)",
+        "Food & Grocery (RetailMeNot)",
+        "Baby (RetailMeNot)",
+        "Health & Wellness (RetailMeNot)",
+        "Jewelry & Accessories (RetailMeNot)",
+        "Books & Music (RetailMeNot)",
+        "Toys & Games (RetailMeNot)",
+        "Elektronik (Pepper DE/Preisjäger)",
+        "Fashion & Accessoires (Pepper DE)",
+        "Reisen (Pepper DE)",
+        "Informatique (Pepper FR)",
+        "Mode & Beauté (Pepper FR)",
+        "Alimentation (Pepper FR)",
+        "Maison (Pepper FR)",
+        "Loisirs (Pepper FR)",
+        "Salud y cosmética (Pepper ES)",
+        "Deportes y ejercicio (Pepper ES/MX)",
+        "Technology (Pepper NL/UK)",
+        "Deals (9to5Toys/Hip2Save feeds)"
       ],
       "title": "Category",
+      "type": "string"
+    },
+    "categorySlug": {
+      "description": "Optional locale-specific category slug (mode=categoryDeals), especially for Pepper network sites (e.g. elektronik for DE, informatique for FR). Overrides category when set.",
+      "editor": "textfield",
+      "title": "Category slug override",
+      "type": "string"
+    },
+    "couponTypeFilter": {
+      "default": "",
+      "description": "Only include coupons/deals of this type (mode=storeDeals/categoryDeals/popularDeals on Groupon and RetailMeNot). Leave blank for all types.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Code",
+        "Deal",
+        "Sale",
+        "Reward"
+      ],
+      "enumTitles": [
+        "All types",
+        "Coupon code required",
+        "Deal (Groupon)",
+        "Sale / no code needed (RetailMeNot)",
+        "Reward / cash back"
+      ],
+      "prefill": "",
+      "title": "Coupon type filter",
       "type": "string"
     },
     "dealRating": {
@@ -952,6 +1076,13 @@
       "title": "Forum",
       "type": "string"
     },
+    "freebieOnly": {
+      "default": false,
+      "description": "Only include free/freebie deals where the source marks the deal as free (HotUKDeals and Pepper network). Legacy isFreebie inputs are mapped in code.",
+      "prefill": false,
+      "title": "Freebies only",
+      "type": "boolean"
+    },
     "hideExpired": {
       "default": true,
       "description": "Skip expired deals. Turn off to include them.",
@@ -973,6 +1104,31 @@
       "sectionCaption": "Detail enrichment",
       "title": "Include deal details",
       "type": "boolean"
+    },
+    "locale": {
+      "default": "",
+      "description": "Market for Pepper network sites (source=pepper). Leave blank or choose de for mydealz.de; fr=dealabs.com, es=chollometro.com, nl=pepper.com/nl, pl=pepper.pl, uk=hotukdeals.com.",
+      "editor": "select",
+      "enum": [
+        "",
+        "de",
+        "fr",
+        "es",
+        "nl",
+        "pl",
+        "uk"
+      ],
+      "enumTitles": [
+        "Default / leave blank (Germany, mydealz.de)",
+        "Germany (mydealz.de)",
+        "France (dealabs.com)",
+        "Spain (chollometro.com)",
+        "Netherlands (pepper.com/nl)",
+        "Poland (pepper.pl)",
+        "United Kingdom (hotukdeals.com)"
+      ],
+      "title": "Pepper market / locale",
+      "type": "string"
     },
     "maxCommentsPerDeal": {
       "default": 20,
@@ -1038,6 +1194,13 @@
       "title": "Minimum discount",
       "type": "string"
     },
+    "minHotness": {
+      "description": "Only include community deals with a temperature/hotness score at or above this value (HotUKDeals, Pepper network and Preisjäger/Promodescuentos).",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum hotness",
+      "type": "integer"
+    },
     "minPrice": {
       "description": "Only deals at or above this price.",
       "maximum": 100000,
@@ -1065,23 +1228,43 @@
     },
     "mode": {
       "default": "hotDeals",
-      "description": "What to scrape. `startUrls` overrides this when provided.",
+      "description": "What to fetch. Unified modes: hotDeals, frontPageDeals, topDeals, editorsPicks, newDeals, popularDeals, searchDeals, storeDeals, categoryDeals, dealUrls. Legacy source aliases byStore, byCategory, popular, hot, new and search are accepted and mapped.",
       "editor": "select",
       "enum": [
         "hotDeals",
         "frontPageDeals",
+        "topDeals",
+        "editorsPicks",
+        "newDeals",
+        "popularDeals",
         "searchDeals",
         "storeDeals",
         "categoryDeals",
-        "dealUrls"
+        "dealUrls",
+        "byStore",
+        "byCategory",
+        "popular",
+        "hot",
+        "new",
+        "search"
       ],
       "enumTitles": [
-        "Hot deals (community popular)",
-        "Front page (staff picks)",
+        "Hot deals (trending community deals)",
+        "Front page / staff picks",
+        "Top deals feed",
+        "Editors' picks",
+        "Newest deals",
+        "Popular / trending offers",
         "Search by keyword",
-        "Deals from one store",
-        "Deals in one category",
-        "Specific deal URLs"
+        "Deals or coupons from stores",
+        "Deals or coupons in a category",
+        "Pasted deal / page URLs",
+        "Legacy alias: byStore (maps to storeDeals)",
+        "Legacy alias: byCategory (maps to categoryDeals)",
+        "Legacy alias: popular (maps to popularDeals)",
+        "Legacy alias: hot (maps to hotDeals)",
+        "Legacy alias: new (maps to newDeals)",
+        "Legacy alias: search (maps to searchDeals)"
       ],
       "prefill": "hotDeals",
       "sectionCaption": "What to scrape",
@@ -1130,6 +1313,12 @@
       "title": "Search query (single)",
       "type": "string"
     },
+    "searchQuery": {
+      "description": "Keyword or phrase used by searchDeals across any source. Source-native name for Slickdeals, HotUKDeals, Pepper and DealNews-style searches; combined with queries and legacy query.",
+      "editor": "textfield",
+      "title": "Search query (community sources)",
+      "type": "string"
+    },
     "sortBy": {
       "default": "recent",
       "description": "Deal order. Legacy `newest`/`trending` values are accepted.",
@@ -1162,8 +1351,50 @@
       "title": "Sort by",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which deal site or network to scrape. Auto detects the site from startUrls and falls back to Slickdeals when no URL is provided.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "slickdeals",
+        "bensbargains",
+        "dealnews",
+        "groupon",
+        "hotukdeals",
+        "pepper",
+        "retailmenot",
+        "preisjaeger",
+        "promodescuentos",
+        "ozbargain",
+        "cheapies",
+        "techbargains",
+        "9to5toys",
+        "hip2save"
+      ],
+      "enumTitles": [
+        "Auto-detect from URLs / default Slickdeals",
+        "Slickdeals (US community deals)",
+        "Ben's Bargains (daily deal feed)",
+        "DealNews (US deal feeds)",
+        "Groupon Coupons (store, category & trending codes)",
+        "HotUKDeals (UK community deals)",
+        "Pepper network (DE/FR/ES/NL/PL/UK)",
+        "RetailMeNot (store & category coupon codes)",
+        "Preisjäger (Austria community deals)",
+        "Promodescuentos (Mexico community deals)",
+        "OzBargain (Australia & NZ community deals)",
+        "Cheapies (New Zealand community deals)",
+        "TechBargains (US tech deal feed)",
+        "9to5Toys (US tech deals feed)",
+        "Hip2Save (US deals, coupons & freebies feed)"
+      ],
+      "prefill": "auto",
+      "title": "Source site",
+      "type": "string"
+    },
     "startUrls": {
-      "description": "Optional Slickdeals URLs: deal (/f/...), search (/search?...), store (/store/<slug>/), category (/deals/<slug>/), popular (/deals/), or front page (/). They keep the site's own filters and override `mode`.",
+      "description": "Optional deal, search, store, category, or feed URLs. Auto-detected when source=auto; pasted URLs keep the site's own filters. Slickdeals URLs still override mode.",
       "editor": "requestListSources",
       "items": {
         "properties": {
@@ -1182,17 +1413,33 @@
       "type": "array"
     },
     "store": {
-      "description": "Store name, slug, numeric id, or store URL (mode=storeDeals), e.g. Amazon, Best Buy, Walmart.",
+      "description": "Store name, slug, numeric id, or store URL for storeDeals (Slickdeals; also used as a merchant/store filter by community and feed sources). Example: Amazon, Best Buy, amazon.com.",
       "editor": "textfield",
       "sectionCaption": "Store & category",
       "title": "Store",
       "type": "string"
+    },
+    "storeNames": {
+      "description": "One or more store names or slugs (mode=storeDeals), e.g. amazon, nike, amazon.com. Used by Groupon, RetailMeNot and as a store filter for other sources.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Store names or slugs",
+      "type": "array"
+    },
+    "verifiedOnly": {
+      "default": false,
+      "description": "When enabled, only return offers the source marks as editor-verified (Groupon and RetailMeNot).",
+      "prefill": false,
+      "title": "Verified only",
+      "type": "boolean"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Slickdeals Deals Input",
+  "title": "Multi-Source Deal & Coupon Tracker Input",
   "type": "object"
 }

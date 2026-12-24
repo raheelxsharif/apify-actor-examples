@@ -1,9 +1,9 @@
 {
-  "description": "Search AllTrails trails by keyword, place, park, city, state, country or GPS coordinates; fetch full trail detail by URL or ID; browse areas; and collect review text, photo galleries and route geometry.",
+  "description": "Search and inspect trails, routes, parks, campgrounds and trail articles across AllTrails, Komoot, Mountain Project, the US National Park Service, Wikiloc, OpenStreetMap, Recreation.gov and Wikipedia. Filter by activity, difficulty, grade, rating, length, elevation, state or GPS; fetch details, reviews, photos, areas and route geometry.",
   "properties": {
     "activities": {
       "default": [],
-      "description": "Keep trails tagged with any of these activities.",
+      "description": "Keep records tagged with any of these activities (normalized across sources).",
       "editor": "select",
       "items": {
         "enum": [
@@ -27,7 +27,6 @@
           "off-road-driving",
           "scenic-driving",
           "paddle-sports",
-          "nature-trips",
           "bike-touring"
         ],
         "enumTitles": [
@@ -51,7 +50,6 @@
           "Off-road driving",
           "Scenic driving",
           "Paddle sports",
-          "Nature trips",
           "Bike touring"
         ],
         "type": "string"
@@ -63,7 +61,7 @@
     },
     "activity": {
       "default": "",
-      "description": "Keep one primary activity. Prefer `activities` for a multi-select.",
+      "description": "Keep one primary activity across sources (AllTrails activities, NPS things-to-do, Komoot sport aliases and Wikiloc activities are normalized).",
       "editor": "select",
       "enum": [
         "",
@@ -87,7 +85,6 @@
         "off-road-driving",
         "scenic-driving",
         "paddle-sports",
-        "nature-trips",
         "bike-touring"
       ],
       "enumTitles": [
@@ -112,11 +109,25 @@
         "Off-road driving",
         "Scenic driving",
         "Paddle sports",
-        "Nature trips",
         "Bike touring"
       ],
       "title": "Activity (single)",
       "type": "string"
+    },
+    "apiKey": {
+      "description": "Optional free NPS API key (api.data.gov) to raise the NPS request quota. The actor works without it using the public demo key.",
+      "editor": "textfield",
+      "isSecret": true,
+      "prefill": "",
+      "title": "NPS API key (optional)",
+      "type": "string"
+    },
+    "areaIds": {
+      "description": "Mountain Project numeric area IDs or area URLs. Used for `mode=browseByArea` with `source=mountainproject`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Mountain Project area IDs",
+      "type": "array"
     },
     "autoEscalateOnBlock": {
       "default": true,
@@ -133,14 +144,44 @@
       "type": "string"
     },
     "city": {
-      "description": "City slug or name (e.g. `san-francisco`, `denver`). Used by mode=byCity.",
+      "description": "City slug or name for AllTrails `mode=byCity`.",
       "editor": "textfield",
       "title": "City",
       "type": "string"
     },
+    "climbingType": {
+      "default": "",
+      "description": "Mountain Project route style filter used with `source=mountainproject`.",
+      "editor": "select",
+      "enum": [
+        "",
+        "Trad",
+        "Sport",
+        "Toprope",
+        "Boulder",
+        "Ice",
+        "Aid",
+        "Mixed",
+        "Alpine"
+      ],
+      "enumTitles": [
+        "Any",
+        "Trad",
+        "Sport",
+        "Top rope",
+        "Boulder",
+        "Ice",
+        "Aid",
+        "Mixed",
+        "Alpine"
+      ],
+      "prefill": "",
+      "title": "Climbing style",
+      "type": "string"
+    },
     "country": {
       "default": "us",
-      "description": "Country slug used to build URLs and pick AllTrails' localized search index. Countries without their own index fall back to English.",
+      "description": "Country slug for AllTrails URLs and the localized search index. Countries without their own index fall back to English.",
       "editor": "select",
       "enum": [
         "us",
@@ -257,13 +298,15 @@
           "easy",
           "moderate",
           "hard",
-          "strenuous"
+          "strenuous",
+          "difficult"
         ],
         "enumTitles": [
           "Easy",
           "Moderate",
           "Hard",
-          "Strenuous"
+          "Strenuous",
+          "Difficult (Komoot alias of hard)"
         ],
         "type": "string"
       },
@@ -274,21 +317,23 @@
     },
     "difficulty": {
       "default": "",
-      "description": "Keep one AllTrails difficulty level. Prefer `difficulties` for a multi-select.",
+      "description": "Keep one difficulty level. AllTrails accepts easy/moderate/hard/strenuous; Komoot aliases difficult to hard. Prefer `difficulties` for a multi-select.",
       "editor": "select",
       "enum": [
         "",
         "easy",
         "moderate",
         "hard",
-        "strenuous"
+        "strenuous",
+        "difficult"
       ],
       "enumTitles": [
         "Any",
         "Easy",
         "Moderate",
         "Hard",
-        "Strenuous"
+        "Strenuous",
+        "Difficult (Komoot alias of hard)"
       ],
       "sectionCaption": "Result filters",
       "sectionDescription": "Every filter is applied before a record counts toward maxItems. All selected values in a group match any; features must all match.",
@@ -297,7 +342,7 @@
     },
     "features": {
       "default": [],
-      "description": "Keep only trails that have ALL of these features.",
+      "description": "Keep only records that have ALL of these features (AllTrails; sources with feature tags apply where present).",
       "editor": "select",
       "items": {
         "enum": [
@@ -307,7 +352,6 @@
           "dogs",
           "dogs-leash",
           "dogs-no",
-          "fee",
           "forest",
           "historic-site",
           "hot-springs",
@@ -329,7 +373,6 @@
           "Dogs",
           "Dogs on leash",
           "Dogs not allowed",
-          "Fee required",
           "Forests",
           "Historic site",
           "Hot springs",
@@ -353,7 +396,7 @@
     },
     "fetchTrailDetails": {
       "default": true,
-      "description": "Fetch each trail's full page detail (description, getting there, parking, tips, alerts, highlights, trailheads, points of interest, surface mix). Disable for faster lightweight search records.",
+      "description": "Fetch per-record detail pages (AllTrails trail detail, Mountain Project route detail, Recreation.gov campground detail, Wikipedia article summary). Disable for lightweight search records.",
       "editor": "checkbox",
       "prefill": false,
       "sectionCaption": "Output detail",
@@ -361,9 +404,21 @@
       "title": "Fetch full trail detail",
       "type": "boolean"
     },
+    "gradeMax": {
+      "description": "Mountain Project grade upper bound (YDS, V-scale, aid, ice or alpine), e.g. `5.12a`.",
+      "editor": "textfield",
+      "title": "Maximum climbing grade",
+      "type": "string"
+    },
+    "gradeMin": {
+      "description": "Mountain Project grade lower bound (YDS, V-scale, aid, ice or alpine), e.g. `5.8` or `V3`.",
+      "editor": "textfield",
+      "title": "Minimum climbing grade",
+      "type": "string"
+    },
     "includeClosed": {
       "default": true,
-      "description": "When off, trails AllTrails marks as closed are dropped.",
+      "description": "When off, records a source marks closed (AllTrails trails, deactivated Recreation.gov campgrounds) are dropped.",
       "editor": "checkbox",
       "prefill": true,
       "title": "Include closed trails",
@@ -371,7 +426,7 @@
     },
     "includePhotos": {
       "default": false,
-      "description": "Add a public photo gallery to each trail record.",
+      "description": "Add photo galleries or photo URLs where the source exposes them (AllTrails, Mountain Project route pages, Wikiloc card images).",
       "editor": "checkbox",
       "prefill": false,
       "title": "Include photo gallery",
@@ -379,7 +434,7 @@
     },
     "includeRouteGeometry": {
       "default": false,
-      "description": "Add the encoded route polyline, bounds, route duration and curated waypoints (one extra request per trail).",
+      "description": "AllTrails: add the encoded route polyline, bounds, route duration and curated waypoints (one extra request per trail).",
       "editor": "checkbox",
       "prefill": false,
       "title": "Include route geometry",
@@ -396,7 +451,7 @@
       "type": "number"
     },
     "location": {
-      "description": "Optional place to bias a keyword search: a park, city, region or country name, e.g. `Yosemite National Park`.",
+      "description": "Optional place to bias or resolve a search: park, city, region or country name (AllTrails, Komoot, Mountain Project and OpenStreetMap).",
       "editor": "textfield",
       "title": "Search location",
       "type": "string"
@@ -409,8 +464,18 @@
       "title": "Longitude",
       "type": "number"
     },
+    "maxAreaDepth": {
+      "default": 3,
+      "description": "How many child-area levels `mode=browseByArea` descends from each area ID.",
+      "editor": "number",
+      "maximum": 10,
+      "minimum": 1,
+      "prefill": 3,
+      "title": "Mountain Project area depth",
+      "type": "integer"
+    },
     "maxElevationGainMeters": {
-      "description": "Drop trails with more elevation gain.",
+      "description": "Drop records with more elevation gain in metres where the source reports elevation gain.",
       "editor": "number",
       "maximum": 10000,
       "minimum": 0,
@@ -419,7 +484,7 @@
     },
     "maxItems": {
       "default": 25,
-      "description": "Hard cap on emitted records. The actor stops at maxItems or when the source is exhausted.",
+      "description": "Hard cap on emitted records (1-5,000; source-specific limits are documented in the README). The actor stops at maxItems or source exhaustion.",
       "editor": "number",
       "maximum": 5000,
       "minimum": 1,
@@ -429,7 +494,7 @@
       "type": "integer"
     },
     "maxLengthKm": {
-      "description": "Drop trails longer than this length.",
+      "description": "Drop records longer than this length in kilometres where the source reports a length or distance.",
       "editor": "number",
       "maximum": 10000,
       "minimum": 0,
@@ -438,7 +503,7 @@
     },
     "maxPhotosPerTrail": {
       "default": 10,
-      "description": "How many gallery photos to return per trail when photo galleries are enabled.",
+      "description": "How many AllTrails gallery photos to return per trail when photo galleries are enabled.",
       "editor": "number",
       "maximum": 200,
       "minimum": 1,
@@ -447,7 +512,7 @@
       "type": "integer"
     },
     "minElevationGainMeters": {
-      "description": "Drop trails with less elevation gain.",
+      "description": "Drop records with less elevation gain in metres where the source reports elevation gain.",
       "editor": "number",
       "maximum": 10000,
       "minimum": 0,
@@ -455,7 +520,7 @@
       "type": "number"
     },
     "minLengthKm": {
-      "description": "Drop trails shorter than this length.",
+      "description": "Drop records shorter than this length in kilometres where the source reports a length or distance.",
       "editor": "number",
       "maximum": 10000,
       "minimum": 0,
@@ -463,7 +528,7 @@
       "type": "number"
     },
     "minRating": {
-      "description": "Drop trails with an average rating below this (0-5).",
+      "description": "Drop records with an average rating below this (0-5). Applies across sources that publish ratings.",
       "editor": "number",
       "maximum": 5,
       "minimum": 0,
@@ -471,7 +536,7 @@
       "type": "number"
     },
     "minReviews": {
-      "description": "Drop trails with fewer reviews than this.",
+      "description": "Drop records with fewer than this many reviews or ratings.",
       "editor": "number",
       "maximum": 1000000,
       "minimum": 0,
@@ -480,7 +545,7 @@
     },
     "mode": {
       "default": "byTrail",
-      "description": "Which discovery axis to use.",
+      "description": "Which discovery axis to use. Mode names are shared across sources where the meaning matches; the selected source picks the implementation.",
       "editor": "select",
       "enum": [
         "byTrail",
@@ -492,26 +557,93 @@
         "topTrailsByCountry",
         "nearby",
         "searchAreas",
-        "reviews"
+        "reviews",
+        "searchRoutes",
+        "routeDetails",
+        "nearbyRoutes",
+        "popularRoutes",
+        "search",
+        "browseByArea",
+        "byRouteIds",
+        "searchParks",
+        "getCampgrounds",
+        "getAlerts",
+        "getEvents",
+        "getVisitorCenters",
+        "regionTrails",
+        "browseTrails",
+        "searchOsm",
+        "searchRecreation",
+        "searchWikipedia"
       ],
       "enumTitles": [
-        "By trail (single trail or a list)",
-        "By URL (auto-route any AllTrails URL)",
-        "Search trails (keyword, optional place)",
-        "By park (full park trail list)",
-        "By city (trails near the city centre)",
-        "By state (state page trail list)",
-        "Top trails by country (curated list)",
-        "Nearby (GPS coordinates + radius)",
-        "Search areas (parks, regions)",
-        "Reviews (paginated review text)"
+        "By trail / lookup",
+        "By URL (auto-detect site)",
+        "Search trails",
+        "By park",
+        "By city",
+        "By state",
+        "Top trails by country",
+        "Nearby GPS radius",
+        "Search areas",
+        "Reviews",
+        "Search routes (Komoot)",
+        "Route details by tour IDs (Komoot)",
+        "Nearby routes (Komoot)",
+        "Popular routes (Komoot / Mountain Project)",
+        "Route or area search (Mountain Project)",
+        "Browse by area IDs (Mountain Project)",
+        "Routes by route IDs (Mountain Project)",
+        "Search parks (NPS)",
+        "Campgrounds (NPS / Recreation.gov)",
+        "Park alerts (NPS)",
+        "Park events (NPS)",
+        "Visitor centers (NPS)",
+        "Things to do in a park (NPS)",
+        "Browse trails by sport (Wikiloc)",
+        "Search map features (OpenStreetMap)",
+        "Search campgrounds and parks (Recreation.gov)",
+        "Search Wikipedia articles"
       ],
       "prefill": "searchTrails",
       "title": "Mode",
       "type": "string"
     },
+    "osmFeature": {
+      "default": "trails",
+      "description": "Feature family for `source=openstreetmap` / `mode=searchOsm`.",
+      "editor": "select",
+      "enum": [
+        "trails",
+        "parks",
+        "peaks",
+        "viewpoints",
+        "waterfalls",
+        "campgrounds",
+        "all"
+      ],
+      "enumTitles": [
+        "Trails & paths",
+        "Parks & protected areas",
+        "Peaks",
+        "Viewpoints",
+        "Waterfalls",
+        "Campgrounds",
+        "All of the above"
+      ],
+      "prefill": "trails",
+      "title": "OpenStreetMap feature",
+      "type": "string"
+    },
+    "parkCode": {
+      "description": "NPS four-letter park code (e.g. `yose`, `yell`, `grca`, `zion`) for `source=nps` park, campground, alert, event, visitor-center and things-to-do queries.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "NPS park code",
+      "type": "string"
+    },
     "parkSlug": {
-      "description": "Park slug (e.g. `yosemite-national-park`) or park name, with country and state when available.",
+      "description": "AllTrails park slug or name (e.g. `yosemite-national-park`), with country and state when available.",
       "editor": "textfield",
       "title": "Park slug or name",
       "type": "string"
@@ -521,7 +653,7 @@
         "apifyProxyGroups": [],
         "useApifyProxy": true
       },
-      "description": "Optional Apify proxy configuration override.",
+      "description": "Optional Apify proxy configuration override used by all sources.",
       "editor": "proxy",
       "prefill": {
         "apifyProxyGroups": [],
@@ -531,7 +663,7 @@
       "type": "object"
     },
     "query": {
-      "description": "Free-text keyword search, e.g. `yosemite`, `waterfall loop`, `coastal hike`.",
+      "description": "Free-text keyword search: AllTrails trail query, Komoot/location search, Mountain Project route/area search, NPS query, Wikimedia search or Recreation.gov query.",
       "editor": "textfield",
       "prefill": "yosemite",
       "title": "Search query",
@@ -547,9 +679,37 @@
       "title": "Radius (km)",
       "type": "number"
     },
+    "recreationType": {
+      "default": "all",
+      "description": "Filter Recreation.gov search results by entity type for `source=recreationgov`.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "campground",
+        "recarea",
+        "permit",
+        "activitypass",
+        "timedentry",
+        "timedentry_tour",
+        "treepermit"
+      ],
+      "enumTitles": [
+        "All types",
+        "Campgrounds",
+        "Recreation areas / parks",
+        "Permits",
+        "Activity passes",
+        "Timed-entry passes",
+        "Timed-entry tours",
+        "Tree permits"
+      ],
+      "prefill": "all",
+      "title": "Recreation.gov entity type",
+      "type": "string"
+    },
     "reviewsPerTrail": {
       "default": 0,
-      "description": "Add up to this many review rows to each trail record. Mode=reviews uses 25 when this is 0.",
+      "description": "AllTrails: add up to this many review rows to each trail record. `mode=reviews` uses 25 when this is 0.",
       "editor": "number",
       "maximum": 100,
       "minimum": 0,
@@ -559,7 +719,7 @@
     },
     "reviewsSort": {
       "default": "recent",
-      "description": "How to order fetched reviews.",
+      "description": "AllTrails review order: most recent or most helpful.",
       "editor": "select",
       "enum": [
         "recent",
@@ -573,9 +733,16 @@
       "title": "Review order",
       "type": "string"
     },
+    "routeIds": {
+      "description": "Mountain Project numeric route IDs or route URLs. Used for `mode=byRouteIds` with `source=mountainproject`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Mountain Project route IDs",
+      "type": "array"
+    },
     "routeType": {
       "default": "",
-      "description": "Keep one route shape. Prefer `routeTypes` for a multi-select.",
+      "description": "Keep one route shape for AllTrails trails. For Mountain Project climbing styles use `climbingType`.",
       "editor": "select",
       "enum": [
         "",
@@ -594,7 +761,7 @@
     },
     "routeTypes": {
       "default": [],
-      "description": "Keep trails with any of these route shapes.",
+      "description": "Keep AllTrails trails with any of these route shapes. Mountain Project styles use `climbingType`.",
       "editor": "select",
       "items": {
         "enum": [
@@ -656,49 +823,286 @@
       "title": "Search language",
       "type": "string"
     },
+    "searchType": {
+      "default": "routes",
+      "description": "Search routes or areas in `mode=search` with `source=mountainproject`.",
+      "editor": "select",
+      "enum": [
+        "routes",
+        "areas"
+      ],
+      "enumTitles": [
+        "Routes",
+        "Areas"
+      ],
+      "prefill": "routes",
+      "title": "Mountain Project search type",
+      "type": "string"
+    },
     "sortBy": {
       "default": "relevance",
-      "description": "Order the retrieved matches. Relevance keeps AllTrails' own ranking; numeric sorts apply to the retrieved candidate set.",
+      "description": "Order the retrieved matches: relevance keeps the source ranking; rating/popularity/length/elevation sort the fetched candidates.",
       "editor": "select",
       "enum": [
         "relevance",
         "popularity",
         "rating",
         "length",
+        "shortest",
+        "longest",
         "elevationGain"
       ],
       "enumTitles": [
-        "Relevance (AllTrails ranking)",
+        "Relevance (source ranking)",
         "Popularity",
         "Rating",
         "Length (shortest first)",
+        "Length (shortest first)",
+        "Length (longest first)",
         "Elevation gain (lowest first)"
       ],
       "prefill": "relevance",
       "title": "Sort results",
       "type": "string"
     },
+    "source": {
+      "default": "alltrails",
+      "description": "Pick the trail, route, park or campground network. Sources: AllTrails, Komoot, Mountain Project, US National Park Service (covers the TrailForks-folder NPS paths), Wikiloc, OpenStreetMap, Recreation.gov and Wikipedia. `byUrl` also auto-detects links from these sites.",
+      "editor": "select",
+      "enum": [
+        "alltrails",
+        "komoot",
+        "mountainproject",
+        "nps",
+        "wikiloc",
+        "openstreetmap",
+        "recreationgov",
+        "wikipedia"
+      ],
+      "enumTitles": [
+        "AllTrails",
+        "Komoot",
+        "Mountain Project",
+        "US National Park Service (NPS)",
+        "Wikiloc",
+        "OpenStreetMap",
+        "Recreation.gov",
+        "Wikipedia"
+      ],
+      "prefill": "alltrails",
+      "sectionCaption": "Data source",
+      "sectionDescription": "Choose the site or API; each source has its own native modes and shares the common filters below.",
+      "title": "Data source",
+      "type": "string"
+    },
+    "sport": {
+      "default": "hike",
+      "description": "Komoot sport or Wikiloc activity. Alias values are mapped (hike→hike/hiking, mtb→mtb/mountain-biking, road_cycling→road_cycling/cycling).",
+      "editor": "select",
+      "enum": [
+        "hike",
+        "hiking",
+        "mtb",
+        "mountain-biking",
+        "road_cycling",
+        "cycling",
+        "road-biking",
+        "jogging",
+        "running",
+        "trail-running",
+        "mountaineering",
+        "climbing",
+        "nordic_walking",
+        "skitouring",
+        "ski-touring",
+        "snowshoeing",
+        "walking",
+        "horse-riding",
+        "horseback-riding",
+        "canoeing",
+        "kayaking"
+      ],
+      "enumTitles": [
+        "Hike (Komoot)",
+        "Hiking (Wikiloc)",
+        "Mountain bike (Komoot)",
+        "Mountain biking (Wikiloc)",
+        "Road cycling (Komoot)",
+        "Cycling",
+        "Road biking",
+        "Jogging (Komoot)",
+        "Running (Wikiloc)",
+        "Trail running",
+        "Mountaineering (Komoot)",
+        "Climbing (Wikiloc)",
+        "Nordic walking (Komoot)",
+        "Ski touring (Komoot)",
+        "Ski touring (Wikiloc)",
+        "Snowshoeing",
+        "Walking",
+        "Horse riding (Wikiloc)",
+        "Horseback riding",
+        "Canoeing",
+        "Kayaking"
+      ],
+      "prefill": "hike",
+      "title": "Sport / activity",
+      "type": "string"
+    },
     "state": {
-      "description": "State or region slug or name (e.g. `california`, `new-york`, `cumbria`).",
+      "description": "State or region slug or name for AllTrails URLs. For NPS/Recreation.gov use `stateCode`; a two-letter code or full state name here is also accepted for NPS.",
       "editor": "textfield",
       "title": "State / region",
       "type": "string"
     },
+    "stateCode": {
+      "default": "",
+      "description": "Two-letter US state/territory code for NPS and Recreation.gov filtering.",
+      "editor": "select",
+      "enum": [
+        "",
+        "AL",
+        "AK",
+        "AZ",
+        "AR",
+        "CA",
+        "CO",
+        "CT",
+        "DE",
+        "FL",
+        "GA",
+        "HI",
+        "ID",
+        "IL",
+        "IN",
+        "IA",
+        "KS",
+        "KY",
+        "LA",
+        "ME",
+        "MD",
+        "MA",
+        "MI",
+        "MN",
+        "MS",
+        "MO",
+        "MT",
+        "NE",
+        "NV",
+        "NH",
+        "NJ",
+        "NM",
+        "NY",
+        "NC",
+        "ND",
+        "OH",
+        "OK",
+        "OR",
+        "PA",
+        "RI",
+        "SC",
+        "SD",
+        "TN",
+        "TX",
+        "UT",
+        "VT",
+        "VA",
+        "WA",
+        "WV",
+        "WI",
+        "WY",
+        "DC",
+        "AS",
+        "GU",
+        "MP",
+        "PR",
+        "VI"
+      ],
+      "enumTitles": [
+        "Any",
+        "Alabama",
+        "Alaska",
+        "Arizona",
+        "Arkansas",
+        "California",
+        "Colorado",
+        "Connecticut",
+        "Delaware",
+        "Florida",
+        "Georgia",
+        "Hawaii",
+        "Idaho",
+        "Illinois",
+        "Indiana",
+        "Iowa",
+        "Kansas",
+        "Kentucky",
+        "Louisiana",
+        "Maine",
+        "Maryland",
+        "Massachusetts",
+        "Michigan",
+        "Minnesota",
+        "Mississippi",
+        "Missouri",
+        "Montana",
+        "Nebraska",
+        "Nevada",
+        "New Hampshire",
+        "New Jersey",
+        "New Mexico",
+        "New York",
+        "North Carolina",
+        "North Dakota",
+        "Ohio",
+        "Oklahoma",
+        "Oregon",
+        "Pennsylvania",
+        "Rhode Island",
+        "South Carolina",
+        "South Dakota",
+        "Tennessee",
+        "Texas",
+        "Utah",
+        "Vermont",
+        "Virginia",
+        "Washington",
+        "West Virginia",
+        "Wisconsin",
+        "Wyoming",
+        "District of Columbia",
+        "American Samoa",
+        "Guam",
+        "Northern Mariana Islands",
+        "Puerto Rico",
+        "U.S. Virgin Islands"
+      ],
+      "prefill": "",
+      "title": "US state code",
+      "type": "string"
+    },
+    "tourIds": {
+      "description": "Komoot numeric or editorial tour IDs, e.g. 8067202. Used for `mode=routeDetails` with `source=komoot`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Komoot tour IDs",
+      "type": "array"
+    },
     "trailIds": {
-      "description": "AllTrails numeric trail IDs, e.g. 10005585. Works in mode=byTrail and mode=reviews.",
+      "description": "AllTrails numeric trail IDs, e.g. 10005585. Works in `mode=byTrail` and `mode=reviews` when `source=alltrails`.",
       "editor": "stringList",
       "prefill": [],
       "title": "Trail IDs",
       "type": "array"
     },
     "trailSlug": {
-      "description": "Trail slug or last URL segment (e.g. `half-dome-trail`), with country and state.",
+      "description": "AllTrails trail slug or last URL segment (e.g. `half-dome-trail`), with country and state.",
       "editor": "textfield",
       "title": "Trail slug",
       "type": "string"
     },
     "url": {
-      "description": "One alltrails.com URL: a trail, park, city, state, country or search page. Auto-routed by mode=byUrl and used by mode=byTrail.",
+      "description": "One URL for any supported site: AllTrails trail/park/city/state/country/search, Komoot tour, Mountain Project route/area, NPS park page, Recreation.gov campground, Wikipedia article or a trail URL. Auto-routed by `mode=byUrl`.",
       "editor": "textfield",
       "prefill": "https://www.alltrails.com/trail/us/california/half-dome-trail",
       "sectionCaption": "Trail & URL inputs",
@@ -707,7 +1111,7 @@
       "type": "string"
     },
     "urls": {
-      "description": "Multiple AllTrails URLs. Trail, park, city, state, country and search URLs are auto-routed in mode=byUrl; trail URLs are used in mode=byTrail and mode=reviews.",
+      "description": "Multiple URLs from any supported site. Auto-routed per host in `mode=byUrl` (mixed sites are grouped); trail/route targets in selection modes.",
       "editor": "stringList",
       "prefill": [],
       "title": "URLs (batch)",
@@ -715,7 +1119,7 @@
     },
     "useProxy": {
       "default": false,
-      "description": "Route requests through Apify proxy from the start. AllTrails works without a proxy in most cases; auto-escalation handles blocks transparently.",
+      "description": "Route requests through Apify proxy from the start. Direct works for most sources; auto-escalation handles real blocks transparently.",
       "editor": "checkbox",
       "prefill": false,
       "sectionCaption": "Proxy & escalation",
@@ -746,6 +1150,48 @@
       "title": "Traffic level",
       "type": "array",
       "uniqueItems": true
+    },
+    "wikiLanguage": {
+      "default": "en",
+      "description": "Language edition used for `source=wikipedia` / `mode=searchWikipedia` and Wikipedia URL lookups.",
+      "editor": "select",
+      "enum": [
+        "en",
+        "de",
+        "fr",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "pl",
+        "sv",
+        "da",
+        "nb",
+        "fi",
+        "ja",
+        "zh",
+        "ru"
+      ],
+      "enumTitles": [
+        "English",
+        "German",
+        "French",
+        "Spanish",
+        "Italian",
+        "Portuguese",
+        "Dutch",
+        "Polish",
+        "Swedish",
+        "Danish",
+        "Norwegian Bokmål",
+        "Finnish",
+        "Japanese",
+        "Chinese",
+        "Russian"
+      ],
+      "prefill": "en",
+      "title": "Wikipedia language",
+      "type": "string"
     }
   },
   "required": [
