@@ -1,6 +1,14 @@
 {
-  "description": "Search openly licensed images and audio on Openverse, fetch items by ID/link, find related media, or list sources. No account, API key or proxy is required.",
+  "description": "Search openly licensed images, audio and 3D assets across Openverse, Flickr, Freesound, ccMixter, NASA, Poly Haven, Wikimedia Commons, the Met, Cleveland Museum of Art, Internet Archive and Free Music Archive. No account, API key or proxy is required.",
   "properties": {
+    "artistUsername": {
+      "default": "",
+      "description": "Artist username for ccMixter byArtist mode.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "ccMixter artist username",
+      "type": "string"
+    },
     "aspectRatio": {
       "default": [],
       "description": "Image shape filter. Used by image searches only.",
@@ -22,6 +30,38 @@
       "title": "Aspect ratio",
       "type": "array",
       "uniqueItems": true
+    },
+    "assetIds": {
+      "default": [],
+      "description": "Asset IDs for Poly Haven byId mode (URLs are also accepted).",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Poly Haven asset IDs",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "assetType": {
+      "default": "hdris",
+      "description": "Poly Haven asset family to browse, search or list categories for.",
+      "editor": "select",
+      "enum": [
+        "hdris",
+        "textures",
+        "models",
+        "all"
+      ],
+      "enumTitles": [
+        "HDRIs",
+        "Textures",
+        "Models",
+        "All asset types"
+      ],
+      "prefill": "hdris",
+      "title": "Poly Haven asset type",
+      "type": "string"
     },
     "audioCategory": {
       "default": [],
@@ -102,6 +142,38 @@
       "title": "Audio length",
       "type": "array",
       "uniqueItems": true
+    },
+    "contentType": {
+      "default": "ccmixter",
+      "description": "ccMixter track type: ccMixter uploads, remixes only, or all media.",
+      "editor": "select",
+      "enum": [
+        "ccmixter",
+        "remix",
+        "media"
+      ],
+      "enumTitles": [
+        "ccMixter tracks",
+        "Remixes only",
+        "All media"
+      ],
+      "prefill": "ccmixter",
+      "title": "ccMixter content type",
+      "type": "string"
+    },
+    "departmentId": {
+      "description": "Optional Metropolitan Museum department ID filter.",
+      "maximum": 100000,
+      "minimum": 1,
+      "title": "Met department ID",
+      "type": "integer"
+    },
+    "endYear": {
+      "description": "NASA latest creation year.",
+      "maximum": 2100,
+      "minimum": 1900,
+      "title": "NASA end year",
+      "type": "integer"
     },
     "excludedSources": {
       "default": [],
@@ -237,12 +309,104 @@
       "type": "array",
       "uniqueItems": true
     },
+    "fetchFileDetails": {
+      "default": false,
+      "description": "Freesound: fetch each sound detail page for format, bitrate/channels, category and full license link.",
+      "prefill": false,
+      "title": "Fetch Freesound file details",
+      "type": "boolean"
+    },
+    "fileType": {
+      "default": "any",
+      "description": "Freesound file extension facet.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "wav",
+        "mp3",
+        "aiff",
+        "flac",
+        "ogg",
+        "m4a"
+      ],
+      "enumTitles": [
+        "Any type",
+        "WAV",
+        "MP3",
+        "AIFF",
+        "FLAC",
+        "OGG",
+        "M4A"
+      ],
+      "prefill": "any",
+      "title": "Freesound file type",
+      "type": "string"
+    },
     "filterDeadLinks": {
       "default": true,
       "description": "Ask Openverse to leave out items whose media link is known to be dead. On by default.",
       "prefill": true,
       "title": "Filter dead links",
       "type": "boolean"
+    },
+    "groupByPack": {
+      "default": true,
+      "description": "Freesound: group results by sound pack.",
+      "prefill": true,
+      "title": "Group by pack",
+      "type": "boolean"
+    },
+    "hdriCategory": {
+      "default": "",
+      "description": "Optional Poly Haven HDRI category filter.",
+      "editor": "select",
+      "enum": [
+        "",
+        "natural light",
+        "outdoor",
+        "nature",
+        "urban",
+        "low contrast",
+        "high contrast",
+        "morning-afternoon",
+        "partly cloudy",
+        "indoor",
+        "skies",
+        "medium contrast",
+        "clear",
+        "artificial light",
+        "sunrise-sunset",
+        "midday",
+        "overcast",
+        "studio",
+        "pure skies",
+        "night"
+      ],
+      "enumTitles": [
+        "Any HDRI category",
+        "Natural Light",
+        "Outdoor",
+        "Nature",
+        "Urban",
+        "Low Contrast",
+        "High Contrast",
+        "Morning Afternoon",
+        "Partly Cloudy",
+        "Indoor",
+        "Skies",
+        "Medium Contrast",
+        "Clear",
+        "Artificial Light",
+        "Sunrise Sunset",
+        "Midday",
+        "Overcast",
+        "Studio",
+        "Pure Skies",
+        "Night"
+      ],
+      "prefill": "",
+      "title": "Poly Haven HDRI category",
+      "type": "string"
     },
     "imageCategory": {
       "default": [],
@@ -318,6 +482,13 @@
       "type": "array",
       "uniqueItems": true
     },
+    "includeDownloadLinks": {
+      "default": true,
+      "description": "Fetch each asset's file tree with download URLs, sizes and available formats.",
+      "prefill": true,
+      "title": "Include Poly Haven download links",
+      "type": "boolean"
+    },
     "includeMature": {
       "default": false,
       "description": "Include items Openverse marks as sensitive. Off by default.",
@@ -348,6 +519,28 @@
       ],
       "prefill": "auto",
       "title": "Item type",
+      "type": "string"
+    },
+    "license": {
+      "default": "any",
+      "description": "Freesound-specific license facet (separate from the Openverse licenses filter).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "creativeCommons0",
+        "attribution",
+        "attributionNoncommercial",
+        "samplingPlus"
+      ],
+      "enumTitles": [
+        "Any license",
+        "Creative Commons 0",
+        "Attribution",
+        "Attribution NonCommercial",
+        "Sampling+"
+      ],
+      "prefill": "any",
+      "title": "Freesound license",
       "type": "string"
     },
     "licenses": {
@@ -388,6 +581,13 @@
       "type": "array",
       "uniqueItems": true
     },
+    "maxDuration": {
+      "description": "Freesound maximum duration in seconds (also applied to Wikimedia audio when present).",
+      "maximum": 86400,
+      "minimum": 0,
+      "title": "Maximum duration (seconds)",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 10,
       "description": "Total records to collect. In search modes: media records; in byId/related: items processed; in listSources: catalogue rows.",
@@ -412,9 +612,54 @@
       "title": "IDs or links",
       "type": "array"
     },
+    "mediaType": {
+      "default": "image",
+      "description": "NASA media type (empty means any), Wikimedia/Internet Archive media family, or searchImages/searchAudio hint. Poly Haven uses assetType.",
+      "editor": "select",
+      "enum": [
+        "",
+        "image",
+        "video",
+        "audio"
+      ],
+      "enumTitles": [
+        "Any media",
+        "Image",
+        "Video",
+        "Audio"
+      ],
+      "prefill": "image",
+      "title": "Media type",
+      "type": "string"
+    },
+    "minDownloads": {
+      "default": 0,
+      "description": "Freesound minimum download count.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum downloads",
+      "type": "integer"
+    },
+    "minDuration": {
+      "description": "Freesound minimum duration in seconds (also applied to Wikimedia audio when present).",
+      "maximum": 86400,
+      "minimum": 0,
+      "title": "Minimum duration (seconds)",
+      "type": "integer"
+    },
+    "minRating": {
+      "default": 0,
+      "description": "Freesound minimum average rating (0–5).",
+      "maximum": 5,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum rating",
+      "type": "integer"
+    },
     "mode": {
       "default": "searchImages",
-      "description": "Search images, audio or both; fetch exact items by ID/link; find related media; or list Openverse sources.",
+      "description": "Search images, audio or 3D assets; fetch exact items by ID/link; find related media; browse or list categories/sources. Set `site` to pick the source.",
       "editor": "select",
       "enum": [
         "searchImages",
@@ -424,7 +669,18 @@
         "related",
         "listSources",
         "search",
-        "popular"
+        "popular",
+        "userPhotos",
+        "recent",
+        "byTag",
+        "byUser",
+        "similarTo",
+        "browse",
+        "byTags",
+        "byArtist",
+        "searchMedia",
+        "getAsset",
+        "listCategories"
       ],
       "enumTitles": [
         "Search images",
@@ -434,12 +690,172 @@
         "Related media",
         "List sources",
         "Search images (legacy 'search')",
-        "Keyword image search (legacy 'popular')"
+        "Keyword image search (legacy 'popular')",
+        "Flickr user photos",
+        "Flickr recent feed",
+        "Freesound tag",
+        "Freesound user",
+        "Freesound similar sounds",
+        "Browse",
+        "ccMixter tags",
+        "ccMixter artist",
+        "NASA search media",
+        "NASA asset",
+        "Poly Haven categories"
       ],
       "prefill": "searchImages",
       "sectionCaption": "What to collect",
       "sectionDescription": "Pick a search, a lookup, or the source catalogue. All filters below are optional.",
       "title": "What to collect",
+      "type": "string"
+    },
+    "modelCategory": {
+      "default": "",
+      "description": "Optional Poly Haven model category filter.",
+      "editor": "select",
+      "enum": [
+        "",
+        "props",
+        "nature",
+        "industrial",
+        "furniture",
+        "decorative",
+        "tools",
+        "containers",
+        "plants",
+        "rocks",
+        "seating",
+        "ground cover",
+        "electronics",
+        "lighting",
+        "table",
+        "structures",
+        "appliances",
+        "trees",
+        "food",
+        "shelves",
+        "rigged",
+        "dishes",
+        "buildings",
+        "office",
+        "vases",
+        "wall decoration",
+        "flowers",
+        "potted plants",
+        "instrument",
+        "ships",
+        "grass",
+        "bed",
+        "books",
+        "weapons",
+        "firearms",
+        "succulent",
+        "creature"
+      ],
+      "enumTitles": [
+        "Any model category",
+        "Props",
+        "Nature",
+        "Industrial",
+        "Furniture",
+        "Decorative",
+        "Tools",
+        "Containers",
+        "Plants",
+        "Rocks",
+        "Seating",
+        "Ground Cover",
+        "Electronics",
+        "Lighting",
+        "Table",
+        "Structures",
+        "Appliances",
+        "Trees",
+        "Food",
+        "Shelves",
+        "Rigged",
+        "Dishes",
+        "Buildings",
+        "Office",
+        "Vases",
+        "Wall Decoration",
+        "Flowers",
+        "Potted Plants",
+        "Instrument",
+        "Ships",
+        "Grass",
+        "Bed",
+        "Books",
+        "Weapons",
+        "Firearms",
+        "Succulent",
+        "Creature"
+      ],
+      "prefill": "",
+      "title": "Poly Haven model category",
+      "type": "string"
+    },
+    "nasaId": {
+      "default": "",
+      "description": "NASA ID for getAsset mode (e.g. as11-40-5931).",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "NASA asset ID",
+      "type": "string"
+    },
+    "onlyGeotagged": {
+      "default": false,
+      "description": "Freesound: keep only geotagged sounds.",
+      "prefill": false,
+      "title": "Only geotagged sounds",
+      "type": "boolean"
+    },
+    "orderBy": {
+      "default": "date",
+      "description": "Order of ccMixter results.",
+      "editor": "select",
+      "enum": [
+        "date",
+        "score",
+        "rank",
+        "comments",
+        "remixes"
+      ],
+      "enumTitles": [
+        "Most recent",
+        "Highest rated",
+        "Top ranked",
+        "Most commented",
+        "Most remixed"
+      ],
+      "prefill": "date",
+      "title": "ccMixter sort order",
+      "type": "string"
+    },
+    "page": {
+      "default": 1,
+      "description": "First page for sources with page-number pagination (Free Music Archive).",
+      "maximum": 1000,
+      "minimum": 1,
+      "prefill": 1,
+      "title": "Start page",
+      "type": "integer"
+    },
+    "publicDomainOnly": {
+      "default": false,
+      "description": "Met/Cleveland/Internet Archive: keep only public-domain or CC0 items.",
+      "prefill": false,
+      "title": "Public domain only",
+      "type": "boolean"
+    },
+    "query": {
+      "default": "Mars",
+      "description": "Keyword for NASA Image and Video Library modes. NASA defaults to Mars when left blank.",
+      "editor": "textfield",
+      "prefill": "Mars",
+      "sectionCaption": "Source-specific options",
+      "sectionDescription": "Options below apply to the selected source; irrelevant fields are ignored.",
+      "title": "NASA query",
       "type": "string"
     },
     "relatedToId": {
@@ -472,10 +888,78 @@
     },
     "searchQuery": {
       "default": "nature",
-      "description": "Keywords such as 'mountain landscape' or 'jazz piano'. Leave blank to browse with the filters only.",
+      "description": "Keywords (Openverse, Flickr tags, ccMixter, Freesound, FMA, Wikimedia, Met, Cleveland, Internet Archive). Leave blank to browse where the source supports it. NASA uses the dedicated query field below.",
       "editor": "textfield",
       "prefill": "nature",
       "title": "Search query",
+      "type": "string"
+    },
+    "site": {
+      "default": "openverse",
+      "description": "Which site or catalogue to query. Openverse is the default and supports every existing mode and filter; other sites use their own modes and options below.",
+      "editor": "select",
+      "enum": [
+        "openverse",
+        "flickr",
+        "freesound",
+        "ccmixter",
+        "nasa",
+        "polyhaven",
+        "wikimedia",
+        "metmuseum",
+        "clevelandart",
+        "internetarchive",
+        "freemusicarchive"
+      ],
+      "enumTitles": [
+        "Openverse (images and audio index)",
+        "Flickr (public feeds)",
+        "Freesound (sound effects and samples)",
+        "ccMixter (Creative Commons music)",
+        "NASA Image and Video Library",
+        "Poly Haven (CC0 HDRIs, textures, models)",
+        "Wikimedia Commons",
+        "The Metropolitan Museum of Art",
+        "Cleveland Museum of Art",
+        "Internet Archive",
+        "Free Music Archive"
+      ],
+      "prefill": "openverse",
+      "title": "Media source",
+      "type": "string"
+    },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Order of Freesound results.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "durationDesc",
+        "durationAsc",
+        "dateDesc",
+        "dateAsc",
+        "downloadsDesc",
+        "downloadsAsc"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Duration (longest first)",
+        "Duration (shortest first)",
+        "Date added (newest first)",
+        "Date added (oldest first)",
+        "Downloads (most first)",
+        "Downloads (least first)"
+      ],
+      "prefill": "relevance",
+      "title": "Freesound sort order",
+      "type": "string"
+    },
+    "soundId": {
+      "default": "",
+      "description": "Numeric Freesound sound ID for similarTo mode.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Freesound sound ID",
       "type": "string"
     },
     "sources": {
@@ -612,6 +1096,135 @@
       "type": "array",
       "uniqueItems": true
     },
+    "startYear": {
+      "description": "NASA earliest creation year.",
+      "maximum": 2100,
+      "minimum": 1900,
+      "title": "NASA start year",
+      "type": "integer"
+    },
+    "tags": {
+      "default": [],
+      "description": "Freesound tags (all tags are ANDed) or ccMixter tags for byTags mode.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Tags",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "textureCategory": {
+      "default": "",
+      "description": "Optional Poly Haven texture category filter.",
+      "editor": "select",
+      "enum": [
+        "",
+        "outdoor",
+        "man made",
+        "floor",
+        "wall",
+        "natural",
+        "plaster-concrete",
+        "terrain",
+        "rock",
+        "dirty",
+        "brick",
+        "concrete",
+        "wood",
+        "indoor",
+        "sand",
+        "clean",
+        "fabric",
+        "road",
+        "cobblestone",
+        "plaster",
+        "aerial",
+        "metal",
+        "bark",
+        "roofing",
+        "asphalt",
+        "tiles",
+        "raw wood",
+        "gravel",
+        "sandstone",
+        "snow",
+        "cotton",
+        "stretchy",
+        "leather",
+        "denim",
+        "wool",
+        "fleece",
+        "knitted",
+        "fur",
+        "hessian",
+        "industrial",
+        "crepe",
+        "jacquard",
+        "food",
+        "satin",
+        "carpet",
+        "corduroy",
+        "suede",
+        "woven",
+        "velvet"
+      ],
+      "enumTitles": [
+        "Any texture category",
+        "Outdoor",
+        "Man Made",
+        "Floor",
+        "Wall",
+        "Natural",
+        "Plaster Concrete",
+        "Terrain",
+        "Rock",
+        "Dirty",
+        "Brick",
+        "Concrete",
+        "Wood",
+        "Indoor",
+        "Sand",
+        "Clean",
+        "Fabric",
+        "Road",
+        "Cobblestone",
+        "Plaster",
+        "Aerial",
+        "Metal",
+        "Bark",
+        "Roofing",
+        "Asphalt",
+        "Tiles",
+        "Raw Wood",
+        "Gravel",
+        "Sandstone",
+        "Snow",
+        "Cotton",
+        "Stretchy",
+        "Leather",
+        "Denim",
+        "Wool",
+        "Fleece",
+        "Knitted",
+        "Fur",
+        "Hessian",
+        "Industrial",
+        "Crepe",
+        "Jacquard",
+        "Food",
+        "Satin",
+        "Carpet",
+        "Corduroy",
+        "Suede",
+        "Woven",
+        "Velvet"
+      ],
+      "prefill": "",
+      "title": "Poly Haven texture category",
+      "type": "string"
+    },
     "usageRights": {
       "default": "",
       "description": "Filter by what the license allows. 'Any license' leaves the usage filter off.",
@@ -633,12 +1246,20 @@
       "prefill": "",
       "title": "Usage rights",
       "type": "string"
+    },
+    "username": {
+      "default": "",
+      "description": "Flickr user ID for Flickr userPhotos mode, or Freesound uploader username for byUser mode.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Username or user ID",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Openverse Creative Commons Media Finder Input",
+  "title": "Openverse Creative Commons Images, Audio & 3D Finder Input",
   "type": "object"
 }
