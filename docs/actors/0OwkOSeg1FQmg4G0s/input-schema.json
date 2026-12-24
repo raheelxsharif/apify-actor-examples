@@ -1,8 +1,8 @@
 {
-  "description": "Browse the Xero App Store by keyword, function category, industry or region. Optionally enrich each app with its public detail-page information.",
+  "description": "Browse the Xero App Store, Sage Business Cloud Marketplace and Zoho Marketplace by keyword, category, industry or region, or look up apps by slug or URL, with optional detail-page enrichment.",
   "properties": {
     "appSlugs": {
-      "description": "Specific apps to fetch in 'Look up specific apps' mode. Paste app slugs (e.g. 'brightpay') or full Xero App Store URLs, one per item.",
+      "description": "Specific apps to fetch in bySlug mode. Paste Xero slugs/URLs, Sage app URLs or numeric IDs, or Zoho app URLs/slugs, one per item.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -11,9 +11,10 @@
       "type": "array"
     },
     "category": {
-      "description": "Filter by a Xero App Store function category. Used by 'Browse a function category' and can be combined with a keyword search. Older partial names and aliases are still accepted.",
+      "description": "Xero App Store function category (source=xero). Used by byCategory and can be combined with a keyword search; older partial names and aliases are accepted.",
       "editor": "select",
       "enum": [
+        "",
         "Accountant tools",
         "Banking",
         "Bills and expenses",
@@ -38,6 +39,7 @@
         "Workflow builders"
       ],
       "enumTitles": [
+        "All categories",
         "Accountant tools",
         "Banking",
         "Bills and expenses",
@@ -61,12 +63,14 @@
         "Time tracking",
         "Workflow builders"
       ],
-      "title": "Function category",
+      "sectionCaption": "Filters",
+      "sectionDescription": "Filters apply to their matching source. Shared rating, trial, sort and region controls work across the directories where the field is published.",
+      "title": "Xero function category",
       "type": "string"
     },
     "featuredOnly": {
       "default": false,
-      "description": "Keep only apps Xero marks as featured.",
+      "description": "Keep only apps marked as featured or popular by the source (Xero and Sage). Has no effect for Zoho, which does not publish a per-app featured flag.",
       "editor": "checkbox",
       "prefill": false,
       "title": "Featured apps only",
@@ -74,7 +78,7 @@
     },
     "freeTrialOnly": {
       "default": false,
-      "description": "Keep only apps that offer a free trial. This filter is applied after each result page is fetched.",
+      "description": "Keep only apps that offer a free trial. Applied after each page for Xero, via the marketplace free-trial badge/filter for Sage, and via the published trial flag for Zoho.",
       "editor": "checkbox",
       "prefill": false,
       "title": "Free-trial apps only",
@@ -82,14 +86,14 @@
     },
     "includeDetails": {
       "default": false,
-      "description": "Also read each app's public detail page for its long description, website, support contact, screenshots, video, languages, integrations, use cases and recent reviews. This adds one request per app.",
+      "description": "Also read each app's public detail page for long descriptions, developer contacts, screenshots, videos, pricing plans, categories, tags and recent reviews. Adds one or more requests per record.",
       "editor": "checkbox",
       "prefill": false,
       "title": "Include app detail-page information",
       "type": "boolean"
     },
     "industry": {
-      "description": "Filter by the industry an app serves. Used by 'Browse an industry' and can be combined with a keyword search.",
+      "description": "Xero App Store industry (source=xero). Used by byIndustry and can be combined with a keyword search.",
       "editor": "select",
       "enum": [
         "Accounting",
@@ -123,14 +127,14 @@
         "Retail",
         "Tourism"
       ],
-      "title": "Industry",
+      "title": "Xero industry",
       "type": "string"
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of records to return. The Xero directory currently holds roughly 1,200 app listings.",
+      "description": "Maximum number of records to return (1-10,000). Set 1,200 or more to export the whole Xero App Store directory; larger source catalogues can be paged through with filters or several runs.",
       "editor": "number",
-      "maximum": 2000,
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
       "sectionCaption": "Output",
@@ -140,7 +144,7 @@
     },
     "minRating": {
       "default": 0,
-      "description": "Keep only apps whose average rating is at least this value (0-5). Apps without a rating are excluded when this is above 0. This filter is applied after each result page is fetched.",
+      "description": "Keep only apps rated at least this value (0-5). Apps without a rating are excluded when this is above 0. Applied after each listing page is fetched where the source indexes ratings; Zoho and Sage ratings are published per app.",
       "editor": "number",
       "maximum": 5,
       "minimum": 0,
@@ -149,7 +153,7 @@
     },
     "mode": {
       "default": "search",
-      "description": "Choose what to scrape: search the directory, browse a function category or industry, list everything, fetch the category taxonomy, look up specific app slugs, or list Development partners.",
+      "description": "Choose what to scrape: search, browse a category or industry, walk the whole directory, look up apps by slug or URL, list Xero categories, or list Xero Development partners. Categories and developerPartners modes apply to Xero only. Legacy mode names browse and getBySlug are still accepted.",
       "editor": "select",
       "enum": [
         "search",
@@ -158,7 +162,9 @@
         "all",
         "bySlug",
         "categories",
-        "developerPartners"
+        "developerPartners",
+        "browse",
+        "getBySlug"
       ],
       "enumTitles": [
         "Search apps by keyword",
@@ -167,17 +173,35 @@
         "Browse the whole directory",
         "Look up specific apps by slug or URL",
         "List categories and industries",
-        "List Development partners"
+        "List Development partners",
+        "Browse the whole directory (legacy alias)",
+        "Look up apps by slug (legacy alias)"
       ],
       "prefill": "search",
-      "sectionCaption": "What to scrape",
-      "sectionDescription": "Every mode reads the public Xero App Store without a login, cookie or API key.",
       "title": "Mode",
+      "type": "string"
+    },
+    "pricingModel": {
+      "default": "any",
+      "description": "Keep only Zoho Marketplace apps with the chosen pricing model (source=zoho).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "Free",
+        "Paid"
+      ],
+      "enumTitles": [
+        "Any pricing",
+        "Free",
+        "Paid"
+      ],
+      "prefill": "any",
+      "title": "Pricing model",
       "type": "string"
     },
     "region": {
       "default": "global",
-      "description": "Limit results to apps available in one country, or keep Global to search every region.",
+      "description": "Region filter for Xero (global or a country code) or Sage (US, GB, CA, AU, IE, ZA). For Sage, global uses the US marketplace. Zoho Marketplace is global.",
       "editor": "select",
       "enum": [
         "global",
@@ -210,13 +234,159 @@
         "Indonesia"
       ],
       "prefill": "global",
-      "sectionCaption": "Filters",
-      "sectionDescription": "Filters apply to keyword, category, industry and whole-directory modes.",
       "title": "Region",
       "type": "string"
     },
+    "sageCategory": {
+      "description": "Sage Marketplace function category (source=sage). Browse or filter apps in that category; category IDs are resolved for the selected Sage marketplace.",
+      "editor": "select",
+      "enum": [
+        "AP/AR Automation",
+        "CRM",
+        "Financial Services",
+        "Professional/Advisory Services",
+        "Professional / Advisory Services",
+        "Shipping & Logistics",
+        "Warehouse Management",
+        "Workflow",
+        "Field Services & Time Tracking",
+        "Cashflow & Debt Tracking",
+        "Data Integration",
+        "Document Management",
+        "E-Commerce",
+        "Inventory",
+        "Invoices & Expenses",
+        "Jobs & Projects",
+        "Payments & Banking",
+        "Payroll & HR",
+        "Point of Sale",
+        "Reporting & Forecasting",
+        "Taxation & Compliance",
+        "Zapier"
+      ],
+      "enumTitles": [
+        "AP/AR Automation",
+        "CRM",
+        "Financial Services",
+        "Professional/Advisory Services",
+        "Professional / Advisory Services",
+        "Shipping & Logistics",
+        "Warehouse Management",
+        "Workflow",
+        "Field Services & Time Tracking",
+        "Cashflow & Debt Tracking",
+        "Data Integration",
+        "Document Management",
+        "E-Commerce",
+        "Inventory",
+        "Invoices & Expenses",
+        "Jobs & Projects",
+        "Payments & Banking",
+        "Payroll & HR",
+        "Point of Sale",
+        "Reporting & Forecasting",
+        "Taxation & Compliance",
+        "Zapier"
+      ],
+      "title": "Sage category",
+      "type": "string"
+    },
+    "sageIndustry": {
+      "description": "Sage Marketplace industry (source=sage). Browse or filter apps published for that industry.",
+      "editor": "select",
+      "enum": [
+        "Accountants & Bookkeepers",
+        "Agriculture",
+        "Chemicals",
+        "Construction & Trades",
+        "Education",
+        "Field Services",
+        "Financial Services",
+        "Food & Beverage",
+        "Healthcare",
+        "Hospitality",
+        "Manufacturing",
+        "Non-Industry Specific",
+        "Non-Profit",
+        "Professional Services",
+        "Property & Realty",
+        "Retail",
+        "Transport & Logistics",
+        "Wholesale & Distribution"
+      ],
+      "enumTitles": [
+        "Accountants & Bookkeepers",
+        "Agriculture",
+        "Chemicals",
+        "Construction & Trades",
+        "Education",
+        "Field Services",
+        "Financial Services",
+        "Food & Beverage",
+        "Healthcare",
+        "Hospitality",
+        "Manufacturing",
+        "Non-Industry Specific",
+        "Non-Profit",
+        "Professional Services",
+        "Property & Realty",
+        "Retail",
+        "Transport & Logistics",
+        "Wholesale & Distribution"
+      ],
+      "title": "Sage industry",
+      "type": "string"
+    },
+    "sageProduct": {
+      "description": "Sage product filter (source=sage), e.g. Sage 50 or Sage 300cloud.",
+      "editor": "select",
+      "enum": [
+        "Sage 50",
+        "Sage 50 Cloud",
+        "Sage 50 Payroll",
+        "Sage 50 Pastel Partner",
+        "Sage 100cloud",
+        "Sage 200 - Professional",
+        "Sage 200 - SPC",
+        "Sage 200 - Standard",
+        "Sage 200 Evolution",
+        "Sage 300cloud",
+        "Sage 300 People",
+        "Sage Accounting",
+        "Sage Accounting - ZA",
+        "Sage Business Cloud Payroll",
+        "Sage CRM",
+        "Sage HR",
+        "Sage People",
+        "Sage X3",
+        "Sage X3 Cloud"
+      ],
+      "enumTitles": [
+        "Sage 50",
+        "Sage 50 Cloud",
+        "Sage 50 Payroll",
+        "Sage 50 Pastel Partner",
+        "Sage 100cloud",
+        "Sage 200 - Professional",
+        "Sage 200 - SPC",
+        "Sage 200 - Standard",
+        "Sage 200 Evolution",
+        "Sage 300cloud",
+        "Sage 300 People",
+        "Sage Accounting",
+        "Sage Accounting - ZA",
+        "Sage Business Cloud Payroll",
+        "Sage CRM",
+        "Sage HR",
+        "Sage People",
+        "Sage X3",
+        "Sage X3 Cloud"
+      ],
+      "title": "Sage product",
+      "type": "string"
+    },
     "searchQuery": {
-      "description": "Keyword to search for in search mode, e.g. 'payroll', 'invoicing' or 'inventory'. You can also paste a Xero App Store app URL. Leave blank to search for 'payroll'.",
+      "description": "Keyword to match in search mode, e.g. 'payroll', 'invoicing' or 'inventory'. Leave blank to search for 'payroll'.",
       "editor": "textfield",
       "prefill": "payroll",
       "title": "Search query",
@@ -224,7 +394,7 @@
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Sort results by search relevance, app name, or featured apps first.",
+      "description": "Sort results by search relevance, app name A-Z or Z-A, or featured/popular apps first. Zoho has no featured flag in its list payload, so featuredFirst sorts by highest rating first.",
       "editor": "select",
       "enum": [
         "relevance",
@@ -236,14 +406,160 @@
         "Search relevance",
         "App name A-Z",
         "App name Z-A",
-        "Featured apps first"
+        "Featured or popular first"
       ],
       "prefill": "relevance",
       "title": "Sort order",
       "type": "string"
+    },
+    "source": {
+      "default": "xero",
+      "description": "Choose which public app marketplace to scrape: the Xero App Store, the regional Sage Business Cloud Marketplace, or Zoho Marketplace.",
+      "editor": "select",
+      "enum": [
+        "xero",
+        "sage",
+        "zoho"
+      ],
+      "enumTitles": [
+        "Xero App Store",
+        "Sage Business Cloud Marketplace",
+        "Zoho Marketplace"
+      ],
+      "prefill": "xero",
+      "sectionCaption": "What to scrape",
+      "sectionDescription": "Every source is read from public, cookieless pages or APIs; no account, cookie, API key or proxy is required.",
+      "title": "App marketplace source",
+      "type": "string"
+    },
+    "zohoCategory": {
+      "description": "Zoho Marketplace category (source=zoho). Browse or filter apps in that category.",
+      "editor": "select",
+      "enum": [
+        "Collaboration",
+        "Finance",
+        "Productivity",
+        "Business",
+        "IT and Administration",
+        "Sales",
+        "Marketing",
+        "Customer Service",
+        "Telephony",
+        "Analytics",
+        "Education",
+        "Inventory Management",
+        "Accounting",
+        "Data Management",
+        "Online Payment",
+        "E-Commerce",
+        "Communication",
+        "E-Signature",
+        "Field Service"
+      ],
+      "enumTitles": [
+        "Collaboration",
+        "Finance",
+        "Productivity",
+        "Business",
+        "IT and Administration",
+        "Sales",
+        "Marketing",
+        "Customer Service",
+        "Telephony",
+        "Analytics",
+        "Education",
+        "Inventory Management",
+        "Accounting",
+        "Data Management",
+        "Online Payment",
+        "E-Commerce",
+        "Communication",
+        "E-Signature",
+        "Field Service"
+      ],
+      "title": "Zoho category",
+      "type": "string"
+    },
+    "zohoService": {
+      "default": "books",
+      "description": "Zoho product marketplace to search or browse (source=zoho), e.g. Books, Inventory or CRM.",
+      "editor": "select",
+      "enum": [
+        "crm",
+        "creator",
+        "desk",
+        "mail",
+        "recruit",
+        "cliq",
+        "analytics",
+        "salesiq",
+        "projects",
+        "orchestly",
+        "books",
+        "campaigns",
+        "assist",
+        "inventory",
+        "sites",
+        "billing",
+        "connect",
+        "people",
+        "expense",
+        "show",
+        "sprints",
+        "commerce",
+        "invoice",
+        "teaminbox",
+        "meeting",
+        "writer",
+        "checkout",
+        "zeptomail",
+        "landingpage",
+        "workdrive",
+        "sheet",
+        "webinar",
+        "dataprep"
+      ],
+      "enumTitles": [
+        "CRM",
+        "Creator",
+        "Desk",
+        "Mail",
+        "Recruit",
+        "Cliq",
+        "Analytics",
+        "SalesIQ",
+        "Projects",
+        "Orchestly",
+        "Books",
+        "Campaigns",
+        "Assist",
+        "Inventory",
+        "Sites",
+        "Billing",
+        "Connect",
+        "People",
+        "Expense",
+        "Show",
+        "Sprints",
+        "Commerce",
+        "Invoice",
+        "TeamInbox",
+        "Meeting",
+        "Writer",
+        "Checkout",
+        "ZeptoMail",
+        "LandingPage",
+        "WorkDrive",
+        "Zoho Sheet",
+        "Webinar",
+        "DataPrep"
+      ],
+      "prefill": "books",
+      "title": "Zoho service",
+      "type": "string"
     }
   },
   "schemaVersion": 1,
-  "title": "Xero App Store Directory",
+  "title": "App Marketplace Directory — Xero, Sage & Zoho",
   "type": "object"
 }

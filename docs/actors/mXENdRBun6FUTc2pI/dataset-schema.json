@@ -21,6 +21,10 @@
             "format": "text",
             "label": "Original URL"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "title": {
             "format": "text",
             "label": "Page title"
@@ -34,6 +38,7 @@
       "title": "Archived text",
       "transformation": {
         "fields": [
+          "source",
           "originalUrl",
           "archiveDate",
           "title",
@@ -67,6 +72,10 @@
             "format": "date",
             "label": "Requested date"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "statusCode": {
             "format": "number",
             "label": "HTTP status"
@@ -76,12 +85,55 @@
       "title": "Closest snapshots",
       "transformation": {
         "fields": [
+          "source",
           "originalUrl",
           "requestedDate",
           "archiveDate",
           "available",
           "statusCode",
           "archiveUrl"
+        ]
+      }
+    },
+    "crawls": {
+      "display": {
+        "component": "table",
+        "properties": {
+          "cdxApiUrl": {
+            "format": "link",
+            "label": "Index API"
+          },
+          "crawlId": {
+            "format": "text",
+            "label": "Crawl ID"
+          },
+          "fromDate": {
+            "format": "date",
+            "label": "From"
+          },
+          "name": {
+            "format": "text",
+            "label": "Name"
+          },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
+          "toDate": {
+            "format": "date",
+            "label": "To"
+          }
+        }
+      },
+      "title": "Available crawls",
+      "transformation": {
+        "fields": [
+          "source",
+          "crawlId",
+          "name",
+          "fromDate",
+          "toDate",
+          "cdxApiUrl"
         ]
       }
     },
@@ -121,6 +173,10 @@
             "format": "number",
             "label": "Result #"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "statusCode": {
             "format": "number",
             "label": "HTTP status"
@@ -130,6 +186,7 @@
       "title": "Capture history",
       "transformation": {
         "fields": [
+          "source",
           "originalUrl",
           "archiveDate",
           "archiveUrl",
@@ -162,6 +219,10 @@
             "format": "text",
             "label": "Original URL"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "spanDays": {
             "format": "number",
             "label": "Days covered"
@@ -175,6 +236,7 @@
       "title": "Archive coverage",
       "transformation": {
         "fields": [
+          "source",
           "originalUrl",
           "captureCount",
           "versionCount",
@@ -208,6 +270,10 @@
             "format": "text",
             "label": "Original URL"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "statusCode": {
             "format": "number",
             "label": "HTTP status"
@@ -217,6 +283,7 @@
       "title": "Version timeline",
       "transformation": {
         "fields": [
+          "source",
           "originalUrl",
           "firstArchiveDate",
           "lastArchiveDate",

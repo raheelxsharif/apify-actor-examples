@@ -1,9 +1,9 @@
 {
-  "description": "Scrape StockTwits messages, aggregate sentiment and its history, trending tickers, quotes, fundamentals, price bars, profiles, search, and reply threads.",
+  "description": "Scrape StockTwits messages, sentiment, trending tickers, quotes and threads, plus Xueqiu, East Money, 10jqka, Finviz and Yahoo Finance hot lists, quotes, K-line/chart history, discussions and news. No login or API key.",
   "properties": {
     "chartZoom": {
       "default": "1M",
-      "description": "Intraday windows use 5-minute (1D) or 30-minute (1W) bars; other windows use daily/weekly bars.",
+      "description": "Price history window. StockTwits uses 5-minute (1D) or 30-minute (1W) bars and daily/weekly bars otherwise. Yahoo Finance maps the same windows to its chart ranges. Chinese K-line sources use klinePeriod/klineDays instead.",
       "editor": "select",
       "enum": [
         "1D",
@@ -30,9 +30,15 @@
       "title": "Price history window (mode=priceHistory)",
       "type": "string"
     },
+    "containsKeyword": {
+      "description": "Only keep records whose text (stock name, title, body, post content, author, company and similar fields) contains this substring, case-insensitive.",
+      "editor": "textfield",
+      "title": "Keyword in text",
+      "type": "string"
+    },
     "contentFilter": {
       "default": "all",
-      "description": "Keep only messages with this attachment. Videos are rare; All keeps every message.",
+      "description": "Keep only messages with this attachment. Links = attached links; Charts = chart images or GIF/media attachments; Videos = video posts (rare). All keeps every message.",
       "editor": "select",
       "enum": [
         "all",
@@ -67,6 +73,42 @@
       "title": "Market feed (mode=marketMessages)",
       "type": "string"
     },
+    "hotListType": {
+      "default": "10",
+      "description": "Which Xueqiu hot-stock ranking board to fetch.",
+      "editor": "select",
+      "enum": [
+        "10",
+        "12",
+        "13",
+        "11"
+      ],
+      "enumTitles": [
+        "Global hot (全球)",
+        "A-share hot (沪深)",
+        "Hong Kong hot (港股)",
+        "US-listed hot (美股)"
+      ],
+      "prefill": "10",
+      "title": "Xueqiu hot board (source=xueqiu, mode=trendingSymbols)",
+      "type": "string"
+    },
+    "hotPeriod": {
+      "default": "hour",
+      "description": "Hourly or daily hot-stock ranking from 10jqka.",
+      "editor": "select",
+      "enum": [
+        "hour",
+        "day"
+      ],
+      "enumTitles": [
+        "Hourly hot list",
+        "Daily hot list"
+      ],
+      "prefill": "hour",
+      "title": "10jqka ranking period (source=10jqka, mode=trendingSymbols)",
+      "type": "string"
+    },
     "includeRelatedSymbols": {
       "default": false,
       "description": "Add StockTwits' related-industry tickers to each symbol record.",
@@ -81,14 +123,77 @@
       "title": "Include trader profile (mode=userMessages)",
       "type": "boolean"
     },
+    "klineDays": {
+      "default": 60,
+      "description": "How many daily/weekly/monthly candles to request per symbol.",
+      "maximum": 500,
+      "minimum": 1,
+      "prefill": 60,
+      "title": "K-line candles (source=xueqiu/eastmoney, mode=priceHistory)",
+      "type": "integer"
+    },
+    "klinePeriod": {
+      "default": "day",
+      "description": "Candle granularity for Chinese K-line history.",
+      "editor": "select",
+      "enum": [
+        "day",
+        "week",
+        "month"
+      ],
+      "enumTitles": [
+        "Daily",
+        "Weekly",
+        "Monthly"
+      ],
+      "prefill": "day",
+      "title": "K-line period (source=xueqiu/eastmoney, mode=priceHistory)",
+      "type": "string"
+    },
+    "marketRank": {
+      "default": "allA",
+      "description": "Which East Money market board to rank for movers.",
+      "editor": "select",
+      "enum": [
+        "shA",
+        "szA",
+        "allA",
+        "gem",
+        "us"
+      ],
+      "enumTitles": [
+        "Shanghai A-shares",
+        "Shenzhen A-shares",
+        "All A-shares",
+        "ChiNext (GEM)",
+        "US stocks"
+      ],
+      "prefill": "allA",
+      "title": "East Money board (source=eastmoney, mode=trendingSymbols)",
+      "type": "string"
+    },
+    "maxChangePct": {
+      "description": "Drop records whose percentage change is above this. Applies to records that carry a change value, across every source.",
+      "maximum": 100,
+      "minimum": -100,
+      "title": "Max change %",
+      "type": "number"
+    },
     "maxItems": {
       "default": 30,
-      "description": "Per ticker/username/query/thread for target modes; total for trending and market feeds; max points or bars for history modes.",
+      "description": "Per ticker/username/query/thread for target modes; total for trending, hot lists and market feeds; max points or bars for history modes. On East Money movers it is the total row cap.",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 3,
       "title": "Max records",
       "type": "integer"
+    },
+    "maxPrice": {
+      "description": "Drop records whose price is above this. Applies to records that carry a price, across every source.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Max price",
+      "type": "number"
     },
     "messageIds": {
       "default": [],
@@ -100,9 +205,23 @@
       "title": "Message IDs (mode=conversation)",
       "type": "array"
     },
+    "minChangePct": {
+      "description": "Drop records whose percentage change is below this. Applies to records that carry a change value, across every source.",
+      "maximum": 100,
+      "minimum": -100,
+      "title": "Min change %",
+      "type": "number"
+    },
+    "minPrice": {
+      "description": "Drop records whose price is below this. Applies to records that carry a price, across every source.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Min price",
+      "type": "number"
+    },
     "mode": {
       "default": "symbolMessages",
-      "description": "What to fetch from StockTwits.",
+      "description": "What to fetch. Legacy aliases trendingMessages, symbolSearch, hotStocks and byStock are accepted for saved tasks.",
       "editor": "select",
       "enum": [
         "symbolMessages",
@@ -115,20 +234,24 @@
         "search",
         "conversation",
         "trendingMessages",
-        "symbolSearch"
+        "symbolSearch",
+        "hotStocks",
+        "byStock"
       ],
       "enumTitles": [
-        "Ticker messages",
+        "Ticker messages / Guba posts",
         "Trader posts",
-        "Trending tickers",
+        "Trending tickers / hot boards / market movers",
         "Market-wide posts",
         "Ticker sentiment (now or history)",
         "Ticker quote & fundamentals",
-        "Price history (OHLCV)",
-        "Search tickers & traders",
+        "Price history (OHLCV / K-line)",
+        "Search tickers, traders, stocks, discussions or news",
         "Message thread & replies",
         "Market-wide trending posts (legacy alias)",
-        "Search tickers (legacy alias)"
+        "Search tickers (legacy alias)",
+        "Hot rankings (Xueqiu legacy alias)",
+        "Quote & K-line (Xueqiu legacy alias)"
       ],
       "prefill": "symbolMessages",
       "title": "Mode",
@@ -136,12 +259,14 @@
     },
     "newerThanMessageId": {
       "description": "Only keep messages with an ID greater than this. Useful for incremental scheduled runs.",
+      "maximum": 10000000000000,
       "minimum": 0,
       "title": "Newer than message ID (message modes)",
       "type": "integer"
     },
     "olderThanMessageId": {
       "description": "Start from messages at or below this ID and page further back.",
+      "maximum": 10000000000000,
       "minimum": 0,
       "title": "Older than message ID (message modes)",
       "type": "integer"
@@ -153,9 +278,53 @@
       "title": "Only price predictions (message modes)",
       "type": "boolean"
     },
+    "rankDirection": {
+      "default": "desc",
+      "description": "Top (highest first) or bottom (lowest first) of the chosen metric.",
+      "editor": "select",
+      "enum": [
+        "desc",
+        "asc"
+      ],
+      "enumTitles": [
+        "Top first (descending)",
+        "Bottom first (ascending)"
+      ],
+      "prefill": "desc",
+      "title": "Ranking direction (East Money / Finviz trendingSymbols)",
+      "type": "string"
+    },
+    "rankSort": {
+      "default": "changePct",
+      "description": "Field to rank movers by. Finviz supports changePct, volume, marketCap and peRatio; other values apply to East Money. Unsupported values fall back to changePct on Finviz.",
+      "editor": "select",
+      "enum": [
+        "changePct",
+        "turnover",
+        "amount",
+        "volume",
+        "marketCap",
+        "mainNetInflow",
+        "volumeRatio",
+        "peRatio"
+      ],
+      "enumTitles": [
+        "Change %",
+        "Turnover rate",
+        "Amount",
+        "Volume",
+        "Market cap",
+        "Main net inflow",
+        "Volume ratio",
+        "P/E ratio"
+      ],
+      "prefill": "changePct",
+      "title": "Ranking metric (East Money / Finviz trendingSymbols)",
+      "type": "string"
+    },
     "searchQueries": {
       "default": [],
-      "description": "Company names, tickers, or trader names to search for, e.g. tesla, apple, TraderLion.",
+      "description": "Keywords for search mode: company names, tickers or trader names on StockTwits; Chinese keywords for Xueqiu stocks/discussions and East Money news; tickers for Finviz ticker news.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -229,6 +398,30 @@
       "title": "Sentiment range (mode=symbolSentiment)",
       "type": "string"
     },
+    "source": {
+      "default": "stocktwits",
+      "description": "Which platform to read. StockTwits is the default; Xueqiu and East Money cover China A-share/HK/US data, 10jqka adds Chinese hot-stock analysis, Finviz covers the US screener/news and Yahoo Finance adds global trending tickers and chart history.",
+      "editor": "select",
+      "enum": [
+        "stocktwits",
+        "xueqiu",
+        "eastmoney",
+        "10jqka",
+        "finviz",
+        "yahoo"
+      ],
+      "enumTitles": [
+        "StockTwits",
+        "Xueqiu (China social investing)",
+        "East Money (quotes, movers, Guba, news)",
+        "10jqka / Tonghuashun hot list",
+        "Finviz (US screener & news)",
+        "Yahoo Finance (global trending & charts)"
+      ],
+      "prefill": "stocktwits",
+      "title": "Data source",
+      "type": "string"
+    },
     "streamFilter": {
       "default": "all",
       "description": "All = newest first, Top = StockTwits ranking, Trending = curated high-engagement posts for the ticker (up to 100).",
@@ -251,7 +444,7 @@
       "default": [
         "AAPL"
       ],
-      "description": "Tickers to fetch, e.g. AAPL, TSLA, BTC.X, BRK.B, SHOP.TSX. Accepts $cashtags and StockTwits symbol URLs. Use .X for crypto.",
+      "description": "Tickers or stock codes for symbol modes. StockTwits: AAPL, TSLA, BTC.X, BRK.B, SHOP.TSX, $cashtags or StockTwits symbol URLs. Xueqiu/East Money: SH600519, SZ000001, 600519, HK00700, AAPL or quote-page URLs. Finviz: US tickers. Yahoo Finance: global symbols such as AAPL, 0700.HK, BTC-USD or ^GSPC.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -264,7 +457,7 @@
     },
     "trendingAssetClass": {
       "default": "all",
-      "description": "Which trending instruments to keep. All includes stocks, ETFs, crypto, ADRs, commodities, and other classes.",
+      "description": "Which trending instruments to keep (StockTwits trendingSymbols). All includes stocks, ETFs, crypto, ADRs, commodities and other classes.",
       "editor": "select",
       "enum": [
         "all",

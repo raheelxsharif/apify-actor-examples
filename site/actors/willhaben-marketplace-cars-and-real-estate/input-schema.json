@@ -1,10 +1,35 @@
 {
-  "description": "Scrape Willhaben.at marketplace items, cars, real estate or jobs — by keyword, location, price and category filters, or by pasting URLs.",
+  "description": "Scrape Austrian and Israeli classifieds — Willhaben, Yad2, Bazar.at and JobMaster — for marketplace items, cars, real estate and jobs with prices, locations, specs and optional detail enrichment.",
   "properties": {
+    "accessible": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with disabled access.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Accessible",
+      "type": "boolean"
+    },
+    "airConditioner": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with air conditioning.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Has air conditioning",
+      "type": "boolean"
+    },
     "availableNow": {
       "default": false,
       "description": "(mode=searchRealEstate) Only listings available now.",
+      "prefill": false,
       "title": "Available immediately",
+      "type": "boolean"
+    },
+    "balcony": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with a balcony.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Has balcony",
       "type": "boolean"
     },
     "bodyType": {
@@ -311,8 +336,16 @@
       "title": "Car model",
       "type": "string"
     },
+    "cities": {
+      "default": [],
+      "description": "(source=yad2, mode=searchRealEstate) City names in English or Hebrew, or Yad2 city IDs. One search per city; use `all` for every region.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Cities",
+      "type": "array"
+    },
     "color": {
-      "description": "(mode=searchCars)",
+      "description": "(mode=searchCars) Exterior colour. Accepts Willhaben IDs/labels and Yad2 colour names; the actor maps the value to the selected source.",
       "editor": "select",
       "enum": [
         "1",
@@ -329,7 +362,8 @@
         "15",
         "17",
         "10",
-        "9"
+        "9",
+        "pink"
       ],
       "enumTitles": [
         "Beige",
@@ -346,9 +380,78 @@
         "Silver",
         "Other",
         "Purple",
-        "White"
+        "White",
+        "Pink"
       ],
       "title": "Exterior colour",
+      "type": "string"
+    },
+    "commercialAmenities": {
+      "default": [],
+      "description": "(source=yad2, mode=searchRealEstate) Commercial property only; only properties with these features.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "highCeiling",
+          "kitchenette",
+          "alarm",
+          "meetingRoom",
+          "cameras",
+          "communicationRoom",
+          "loadingRamp",
+          "coolingRoom"
+        ],
+        "enumTitles": [
+          "High ceiling",
+          "Kitchenette",
+          "Alarm",
+          "Meeting room",
+          "Cameras",
+          "Communication room",
+          "Loading ramp",
+          "Cooling room"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Commercial amenities",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "commercialDeal": {
+      "default": "any",
+      "description": "(source=yad2, mode=searchRealEstate) Commercial property only: both, for sale, or for rent.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "sale",
+        "rent"
+      ],
+      "enumTitles": [
+        "Any commercial deal",
+        "For sale",
+        "For rent"
+      ],
+      "prefill": "any",
+      "title": "Commercial deal",
+      "type": "string"
+    },
+    "dealType": {
+      "default": "forsale",
+      "description": "(source=yad2, mode=searchRealEstate) Homes for sale, homes for rent or commercial property. Derived from realEstateCategory when omitted.",
+      "editor": "select",
+      "enum": [
+        "forsale",
+        "rent",
+        "commercial"
+      ],
+      "enumTitles": [
+        "For sale",
+        "For rent",
+        "Commercial"
+      ],
+      "prefill": "forsale",
+      "title": "Real-estate deal type",
       "type": "string"
     },
     "driveType": {
@@ -367,15 +470,25 @@
       "title": "Drive type",
       "type": "string"
     },
+    "elevator": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with an elevator.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Has elevator",
+      "type": "boolean"
+    },
     "emitExpired": {
       "default": false,
       "description": "(incrementalMode) After a complete scan, also emit listings/jobs that disappeared since the last run.",
+      "prefill": false,
       "title": "Include expired records",
       "type": "boolean"
     },
     "emitUnchanged": {
       "default": false,
       "description": "(incrementalMode) Also return records whose tracked fields did not change.",
+      "prefill": false,
       "title": "Include unchanged records",
       "type": "boolean"
     },
@@ -448,7 +561,7 @@
       "type": "string"
     },
     "fuelType": {
-      "description": "(mode=searchCars)",
+      "description": "(mode=searchCars) Fuel or engine type. Accepts Willhaben IDs/labels and Yad2 engine types; the actor maps the value to the selected source.",
       "editor": "select",
       "enum": [
         "100001",
@@ -457,7 +570,10 @@
         "100011",
         "100013",
         "100022",
-        "110000"
+        "110000",
+        "plugin-hybrid-petrol",
+        "plugin-hybrid-diesel",
+        "electric-petrol"
       ],
       "enumTitles": [
         "Petrol",
@@ -466,21 +582,32 @@
         "Gas",
         "Hybrid petrol / electric",
         "Hybrid diesel / electric",
-        "Hydrogen"
+        "Hydrogen",
+        "Plug-in hybrid petrol",
+        "Plug-in hybrid diesel",
+        "Electric + petrol engine"
       ],
       "title": "Fuel type",
       "type": "string"
     },
+    "furnished": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only furnished properties.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Furnished",
+      "type": "boolean"
+    },
     "includeDetails": {
       "default": false,
-      "description": "Add the full description, seller/contact data and extra car or real-estate details from each listing/job page. Slower and more expensive.",
+      "description": "Fetch detail pages/records for full descriptions, seller/contact data and extra car, property or job details. Slower and more expensive; turn off for card-only runs.",
       "prefill": false,
       "title": "Fetch detail pages",
       "type": "boolean"
     },
     "includeRawAttributes": {
       "default": false,
-      "description": "Add every source attribute as a rawAttributes list. Useful for category-specific analysis; increases output size.",
+      "description": "(source=willhaben) Add every source attribute as a rawAttributes list. Useful for category-specific analysis; increases output size.",
       "prefill": false,
       "title": "Include raw attributes",
       "type": "boolean"
@@ -488,6 +615,9 @@
     "incrementalMode": {
       "default": false,
       "description": "Return only new/changed listings or jobs on recurring runs. The first run returns everything as NEW.",
+      "prefill": false,
+      "sectionCaption": "Incremental monitoring",
+      "sectionDescription": "Compare recurring runs and emit only new, changed, expired or reappeared records.",
       "title": "Incremental monitoring",
       "type": "boolean"
     },
@@ -604,6 +734,8 @@
         "Deutschland",
         "Schweiz"
       ],
+      "sectionCaption": "Job filters",
+      "sectionDescription": "Jobs mode. Willhaben supports the full job filter set; JobMaster uses query and location.",
       "title": "Job region",
       "type": "string"
     },
@@ -626,33 +758,183 @@
       "type": "string"
     },
     "livingAreaFrom": {
-      "description": "(mode=searchRealEstate)",
+      "description": "(mode=searchRealEstate) Minimum living/property area in m² (Yad2 minSquaremeter).",
       "maximum": 100000,
       "minimum": 0,
       "title": "Living area from (m²)",
       "type": "integer"
     },
     "livingAreaTo": {
-      "description": "(mode=searchRealEstate)",
+      "description": "(mode=searchRealEstate) Maximum living/property area in m² (Yad2 maxSquaremeter).",
       "maximum": 100000,
       "minimum": 0,
       "title": "Living area to (m²)",
       "type": "integer"
     },
     "location": {
-      "description": "e.g. 'Wien', 'Graz', '1050'. Resolved through Willhaben's location search. For jobs it is sent as the job location.",
+      "description": "City, district, postcode or search area: resolved by Willhaben's area search, Yad2's address search, Bazar.at/JobMaster location filtering, or Willhaben's job location.",
       "editor": "textfield",
       "title": "City / district / postcode",
       "type": "string"
     },
+    "manufacturers": {
+      "default": [],
+      "description": "(source=yad2, mode=searchCars) Manufacturer names in English or Hebrew, or Yad2 manufacturer IDs. Leave empty for every make.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Vehicle makes",
+      "type": "array"
+    },
+    "marketCategories": {
+      "default": [],
+      "description": "(source=yad2, mode=searchItems) Browse one or more Yad2 marketplace categories. Each category is a separate search; Yad2 returns about 10 items per keyword/category.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "furniture",
+          "electronics",
+          "mobile-phones",
+          "sports-and-leisure",
+          "clothing-cosmetics-and-accessories",
+          "baby-parent",
+          "musical-instrument",
+          "collectibles-vintage",
+          "home-lifestyle",
+          "lawn-garden",
+          "weapons",
+          "hardware",
+          "business-equipment",
+          "industry-equipment",
+          "mobile-structures",
+          "arts",
+          "books-media",
+          "health-and-nursing",
+          "office",
+          "games-and-toys",
+          "free-stuff",
+          "new-from-store",
+          "for-the-car"
+        ],
+        "enumTitles": [
+          "Furniture",
+          "Electronics",
+          "Mobile phones",
+          "Sports and leisure",
+          "Clothing, cosmetics and accessories",
+          "Baby and children",
+          "Musical instruments",
+          "Collectibles and vintage",
+          "Home and lifestyle",
+          "Lawn and garden",
+          "Weapons",
+          "Hardware and home improvement",
+          "Business equipment",
+          "Industry equipment",
+          "Mobile structures",
+          "Arts",
+          "Books and media",
+          "Health and nursing",
+          "Office",
+          "Games and toys",
+          "Free stuff",
+          "New from the store",
+          "Car and motorcycle items"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "sectionCaption": "Marketplace filters",
+      "sectionDescription": "Marketplace search options. Yad2 category/condition filters apply when source=yad2.",
+      "title": "Marketplace categories",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "marketCities": {
+      "default": [],
+      "description": "(source=yad2, mode=searchItems) City names or Yad2 city IDs for the marketplace search.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Marketplace cities",
+      "type": "array"
+    },
+    "marketConditions": {
+      "default": [],
+      "description": "(source=yad2, mode=searchItems) Only items in these conditions.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "new-in-box",
+          "like-new",
+          "used",
+          "needs-repair",
+          "not-applicable"
+        ],
+        "enumTitles": [
+          "New in box",
+          "Like new",
+          "Used",
+          "Needs repair",
+          "Not applicable"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Item condition",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "marketIsSMB": {
+      "default": false,
+      "description": "(source=yad2, mode=searchItems) Only items sold by businesses.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Business sellers only",
+      "type": "boolean"
+    },
+    "marketProductTypes": {
+      "default": [],
+      "description": "(source=yad2, mode=searchItems) Yad2 product-type IDs or names, resolved through the live filter menu.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Product types",
+      "type": "array"
+    },
+    "maxBuiltSquareMeters": {
+      "description": "(source=yad2, mode=searchRealEstate) Largest built area in square metres.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum built area (m²)",
+      "type": "integer"
+    },
+    "maxFloor": {
+      "description": "(source=yad2, mode=searchRealEstate) Highest floor.",
+      "maximum": 200,
+      "minimum": -10,
+      "title": "Maximum floor",
+      "type": "integer"
+    },
+    "maxHand": {
+      "description": "(source=yad2, mode=searchCars) Highest ownership hand; 1 means first hand only.",
+      "maximum": 20,
+      "minimum": 1,
+      "title": "Maximum hand",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 20,
-      "description": "Maximum listings or jobs to return.",
+      "description": "Maximum listings, properties, jobs or records to return (1-50,000).",
       "maximum": 50000,
       "minimum": 1,
       "prefill": 3,
       "title": "Max items",
       "type": "integer"
+    },
+    "maxRooms": {
+      "description": "(source=yad2, mode=searchRealEstate) Most rooms, including half rooms.",
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Maximum rooms",
+      "type": "number"
     },
     "mileageFrom": {
       "description": "(mode=searchCars) Minimum mileage.",
@@ -668,27 +950,124 @@
       "title": "Mileage to (km)",
       "type": "integer"
     },
+    "minBuiltSquareMeters": {
+      "description": "(source=yad2, mode=searchRealEstate) Smallest built area in square metres.",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum built area (m²)",
+      "type": "integer"
+    },
+    "minFloor": {
+      "description": "(source=yad2, mode=searchRealEstate) Lowest floor; 0 is ground and negative values are basements.",
+      "maximum": 200,
+      "minimum": -10,
+      "title": "Minimum floor",
+      "type": "integer"
+    },
+    "minRooms": {
+      "description": "(source=yad2, mode=searchRealEstate) Fewest rooms, including half rooms (e.g. 2.5).",
+      "maximum": 30,
+      "minimum": 0,
+      "title": "Minimum rooms",
+      "type": "number"
+    },
     "mode": {
       "default": "searchItems",
-      "description": "Choose a marketplace section, cars, real estate, jobs, or paste Willhaben URLs.",
+      "description": "What to scrape: marketplace items, cars and vehicles, real estate, jobs, or paste URLs. Choose the site with `source`; in mode=byUrls the site is detected from each pasted URL. Legacy mode names from earlier versions keep working and map to the matching mode/category.",
       "editor": "select",
       "enum": [
         "searchItems",
         "searchCars",
         "searchRealEstate",
         "searchJobs",
-        "byUrls"
+        "byUrls",
+        "searchAll",
+        "searchRealEstateRentApartment",
+        "searchRealEstateBuyApartment",
+        "searchRealEstateRentHouse",
+        "searchRealEstateBuyHouse",
+        "searchRealEstateLand"
       ],
       "enumTitles": [
         "Marketplace items",
         "Cars & vehicles",
         "Real estate",
         "Jobs",
-        "Paste URLs"
+        "Paste URLs",
+        "Marketplace items (legacy searchAll)",
+        "Rent apartment (legacy alias)",
+        "Buy apartment (legacy alias)",
+        "Rent house (legacy alias)",
+        "Buy house (legacy alias)",
+        "Land (legacy alias)"
       ],
       "prefill": "searchItems",
       "title": "What to scrape",
       "type": "string"
+    },
+    "models": {
+      "default": [],
+      "description": "(source=yad2, mode=searchCars) Model names in English or Hebrew, or Yad2 model IDs; names are resolved through Yad2's live catalog.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Models",
+      "type": "array"
+    },
+    "neighborhoods": {
+      "default": [],
+      "description": "(source=yad2, mode=searchRealEstate) Neighbourhood names or Yad2 neighbourhood IDs, resolved through Yad2's address search.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Neighbourhoods",
+      "type": "array"
+    },
+    "onlyExclusive": {
+      "default": false,
+      "description": "(source=yad2) Keep only agency-exclusive real-estate listings.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Only exclusive listings",
+      "type": "boolean"
+    },
+    "onlyPriceDropped": {
+      "default": false,
+      "description": "(source=yad2) Keep only listings whose price was reduced.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Only price drops",
+      "type": "boolean"
+    },
+    "onlyWithImages": {
+      "default": false,
+      "description": "Keep only listings that have at least one photo.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Only listings with photos",
+      "type": "boolean"
+    },
+    "onlyWithPrice": {
+      "default": false,
+      "description": "Leave out price-on-request listings.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Only listings with a price",
+      "type": "boolean"
+    },
+    "parking": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with parking.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Has parking",
+      "type": "boolean"
+    },
+    "petsAllowed": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only rentals where pets are allowed.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Pets allowed",
+      "type": "boolean"
     },
     "plotAreaFrom": {
       "description": "(mode=searchRealEstate)",
@@ -719,18 +1098,44 @@
       "type": "integer"
     },
     "priceMax": {
-      "description": "Maximum listing price in euros. Ignored for jobs.",
+      "description": "Maximum listing price. EUR for Willhaben and Bazar.at; ILS for Yad2 real estate, vehicles and marketplace. Ignored for jobs.",
       "maximum": 10000000,
       "minimum": 0,
       "title": "Max price (EUR)",
       "type": "integer"
     },
     "priceMin": {
-      "description": "Minimum listing price in euros. Ignored for jobs.",
+      "description": "Minimum listing price. EUR for Willhaben and Bazar.at; ILS for Yad2 real estate, vehicles and marketplace. Ignored for jobs.",
       "maximum": 10000000,
       "minimum": 0,
+      "sectionCaption": "Price & sorting",
+      "sectionDescription": "Price ranges and result ordering shared across the selected source.",
       "title": "Min price (EUR)",
       "type": "integer"
+    },
+    "propertyCondition": {
+      "default": "",
+      "description": "(source=yad2, mode=searchRealEstate) Only properties in this condition.",
+      "editor": "select",
+      "enum": [
+        "",
+        "new-from-contractor",
+        "renovated",
+        "well-maintained",
+        "needs-renovation",
+        "new-lived-in"
+      ],
+      "enumTitles": [
+        "Any condition",
+        "New from contractor",
+        "Renovated",
+        "Well maintained",
+        "Needs renovation",
+        "New, never lived in"
+      ],
+      "prefill": "",
+      "title": "Property condition",
+      "type": "string"
     },
     "propertySubtype": {
       "description": "(mode=searchRealEstate) Optional subtype such as penthouse, detached house or building plot.",
@@ -794,16 +1199,104 @@
       "title": "Property subtype",
       "type": "string"
     },
+    "propertyTypes": {
+      "default": [],
+      "description": "(source=yad2, mode=searchRealEstate) Only these property types. Residential types apply to sale/rent and commercial types to commercial.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "apartment",
+          "garden-apartment",
+          "studio-loft",
+          "house",
+          "penthouse",
+          "duplex",
+          "housing-unit",
+          "vacation",
+          "parking",
+          "apartment-exchange",
+          "farm",
+          "lots",
+          "two-family",
+          "general",
+          "sublet",
+          "residential-building",
+          "storage",
+          "basement",
+          "purchase-group",
+          "triplex",
+          "auxiliary-farm",
+          "sheltered-housing",
+          "offices",
+          "retail",
+          "clinics",
+          "warehouses",
+          "commercial-lots",
+          "industrial",
+          "halls",
+          "commercial-general",
+          "office-building",
+          "parking-lot",
+          "commercial-basement",
+          "commercial-studio",
+          "hotel",
+          "coworking"
+        ],
+        "enumTitles": [
+          "Apartment",
+          "Garden apartment",
+          "Studio / loft",
+          "Private house / cottage",
+          "Penthouse",
+          "Duplex",
+          "Housing unit",
+          "Vacation",
+          "Parking",
+          "Apartment exchange",
+          "Farm",
+          "Lots",
+          "Two-family house",
+          "General",
+          "Sublet",
+          "Residential building",
+          "Storage",
+          "Basement",
+          "Purchase group",
+          "Triplex",
+          "Auxiliary farm",
+          "Sheltered housing",
+          "Offices",
+          "Retail",
+          "Clinics",
+          "Warehouses",
+          "Commercial lots",
+          "Industrial",
+          "Halls",
+          "Commercial general",
+          "Office building",
+          "Parking lot",
+          "Commercial basement",
+          "Commercial studio",
+          "Hotel",
+          "Coworking"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Property types",
+      "type": "array",
+      "uniqueItems": true
+    },
     "query": {
       "default": "",
-      "description": "Free-text keyword, e.g. 'sofa', 'iPhone', 'BMW', 'Wohnung'. Leave empty to browse the category.",
+      "description": "Free-text keyword, e.g. 'sofa', 'iPhone', 'BMW', 'Wohnung'. Used by every source for its keyword search. Leave empty to browse a category.",
       "editor": "textfield",
       "prefill": "sofa",
       "title": "Search keyword",
       "type": "string"
     },
     "radiusKm": {
-      "description": "(mode=searchJobs) Radius around the location, 1-100 km.",
+      "description": "(mode=searchJobs, source=willhaben) Radius around the location, 1-100 km.",
       "maximum": 100,
       "minimum": 1,
       "title": "Job radius (km)",
@@ -811,7 +1304,7 @@
     },
     "realEstateCategory": {
       "default": "rentApartment",
-      "description": "(mode=searchRealEstate) Which property market to search.",
+      "description": "(mode=searchRealEstate, source=willhaben/bazar) Rent/buy apartment or house, land, new-build, commercial, holiday or other real-estate category.",
       "editor": "select",
       "enum": [
         "rentApartment",
@@ -839,11 +1332,67 @@
         "Holiday property for sale",
         "Other real estate"
       ],
+      "sectionCaption": "Real-estate filters",
+      "sectionDescription": "Real-estate mode. Shared fields map to each source; Yad2-specific fields are labelled.",
       "title": "Real-estate category",
       "type": "string"
     },
+    "regions": {
+      "default": [],
+      "description": "(source=yad2, mode=searchRealEstate) Yad2's eight regions. Defaults to the Tel Aviv area when no city, neighbourhood or street is given.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "tel-aviv-area",
+          "jerusalem-area",
+          "center-and-sharon",
+          "coastal-north",
+          "south",
+          "north-and-valleys",
+          "judea-and-samaria"
+        ],
+        "enumTitles": [
+          "Center and Sharon",
+          "South",
+          "Tel Aviv area",
+          "Judea and Samaria",
+          "Northern coastal plain",
+          "Jerusalem and surroundings",
+          "North and valleys",
+          "Jerusalem",
+          "Tel Aviv area (alias)",
+          "Jerusalem area (alias)",
+          "Center and Sharon (alias)",
+          "Coastal north (alias)",
+          "South (alias)",
+          "North and valleys (alias)",
+          "Judea and Samaria (alias)"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Yad2 regions",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "renovated": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only renovated properties.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Renovated",
+      "type": "boolean"
+    },
     "rooms": {
-      "description": "(mode=searchRealEstate) Room-count bucket.",
+      "description": "(mode=searchRealEstate) Room-count bucket for Willhaben, also mapped to Yad2 min/max rooms when `minRooms`/`maxRooms` are empty.",
       "editor": "select",
       "enum": [
         "1X1",
@@ -868,8 +1417,23 @@
       "title": "Rooms",
       "type": "string"
     },
+    "safeRoom": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with a safe room inside the property.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Has safe room (mamad)",
+      "type": "boolean"
+    },
+    "seats": {
+      "description": "(source=yad2, mode=searchCars) Exact number of seats.",
+      "maximum": 11,
+      "minimum": 1,
+      "title": "Seats",
+      "type": "integer"
+    },
     "sellerType": {
-      "description": "Filter by private seller or commercial dealer. Applies to marketplace items and cars; ignored for real estate and jobs.",
+      "description": "Filter by private seller or commercial dealer. Applies to marketplace items, cars and real estate on Willhaben/Yad2 where supported; ignored for jobs and unsupported modes with a status note.",
       "editor": "select",
       "enum": [
         "private",
@@ -884,7 +1448,7 @@
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Result ordering. Jobs support relevance and newest; other orders are mapped to newest for jobs.",
+      "description": "Result ordering. Yad2 maps Relevance/Newest to its own newest order, and price sorts to global price order. Jobs support newest/relevance; other orders map to newest for jobs.",
       "editor": "select",
       "enum": [
         "relevance",
@@ -904,8 +1468,37 @@
       "title": "Sort order",
       "type": "string"
     },
+    "source": {
+      "default": "willhaben",
+      "description": "Which classifieds site to read. For mode=byUrls the source is detected automatically from each pasted URL. Defaults to Willhaben so existing tasks keep working.",
+      "editor": "select",
+      "enum": [
+        "willhaben",
+        "yad2",
+        "bazar",
+        "jobmaster"
+      ],
+      "enumTitles": [
+        "Willhaben (Austria)",
+        "Yad2 (Israel)",
+        "Bazar.at (Austria)",
+        "JobMaster (Israel jobs)"
+      ],
+      "prefill": "willhaben",
+      "title": "Data source",
+      "type": "string"
+    },
+    "specialTypes": {
+      "default": [],
+      "description": "(source=yad2, mode=searchCars) Yad2 special type IDs or names for trucks, watercraft and other vehicles.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Special vehicle types",
+      "type": "array"
+    },
     "startUrls": {
-      "description": "(mode=byUrls) Paste search, category, single listing, job search or single job URLs. Filters already in the URL are preserved.",
+      "default": [],
+      "description": "(mode=byUrls) Paste search, category, listing or job URLs from Willhaben, Yad2, Bazar.at or JobMaster. Filters already in a search URL are preserved; the source is detected from the host.",
       "editor": "requestListSources",
       "items": {
         "properties": {
@@ -921,7 +1514,7 @@
       "type": "array"
     },
     "state": {
-      "description": "Restrict listings to one Austrian federal state (or other countries). Location overrides this when both are set.",
+      "description": "(source=willhaben) Austrian federal state or other countries. Location overrides this when both are set. For Yad2 use `regions` or `cities`; for Bazar.at use `location`.",
       "editor": "select",
       "enum": [
         "Burgenland",
@@ -947,6 +1540,8 @@
         "Wien",
         "andere Länder"
       ],
+      "sectionCaption": "Location & seller",
+      "sectionDescription": "Where to search and who is selling. Some fields apply only to specific sources or modes, as labelled.",
       "title": "Federal state",
       "type": "string"
     },
@@ -955,6 +1550,22 @@
       "editor": "textfield",
       "title": "Monitoring campaign name",
       "type": "string"
+    },
+    "storage": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with a storage room.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Has storage",
+      "type": "boolean"
+    },
+    "streets": {
+      "default": [],
+      "description": "(source=yad2, mode=searchRealEstate) Street names or Yad2 street IDs, resolved through Yad2's address search.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Streets",
+      "type": "array"
     },
     "transmission": {
       "description": "(mode=searchCars)",
@@ -970,24 +1581,86 @@
       "title": "Transmission",
       "type": "string"
     },
+    "vehicleAreas": {
+      "default": [],
+      "description": "(source=yad2, mode=searchCars) Yad2 area IDs or Hebrew area names for vehicles.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Vehicle areas",
+      "type": "array"
+    },
     "vehicleCategory": {
       "default": "cars",
-      "description": "(mode=searchCars) Which vehicle section to search.",
+      "description": "(mode=searchCars) Which vehicle category to search. Shared across sources; Yad2 also supports the additional categories below and `vehicleTypes` for multiple categories.",
       "editor": "select",
       "enum": [
         "cars",
         "motorcycles",
         "caravans",
-        "commercial"
+        "commercial",
+        "scooters",
+        "trucks",
+        "watercraft",
+        "other"
       ],
       "enumTitles": [
         "Cars & used cars",
         "Motorcycles & quads",
         "Caravans & motorhomes",
-        "Commercial vehicles & pickups"
+        "Commercial vehicles & pickups",
+        "Scooters (Yad2)",
+        "Trucks (Yad2)",
+        "Watercraft (Yad2)",
+        "Other vehicles (Yad2)"
       ],
+      "sectionCaption": "Vehicle filters",
+      "sectionDescription": "Cars & vehicles mode. Shared fields map to each source; source-specific fields are labelled.",
       "title": "Vehicle category",
       "type": "string"
+    },
+    "vehicleTopAreas": {
+      "default": [],
+      "description": "(source=yad2, mode=searchCars) Yad2 top-area IDs or Hebrew names for vehicles.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Vehicle top areas",
+      "type": "array"
+    },
+    "vehicleTypes": {
+      "default": [],
+      "description": "(source=yad2, mode=searchCars) Search one or more vehicle categories. Each category is searched separately; falls back to vehicleCategory when empty.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "cars",
+          "motorcycles",
+          "scooters",
+          "trucks",
+          "watercraft",
+          "other"
+        ],
+        "enumTitles": [
+          "Cars",
+          "Motorcycles",
+          "Scooters",
+          "Trucks",
+          "Watercraft",
+          "Other vehicles"
+        ],
+        "type": "string"
+      },
+      "prefill": [],
+      "title": "Vehicle categories",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "windowBars": {
+      "default": false,
+      "description": "(source=yad2, mode=searchRealEstate) Only properties with window bars.",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Has window bars",
+      "type": "boolean"
     },
     "yearFrom": {
       "description": "(mode=searchCars) Earliest registration year.",
