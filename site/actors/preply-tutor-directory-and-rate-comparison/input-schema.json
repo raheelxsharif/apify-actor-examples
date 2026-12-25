@@ -1,5 +1,5 @@
 {
-  "description": "Search Preply tutors by subject, keyword, price, rating, country, availability and teaching style, or fetch specific tutor profiles with reviews and credentials.",
+  "description": "Search tutor directories (Preply, italki, TeacherOn, Wyzant, Verbling, FindTutors, Tutorful) by subject, language, price, rating, availability and teaching format, or fetch specific tutor profiles with reviews and credentials.",
   "properties": {
     "alsoSpeaks": {
       "default": [],
@@ -294,10 +294,92 @@
     },
     "includeReviews": {
       "default": true,
-      "description": "Add student reviews with tutor replies when a profile is opened (always in getTutor mode, or in search mode with profile details on).",
+      "description": "Include student reviews when a profile is opened (Preply, Wyzant, Tutorful and FindTutors).",
       "prefill": true,
       "title": "Include student reviews",
       "type": "boolean"
+    },
+    "language": {
+      "default": "japanese",
+      "description": "Language to search or browse for italki, Verbling and FindTutors (for example english, japanese, spanish). Preply uses Subjects above.",
+      "editor": "select",
+      "enum": [
+        "english",
+        "spanish",
+        "french",
+        "german",
+        "japanese",
+        "chinese",
+        "korean",
+        "italian",
+        "portuguese",
+        "russian",
+        "arabic",
+        "dutch",
+        "polish",
+        "turkish",
+        "swedish",
+        "norwegian",
+        "hindi",
+        "hebrew",
+        "greek",
+        "vietnamese",
+        "thai",
+        "indonesian",
+        "malay",
+        "filipino",
+        "ukrainian",
+        "romanian",
+        "czech",
+        "hungarian",
+        "danish",
+        "finnish",
+        "persian",
+        "bengali",
+        "urdu",
+        "swahili",
+        "catalan"
+      ],
+      "enumTitles": [
+        "English",
+        "Spanish",
+        "French",
+        "German",
+        "Japanese",
+        "Chinese (Mandarin)",
+        "Korean",
+        "Italian",
+        "Portuguese",
+        "Russian",
+        "Arabic",
+        "Dutch",
+        "Polish",
+        "Turkish",
+        "Swedish",
+        "Norwegian",
+        "Hindi",
+        "Hebrew",
+        "Greek",
+        "Vietnamese",
+        "Thai",
+        "Indonesian",
+        "Malay",
+        "Filipino (Tagalog)",
+        "Ukrainian",
+        "Romanian",
+        "Czech",
+        "Hungarian",
+        "Danish",
+        "Finnish",
+        "Persian (Farsi)",
+        "Bengali",
+        "Urdu",
+        "Swahili",
+        "Catalan"
+      ],
+      "prefill": "japanese",
+      "title": "Language",
+      "type": "string"
     },
     "maxItems": {
       "default": 20,
@@ -309,10 +391,17 @@
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Only return tutors whose hourly rate is at or below this USD value.",
+      "description": "Only return tutors whose hourly rate is at or below this value. Used as the maximum rate filter across sources.",
       "maximum": 1000,
       "minimum": 0,
       "title": "Max hourly price (USD)",
+      "type": "number"
+    },
+    "maxRate": {
+      "description": "Additional maximum hourly rate in USD (Wyzant compatibility); combined with Max hourly price.",
+      "maximum": 500,
+      "minimum": 0,
+      "title": "Max hourly rate (Wyzant)",
       "type": "number"
     },
     "maxReviewsPerTutor": {
@@ -324,11 +413,25 @@
       "title": "Max reviews per tutor",
       "type": "integer"
     },
+    "minLessons": {
+      "description": "Only return tutors with at least this many completed lessons/teaching hours (italki lessonsCount, Verbling lessonsTaught, Tutorful lessonsCount, Wyzant numHours where available).",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Min completed lessons",
+      "type": "integer"
+    },
     "minPrice": {
-      "description": "Only return tutors whose hourly rate is at or above this USD value.",
+      "description": "Only return tutors whose hourly rate is at or above this value. Used as the minimum rate filter across sources.",
       "maximum": 1000,
       "minimum": 0,
       "title": "Min hourly price (USD)",
+      "type": "number"
+    },
+    "minRate": {
+      "description": "Additional minimum hourly rate in USD (Wyzant compatibility); combined with Min hourly price.",
+      "maximum": 500,
+      "minimum": 0,
+      "title": "Min hourly rate (Wyzant)",
       "type": "number"
     },
     "minRating": {
@@ -338,20 +441,42 @@
       "title": "Min rating",
       "type": "number"
     },
+    "minReviews": {
+      "description": "Only return tutors with at least this many student reviews (records without a review count are excluded when set).",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Min review count",
+      "type": "integer"
+    },
     "mode": {
       "default": "searchTutors",
-      "description": "What to do: search the tutor directory, or retrieve specific tutor profiles by URL/ID.",
+      "description": "What to do: search a tutor directory or fetch specific tutor profiles. Search aliases (searchTutors, searchTeachers, search, byLanguage, bySubject) and profile aliases (getTutor, getTeacher, tutorProfile, byUrl, byTutorUrls) work across sources.",
       "editor": "select",
       "enum": [
         "searchTutors",
-        "getTutor"
+        "getTutor",
+        "searchTeachers",
+        "byLanguage",
+        "getTeacher",
+        "bySubject",
+        "byTutorUrls",
+        "search",
+        "tutorProfile",
+        "byUrl"
       ],
       "enumTitles": [
         "Search tutors by subject and filters",
-        "Get specific tutor profiles by URL or ID"
+        "Get specific tutor profiles by URL or ID",
+        "Search teachers by language and filters (italki)",
+        "List teachers for a language (italki, Verbling)",
+        "Get teacher profiles by URL or ID (italki, Verbling)",
+        "Browse tutors by subject category",
+        "Enrich specific tutor profile URLs (TeacherOn)",
+        "Search tutors by keyword (Wyzant, Tutorful)",
+        "Fetch a tutor profile by username (Wyzant)",
+        "Scrape individual tutor profile URLs (Wyzant)"
       ],
       "prefill": "searchTutors",
-      "sectionCaption": "Mode",
       "title": "Mode",
       "type": "string"
     },
@@ -362,6 +487,13 @@
       "title": "Native speakers only",
       "type": "boolean"
     },
+    "onlineOnly": {
+      "default": true,
+      "description": "Only return tutors available for online lessons (Wyzant, Tutorful and other sources that expose an online flag).",
+      "prefill": true,
+      "title": "Online tutoring only",
+      "type": "boolean"
+    },
     "proOnly": {
       "default": false,
       "description": "Only tutors with a verified teaching certificate or recognised education (Preply’s Professional Tutor filter).",
@@ -370,7 +502,7 @@
       "type": "boolean"
     },
     "searchQuery": {
-      "description": "Optional free-text search applied by Preply to tutor profiles (for example IELTS, business, conversation). Leave empty to browse the subject normally.",
+      "description": "Optional free-text search: Preply keyword on profiles, TeacherOn/Wyzant/Tutorful subject phrase, or text filter on Verbling/FindTutors results.",
       "editor": "textfield",
       "title": "Keyword search",
       "type": "string"
@@ -385,7 +517,7 @@
     },
     "sortBy": {
       "default": "popularity",
-      "description": "Result ordering. Relevance is Preply’s default best-match order.",
+      "description": "Result ordering where the source supports it: Preply relevance/popularity/rating/reviews/price; italki recommended/price/rating/lessons; other sources sort the result set client-side where practical.",
       "editor": "select",
       "enum": [
         "popularity",
@@ -393,7 +525,11 @@
         "reviews",
         "price_lowest",
         "price_highest",
-        "relevance"
+        "relevance",
+        "recommended",
+        "price_asc",
+        "price_desc",
+        "lessons"
       ],
       "enumTitles": [
         "Most popular",
@@ -401,11 +537,44 @@
         "Most reviewed",
         "Price: lowest first",
         "Price: highest first",
-        "Relevance (Preply's best match)"
+        "Relevance (Preply's best match)",
+        "Recommended (italki)",
+        "Price: low to high",
+        "Price: high to low",
+        "Most lessons"
       ],
       "prefill": "popularity",
       "sectionCaption": "Filters",
       "title": "Sort by",
+      "type": "string"
+    },
+    "source": {
+      "default": "preply",
+      "description": "Tutor marketplace to read: Preply, italki, TeacherOn, Wyzant, Verbling, FindTutors, Tutorful, or auto to detect from a pasted URL/ID. Defaults to Preply so saved Preply inputs keep working.",
+      "editor": "select",
+      "enum": [
+        "preply",
+        "italki",
+        "teacheron",
+        "wyzant",
+        "verbling",
+        "findtutors",
+        "tutorful",
+        "auto"
+      ],
+      "enumTitles": [
+        "Preply",
+        "italki",
+        "TeacherOn",
+        "Wyzant",
+        "Verbling",
+        "FindTutors",
+        "Tutorful",
+        "Auto-detect from URLs/IDs"
+      ],
+      "prefill": "preply",
+      "sectionCaption": "Source & mode",
+      "title": "Source",
       "type": "string"
     },
     "specialty": {
@@ -425,18 +594,132 @@
     },
     "startUrls": {
       "default": [],
-      "description": "Preply tutor profile links (e.g. https://preply.com/en/tutor/4066411). Used in getTutor mode; search or profile URLs on preply.com are accepted.",
+      "description": "Tutor profile URLs for profile modes (getTutor/getTeacher/tutorProfile/byUrl/byTutorUrls). Works with Preply, italki, Wyzant, Verbling, FindTutors and Tutorful profile links; plain strings or request-list objects are accepted.",
       "editor": "stringList",
       "prefill": [],
       "sectionCaption": "Tutor profiles",
       "title": "Tutor profile URLs",
       "type": "array"
     },
+    "subject": {
+      "default": "math",
+      "description": "Subject category for Wyzant (and Tutorful/FindTutors) searches, for example math, maths, python, SAT or english. Suggested values are listed; custom subject strings are also accepted for sources that support them. Preply uses Subjects above.",
+      "editor": "select",
+      "enumSuggestedValues": [
+        "math",
+        "maths",
+        "algebra",
+        "calculus",
+        "geometry",
+        "statistics",
+        "trigonometry",
+        "science",
+        "chemistry",
+        "physics",
+        "biology",
+        "earth-science",
+        "english",
+        "reading",
+        "writing",
+        "grammar",
+        "literature",
+        "history",
+        "us-history",
+        "world-history",
+        "government",
+        "spanish",
+        "french",
+        "mandarin",
+        "german",
+        "japanese",
+        "italian",
+        "computer-science",
+        "python",
+        "java",
+        "javascript",
+        "c-programming",
+        "html",
+        "music",
+        "piano",
+        "guitar",
+        "violin",
+        "sat",
+        "act",
+        "gre",
+        "gmat",
+        "lsat",
+        "business",
+        "accounting",
+        "economics",
+        "finance",
+        "marketing",
+        "writing-essays"
+      ],
+      "enumTitles": [
+        "Math",
+        "Maths",
+        "Algebra",
+        "Calculus",
+        "Geometry",
+        "Statistics",
+        "Trigonometry",
+        "Science",
+        "Chemistry",
+        "Physics",
+        "Biology",
+        "Earth Science",
+        "English",
+        "Reading",
+        "Writing",
+        "Grammar",
+        "Literature",
+        "History",
+        "US History",
+        "World History",
+        "Government",
+        "Spanish",
+        "French",
+        "Mandarin",
+        "German",
+        "Japanese",
+        "Italian",
+        "Computer Science",
+        "Python",
+        "Java",
+        "JavaScript",
+        "C Programming",
+        "HTML",
+        "Music",
+        "Piano",
+        "Guitar",
+        "Violin",
+        "SAT",
+        "ACT",
+        "GRE",
+        "GMAT",
+        "LSAT",
+        "Business",
+        "Accounting",
+        "Economics",
+        "Finance",
+        "Marketing",
+        "Essay Writing"
+      ],
+      "prefill": "math",
+      "title": "Subject category",
+      "type": "string"
+    },
+    "subjectSlug": {
+      "description": "TeacherOn subject slug or plain subject phrase for browsing, for example python, web_scraping, data_science or guitar.",
+      "editor": "textfield",
+      "title": "Subject slug (TeacherOn)",
+      "type": "string"
+    },
     "subjects": {
       "default": [
         "spanish"
       ],
-      "description": "Subjects to search. Pick one or more (languages, math, coding, music, business, …), or All subjects. Ignored in getTutor mode.",
+      "description": "Preply subjects to search (145 subjects including languages, academic, music and coding) or All subjects. Ignored in profile modes.",
       "editor": "select",
       "items": {
         "enum": [
@@ -752,6 +1035,34 @@
       "title": "Super Tutors only",
       "type": "boolean"
     },
+    "teacherIds": {
+      "default": [],
+      "description": "Numeric italki teacher IDs for getTeacher mode, for example 1234567. Combined with profile URLs and duplicated IDs are removed.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "italki teacher IDs",
+      "type": "array"
+    },
+    "teacherType": {
+      "default": "",
+      "description": "italki teacher type filter: all types, professional teachers or community tutors.",
+      "editor": "select",
+      "enum": [
+        "",
+        "teacher",
+        "community_tutor",
+        "professional_teacher"
+      ],
+      "enumTitles": [
+        "All teacher types",
+        "All teachers",
+        "Community Tutor",
+        "Professional Teacher"
+      ],
+      "prefill": "",
+      "title": "Teacher type (italki)",
+      "type": "string"
+    },
     "teachingStyles": {
       "default": [],
       "description": "Keep tutors whose profile and reviews match these teaching styles.",
@@ -782,9 +1093,27 @@
       "type": "array",
       "uniqueItems": true
     },
+    "teachingType": {
+      "default": "online",
+      "description": "TeacherOn teaching format filter: online only, home only, or all types.",
+      "editor": "select",
+      "enum": [
+        "online",
+        "home",
+        "both"
+      ],
+      "enumTitles": [
+        "Online only",
+        "Home only",
+        "All types"
+      ],
+      "prefill": "online",
+      "title": "Teaching type (TeacherOn)",
+      "type": "string"
+    },
     "tutorCountries": {
       "default": [],
-      "description": "Keep tutors born in these countries. Leave empty for all countries.",
+      "description": "Country filter (ISO codes or country names; 243 countries). Applied by Preply, italki, Wyzant and Verbling.",
       "editor": "select",
       "items": {
         "enum": [
@@ -1286,17 +1615,37 @@
     },
     "tutorIds": {
       "default": [],
-      "description": "Numeric Preply tutor IDs for getTutor mode. Combined with the URLs above; duplicates are removed.",
+      "description": "Numeric tutor IDs for profile mode (Preply IDs, italki teacher IDs, or TeacherOn short IDs). Combined with profile URLs; duplicates are removed.",
       "editor": "stringList",
       "prefill": [],
       "title": "Tutor IDs",
       "type": "array"
+    },
+    "tutorUrls": {
+      "default": [],
+      "description": "TeacherOn tutor profile URLs for byTutorUrls mode, for example https://www.teacheron.com/tutor/9ye0. URLs or bare tutor IDs are accepted.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "TeacherOn profile URLs",
+      "type": "array"
+    },
+    "tutorUsername": {
+      "description": "Wyzant profile URL, numeric tutor ID, or legacy username for tutorProfile mode (for example https://www.wyzant.com/Tutors/NC/Hillsborough/9758586/ or a numeric ID).",
+      "editor": "textfield",
+      "title": "Wyzant username",
+      "type": "string"
+    },
+    "zipCode": {
+      "description": "US ZIP code used by Wyzant search to find nearby in-person tutors. Leave empty for the standard online listing.",
+      "editor": "textfield",
+      "title": "ZIP code (Wyzant in-person)",
+      "type": "string"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Preply Tutor Directory & Rate Comparison Input",
+  "title": "Preply, italki & Wyzant Tutor Directory and Rates Input",
   "type": "object"
 }
