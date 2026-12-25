@@ -1,35 +1,77 @@
 {
-  "description": "Fetch official World Rugby rankings (current or historical), match results and fixtures, full match details, national team profiles, the team directory, or competition standings.",
+  "description": "Fetch official World Rugby rankings, teams, matches, match detail, SVNS and series standings, plus Six Nations, Premiership Rugby and United Rugby Championship fixtures, results, match events, officials, teams and tables. No credentials or proxy setup needed.",
   "properties": {
     "competitionContains": {
-      "description": "Only keep matches whose competition/tournament name contains this text (case-insensitive), e.g. `Six Nations`.",
+      "description": "Keep matches or standings rows whose competition name contains this text (case-insensitive), e.g. `Six Nations` or `United Rugby`.",
       "editor": "textfield",
-      "title": "Competition contains (mode=matches)",
+      "title": "Competition contains",
+      "type": "string"
+    },
+    "competitionId": {
+      "default": "auto",
+      "description": "Competition for Premiership Rugby and Six Nations. `auto` uses the source default (Gallagher Premiership 1011, or Guinness Men's Six Nations 1055). The legacy Six Nations U20 ID 2071 is accepted and mapped to 1062.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "1011",
+        "1297",
+        "1008",
+        "1026",
+        "1134",
+        "1055",
+        "1106",
+        "1062",
+        "2071",
+        "2067",
+        "2120",
+        "1326",
+        "2138",
+        "2146"
+      ],
+      "enumTitles": [
+        "Auto (source default)",
+        "Gallagher Premiership",
+        "Premiership Rugby Cup",
+        "Investec Champions Cup",
+        "European Challenge Cup",
+        "Premiership Rugby U18 Academy League",
+        "Guinness Men's Six Nations",
+        "Women's Six Nations",
+        "Under-20 Six Nations (Toyota Challenge)",
+        "Under-20 Six Nations (legacy ID 2071, maps to 1062)",
+        "Autumn Nations Series",
+        "Women's Summer Series",
+        "Six Nations Festival",
+        "Women's Six Nations Festival",
+        "Nations Championship"
+      ],
+      "prefill": "auto",
+      "title": "Competition",
       "type": "string"
     },
     "dateFrom": {
-      "description": "Start of match date range, `YYYY-MM-DD`. Defaults to 30 days ago when no event IDs are given.",
+      "description": "Start of match date range, `YYYY-MM-DD`, applied to World Rugby and the other sources' match lists. World Rugby defaults to 30 days ago when no event IDs are given.",
       "editor": "textfield",
-      "title": "Date from (mode=matches)",
+      "title": "Date from",
       "type": "string"
     },
     "dateTo": {
-      "description": "End of match date range, `YYYY-MM-DD`. Defaults to 30 days ahead when no event IDs are given.",
+      "description": "End of match date range, `YYYY-MM-DD`, applied to World Rugby and the other sources' match lists. World Rugby defaults to 30 days ahead when no event IDs are given.",
       "editor": "textfield",
-      "title": "Date to (mode=matches)",
+      "title": "Date to",
       "type": "string"
     },
     "eventIds": {
       "default": [],
-      "description": "World Rugby event/competition IDs (numeric or UUID), e.g. `1893` for Men's Rugby World Cup 2023 or the Dubai SVNS event ID. In matches mode this filters results server-side; in standings mode it fetches each event's pool tables. Combine with `gender` and `includeSevens` in matches mode.",
+      "description": "World Rugby event/competition IDs (numeric or UUID) for server-side match filtering or tournament pool standings.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Event IDs (mode=matches / standings)",
+      "title": "Event IDs (World Rugby matches / standings)",
       "type": "array"
     },
     "gender": {
       "default": "men",
-      "description": "Which rankings/matches to fetch (mode=rankings, mode=matches). Also disambiguates `teamNames` when a country fields both a men's and a women's team of the same name (mode=teamProfile).",
+      "description": "World Rugby rankings/matches gender (men, women, both), or the gender used to disambiguate teamNames in teamProfile. Six Nations supports women's competitions through competitionId.",
       "editor": "select",
       "enum": [
         "men",
@@ -47,29 +89,35 @@
     },
     "includePlayerStats": {
       "default": false,
-      "description": "Add a per-player stats array to each match-detail row. This makes each record much larger; leave off unless you need player-level metrics.",
+      "description": "Add per-player stats arrays to World Rugby matchDetails rows and Six Nations byId match rows. Makes records larger; leave off unless you need player-level metrics.",
       "prefill": false,
-      "title": "Include player stats (mode=matchDetails)",
+      "title": "Include player stats",
       "type": "boolean"
     },
     "includeSevens": {
       "default": false,
-      "description": "Also include Rugby Sevens matches in addition to full XVs (15-a-side). Default only returns 15s.",
+      "description": "Also include Rugby Sevens matches in addition to full XVs (15-a-side) in World Rugby `matches` mode.",
       "prefill": false,
-      "title": "Include Rugby Sevens (mode=matches)",
+      "title": "Include Rugby Sevens (World Rugby matches)",
       "type": "boolean"
+    },
+    "keyword": {
+      "description": "Free-text filter matched against team names, venues, competition names and statuses in the Premiership Rugby, Six Nations and URC sources.",
+      "editor": "textfield",
+      "title": "Search keyword",
+      "type": "string"
     },
     "matchIds": {
       "default": [],
-      "description": "World Rugby match IDs or full match page URLs, e.g. `28813` or `https://www.world.rugby/match/28813`. Returns lineups, scoring plays, cards, officials, weather, team stats, and optional player stats.",
+      "description": "Matches to look up: World Rugby IDs or URLs (mode=matchDetails), Premiership Rugby numeric IDs (byId), Six Nations numeric IDs, fixture URLs or legacy report slugs (byId), or URC numeric match IDs (byId).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Match IDs or URLs (mode=matchDetails)",
+      "title": "Match IDs or URLs",
       "type": "array"
     },
     "matchStatus": {
       "default": "all",
-      "description": "Filter matches by status. `live` returns matches currently in progress (first half, half-time, or second half).",
+      "description": "Filter matches by status across sources (mapped to each source's own status wording). `live` covers in-progress matches.",
       "editor": "select",
       "enum": [
         "all",
@@ -79,20 +127,20 @@
       ],
       "enumTitles": [
         "All",
-        "Completed only",
-        "Upcoming only",
+        "Completed / result only",
+        "Upcoming / fixture only",
         "Live only"
       ],
       "prefill": "all",
-      "title": "Match status (mode=matches)",
+      "title": "Match status",
       "type": "string"
     },
     "matchTeamIds": {
       "default": [],
-      "description": "Only return matches involving these World Rugby team IDs (numeric or UUID). E.g. `39` for South Africa.",
+      "description": "Only return World Rugby matches involving these team IDs (numeric or UUID).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Filter by team IDs (mode=matches)",
+      "title": "Team IDs filter (World Rugby matches)",
       "type": "array"
     },
     "maxItems": {
@@ -106,7 +154,7 @@
     },
     "mode": {
       "default": "rankings",
-      "description": "What to fetch: rankings, matches, matchDetails, teamProfile, teams (directory), or standings.",
+      "description": "What to fetch. World Rugby: rankings, matches, matchDetails, teamProfile, teams, standings. Premiership Rugby and Six Nations: search, browseBySeason, browseByCompetition, standings, byId. United Rugby Championship: search, browseBySeason, browseByCompetition, standings, byId. `standings` returns World Rugby series/event tables or the selected league table; `matchDetails` works on World Rugby and `byId` on the other sources.",
       "editor": "select",
       "enum": [
         "rankings",
@@ -114,75 +162,172 @@
         "matchDetails",
         "teamProfile",
         "teams",
-        "standings"
+        "standings",
+        "search",
+        "browseBySeason",
+        "browseByCompetition",
+        "byId"
       ],
       "enumTitles": [
         "World rankings (men's / women's)",
-        "Match results & fixtures",
-        "Match details (lineups, scorers, stats)",
-        "Team profile (by ID or name)",
-        "Team directory (browse clubs and nations)",
-        "Competition standings (series or tournament pools)"
+        "Fixtures, results and scores",
+        "Match details (lineups, scorers, officials, stats)",
+        "Team profile (World Rugby ID or name)",
+        "Team directory (World Rugby clubs and nations)",
+        "League table / series or event standings",
+        "Search fixtures and results",
+        "Browse a full season",
+        "Browse teams in a competition",
+        "Look up a match by ID, URL or legacy slug"
       ],
       "prefill": "rankings",
       "title": "Mode",
       "type": "string"
     },
     "rankingDate": {
-      "description": "Historical ranking snapshot date, `YYYY-MM-DD`. Leave blank for the current rankings. World Rugby snaps to the nearest real ranking-update date to the one given (not always on/before it). The actual date used is always returned in the `rankingDate` output field.",
+      "description": "Historical World Rugby ranking snapshot date, `YYYY-MM-DD`. Leave blank for current rankings. The API snaps to the nearest real ranking-update date; the actual date used is returned as `rankingDate`.",
       "editor": "textfield",
-      "title": "Ranking date (mode=rankings)",
+      "title": "Ranking date (World Rugby rankings)",
+      "type": "string"
+    },
+    "roundNumber": {
+      "description": "Only keep matches from this round (Premiership Rugby, Six Nations, URC).",
+      "maximum": 30,
+      "minimum": 1,
+      "title": "Round number filter",
+      "type": "integer"
+    },
+    "seasonId": {
+      "default": "auto",
+      "description": "Season for Premiership Rugby, Six Nations and URC. `auto` uses each source's current season. Six Nations uses calendar-year IDs (202600 = 2026); Premiership Rugby and URC use starting-year IDs (202501 = 2025-26).",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "202000",
+        "202100",
+        "202200",
+        "202300",
+        "202400",
+        "202500",
+        "202600",
+        "202700",
+        "202001",
+        "202101",
+        "202201",
+        "202301",
+        "202401",
+        "202501",
+        "202601"
+      ],
+      "enumTitles": [
+        "Auto (source default)",
+        "2020 Six Nations",
+        "2021 Six Nations",
+        "2022 Six Nations",
+        "2023 Six Nations",
+        "2024 Six Nations",
+        "2025 Six Nations",
+        "2026 Six Nations",
+        "2027 Six Nations",
+        "2020-21 Premiership Rugby / URC",
+        "2021-22 Premiership Rugby / URC",
+        "2022-23 Premiership Rugby / URC",
+        "2023-24 Premiership Rugby / URC",
+        "2024-25 Premiership Rugby / URC",
+        "2025-26 Premiership Rugby / URC",
+        "2026-27 Premiership Rugby / URC"
+      ],
+      "prefill": "auto",
+      "title": "Season",
       "type": "string"
     },
     "seriesIds": {
       "default": [],
-      "description": "World Rugby series IDs (numeric or UUID) whose season standings to fetch. Series are things like `HSBC SVNS 3 2027 - MRS`. Use `seriesNames` if you do not know the ID.",
+      "description": "World Rugby series IDs (numeric or UUID) whose season standings to fetch. Use seriesNames if you do not know the ID.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Series IDs (mode=standings)",
+      "title": "Series IDs (World Rugby standings)",
       "type": "array"
     },
     "seriesNames": {
       "default": [],
-      "description": "Case-insensitive substrings matched against the current series list, e.g. `HSBC SVNS 2027`, `Six Nations`, or `*` for every series with standings.",
+      "description": "Case-insensitive substrings matched against the World Rugby series list, e.g. `HSBC SVNS 2027` or `*` for all series.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Series name contains (mode=standings)",
+      "title": "Series name contains (World Rugby standings)",
+      "type": "array"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which data source to use. `auto` detects pasted URLs, competition IDs and mode names: World Rugby modes (rankings, matchDetails, teamProfile, teams) stay on World Rugby, while a Premiership competition ID, a Six Nations season/competition ID, or a legacy search/browse mode selects the matching source. Set `source=urc` for United Rugby Championship data.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "worldrugby",
+        "premiershiprugby",
+        "sixnations",
+        "urc"
+      ],
+      "enumTitles": [
+        "Auto-detect from mode, IDs or URLs",
+        "World Rugby (rankings, teams, matches, SVNS tables)",
+        "Premiership Rugby (Premiership, Cup, Champions Cup, Challenge Cup, U18)",
+        "Six Nations (Men's, Women's, U20, Autumn Nations, Festivals, Nations Championship)",
+        "United Rugby Championship (fixtures, results, table, teams)"
+      ],
+      "prefill": "auto",
+      "title": "Data source",
+      "type": "string"
+    },
+    "statuses": {
+      "default": [],
+      "description": "Only keep matches with these source statuses. Premiership Rugby: fixture, result, live, postponed, cancelled. Six Nations: result, fixture, live, postponed, suspended, cancelled, abandoned. URC: fixture, result.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Match statuses filter",
       "type": "array"
     },
     "teamCountryCode": {
-      "description": "Filter the team directory by ISO 3166-1 alpha-3 country code, e.g. `ZAF`, `NZL`, `FRA`.",
+      "description": "Filter the World Rugby team directory by ISO 3166-1 alpha-3 country code, e.g. `ZAF`, `NZL`, `FRA`.",
       "editor": "textfield",
-      "title": "Team country code (mode=teams)",
+      "title": "Team country code (World Rugby teams directory)",
       "type": "string"
     },
     "teamIds": {
       "default": [],
-      "description": "World Rugby team IDs, numeric or UUID (see `teamId` in rankings/matches output), e.g. `39` for South Africa.",
+      "description": "World Rugby team IDs or UUIDs for teamProfile lookups; for the Premiership, Six Nations and URC sources, only keep matches involving these numeric team IDs (and standings/team rows for these teams).",
       "editor": "stringList",
       "prefill": [],
-      "title": "Team IDs (mode=teamProfile)",
+      "title": "Team IDs",
+      "type": "array"
+    },
+    "teamIdsLookup": {
+      "default": [],
+      "description": "Numeric team IDs to look up in browseByCompetition mode: Premiership Rugby requires them (e.g. `2448` Bath Rugby); Six Nations and URC, when supplied, limit the derived team list to these IDs.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Team IDs to look up (browseByCompetition)",
       "type": "array"
     },
     "teamNameContains": {
-      "description": "Only keep matches where either team's name contains this text (case-insensitive), or only keep team-directory rows whose name/country contains it. E.g. `Fiji`.",
+      "description": "Keep matches where either team's name contains this text (case-insensitive); also filters team directory/team records by name or country.",
       "editor": "textfield",
-      "title": "Team name contains (mode=matches / teams)",
+      "title": "Team name contains",
       "type": "string"
     },
     "teamNames": {
       "default": [],
-      "description": "National team names to resolve automatically against the current men's + women's 15s rankings, e.g. `New Zealand`, `Fiji`. For club, province, or sevens teams use Team IDs or the `teams` directory mode.",
+      "description": "National team names resolved against World Rugby's current men's and women's 15s rankings, e.g. `New Zealand`, `Fiji`.",
       "editor": "stringList",
       "prefill": [
         "New Zealand"
       ],
-      "title": "National team names (mode=teamProfile)",
+      "title": "Team names (World Rugby teamProfile)",
       "type": "array"
     },
     "teamSport": {
       "default": "all",
-      "description": "Filter the team directory by sport/discipline code.",
+      "description": "Filter the World Rugby team directory by sport/discipline code.",
       "editor": "select",
       "enum": [
         "all",
@@ -207,12 +352,12 @@
         "Women's U20 Sevens"
       ],
       "prefill": "all",
-      "title": "Team sport (mode=teams)",
+      "title": "Team sport (World Rugby teams directory)",
       "type": "string"
     },
     "teamType": {
       "default": "all",
-      "description": "Filter the team directory by team type.",
+      "description": "Filter the World Rugby team directory by team type.",
       "editor": "select",
       "enum": [
         "all",
@@ -245,7 +390,7 @@
         "Provincial Academy"
       ],
       "prefill": "all",
-      "title": "Team type (mode=teams)",
+      "title": "Team type (World Rugby teams directory)",
       "type": "string"
     }
   },
@@ -253,6 +398,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "World Rugby Scraper Input",
+  "title": "Rugby rankings, results, fixtures and standings input",
   "type": "object"
 }
