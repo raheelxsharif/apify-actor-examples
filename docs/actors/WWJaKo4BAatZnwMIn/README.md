@@ -245,7 +245,7 @@ NOAA tides, Met.no forecast, aviation observations and K-index:
 - NWS covers the 50 US states, DC and US territories only; non-US coordinates return a typed error record explaining the gap.
 - EPA AQS annual files are available for 1980–2025 and are published after each year closes. County/metro/state summaries are annual, not live readings.
 - IQAir city rankings come from the live major-city table (about 124 cities worldwide); a country ranking supplements it with the country page's top polluted and cleanest cities. City lookup exposes PM2.5, PM10, ozone, NO2, SO2 and CO when IQAir publishes them; absent pollutants are omitted.
-- IQAir city pages are fetched with TLS impersonation as a free cookieless technique; when the origin challenges a datacenter IP, the actor retries through the free public reader mirror `r.jina.ai`. No proxy is required by the actor.
+- IQAir pages are fetched with TLS impersonation as a free cookieless technique; when the origin challenges a direct datacenter request, the actor automatically retries through a rotating Apify datacenter proxy session (AUTO) and then a free public reader mirror if needed. No proxy configuration is required by users.
 - Met.no compact forecasts return about 10 days of hourly data; precipitation probability appears only when the response includes it.
 - NOAA tide predictions use the requested date range (default today through tomorrow in GMT); water level returns the latest reading. Tide stations cover US coastal and Great Lakes stations.
 - Aviation METAR/TAF data covers airports reporting through the Aviation Weather Center; unknown station codes are skipped.
