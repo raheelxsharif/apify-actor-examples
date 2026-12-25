@@ -1,9 +1,9 @@
 {
-  "description": "Search Geizhals, browse a hardware category, look up product ids/URLs, or list current price drops. Prices are EUR, cookieless, no proxy needed.",
+  "description": "Compare hardware and electronics prices across Geizhals (AT/DE), Idealo (DE/AT/FR/IT/ES/UK) and Alternate (DE). Search, browse categories, look up product URLs/ids, or list Geizhals price drops.",
   "properties": {
     "category": {
       "default": "gra16_512",
-      "description": "Hardware category used by categoryBrowse mode.",
+      "description": "Hardware category used by categoryBrowse mode for Geizhals. For Idealo or Alternate paste a category URL into `categoryUrl` instead.",
       "editor": "select",
       "enum": [
         "gra16_512",
@@ -68,12 +68,18 @@
         "USB Flash Drives (legacy code)"
       ],
       "prefill": "gra16_512",
-      "title": "Category to browse",
+      "title": "Category to browse (Geizhals)",
+      "type": "string"
+    },
+    "categoryUrl": {
+      "description": "Category page URL for categoryBrowse with source=idealo or source=alternate. Example: https://www.idealo.de/preisvergleich/ProductCategory/3751.html",
+      "editor": "textfield",
+      "title": "Category URL (Idealo / Alternate)",
       "type": "string"
     },
     "dealSort": {
       "default": "percent",
-      "description": "Ordering for deals mode.",
+      "description": "Ordering for Geizhals deals mode.",
       "editor": "select",
       "enum": [
         "percent",
@@ -90,48 +96,63 @@
         "Top deals first"
       ],
       "prefill": "percent",
-      "title": "Deals sort order",
+      "title": "Deals sort order (Geizhals)",
       "type": "string"
+    },
+    "includeOffers": {
+      "default": false,
+      "description": "For Idealo and Alternate search/categoryBrowse records, fetch each product page and attach its shop offer list (one extra request per emitted product).",
+      "prefill": false,
+      "title": "Include offers in search/category results",
+      "type": "boolean"
     },
     "includePriceHistory": {
       "default": false,
-      "description": "Add a price-history summary and change series to productDetails records (one extra request per product).",
+      "description": "Add Geizhals price-history summary and change series to productDetails records (one extra request per product).",
       "prefill": false,
       "title": "Include price history",
       "type": "boolean"
     },
     "includeSpecifications": {
       "default": true,
-      "description": "Add the product specification table to each record when the source provides it.",
+      "description": "Add the product specification table where the source provides it (Geizhals, Alternate).",
       "prefill": true,
       "title": "Include specifications",
       "type": "boolean"
     },
     "keyword": {
       "default": "rtx 4070",
-      "description": "Free-text product search (search mode) or a filter inside the chosen category (categoryBrowse mode). Not used by productDetails or deals.",
+      "description": "Free-text product search (search mode) or a filter inside the chosen category (categoryBrowse). Legacy Idealoo key `searchQuery` is mapped here in code.",
       "editor": "textfield",
       "prefill": "rtx 4070",
       "title": "Search keyword",
       "type": "string"
     },
     "manufacturer": {
-      "description": "Optional brand filter for search and categoryBrowse (e.g. ASUS, MSI, Samsung). A numeric Geizhals manufacturer id also works in search mode.",
+      "description": "Optional brand filter for Geizhals search and categoryBrowse (e.g. ASUS, MSI, Samsung). A numeric Geizhals manufacturer id also works in search mode.",
       "editor": "textfield",
-      "title": "Manufacturer / brand",
+      "title": "Manufacturer / brand (Geizhals)",
       "type": "string"
     },
     "market": {
       "default": "de",
-      "description": "Country site and pricing market. Austria and Germany are fully supported.",
+      "description": "Country market. Geizhals supports Germany and Austria; Idealo supports all six; Alternate supports Germany. Legacy Idealoo key `market` and MediaMarkt-style `country` are mapped in code.",
       "editor": "select",
       "enum": [
         "de",
-        "at"
+        "at",
+        "fr",
+        "it",
+        "es",
+        "uk"
       ],
       "enumTitles": [
-        "Germany (geizhals.de)",
-        "Austria (geizhals.at)"
+        "Germany",
+        "Austria",
+        "France",
+        "Italy",
+        "Spain",
+        "United Kingdom"
       ],
       "prefill": "de",
       "title": "Market",
@@ -139,7 +160,7 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum records to return.",
+      "description": "Maximum records to return. Alternate may stop early if its storefront rate-limits further listing pages; the run status says when that happens.",
       "maximum": 1000,
       "minimum": 1,
       "prefill": 10,
@@ -148,7 +169,7 @@
     },
     "maxOffers": {
       "default": 5,
-      "description": "How many shop offers to include per product in productDetails mode (cheapest first).",
+      "description": "How many shop offers to include per product in productDetails or when includeOffers is enabled.",
       "maximum": 20,
       "minimum": 1,
       "prefill": 5,
@@ -156,41 +177,47 @@
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Optional highest acceptable price. Used by search, categoryBrowse and deals.",
+      "description": "Optional highest acceptable price in the market currency (EUR; GBP for Idealoo UK). Used by search, categoryBrowse and Geizhals deals.",
+      "maximum": 999999,
       "minimum": 0,
-      "title": "Maximum price (EUR)",
+      "title": "Maximum price",
       "type": "number"
     },
     "minDiscountPercent": {
       "description": "Deals mode: keep only price drops of at least this percentage.",
       "maximum": 99,
       "minimum": 0,
-      "title": "Minimum discount (%)",
+      "title": "Minimum discount (%) (Geizhals deals)",
       "type": "number"
     },
     "minPrice": {
-      "description": "Optional lowest acceptable price. Used by search and categoryBrowse.",
+      "description": "Optional lowest acceptable price in the market currency (EUR; GBP for Idealoo UK). Applied by search and categoryBrowse, and as a price floor where supported.",
+      "maximum": 999999,
       "minimum": 0,
-      "title": "Minimum price (EUR)",
+      "title": "Minimum price",
       "type": "number"
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape: keyword search, category browse, product lookup, or current deals.",
+      "description": "What to scrape: keyword search, category browse, product lookup, or current Geizhals deals.",
       "editor": "select",
       "enum": [
         "search",
         "categoryBrowse",
         "productDetails",
         "deals",
-        "productPrices"
+        "productPrices",
+        "byUrl",
+        "category"
       ],
       "enumTitles": [
         "Search products by keyword",
-        "Browse a hardware category",
+        "Browse a category",
         "Look up product ids or URLs",
-        "Current price drops",
-        "Look up product ids or URLs (legacy alias)"
+        "Current price drops (Geizhals)",
+        "Look up product ids or URLs (legacy alias)",
+        "Look up a product URL (legacy alias)",
+        "Browse a category URL (legacy alias)"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -198,7 +225,7 @@
     },
     "priceHistoryDays": {
       "default": "31",
-      "description": "Days of price history for productDetails when includePriceHistory is on.",
+      "description": "Days of price history for Geizhals productDetails when includePriceHistory is on.",
       "editor": "select",
       "enum": [
         "31",
@@ -218,7 +245,7 @@
     },
     "productIds": {
       "default": [],
-      "description": "Geizhals product ids (e.g. 3103639) or product page URLs (e.g. https://geizhals.de/...-a3103639.html). Used by productDetails mode.",
+      "description": "Product IDs or product page URLs. Geizhals ids/URLs, Idealoo product URLs or ids, Alternate URLs or ids. Legacy `productUrl` and `productUrls` are mapped in code.",
       "editor": "stringList",
       "prefill": [],
       "title": "Product ids or URLs",
@@ -226,7 +253,7 @@
     },
     "searchCategory": {
       "default": "all",
-      "description": "Restrict keyword search to one hardware category, or search the whole catalogue.",
+      "description": "Restrict a Geizhals keyword search to one hardware category, or search the whole catalogue.",
       "editor": "select",
       "enum": [
         "all",
@@ -277,29 +304,49 @@
         "USB Flash Drives"
       ],
       "prefill": "all",
-      "title": "Search category",
+      "title": "Search category (Geizhals)",
       "type": "string"
     },
     "sort": {
       "default": "relevance",
-      "description": "Search and categoryBrowse sorting. Newest and best rated apply to categoryBrowse; search falls back to relevance.",
+      "description": "Product ordering. Legacy Idealoo key `sortBy` (price, topseller, rating, newest) is mapped in code.",
       "editor": "select",
       "enum": [
         "relevance",
         "priceAsc",
         "priceDesc",
         "newest",
-        "bestRated"
+        "bestRated",
+        "topseller"
       ],
       "enumTitles": [
         "Relevance",
         "Price: low to high",
         "Price: high to low",
         "Newest listings",
-        "Best rated"
+        "Best rated",
+        "Top sellers"
       ],
       "prefill": "relevance",
       "title": "Sort order",
+      "type": "string"
+    },
+    "source": {
+      "default": "geizhals",
+      "description": "Which price comparison source to use. Geizhals covers Austria and Germany, Idealo covers six European markets, Alternate covers Germany. If omitted, Idealoo and Alternate product/category URLs are auto-detected.",
+      "editor": "select",
+      "enum": [
+        "geizhals",
+        "idealo",
+        "alternate"
+      ],
+      "enumTitles": [
+        "Geizhals (Austria & Germany)",
+        "Idealo (six European markets)",
+        "Alternate (Germany)"
+      ],
+      "prefill": "geizhals",
+      "title": "Price source",
       "type": "string"
     }
   },
@@ -307,6 +354,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Geizhals DACH Hardware Price Comparison Input",
+  "title": "Geizhals, Idealo & Alternate EU Price Comparison Input",
   "type": "object"
 }

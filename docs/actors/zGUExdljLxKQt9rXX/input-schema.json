@@ -1,16 +1,99 @@
 {
-  "description": "Search mid/long-term rental listings on HousingAnywhere by city, or fetch full details for specific listing URLs.",
+  "description": "Find furnished rooms, studios and apartments for mid- to long-term rent across HousingAnywhere, Spotahome, Nestpick, Flatio, Wunderflats, Spacest and Blueground by city, URL, price, size, type and availability.",
   "properties": {
+    "amenity": {
+      "default": "any",
+      "description": "Nestpick only: require one of Nestpick's amenities on the listing.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "balcony",
+        "couples",
+        "dishwasher",
+        "double_bed",
+        "drying_rack",
+        "elevator",
+        "en-suite",
+        "equipped_kitchen",
+        "gender_allowed_female",
+        "gender_allowed_male",
+        "guest_toilet",
+        "handicap",
+        "heating",
+        "internet",
+        "oven",
+        "parking",
+        "pets",
+        "pool",
+        "reception",
+        "smoking",
+        "storage",
+        "students-only",
+        "tv",
+        "washing_machine"
+      ],
+      "enumTitles": [
+        "Any",
+        "Balcony",
+        "Couples",
+        "Dishwasher",
+        "Double Bed",
+        "Drying rack",
+        "Elevator",
+        "En-suite",
+        "Equipped kitchen",
+        "Female only",
+        "Male only",
+        "Guest Toilet",
+        "Handicap accessible",
+        "Heating",
+        "Internet",
+        "Oven",
+        "Parking available",
+        "Pets allowed",
+        "Pool access",
+        "Reception",
+        "Smoking allowed",
+        "Storage room",
+        "Students only",
+        "TV",
+        "Washing Machine"
+      ],
+      "prefill": "any",
+      "sectionCaption": "Nestpick provider filters",
+      "title": "Required amenity (Nestpick)",
+      "type": "string"
+    },
     "availableNow": {
       "default": false,
-      "description": "Keep only listings whose move-in date is today or already open.",
+      "description": "Keep only listings available today or earlier where the availability date is known.",
       "prefill": false,
       "title": "Available now only",
       "type": "boolean"
     },
+    "bathrooms": {
+      "default": "any",
+      "description": "Exact bathroom count filter (Spotahome server filter; applied client-side on other sources when published).",
+      "editor": "select",
+      "enum": [
+        "any",
+        "1",
+        "2",
+        "3"
+      ],
+      "enumTitles": [
+        "Any",
+        "1 bathroom",
+        "2 bathrooms",
+        "3+ bathrooms"
+      ],
+      "prefill": "any",
+      "title": "Bathrooms",
+      "type": "string"
+    },
     "bedroomCounts": {
       "default": [],
-      "description": "Filter apartments by number of bedrooms.",
+      "description": "Filter by number of bedrooms (HousingAnywhere server filter; mapped to Spotahome/Nestpick where supported).",
       "editor": "select",
       "items": {
         "enum": [
@@ -25,17 +108,39 @@
           "2 bedrooms",
           "3 bedrooms",
           "4+ bedrooms",
-          "4+ bedrooms (legacy alias)"
+          "3+ bedrooms (legacy alias)"
         ],
         "type": "string"
       },
       "prefill": [],
-      "title": "Bedroom count (apartments)",
+      "title": "Bedroom counts",
       "type": "array"
+    },
+    "bedrooms": {
+      "default": "any",
+      "description": "Spotahome exact bedroom filter for apartments: any, 1, 2, 3 or 3+.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "1",
+        "2",
+        "3",
+        "3more"
+      ],
+      "enumTitles": [
+        "Any",
+        "1 bedroom",
+        "2 bedrooms",
+        "3 bedrooms",
+        "3+ bedrooms"
+      ],
+      "prefill": "any",
+      "title": "Bedrooms (Spotahome exact)",
+      "type": "string"
     },
     "billsIncluded": {
       "default": "",
-      "description": "Filter by whether utility bills are included in the rent.",
+      "description": "Filter by whether utility bills are included (HousingAnywhere server filter; client-side on other sources where known).",
       "editor": "select",
       "enum": [
         "",
@@ -47,12 +152,13 @@
         "Bills included",
         "Bills excluded"
       ],
+      "sectionCaption": "House rules and booking filters",
       "title": "Utilities / bills",
       "type": "string"
     },
     "cancellationPolicy": {
       "default": "",
-      "description": "Filter by the booking cancellation policy.",
+      "description": "HousingAnywhere only: booking cancellation policy.",
       "editor": "select",
       "enum": [
         "",
@@ -66,12 +172,27 @@
         "Flexible (30-day move-in window)",
         "Flexible (30 days, legacy alias)"
       ],
-      "title": "Cancellation policy",
+      "title": "Cancellation policy (HousingAnywhere)",
+      "type": "string"
+    },
+    "category": {
+      "default": "rooms",
+      "description": "Nestpick only: `rooms` for single rooms, `apartments` for studios and full apartments.",
+      "editor": "select",
+      "enum": [
+        "rooms",
+        "apartments"
+      ],
+      "enumTitles": [
+        "Rooms for rent",
+        "Apartments & studios for rent"
+      ],
+      "title": "Category (Nestpick)",
       "type": "string"
     },
     "contractType": {
       "default": "",
-      "description": "Filter by how rent is calculated (daily, fortnightly or monthly).",
+      "description": "HousingAnywhere only: how rent is calculated.",
       "editor": "select",
       "enum": [
         "",
@@ -85,12 +206,12 @@
         "Fortnightly",
         "Monthly"
       ],
-      "title": "Contract type",
+      "title": "Contract type (HousingAnywhere)",
       "type": "string"
     },
     "depositPolicy": {
       "default": "",
-      "description": "Filter by the deposit policy advertised on the listing.",
+      "description": "HousingAnywhere only: deposit policy advertised on the listing.",
       "editor": "select",
       "enum": [
         "",
@@ -102,12 +223,12 @@
         "No deposit",
         "Classical deposit"
       ],
-      "title": "Deposit policy",
+      "title": "Deposit policy (HousingAnywhere)",
       "type": "string"
     },
     "furniture": {
       "default": "",
-      "description": "Filter by furnishing status.",
+      "description": "Filter by furnishing status where the source publishes it (HousingAnywhere server filter; others client-side when known).",
       "editor": "select",
       "enum": [
         "",
@@ -124,7 +245,7 @@
     },
     "gender": {
       "default": "",
-      "description": "Filter listings restricted to a specific gender.",
+      "description": "HousingAnywhere only: restrict to listings for a specific gender.",
       "editor": "select",
       "enum": [
         "",
@@ -136,35 +257,50 @@
         "Male only",
         "Female only"
       ],
-      "title": "Gender preference",
+      "title": "Gender preference (HousingAnywhere)",
       "type": "string"
     },
     "includeDetails": {
       "default": false,
-      "description": "For each search result, also fetch its detail page (description, facilities, tenant preferences, images). Slower — one extra request per listing.",
+      "description": "Enrich search rows by fetching each listing's detail page where the source supports it. Slower — one extra request per listing.",
       "prefill": false,
-      "title": "Include full listing details",
+      "title": "Include details for each search result",
       "type": "boolean"
+    },
+    "instantBooking": {
+      "default": false,
+      "description": "Spotahome only: only listings that can be booked instantly without landlord approval.",
+      "prefill": false,
+      "title": "Instant booking (Spotahome)",
+      "type": "boolean"
+    },
+    "listingIds": {
+      "default": [],
+      "description": "Numeric Nestpick listing IDs for listingDetails mode, e.g. `21514575`.",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Nestpick listing IDs",
+      "type": "array"
     },
     "listingUrls": {
       "default": [],
-      "description": "Full HousingAnywhere listing URLs (`/room/...` or `/s/.../<property-slug>-<id>`).",
+      "description": "Listing URLs from any supported source, used in listingDetails / byUrls mode. Mixed URLs are grouped by host.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Listing URLs (mode=listingDetails)",
+      "title": "Listing URLs",
       "type": "array"
     },
     "location": {
       "default": "Berlin, Germany",
-      "description": "City to search, e.g. `Berlin`, `Berlin, Germany`, `Amsterdam`, `New York`. Resolved automatically to the matching HousingAnywhere city.",
+      "description": "City to search, e.g. `Berlin, Germany`, `Barcelona`, `Paris`, `New York`. Resolved to the chosen source's city automatically.",
       "editor": "textfield",
       "prefill": "Berlin, Germany",
-      "title": "City / location (mode=search)",
+      "title": "City / location",
       "type": "string"
     },
     "maxItems": {
       "default": 30,
-      "description": "Hard cap on emitted records (1–10000). The source's own city total is the real ceiling.",
+      "description": "Hard cap on emitted records (1–10000). The source's own city/result ceiling may be lower.",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 30,
@@ -172,80 +308,159 @@
       "type": "integer"
     },
     "maxPrice": {
-      "description": "Maximum monthly rent, in the searched city's local currency.",
+      "description": "Maximum monthly rent in the city's local currency.",
       "maximum": 100000,
       "minimum": 0,
-      "title": "Max price (per month, local currency)",
+      "title": "Max price per month",
+      "type": "integer"
+    },
+    "maxPriceEur": {
+      "description": "Nestpick only: drop listings above this EUR-normalized price.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Max price (EUR-normalized, Nestpick)",
       "type": "integer"
     },
     "minPrice": {
-      "description": "Minimum monthly rent, in the searched city's local currency (e.g. EUR for Berlin, USD for New York).",
+      "description": "Minimum monthly rent in the city's local currency.",
       "maximum": 100000,
       "minimum": 0,
-      "title": "Min price (per month, local currency)",
+      "sectionCaption": "Price, size, date and quality filters",
+      "title": "Min price per month",
+      "type": "integer"
+    },
+    "minPriceEur": {
+      "description": "Nestpick only: drop listings below this EUR-normalized price (Nestpick computes it across local currencies).",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Min price (EUR-normalized, Nestpick)",
       "type": "integer"
     },
     "minRating": {
-      "description": "Drop listings whose advertiser rating is below this value (0-5). Listings without a rating yet are kept.",
+      "description": "Drop listings whose rating is below this value (0-5). Listings without a rating are kept.",
       "maximum": 5,
       "minimum": 0,
-      "title": "Min advertiser rating",
+      "title": "Min rating",
       "type": "number"
+    },
+    "minRooms": {
+      "description": "Drop listings with fewer bedrooms/rooms than this where the count is published.",
+      "maximum": 50,
+      "minimum": 0,
+      "title": "Min rooms / bedrooms",
+      "type": "integer"
+    },
+    "minSqm": {
+      "description": "Drop listings smaller than this floor area where size is published.",
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Min size (m²)",
+      "type": "integer"
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch.",
+      "description": "What to fetch: `search` searches by city or pasted search URLs; `listingDetails` / `byUrls` fetches full details for listing URLs or IDs.",
       "editor": "select",
       "enum": [
         "search",
-        "listingDetails"
+        "listingDetails",
+        "byUrls"
       ],
       "enumTitles": [
-        "Search listings by city",
-        "Fetch full details for listing URLs"
+        "Search listings by city or search URLs",
+        "Fetch details for listing URLs/IDs",
+        "Fetch details for listing URLs"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
     "moveInDate": {
-      "description": "Earliest move-in date, format YYYY-MM-DD.",
+      "description": "Earliest move-in (or check-in) date, format YYYY-MM-DD. Used by HousingAnywhere and Blueground.",
       "editor": "textfield",
-      "title": "Move-in date",
+      "title": "Move-in / check-in date",
+      "type": "string"
+    },
+    "moveInFrom": {
+      "description": "Spotahome only: browse listings available to move into on or after this date (YYYY-MM-DD).",
+      "editor": "textfield",
+      "title": "Move-in from (Spotahome)",
+      "type": "string"
+    },
+    "moveInTo": {
+      "description": "Spotahome only: browse listings available to move into on or before this date (YYYY-MM-DD).",
+      "editor": "textfield",
+      "title": "Move-in to (Spotahome)",
       "type": "string"
     },
     "moveOutDate": {
-      "description": "Latest move-out date, format YYYY-MM-DD.",
+      "description": "Latest move-out (or check-out) date, format YYYY-MM-DD. Used by HousingAnywhere and Blueground.",
       "editor": "textfield",
-      "title": "Move-out date",
+      "title": "Move-out / check-out date",
       "type": "string"
+    },
+    "noDeposit": {
+      "default": false,
+      "description": "Keep listings that do not require a deposit where the source publishes deposit data (Spotahome server filter; others client-side when known).",
+      "prefill": false,
+      "title": "No-deposit listings only",
+      "type": "boolean"
     },
     "propertyTypes": {
       "default": [],
-      "description": "Filter to specific property types. Leave empty for all types.",
+      "description": "Filter to one or more property types. Values are mapped to each source's own type taxonomy.",
       "editor": "select",
       "items": {
         "enum": [
+          "room",
+          "private-room",
+          "shared-room",
+          "studio",
+          "apartment",
+          "residence",
           "private-rooms",
           "shared-rooms",
           "apartment-for-rent",
-          "studio-for-rent"
+          "studio-for-rent",
+          "rooms",
+          "apartments",
+          "studios",
+          "residences",
+          "residence_hall"
         ],
         "enumTitles": [
+          "Room",
           "Private room",
           "Shared room",
+          "Studio",
           "Apartment",
-          "Studio"
+          "Residence / student housing",
+          "Private room (HousingAnywhere alias)",
+          "Shared room (HousingAnywhere alias)",
+          "Apartment (HousingAnywhere alias)",
+          "Studio (HousingAnywhere alias)",
+          "Rooms (Spotahome alias)",
+          "Apartments (Spotahome alias)",
+          "Studios (Spotahome alias)",
+          "Residences (Spotahome alias)",
+          "Student residence (Nestpick alias)"
         ],
         "type": "string"
       },
       "prefill": [],
+      "sectionCaption": "Property types and bedrooms",
       "title": "Property types",
       "type": "array"
     },
+    "providerName": {
+      "description": "Nestpick only: keep listings from providers whose name/code contains this text (e.g. Spotahome, Blueground, HousingAnywhere).",
+      "editor": "textfield",
+      "title": "Provider name contains (Nestpick)",
+      "type": "string"
+    },
     "recentlyAdded": {
       "default": "",
-      "description": "Only show listings added within this time window.",
+      "description": "HousingAnywhere only: only listings added within this window.",
       "editor": "select",
       "enum": [
         "",
@@ -261,12 +476,12 @@
         "Last 7 days",
         "Last 14 days"
       ],
-      "title": "Recently added",
+      "title": "Recently added (HousingAnywhere)",
       "type": "string"
     },
     "registrationPossible": {
       "default": "",
-      "description": "Filter by whether municipal address registration is possible at this address.",
+      "description": "HousingAnywhere only: whether municipal address registration is possible.",
       "editor": "select",
       "enum": [
         "",
@@ -278,42 +493,85 @@
         "Registration possible",
         "Registration not possible"
       ],
-      "title": "Address registration",
+      "title": "Address registration (HousingAnywhere)",
       "type": "string"
     },
     "searchUrls": {
       "default": [],
-      "description": "HousingAnywhere search page URLs, e.g. `https://housinganywhere.com/s/Berlin--Germany/private-rooms?priceMax=80000`. Use this to run several cities or to reuse filters configured on the site. Explicit filters below are also applied.",
+      "description": "Search/browse URLs from any supported source (e.g. a HousingAnywhere `/s/...` page or a Spacest `/rent-listings/...` page). Mixed URLs are grouped by source.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Search URLs (advanced)",
+      "title": "Search URLs",
       "type": "array"
     },
     "sortBy": {
       "default": "bestMatch",
-      "description": "Result ordering.",
+      "description": "Result ordering. Sources that sort server-side use their own equivalent where available; otherwise the fetched batch is sorted locally.",
       "editor": "select",
       "enum": [
         "bestMatch",
         "mostRecent",
         "lowToHigh",
         "highToLow",
-        "advertiserRating"
+        "advertiserRating",
+        "sizeHighToLow",
+        "roomsHighToLow",
+        "relevance",
+        "priceAsc",
+        "priceDesc",
+        "sqmDesc",
+        "roomsDesc"
       ],
       "enumTitles": [
         "Best match",
         "Most recent",
         "Price: low to high",
         "Price: high to low",
-        "Advertiser rating"
+        "Advertiser / listing rating",
+        "Size: largest first",
+        "Rooms: most first",
+        "Relevance (Nestpick alias)",
+        "Price ascending (Nestpick alias)",
+        "Price descending (Nestpick alias)",
+        "Size descending (Nestpick alias)",
+        "Rooms descending (Nestpick alias)"
       ],
       "prefill": "bestMatch",
       "title": "Sort order",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which marketplace to query. `auto` detects the site from pasted URLs and otherwise uses HousingAnywhere (so existing tasks keep working).",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "housinganywhere",
+        "spotahome",
+        "nestpick",
+        "flatio",
+        "wunderflats",
+        "spacest",
+        "blueground"
+      ],
+      "enumTitles": [
+        "Auto-detect (default HousingAnywhere)",
+        "HousingAnywhere",
+        "Spotahome",
+        "Nestpick",
+        "Flatio",
+        "Wunderflats",
+        "Spacest",
+        "Blueground"
+      ],
+      "prefill": "auto",
+      "sectionCaption": "Source, mode and inputs",
+      "title": "Source",
+      "type": "string"
+    },
     "suitableFor": {
       "default": [],
-      "description": "Filter by intended tenant type.",
+      "description": "HousingAnywhere tenant-type filter: students, working professionals or couples.",
       "editor": "select",
       "items": {
         "enum": [
@@ -329,14 +587,21 @@
         "type": "string"
       },
       "prefill": [],
-      "title": "Suitable for",
+      "title": "Suitable for (HousingAnywhere)",
       "type": "array"
+    },
+    "verifiedOnly": {
+      "default": false,
+      "description": "Keep only listings carrying the source's verification badge (Nestpick verified; Spotahome checked/verified). Sources that do not publish a badge pass rows through.",
+      "prefill": false,
+      "title": "Verified listings only",
+      "type": "boolean"
     }
   },
   "required": [
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "HousingAnywhere Scraper Input",
+  "title": "HousingAnywhere, Spotahome, Nestpick & More Rental Finder Input",
   "type": "object"
 }
