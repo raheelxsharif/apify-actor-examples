@@ -8,7 +8,7 @@
       "type": "string"
     },
     "artistName": {
-      "description": "Artist or band name to resolve for artistConcerts or artistInfo.",
+      "description": "Artist or band name for Songkick artistConcerts/artistInfo, MusicBrainz byArtist, or the search keyword fallback on Ticketmaster/Eventbrite.",
       "editor": "textfield",
       "title": "Artist name",
       "type": "string"
@@ -54,13 +54,13 @@
       "type": "string"
     },
     "dateFrom": {
-      "description": "Only include events on or after this date (YYYY-MM-DD).",
+      "description": "Only include events on or after this date (YYYY-MM-DD). Works across all sources.",
       "editor": "datepicker",
       "title": "Date from",
       "type": "string"
     },
     "dateTo": {
-      "description": "Only include events on or before this date (YYYY-MM-DD).",
+      "description": "Only include events on or before this date (YYYY-MM-DD). Works across all sources.",
       "editor": "datepicker",
       "title": "Date to",
       "type": "string"
@@ -78,13 +78,39 @@
       "type": "boolean"
     },
     "eventId": {
-      "description": "Numeric Songkick concert ID for mode=eventDetails. Used when eventUrl is not set.",
+      "description": "Event ID for eventDetails. Accepts a Songkick concert ID, MusicBrainz event MBID, Ticketmaster discovery/event ID or Eventbrite numeric event ID. Used when eventUrl is not set.",
       "editor": "textfield",
       "title": "Event ID",
       "type": "string"
     },
+    "eventType": {
+      "default": "Concert",
+      "description": "MusicBrainz event category to browse when source=musicbrainz and mode=byType.",
+      "editor": "select",
+      "enum": [
+        "Concert",
+        "Festival",
+        "Launch event",
+        "Convention/Expo",
+        "Masterclass/Clinic",
+        "Stage performance",
+        "Award ceremony"
+      ],
+      "enumTitles": [
+        "Concert — ticketed single-act event",
+        "Festival — multi-day or multi-act event",
+        "Launch event — album or product launch",
+        "Convention/Expo — industry convention",
+        "Masterclass/Clinic — educational music event",
+        "Stage performance — theatrical or broadcast",
+        "Award ceremony — music awards"
+      ],
+      "prefill": "Concert",
+      "title": "Event type (MusicBrainz byType)",
+      "type": "string"
+    },
     "eventUrl": {
-      "description": "Songkick concert or festival-instance URL for mode=eventDetails.",
+      "description": "Concert or festival-instance URL. Used by eventDetails on Songkick, MusicBrainz, Ticketmaster and Eventbrite.",
       "editor": "textfield",
       "title": "Event URL",
       "type": "string"
@@ -103,7 +129,7 @@
     },
     "fetchDetails": {
       "default": true,
-      "description": "Open each event page to add the full lineup, venue capacity and website, doors time, place, prices and ticket vendors. Turn off for the fastest and cheapest listing-only run.",
+      "description": "Open each event page or detail endpoint to add the full lineup, venue details, doors/prices and ticket links. Turn off for the fastest and cheapest listing-only run.",
       "prefill": false,
       "title": "Fetch event details",
       "type": "boolean"
@@ -127,7 +153,7 @@
     },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of records to emit. Use a small number for a quick check.",
+      "description": "Maximum number of records to emit across the whole run. Use a small number for a quick check.",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
@@ -136,7 +162,7 @@
     },
     "maxPages": {
       "default": 0,
-      "description": "Maximum listing pages to walk per artist, venue, city, festival or search. 0 means keep going until the source runs out.",
+      "description": "Maximum listing pages to walk per query/calendar on any source. 0 means keep going until the source runs out.",
       "maximum": 500,
       "minimum": 0,
       "prefill": 0,
@@ -157,7 +183,7 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape. Search works by keyword; artist, venue, city and festival modes take a name, ID or URL; event details returns one concert; URLs mode accepts a mixed list of Songkick links.",
+      "description": "What to scrape. Search works by keyword on Songkick, MusicBrainz, Ticketmaster and Eventbrite; artist, venue, city and festival modes take a Songkick name, ID or URL; MusicBrainz byArtist/byType find events by artist or event type; event details returns one concert from any supported source; URLs mode accepts a mixed list of links from all supported sources.",
       "editor": "select",
       "enum": [
         "search",
@@ -167,7 +193,9 @@
         "metroConcerts",
         "festivalConcerts",
         "eventDetails",
-        "urls"
+        "urls",
+        "byArtist",
+        "byType"
       ],
       "enumTitles": [
         "Search by keyword",
@@ -177,7 +205,9 @@
         "City / metro-area concerts",
         "Festival concerts",
         "Single event details",
-        "Mixed Songkick URLs"
+        "Mixed URLs from any supported source",
+        "MusicBrainz: events by artist",
+        "MusicBrainz: events by type"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -190,7 +220,7 @@
       "type": "string"
     },
     "searchQuery": {
-      "description": "Artist, band, venue, city, festival or event keyword (mode=search).",
+      "description": "Artist, band, venue, city, festival or event keyword. Used by search modes on every source and as the artist fallback for MusicBrainz byArtist.",
       "editor": "textfield",
       "prefill": "radiohead",
       "title": "Search query",
@@ -220,6 +250,42 @@
       "title": "Search type",
       "type": "string"
     },
+    "sortBy": {
+      "default": "relevance",
+      "description": "Order for keyword search on Ticketmaster and Eventbrite: relevance (default) or date.",
+      "editor": "select",
+      "enum": [
+        "relevance",
+        "date"
+      ],
+      "enumTitles": [
+        "Relevance",
+        "Date (soonest first)"
+      ],
+      "prefill": "relevance",
+      "title": "Sort results by",
+      "type": "string"
+    },
+    "source": {
+      "default": "songkick",
+      "description": "Which live-music site or database to read. Songkick keeps every existing mode working; MusicBrainz, Ticketmaster and Eventbrite use the shared search and event-details modes (plus MusicBrainz byArtist/byType).",
+      "editor": "select",
+      "enum": [
+        "songkick",
+        "musicbrainz",
+        "ticketmaster",
+        "eventbrite"
+      ],
+      "enumTitles": [
+        "Songkick — concerts, gigography",
+        "MusicBrainz — open event database",
+        "Ticketmaster — event search and details",
+        "Eventbrite — event search and details"
+      ],
+      "prefill": "songkick",
+      "title": "Source",
+      "type": "string"
+    },
     "startPage": {
       "default": 1,
       "description": "First search result page to read (mode=search). Leave at 1 for the newest results.",
@@ -236,7 +302,7 @@
       "type": "string"
     },
     "urls": {
-      "description": "One or more Songkick artist, venue, metro-area, festival, concert or search URLs (mode=urls). Each URL is walked page by page and results are deduplicated across the list.",
+      "description": "One or more Songkick, MusicBrainz, Ticketmaster or Eventbrite event/search/calendar URLs (mode=urls). Each link is walked and results are deduplicated across the list.",
       "editor": "stringList",
       "items": {
         "type": "string"

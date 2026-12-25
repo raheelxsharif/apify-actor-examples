@@ -1,5 +1,5 @@
 {
-  "description": "Search PubMed by keyword, URL, PMID, author, journal or MeSH term. Every filter is optional; combine as many as you need and leave the rest out.",
+  "description": "Search PubMed, Europe PMC, iCite, OpenAlex, Crossref, bioRxiv/medRxiv, arXiv or DOAJ by keyword, URL, PMID, DOI, author, journal or MeSH term, or traverse citations and references. Every filter is optional; combine as many as you need and leave the rest out.",
   "properties": {
     "affiliationFilter": {
       "description": "Keep articles where an author affiliation contains this text, e.g. `Harvard` or `Mayo Clinic`.",
@@ -8,7 +8,7 @@
       "type": "string"
     },
     "apiKey": {
-      "description": "Optional free key from https://www.ncbi.nlm.nih.gov/account/ — raises the request ceiling from 3 to 10 per second for very large runs. Never required.",
+      "description": "Optional free NCBI key from https://www.ncbi.nlm.nih.gov/account/ — raises the E-utilities request ceiling from 3 to 10 per second for very large runs. Never required.",
       "editor": "textfield",
       "isSecret": true,
       "title": "NCBI API key",
@@ -125,6 +125,38 @@
       "title": "Author",
       "type": "string"
     },
+    "database": {
+      "default": "any",
+      "description": "Restrict Europe PMC search to one source database. `Any` searches every database.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "MED",
+        "PMC",
+        "PAT",
+        "ETH",
+        "HIR",
+        "CTX",
+        "AGR",
+        "CBA",
+        "PPR"
+      ],
+      "enumTitles": [
+        "All databases",
+        "PubMed/MEDLINE (MED)",
+        "PubMed Central full text (PMC)",
+        "Patents (PAT)",
+        "EthOS theses (ETH)",
+        "HIR",
+        "ClinicalTrials.gov (CTX)",
+        "Agricola (AGR)",
+        "CBA",
+        "Preprints (PPR)"
+      ],
+      "prefill": "any",
+      "title": "Europe PMC database",
+      "type": "string"
+    },
     "dateFrom": {
       "description": "Earliest publication date. Use YYYY, YYYY/MM or YYYY/MM/DD (e.g. `2020`, `2020/06`, `2020/06/15`).",
       "editor": "textfield",
@@ -147,7 +179,7 @@
     },
     "freeFullTextOnly": {
       "default": false,
-      "description": "Keep only articles with a free full-text version in PubMed Central.",
+      "description": "Keep only free or open-access records. PubMed uses its free-full-text filter; Europe PMC, OpenAlex and other sources map this to their open-access filter when available.",
       "prefill": false,
       "title": "Free full text only",
       "type": "boolean"
@@ -159,16 +191,23 @@
       "title": "With abstract only",
       "type": "boolean"
     },
+    "ids": {
+      "default": [],
+      "description": "Direct lookup IDs or citation/reference seeds: PMIDs, DOIs, OpenAlex IDs, arXiv IDs, DOAJ IDs and PubMed, DOI, OpenAlex, arXiv, bioRxiv or DOAJ URLs. Merged with `pmidList`, `searchUrls` article URLs and legacy `pmid`/`doi`/`pmids` keys.",
+      "editor": "stringList",
+      "title": "IDs, DOIs or URLs",
+      "type": "array"
+    },
     "includeCitedByCount": {
       "default": false,
-      "description": "Add the number of PubMed articles citing each record. Uses one extra elink request per batch of PMIDs.",
+      "description": "Add citing counts/extras. PubMed uses one extra elink request per batch of PMIDs; iCite always includes its citation count and adds citing PMIDs here when enabled.",
       "prefill": false,
       "title": "Include cited-by count",
       "type": "boolean"
     },
     "includeReferences": {
       "default": false,
-      "description": "Add the article's cited references (citation text, PMID and DOI where PubMed has them). This can make records much larger, so it is off by default.",
+      "description": "Add the article's cited references (citation text, PMID/DOI or reference rows). This can make records much larger, so it is off by default. For Europe PMC and OpenCitations this also enables the reference row/edge detail.",
       "prefill": false,
       "sectionCaption": "Enrichment",
       "title": "Include reference lists",
@@ -261,7 +300,7 @@
     },
     "maxItemsPerTerm": {
       "default": 25,
-      "description": "Cap per query, from 1 to 9,999. The dataset is the sum across all terms. PubMed returns at most 9,999 records for one query; split by date range for larger corpora.",
+      "description": "Cap per query, from 1 to 9,999. The dataset is the sum across all terms. PubMed returns at most 9,999 records for one query; split by date range for larger corpora. Other sources use it as the per-query or seed cap.",
       "maximum": 9999,
       "minimum": 1,
       "prefill": 1,
@@ -275,6 +314,37 @@
       "title": "MeSH terms",
       "type": "array"
     },
+    "mode": {
+      "default": "auto",
+      "description": "What to fetch. `auto` keeps the original behaviour (terms are searched, PMIDs are looked up). `byId` resolves `ids`, `pmidList`, `pmid`, `doi` or pasted URLs. `citations` and `references` treat `ids`/`pmidList` as seed papers. `byYear` browses a publication-year window.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "search",
+        "byId",
+        "citations",
+        "references",
+        "byYear"
+      ],
+      "enumTitles": [
+        "Auto-detect from inputs",
+        "Search by keyword",
+        "Look up by ID, DOI or URL",
+        "Papers citing a seed",
+        "References of a seed",
+        "Browse by publication year"
+      ],
+      "prefill": "auto",
+      "title": "Mode",
+      "type": "string"
+    },
+    "openAlexApiKey": {
+      "description": "Optional free key from https://openalex.org/settings/api — raises the shared anonymous daily request budget for large OpenAlex runs. Never required.",
+      "editor": "textfield",
+      "isSecret": true,
+      "title": "OpenAlex API key (optional)",
+      "type": "string"
+    },
     "pmidList": {
       "default": [],
       "description": "Direct lookup: PubMed IDs to fetch without searching. Accepts IDs as strings or numbers and tokens like `PMID: 38123456`.",
@@ -283,7 +353,7 @@
       "type": "array"
     },
     "searchTerms": {
-      "description": "One or more PubMed queries. Each term is searched independently and the results are merged by PMID. Full PubMed syntax works: `cancer AND immunotherapy[MeSH]`, `Smith J[Author]`, `2024[dp]`.",
+      "description": "One or more queries. Each term is searched independently and results are merged by ID. PubMed accepts full PubMed syntax (`cancer AND immunotherapy[MeSH]`, `Smith J[Author]`, `2024[dp]`); other sources accept keywords or their native query syntax.",
       "editor": "stringList",
       "prefill": [
         "machine learning oncology"
@@ -301,7 +371,7 @@
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Order PubMed returns for each query. `Best match` uses PubMed relevance; the other options mirror the PubMed website. Ignored for PMID lookups.",
+      "description": "Order results where the source supports it. `Best match` uses relevance; the other options mirror PubMed's sort orders and map to the closest native sort elsewhere. Ignored for ID lookups.",
       "enum": [
         "relevance",
         "most_recent",
@@ -318,6 +388,39 @@
       ],
       "prefill": "relevance",
       "title": "Sort results by",
+      "type": "string"
+    },
+    "source": {
+      "default": "pubmed",
+      "description": "Which biomedical literature or citation source to query. `PubMed` keeps the original NCBI E-utilities pipeline; `Europe PMC` adds preprints, patents and full-text links; `iCite` adds NIH citation metrics; `OpenAlex`, `Crossref`, `OpenCitations`, `bioRxiv`, `medRxiv`, `arXiv` and `DOAJ` widen coverage.",
+      "editor": "select",
+      "enum": [
+        "pubmed",
+        "europepmc",
+        "icite",
+        "openalex",
+        "crossref",
+        "opencitations",
+        "biorxiv",
+        "medrxiv",
+        "arxiv",
+        "doaj"
+      ],
+      "enumTitles": [
+        "PubMed (NCBI E-utilities)",
+        "Europe PMC",
+        "NIH iCite citation metrics",
+        "OpenAlex",
+        "Crossref",
+        "OpenCitations",
+        "bioRxiv preprints",
+        "medRxiv preprints",
+        "arXiv",
+        "DOAJ open-access journals"
+      ],
+      "prefill": "pubmed",
+      "sectionCaption": "Source & mode",
+      "title": "Data source",
       "type": "string"
     },
     "species": {
@@ -340,6 +443,6 @@
   },
   "required": [],
   "schemaVersion": 1,
-  "title": "PubMed Search & Citation Input",
+  "title": "PubMed & Biomedical Literature Search Input",
   "type": "object"
 }

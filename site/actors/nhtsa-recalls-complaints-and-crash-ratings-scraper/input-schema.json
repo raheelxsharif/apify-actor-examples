@@ -1,30 +1,30 @@
 {
-  "description": "Pull NHTSA recalls, consumer complaints, NCAP crash ratings, vehicle profiles, VIN decodes and the VPIC catalog. No API key, cookie or proxy required.",
+  "description": "Look up recalls, owner complaints, crash ratings and vehicle safety records from NHTSA, CarComplaints.com, CarProblemZoo.com, Transport Canada and IIHS. No API key, cookie or proxy setup required.",
   "properties": {
     "campaignNumbers": {
       "default": [],
-      "description": "Direct campaign lookups for mode=recalls, e.g. [\"23V865000\"]. Returns every vehicle the campaign covers.",
+      "description": "Direct NHTSA campaign lookups for mode=recalls, e.g. [\"23V865000\"]. Returns every vehicle the campaign covers.",
       "editor": "stringList",
       "prefill": [],
       "title": "Recall Campaign Numbers",
       "type": "array"
     },
     "component": {
-      "description": "Keep only recalls/complaints whose component matches this text, e.g. AIR BAGS, FUEL SYSTEM, POWER TRAIN. Case and spacing insensitive.",
+      "description": "Keep only NHTSA recalls/complaints whose component matches this text, e.g. AIR BAGS, FUEL SYSTEM, POWER TRAIN. Case and spacing insensitive.",
       "editor": "textfield",
       "prefill": "",
       "title": "Component Filter",
       "type": "string"
     },
     "dateFrom": {
-      "description": "Earliest complaint filing date or recall report date to keep (YYYY-MM-DD). Leave empty for no lower bound.",
+      "description": "Earliest complaint filing date, recall report date or owner complaint date to keep (YYYY-MM-DD). Leave empty for no lower bound.",
       "editor": "textfield",
       "prefill": "",
       "title": "Date From",
       "type": "string"
     },
     "dateTo": {
-      "description": "Latest complaint filing date or recall report date to keep (YYYY-MM-DD). Leave empty for no upper bound.",
+      "description": "Latest complaint filing date, recall report date or owner complaint date to keep (YYYY-MM-DD). Leave empty for no upper bound.",
       "editor": "textfield",
       "prefill": "",
       "title": "Date To",
@@ -37,25 +37,46 @@
       "title": "Include Full Safety Issues",
       "type": "boolean"
     },
+    "issueType": {
+      "default": "c",
+      "description": "PICS index type for productsByMakeYear and productsByModelYear: complaints, recalls or investigations.",
+      "editor": "select",
+      "enum": [
+        "c",
+        "r",
+        "i"
+      ],
+      "enumTitles": [
+        "Complaints (c)",
+        "Recalls (r)",
+        "Investigations (i)"
+      ],
+      "prefill": "c",
+      "title": "Issue Type",
+      "type": "string"
+    },
     "make": {
-      "description": "Vehicle manufacturer, e.g. Toyota, Ford, Honda. Required for vehicleProfile, safetyRatings, complaints, recalls, vehicleModels and vehicleTypes.",
+      "description": "Vehicle manufacturer, e.g. Toyota, Ford, Honda. Required for most modes; CarComplaints names such as Land Rover and Alfa Romeo are normalized automatically.",
       "editor": "textfield",
       "prefill": "Toyota",
+      "sectionCaption": "Vehicle and filters",
       "title": "Make",
       "type": "string"
     },
     "maxItems": {
       "default": 100,
-      "description": "Maximum records to emit across all years and model spellings (1-5000).",
+      "description": "Maximum records to emit across all years, models and pages (1-5000).",
+      "editor": "number",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 3,
+      "sectionCaption": "Limit",
       "title": "Max Items",
       "type": "integer"
     },
     "mode": {
       "default": "safetyRatings",
-      "description": "Choose the NHTSA dataset to collect.",
+      "description": "Choose what to collect. NHTSA modes cover profiles, ratings, complaints, recalls, VINs, catalog and PICS indexes; source-specific modes cover CarComplaints/CarProblemZoo rankings and stories, Transport Canada recalls and IIHS crash ratings. Legacy CarsCom mode names are accepted.",
       "editor": "select",
       "enum": [
         "vehicleProfile",
@@ -65,31 +86,51 @@
         "decodeVin",
         "vehicleMakes",
         "vehicleModels",
-        "vehicleTypes"
+        "vehicleTypes",
+        "complaintsByVehicle",
+        "complaintsByODI",
+        "productsByMakeYear",
+        "productsByModelYear",
+        "investigations",
+        "yearProblems",
+        "modelYears",
+        "modelsByMake",
+        "problemList",
+        "crashRating"
       ],
       "enumTitles": [
         "Vehicle Profile — one record per variant with ratings, counts and optional issues",
-        "Safety Ratings — NCAP crash-test stars, media and related counts",
-        "Complaints — owner-filed ODI complaints",
-        "Recalls — official recall campaigns",
+        "Safety Ratings — NHTSA NCAP crash-test stars, media and related counts",
+        "Complaints — NHTSA ODI complaints or CarComplaints/CarProblemZoo owner stories",
+        "Recalls — NHTSA campaigns or Transport Canada recalls",
         "Decode VIN — factory specs for one or many VINs",
-        "Vehicle Makes — every make in the VPIC catalog",
+        "Vehicle Makes — every make in the NHTSA VPIC catalog",
         "Vehicle Models — models for a make (optionally one model year)",
-        "Vehicle Types — body types for a make"
+        "Vehicle Types — body types for a make",
+        "Complaints by Vehicle — CarsCom-style alias for complaints",
+        "Complaint by ODI — CarsCom-style ODI lookup (requires odiNumber)",
+        "Products by Make & Year — NHTSA PICS models indexed for complaints, recalls or investigations",
+        "Products by Model Year — NHTSA PICS makes indexed for complaints, recalls or investigations",
+        "Investigations — NHTSA defect investigations for a vehicle",
+        "Year Problems — ranked owner-reported problem categories (CarComplaints/CarProblemZoo)",
+        "Model Years — complaint or problem counts by model year",
+        "Models by Make — model lineups for a make",
+        "Problem List — grouped owner-reported problems in one category (CarProblemZoo)",
+        "Crash Rating — IIHS crashworthiness, headlights, crash prevention and awards"
       ],
       "prefill": "complaints",
       "title": "Mode",
       "type": "string"
     },
     "model": {
-      "description": "Vehicle model, e.g. Camry, F-150, Civic. Optional for safetyRatings, complaints and recalls (omit it to cover every model for the make/year). Required for vehicleProfile.",
+      "description": "Vehicle model, e.g. Camry, F-150, Civic. Required for vehicleProfile, yearProblems, complaints, modelYears, problemList and most source lookups; optional for NHTSA recalls/complaints/ratings and productsByMakeYear.",
       "editor": "textfield",
       "prefill": "Camry",
       "title": "Model",
       "type": "string"
     },
     "modelYear": {
-      "description": "Four-digit model year, e.g. 2020. Used by vehicleProfile, safetyRatings, complaints, recalls and as a VIN decode hint. Optional for vehicleModels.",
+      "description": "Four-digit model year, e.g. 2020. Used by vehicleProfile, ratings, complaints, recalls, investigations, problems and recalls. Canada and IIHS accept modelYears too.",
       "maximum": 2027,
       "minimum": 1950,
       "prefill": 2020,
@@ -98,11 +139,18 @@
     },
     "modelYears": {
       "default": [],
-      "description": "Additional model years to collect, e.g. [\"2018\", \"2019\", \"2020\"]. Combined with Model Year. Each year costs one source query per model name.",
+      "description": "Additional model years to collect, e.g. [\"2018\", \"2019\", \"2020\"]. Combined with Model Year; each year costs one source query per model name where the source is year-scoped.",
       "editor": "stringList",
       "prefill": [],
       "title": "Model Years (multiple)",
       "type": "array"
+    },
+    "odiNumber": {
+      "description": "Single NHTSA Office of Defects Investigation complaint number for complaintsByODI or complaints (e.g. 11782334).",
+      "editor": "number",
+      "minimum": 1,
+      "title": "ODI Number",
+      "type": "integer"
     },
     "odiNumbers": {
       "default": [],
@@ -111,6 +159,44 @@
       "prefill": [],
       "title": "Complaint ODI Numbers",
       "type": "array"
+    },
+    "problemTitle": {
+      "description": "CarComplaints/CarProblemZoo complaint filter: case-insensitive substring matched against a problem title or category (e.g. oil, engine, brakes) and used to pick a category/problem in problemList and complaints modes.",
+      "editor": "textfield",
+      "prefill": "",
+      "title": "Problem Filter",
+      "type": "string"
+    },
+    "recallNumbers": {
+      "default": [],
+      "description": "Direct Transport Canada recall lookups for source=canadaRecalls, e.g. [\"2024052\"].",
+      "editor": "stringList",
+      "prefill": [],
+      "title": "Transport Canada Recall Numbers",
+      "type": "array"
+    },
+    "source": {
+      "default": "nhtsa",
+      "description": "Which site or register to query. NHTSA is the default so existing saved tasks keep working; CarComplaints, CarProblemZoo, Transport Canada recalls and IIHS are additive sources.",
+      "editor": "select",
+      "enum": [
+        "nhtsa",
+        "carcomplaints",
+        "carproblemzoo",
+        "canadaRecalls",
+        "iihs"
+      ],
+      "enumTitles": [
+        "NHTSA & vPIC (default)",
+        "CarComplaints.com",
+        "CarProblemZoo.com",
+        "Transport Canada recalls",
+        "IIHS safety ratings"
+      ],
+      "prefill": "nhtsa",
+      "sectionCaption": "Source and mode",
+      "title": "Source",
+      "type": "string"
     },
     "vehicleIds": {
       "default": [],
@@ -121,7 +207,7 @@
       "type": "array"
     },
     "vin": {
-      "description": "One Vehicle Identification Number (17 characters). Used by decodeVin and, for vehicleProfile/complaints/recalls, to derive the vehicle's make, model and year.",
+      "description": "One Vehicle Identification Number (17 characters). Used by decodeVin and, for vehicleProfile/complaints/recalls/investigations, to derive the vehicle's make, model and year.",
       "editor": "textfield",
       "prefill": "1HGCM82633A004352",
       "title": "VIN",
@@ -129,7 +215,7 @@
     },
     "vins": {
       "default": [],
-      "description": "List of VINs for batch decode (50 per API call) or vehicle-driven recalls/complaints/profile. Takes precedence over the single VIN field.",
+      "description": "List of VINs for batch decode (50 per API call) or vehicle-driven recalls/complaints/investigations/profile. Takes precedence over the single VIN field.",
       "editor": "stringList",
       "prefill": [],
       "title": "VINs (batch)",
@@ -140,6 +226,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "NHTSA Vehicle Safety Scraper Input",
+  "title": "Vehicle Recalls, Complaints & Crash Ratings Input",
   "type": "object"
 }

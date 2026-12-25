@@ -1,6 +1,6 @@
 {
   "actorSpecification": 1,
-  "title": "PubMed articles",
+  "title": "Biomedical literature records",
   "views": {
     "citation": {
       "display": {
@@ -104,6 +104,14 @@
             "format": "date",
             "label": "Published"
           },
+          "relativeCitationRatio": {
+            "format": "number",
+            "label": "RCR"
+          },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "title": {
             "format": "text",
             "label": "Title"
@@ -113,6 +121,7 @@
       "title": "Article overview",
       "transformation": {
         "fields": [
+          "source",
           "pmid",
           "title",
           "authors",
@@ -122,6 +131,7 @@
           "pmcId",
           "articleTypes",
           "citedByCount",
+          "relativeCitationRatio",
           "articleUrl"
         ]
       }
