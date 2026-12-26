@@ -1,6 +1,6 @@
 # Sports sources over MCP
 
-3 Dataspryva Actors have sports as their main topic and read 2 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
+4 Dataspryva Actors have sports as their main topic and read 2 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
 
 [Back to the README](../README.md)
 
@@ -9,13 +9,14 @@
 | **AllTrails** | [AllTrails, Komoot & Wikiloc Trail and Park Finder](https://apify.com/dataspryva/alltrails-lookup-by-trail-park-city-or-country) | Returns name, difficultyLevel, lengthKm and 15 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/alltrails-lookup-by-trail-park-city-or-country/) | `dataspryva/alltrails-lookup-by-trail-park-city-or-country` |
 | **MLB** | [MLB Stats, Statcast & FanGraphs Leaderboard Scraper](https://apify.com/dataspryva/official-mlb-team-schedule-and-stat-line-scraper) | Returns source, recordType, playerName and 9 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/official-mlb-team-schedule-and-stat-line-scraper/) | `dataspryva/official-mlb-team-schedule-and-stat-line-scraper` |
 | **General-purpose tools** | [Multi-League Sports Results, Rankings & Odds Lookup](https://apify.com/dataspryva/multi-league-season-results-and-team-lookup) | Returns source, homeTeam, awayTeam and 32 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/multi-league-season-results-and-team-lookup/) | `dataspryva/multi-league-season-results-and-team-lookup` |
+|  | [World Rugby, Six Nations & Premiership Results and Rankings](https://apify.com/dataspryva/world-rugby-rankings-and-results-scraper) | Returns source, recordType, competitionName and 18 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/world-rugby-rankings-and-results-scraper/) | `dataspryva/world-rugby-rankings-and-results-scraper` |
 
 ## Ready-made server URLs
 
 Every Actor on this page:
 
 ```text
-https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup
+https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup,dataspryva/world-rugby-rankings-and-results-scraper
 ```
 
 For a single Actor, put its tool name from the table after `https://mcp.apify.com?tools=`; for several, separate the names with commas.
@@ -29,7 +30,7 @@ In **Settings > Connectors**, select **Add custom connector**, enter the address
 ### Claude Code
 
 ```bash
-claude mcp add apify "https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup" -t http
+claude mcp add apify "https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup,dataspryva/world-rugby-rankings-and-results-scraper" -t http
 ```
 
 Claude Code opens the Apify sign-in page the first time it uses the server.
@@ -42,7 +43,7 @@ Add this to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project) and sign i
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup"
+      "url": "https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup,dataspryva/world-rugby-rankings-and-results-scraper"
     }
   }
 }
@@ -60,7 +61,7 @@ Where a client cannot complete the OAuth sign-in, an Apify API token sent as a h
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup",
+      "url": "https://mcp.apify.com?tools=dataspryva/alltrails-lookup-by-trail-park-city-or-country,dataspryva/official-mlb-team-schedule-and-stat-line-scraper,dataspryva/multi-league-season-results-and-team-lookup,dataspryva/world-rugby-rankings-and-results-scraper",
       "headers": {
         "Authorization": "Bearer <APIFY_TOKEN>"
       }

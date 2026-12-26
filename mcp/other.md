@@ -1,12 +1,14 @@
 # Other sources over MCP
 
-2 Dataspryva Actors have uncategorised tools as their main topic and read 2 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
+4 Dataspryva Actors have uncategorised tools as their main topic and read 4 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
 
 [Back to the README](../README.md)
 
 | Source | Actor | What a record holds | MCP tool |
 | --- | --- | --- | --- |
 | **DeviantArt** | [DeviantArt Artwork Search, Gallery & Trending Feed](https://apify.com/dataspryva/deviantart-artwork-search-gallery-and-trending) | Returns deviationId, title, artistUsername and 5 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/deviantart-artwork-search-gallery-and-trending/) | `dataspryva/deviantart-artwork-search-gallery-and-trending` |
+| **Songkick** | [Songkick, MusicBrainz, Ticketmaster & Eventbrite Concerts](https://apify.com/dataspryva/songkick-concert-finder-and-artist-gigography) | Returns recordType, eventName, artistName and 12 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/songkick-concert-finder-and-artist-gigography/) | `dataspryva/songkick-concert-finder-and-artist-gigography` |
+| **Vehicle** | [Vehicle Recalls, Complaints & Crash Ratings: NHTSA & More](https://apify.com/dataspryva/nhtsa-recalls-complaints-and-crash-ratings-scraper) | Returns source, recordType, make and 19 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/nhtsa-recalls-complaints-and-crash-ratings-scraper/) | `dataspryva/nhtsa-recalls-complaints-and-crash-ratings-scraper` |
 | **Zillow** | [Zillow County Home Value Trends — ZHVI 6 & 12-Month Change](https://apify.com/dataspryva/zillow-research-county-home-value-trend-scraper) | Returns countyName, stateCode, stateName and 13 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/zillow-research-county-home-value-trend-scraper/) | `dataspryva/zillow-research-county-home-value-trend-scraper` |
 
 ## Ready-made server URLs
@@ -14,7 +16,7 @@
 Every Actor on this page:
 
 ```text
-https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/zillow-research-county-home-value-trend-scraper
+https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/songkick-concert-finder-and-artist-gigography,dataspryva/nhtsa-recalls-complaints-and-crash-ratings-scraper,dataspryva/zillow-research-county-home-value-trend-scraper
 ```
 
 For a single Actor, put its tool name from the table after `https://mcp.apify.com?tools=`; for several, separate the names with commas.
@@ -28,7 +30,7 @@ In **Settings > Connectors**, select **Add custom connector**, enter the address
 ### Claude Code
 
 ```bash
-claude mcp add apify "https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/zillow-research-county-home-value-trend-scraper" -t http
+claude mcp add apify "https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/songkick-concert-finder-and-artist-gigography,dataspryva/nhtsa-recalls-complaints-and-crash-ratings-scraper,dataspryva/zillow-research-county-home-value-trend-scraper" -t http
 ```
 
 Claude Code opens the Apify sign-in page the first time it uses the server.
@@ -41,7 +43,7 @@ Add this to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project) and sign i
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/zillow-research-county-home-value-trend-scraper"
+      "url": "https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/songkick-concert-finder-and-artist-gigography,dataspryva/nhtsa-recalls-complaints-and-crash-ratings-scraper,dataspryva/zillow-research-county-home-value-trend-scraper"
     }
   }
 }
@@ -59,7 +61,7 @@ Where a client cannot complete the OAuth sign-in, an Apify API token sent as a h
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/zillow-research-county-home-value-trend-scraper",
+      "url": "https://mcp.apify.com?tools=dataspryva/deviantart-artwork-search-gallery-and-trending,dataspryva/songkick-concert-finder-and-artist-gigography,dataspryva/nhtsa-recalls-complaints-and-crash-ratings-scraper,dataspryva/zillow-research-county-home-value-trend-scraper",
       "headers": {
         "Authorization": "Bearer <APIFY_TOKEN>"
       }

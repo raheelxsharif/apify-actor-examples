@@ -1,6 +1,6 @@
 # News sources over MCP
 
-3 Dataspryva Actors have news as their main topic and read 2 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
+2 Dataspryva Actors have news as their main topic and read 2 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
 
 [Back to the README](../README.md)
 
@@ -8,14 +8,13 @@
 | --- | --- | --- | --- |
 | **Baidu** | [Baidu Web, Image & News Results Extractor](https://apify.com/dataspryva/baidu-web-image-and-news-results-extractor) | Returns query, position, resultType and 6 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/baidu-web-image-and-news-results-extractor/) | `dataspryva/baidu-web-image-and-news-results-extractor` |
 | **FlashScore** | [FlashScore, Soccerway & Cricbuzz Live Score Tracker](https://apify.com/dataspryva/flashscore-live-match-score-and-status-tracker) | $0.99 per 1,000 results on the Free plan. [Fields and docs](https://raheelxsharif.github.io/apify-actor-examples/actors/flashscore-live-match-score-and-status-tracker/) | `dataspryva/flashscore-live-match-score-and-status-tracker` |
-| **General-purpose tools** | [World Rugby Rankings & Results Scraper](https://apify.com/dataspryva/world-rugby-rankings-and-results-scraper) | Returns recordType, competition, season and 12 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/world-rugby-rankings-and-results-scraper/) | `dataspryva/world-rugby-rankings-and-results-scraper` |
 
 ## Ready-made server URLs
 
 Every Actor on this page:
 
 ```text
-https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker,dataspryva/world-rugby-rankings-and-results-scraper
+https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker
 ```
 
 For a single Actor, put its tool name from the table after `https://mcp.apify.com?tools=`; for several, separate the names with commas.
@@ -29,7 +28,7 @@ In **Settings > Connectors**, select **Add custom connector**, enter the address
 ### Claude Code
 
 ```bash
-claude mcp add apify "https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker,dataspryva/world-rugby-rankings-and-results-scraper" -t http
+claude mcp add apify "https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker" -t http
 ```
 
 Claude Code opens the Apify sign-in page the first time it uses the server.
@@ -42,7 +41,7 @@ Add this to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project) and sign i
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker,dataspryva/world-rugby-rankings-and-results-scraper"
+      "url": "https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker"
     }
   }
 }
@@ -60,7 +59,7 @@ Where a client cannot complete the OAuth sign-in, an Apify API token sent as a h
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker,dataspryva/world-rugby-rankings-and-results-scraper",
+      "url": "https://mcp.apify.com?tools=dataspryva/baidu-web-image-and-news-results-extractor,dataspryva/flashscore-live-match-score-and-status-tracker",
       "headers": {
         "Authorization": "Bearer <APIFY_TOKEN>"
       }
