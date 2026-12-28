@@ -1,9 +1,9 @@
 {
-  "description": "Search See Tickets UK for events, browse categories, or fetch event, tour, artist and search pages.",
+  "description": "Search See Tickets, Skiddle and Eventbrite UK for events, browse See Tickets categories or browse by city, or fetch event, tour, artist, search and browse URLs with ticket prices, availability, venue details and line-ups.",
   "properties": {
     "category": {
       "default": "",
-      "description": "See Tickets top-level category. Choose All categories when searching by keyword only.",
+      "description": "See Tickets top-level category (See Tickets only). Choose All categories when searching by keyword only.",
       "editor": "select",
       "enum": [
         "",
@@ -39,22 +39,142 @@
       "title": "Category",
       "type": "string"
     },
+    "city": {
+      "default": "",
+      "description": "UK city for Skiddle and Eventbrite city browsing (or keyword searches on those sources). Leave blank to browse London in browseByCity mode or all UK for Eventbrite keyword searches.",
+      "editor": "select",
+      "enum": [
+        "",
+        "London",
+        "Manchester",
+        "Birmingham",
+        "Glasgow",
+        "Liverpool",
+        "Leeds",
+        "Bristol",
+        "Sheffield",
+        "Edinburgh",
+        "Cardiff",
+        "Newcastle",
+        "Brighton",
+        "Nottingham",
+        "Belfast",
+        "Southampton"
+      ],
+      "enumTitles": [
+        "All cities / UK",
+        "London",
+        "Manchester",
+        "Birmingham",
+        "Glasgow",
+        "Liverpool",
+        "Leeds",
+        "Bristol",
+        "Sheffield",
+        "Edinburgh",
+        "Cardiff",
+        "Newcastle",
+        "Brighton",
+        "Nottingham",
+        "Belfast",
+        "Southampton"
+      ],
+      "prefill": "",
+      "title": "City",
+      "type": "string"
+    },
     "containsKeyword": {
-      "description": "Only include events whose title contains this text (case-insensitive).",
+      "description": "Only include events whose title contains this text (case-insensitive, all sources).",
       "editor": "textfield",
       "title": "Contains keyword",
       "type": "string"
     },
     "dateFrom": {
-      "description": "Only include events on or after this date.",
+      "description": "Only include events on or after this date (all sources).",
       "editor": "datepicker",
       "title": "Date from",
       "type": "string"
     },
     "dateTo": {
-      "description": "Only include events on or before this date.",
+      "description": "Only include events on or before this date (all sources).",
       "editor": "datepicker",
       "title": "Date to",
+      "type": "string"
+    },
+    "eventType": {
+      "default": "",
+      "description": "Narrow Skiddle results to one event type (works with search, city browse and URLs).",
+      "editor": "select",
+      "enum": [
+        "",
+        "club-nights",
+        "gig",
+        "festival",
+        "live-music",
+        "comedy",
+        "theatre",
+        "sports",
+        "arts",
+        "experiences",
+        "kids",
+        "food-drink",
+        "film",
+        "exhibitions",
+        "dance",
+        "hobbies",
+        "seasonal",
+        "tours",
+        "dating",
+        "health",
+        "gaming",
+        "education",
+        "conferences",
+        "fundraising",
+        "networking",
+        "religious",
+        "awards",
+        "science",
+        "travel",
+        "books",
+        "drivein",
+        "bar-pub"
+      ],
+      "enumTitles": [
+        "Any",
+        "Club nights",
+        "Gigs",
+        "Festivals",
+        "Live music",
+        "Comedy",
+        "Theatre",
+        "Sports",
+        "Arts",
+        "Experiences & attractions",
+        "Kids & family",
+        "Food & drink",
+        "Film",
+        "Exhibitions & fairs",
+        "Dance classes",
+        "Hobbies",
+        "Seasonal",
+        "Tours & sightseeing",
+        "Dating",
+        "Health & wellness",
+        "Gaming",
+        "Classes & education",
+        "Conferences & talks",
+        "Fundraising & charity",
+        "Business & networking",
+        "Religious",
+        "Awards & black tie",
+        "Science & technology",
+        "Travel & outdoors",
+        "Books & poetry",
+        "Drive-in",
+        "Bar & pub events"
+      ],
+      "prefill": "",
+      "title": "Event type",
       "type": "string"
     },
     "expandTourDates": {
@@ -66,13 +186,13 @@
     },
     "includeDetails": {
       "default": false,
-      "description": "Open each search result's event page for ticket prices, availability, full venue address and performers. Slower and uses the paid proxy tier only when See Tickets blocks the page.",
+      "description": "Open each search result's detail page for extra fields: See Tickets ticket prices, availability, full venue address and performers; Eventbrite ticket types and full description. Capped at 50 detail requests per run.",
       "prefill": false,
       "title": "Fetch full details for each result",
       "type": "boolean"
     },
     "location": {
-      "description": "Town or city to filter events by, e.g. `London`, `Manchester`, `Worthing`. See Tickets only matches town/city text, not postcodes.",
+      "description": "Town or city to filter events by, e.g. `London`, `Manchester`, `Worthing`. See Tickets matches town/city text only (not postcodes); Skiddle and Eventbrite also filter by city/venue.",
       "editor": "textfield",
       "title": "Location",
       "type": "string"
@@ -88,17 +208,23 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape.",
+      "description": "What to fetch. Search by keyword, browse categories on See Tickets, browse by city on Skiddle/Eventbrite, or pass event, tour, artist, search or browse URLs. Legacy Skiddle values `events` and `city` are accepted as aliases for `browseByCity`.",
       "editor": "select",
       "enum": [
         "search",
         "browseByCategory",
+        "browseByCity",
+        "events",
+        "city",
         "byUrl"
       ],
       "enumTitles": [
         "Search events by keyword",
-        "Browse events by category",
-        "Fetch event, tour, artist or search URLs"
+        "Browse See Tickets by category",
+        "Browse events by city (Skiddle & Eventbrite)",
+        "Browse by city (legacy Skiddle alias for browseByCity)",
+        "Browse by city (legacy Skiddle alias for browseByCity)",
+        "Fetch event, tour, artist, search or browse URLs"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -108,7 +234,7 @@
       "default": [
         "Coldplay"
       ],
-      "description": "One or more artists, venues, cities or event names. Every query is searched and results are deduplicated by event ID.",
+      "description": "One or more artists, venues, cities or event names. Runs on See Tickets by default, or Skiddle/Eventbrite when you pick `source` or use city/event-type filters. Results are deduplicated by event ID.",
       "editor": "stringList",
       "prefill": [
         "Coldplay"
@@ -118,7 +244,7 @@
     },
     "sortBy": {
       "default": "Relevance",
-      "description": "How to order the results.",
+      "description": "How to order the results. See Tickets supports all options; Skiddle and Eventbrite use soonest-first for Date and relevance/trending otherwise.",
       "editor": "select",
       "enum": [
         "Relevance",
@@ -138,8 +264,28 @@
       "title": "Sort by",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which UK ticketing site to read. Auto-detect picks See Tickets for searches and categories, Skiddle for city browsing and city/event-type filters, and resolves mixed URLs by host.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "seetickets",
+        "skiddle",
+        "eventbrite"
+      ],
+      "enumTitles": [
+        "Auto-detect from mode, filters and URLs",
+        "See Tickets UK",
+        "Skiddle",
+        "Eventbrite"
+      ],
+      "prefill": "auto",
+      "title": "Source",
+      "type": "string"
+    },
     "startUrls": {
-      "description": "See Tickets event, tour or artist URLs, or a search/category URL such as https://www.seetickets.com/search?q=comedy&l=Manchester (mode=byUrl). Search URLs keep their own query, category, date and sort parameters.",
+      "description": "Event, tour, artist, search, city or category URLs for See Tickets, Skiddle or Eventbrite. In `byUrl` mode the host chooses the source and search URLs keep their own filters where supported.",
       "editor": "requestListSources",
       "prefill": [
         {
@@ -150,7 +296,7 @@
       "type": "array"
     },
     "subcategory": {
-      "description": "Optional narrower category (for example Rock › Alternative/Indie). When set, it replaces the top-level category.",
+      "description": "Optional narrower See Tickets category (for example Rock › Alternative/Indie). When set, it replaces the top-level category.",
       "editor": "select",
       "enum": [
         "239",

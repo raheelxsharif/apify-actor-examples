@@ -1,7 +1,24 @@
 {
   "properties": {
+    "adType": {
+      "default": "offer",
+      "description": "Offers, wanted ads or both.",
+      "editor": "select",
+      "enum": [
+        "offer",
+        "demand",
+        "all"
+      ],
+      "enumTitles": [
+        "Offers",
+        "Wanted ads",
+        "Both"
+      ],
+      "title": "Ad type (Leboncoin)",
+      "type": "string"
+    },
     "energyClasses": {
-      "description": "Keep only listings whose DPE class is one of these letters. Listings without a published DPE are excluded when this filter is set.",
+      "description": "Keep only listings with one of these DPE classes. NS means not subject to DPE; listings without a published class only match NS.",
       "editor": "select",
       "items": {
         "enum": [
@@ -11,7 +28,8 @@
           "D",
           "E",
           "F",
-          "G"
+          "G",
+          "NS"
         ],
         "enumTitles": [
           "A",
@@ -20,52 +38,222 @@
           "D",
           "E",
           "F",
-          "G"
+          "G",
+          "Not subject (NS)"
         ],
         "type": "string"
       },
       "title": "DPE energy classes",
       "type": "array"
     },
+    "excludeKeywords": {
+      "description": "Leave out listings whose title or description contains any of these words.",
+      "editor": "stringList",
+      "title": "Excluded keywords",
+      "type": "array"
+    },
+    "excludeNewBuilds": {
+      "default": false,
+      "description": "Leave out new-build or new-development listings.",
+      "prefill": false,
+      "title": "Exclude new builds",
+      "type": "boolean"
+    },
     "features": {
-      "description": "Keep only listings that explicitly have every selected feature. Detail pages are read automatically so the feature can be verified.",
+      "description": "Keep only listings that have every selected feature. Details are read automatically where a source needs them.",
       "editor": "select",
       "items": {
         "enum": [
           "balconyTerrace",
+          "balcony",
+          "terrace",
           "elevator",
           "garden",
-          "cellar"
+          "cellar",
+          "pool",
+          "garage",
+          "parking",
+          "topFloor",
+          "furnished",
+          "unfurnished",
+          "virtualTour",
+          "fireplace",
+          "separateToilet",
+          "caretaker",
+          "intercom",
+          "doorCode",
+          "duplex",
+          "groundFloor",
+          "notGroundFloor",
+          "singleStoreyHouse",
+          "workToDo",
+          "noWorkToDo",
+          "toBuild",
+          "disabledAccess",
+          "flatSharing",
+          "opticalFiber",
+          "evCharging",
+          "exclusiveSaleMandate",
+          "has3DModel",
+          "hasPhoto",
+          "preview",
+          "lifeAnnuityOnly",
+          "notLifeAnnuity",
+          "bareOwnershipOnly",
+          "notBareOwnership",
+          "studentResidence",
+          "seniorResidence",
+          "tourismResidence",
+          "managedResidence",
+          "notResidence",
+          "buildingPlot",
+          "airConditioning",
+          "alarm"
         ],
         "enumTitles": [
           "Balcony or terrace",
-          "Elevator",
+          "Balcony",
+          "Terrace",
+          "Elevator / lift",
           "Garden",
-          "Cellar"
+          "Cellar",
+          "Swimming pool",
+          "Garage",
+          "Parking",
+          "Top / last floor",
+          "Furnished",
+          "Unfurnished",
+          "Virtual tour",
+          "Fireplace",
+          "Separate toilet",
+          "Caretaker",
+          "Intercom",
+          "Door code / digicode",
+          "Duplex",
+          "Ground floor",
+          "Not ground floor",
+          "Single-storey house",
+          "Work required",
+          "No work required",
+          "To be built",
+          "Disabled access",
+          "Flat sharing",
+          "Optical fiber",
+          "EV charging",
+          "Exclusive sale mandate",
+          "3D model",
+          "Has photo",
+          "Preview",
+          "Life annuity only",
+          "No life annuity",
+          "Bare ownership only",
+          "No bare ownership",
+          "Student residence",
+          "Senior residence",
+          "Tourism residence",
+          "Managed residence",
+          "Not in residence",
+          "Building plot",
+          "Air conditioning",
+          "Alarm"
         ],
         "type": "string"
       },
       "title": "Must-have features",
       "type": "array"
     },
+    "gardenAreaMax": {
+      "description": "Bien'ici garden/plot surface filter, in square metres.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum garden or plot area (m²)",
+      "type": "integer"
+    },
+    "gardenAreaMin": {
+      "description": "Bien'ici garden/plot surface filter, in square metres.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum garden or plot area (m²)",
+      "type": "integer"
+    },
+    "ghgClasses": {
+      "description": "Keep only listings with one of these GES classes.",
+      "editor": "select",
+      "items": {
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "enumTitles": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "type": "string"
+      },
+      "title": "GES greenhouse gas classes",
+      "type": "array"
+    },
+    "includeAgencyContact": {
+      "default": false,
+      "description": "One extra request per Bien'ici listing adds public agency contact name, phone, address, website and RCS.",
+      "prefill": false,
+      "title": "Fetch Bien'ici agency contacts",
+      "type": "boolean"
+    },
     "includeDetails": {
       "default": true,
-      "description": "Adds the full description, precise GPS, DPE/GES values, heating, year built, fee breakdown and agency legal details. Turn off for the fastest run; search cards already carry price, surface, rooms, address, agency and photos.",
+      "description": "Adds detail-page fields for SeLoger and PAP.fr (full description, GPS, DPE/GES values, fees, contacts). Turn off for the fastest run; search cards already carry price, surface, rooms, energy class and photos.",
       "prefill": false,
-      "sectionCaption": "Output",
+      "sectionCaption": "Output and run limits",
       "title": "Fetch full listing pages",
       "type": "boolean"
     },
-    "listingUrls": {
-      "description": "Optional. Direct listing URLs or SeLoger listing IDs (for example 268H9RN719DJ), one per line. Use this instead of a search when you already know the properties you want.",
+    "keywords": {
+      "description": "Words that must appear in the title, description, city or district (accents and capitals ignored).",
       "editor": "stringList",
-      "title": "Listing URLs or IDs",
+      "title": "Keywords (all required)",
+      "type": "array"
+    },
+    "landSurfaceMax": {
+      "description": "Maximum plot or land surface in square metres.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Maximum land surface (m²)",
+      "type": "integer"
+    },
+    "landSurfaceMin": {
+      "description": "Minimum plot or land surface in square metres.",
+      "maximum": 10000000,
+      "minimum": 0,
+      "title": "Minimum land surface (m²)",
+      "type": "integer"
+    },
+    "listingIds": {
+      "description": "Optional direct listing IDs or URLs for SeLoger, PAP.fr and Bien'ici, one per line. PAP references go in References.",
+      "editor": "stringList",
+      "title": "Listing IDs or URLs",
+      "type": "array"
+    },
+    "listingUrls": {
+      "description": "Optional direct listing URLs for SeLoger, PAP.fr or Bien'ici, one per line. ParuVendu and Leboncoin listing detail pages are not fetched directly (use search URLs or the builder).",
+      "editor": "stringList",
+      "title": "Listing URLs",
       "type": "array"
     },
     "locations": {
-      "description": "Optional search builder. One or more SeLoger place IDs, e.g. AD08FR31096 for Paris. Copy the locations= value from any seloger.com search URL. Combine with the filters below instead of pasting a URL.",
+      "description": "Places for the search builder, one per line. SeLoger accepts place IDs such as AD08FR31096; PAP.fr accepts cities, postcodes, departments, regions or g ids; Bien'ici accepts city/district/postcode/department names; Leboncoin accepts Paris, 75011, d_75 or r_12; ParuVendu accepts city or city-postcode slugs.",
       "editor": "stringList",
-      "title": "Locations (place IDs)",
+      "title": "Locations",
       "type": "array"
     },
     "maxBedrooms": {
@@ -77,7 +265,7 @@
     },
     "maxItems": {
       "default": 3,
-      "description": "Maximum number of listings to return across all URLs and locations.",
+      "description": "Maximum number of listings to return across all sources. When auto mode mixes several sites, the limit is split evenly across them.",
       "editor": "number",
       "maximum": 10000,
       "minimum": 1,
@@ -85,10 +273,20 @@
       "title": "Maximum listings",
       "type": "integer"
     },
+    "maxPagesPerSearch": {
+      "default": 333,
+      "description": "Cap result pages read per search. PAP.fr caps a search at 25 pages; SeLoger serves up to 333.",
+      "editor": "number",
+      "maximum": 333,
+      "minimum": 1,
+      "title": "Maximum result pages per search",
+      "type": "integer"
+    },
     "maxPrice": {
       "description": "Maximum buy price or monthly rent.",
+      "maximum": 100000000,
       "minimum": 0,
-      "title": "Maximum price (EUR)",
+      "title": "Maximum price or rent (EUR)",
       "type": "integer"
     },
     "maxRooms": {
@@ -100,6 +298,7 @@
     },
     "maxSurface": {
       "description": "Maximum living area. Land uses its plot size instead.",
+      "maximum": 1000000,
       "minimum": 0,
       "title": "Maximum living area (m²)",
       "type": "integer"
@@ -113,9 +312,11 @@
     },
     "minPrice": {
       "description": "Minimum buy price or monthly rent.",
+      "maximum": 100000000,
       "minimum": 0,
-      "sectionCaption": "Filters (applied to pasted URLs and the builder)",
-      "title": "Minimum price (EUR)",
+      "sectionCaption": "Filters",
+      "sectionDescription": "Price, surface, rooms, energy, features and keywords. Houses missing a filtered field are excluded.",
+      "title": "Minimum price or rent (EUR)",
       "type": "integer"
     },
     "minRooms": {
@@ -127,19 +328,100 @@
     },
     "minSurface": {
       "description": "Minimum living area. Land uses its plot size instead.",
+      "maximum": 1000000,
       "minimum": 0,
       "title": "Minimum living area (m²)",
       "type": "integer"
     },
+    "mode": {
+      "default": "auto",
+      "description": "Auto uses whatever inputs you provide (URLs, listing IDs or the builder). Search builds searches from locations and filters; Detail fetches exact listings; Search URLs reads pasted result pages; New builds browses new-build developments on Bien'ici.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "search",
+        "detail",
+        "searchUrls",
+        "newBuilds"
+      ],
+      "enumTitles": [
+        "Auto",
+        "Search by place and filters",
+        "Exact listings (IDs / URLs)",
+        "Pasted search URLs",
+        "New-build developments"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
     "newBuildOnly": {
       "default": false,
-      "description": "Keep only new-build or off-plan properties.",
+      "description": "Keep only new-build or off-plan properties and programmes.",
       "prefill": false,
       "title": "New builds only",
       "type": "boolean"
     },
+    "onlyNewListings": {
+      "default": false,
+      "description": "Emit only listing IDs never delivered by a previous run of this actor, and remember every listing met (up to 50,000 per source). Useful for scheduled monitoring.",
+      "prefill": false,
+      "title": "Only new listings",
+      "type": "boolean"
+    },
+    "onlyWithPhotos": {
+      "default": false,
+      "description": "Keep only listings that have at least one photo.",
+      "prefill": false,
+      "title": "Only listings with photos",
+      "type": "boolean"
+    },
+    "ownerPhoneOnly": {
+      "default": false,
+      "description": "Keep only private-seller listings showing the owner's own phone (not an agency or relay number).",
+      "prefill": false,
+      "title": "Only listings with the owner's phone",
+      "type": "boolean"
+    },
+    "ownerType": {
+      "default": "all",
+      "description": "All sellers, private individuals only or professionals only.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "private",
+        "pro"
+      ],
+      "enumTitles": [
+        "All sellers",
+        "Private individuals",
+        "Professionals"
+      ],
+      "title": "Seller type (Leboncoin)",
+      "type": "string"
+    },
+    "postedWithinDays": {
+      "description": "Keep listings published or updated in the last N days when the site publishes a date.",
+      "maximum": 3650,
+      "minimum": 0,
+      "title": "Published or updated within (days)",
+      "type": "integer"
+    },
+    "pricePerM2Max": {
+      "description": "Maximum price per square metre.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Maximum price per m² (EUR)",
+      "type": "integer"
+    },
+    "pricePerM2Min": {
+      "description": "Minimum price per square metre.",
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Minimum price per m² (EUR)",
+      "type": "integer"
+    },
     "propertyTypes": {
-      "description": "Used with Locations. Leave empty for every property type.",
+      "description": "Property types to include. Leave empty for every type. Each site maps the types it supports.",
       "editor": "select",
       "items": {
         "enum": [
@@ -148,52 +430,127 @@
           "land",
           "parking",
           "building",
-          "office"
+          "office",
+          "premises",
+          "shop",
+          "business",
+          "workshop",
+          "spaceToFitOut",
+          "houseboat",
+          "mobileHome",
+          "lifeAnnuity",
+          "timeshare",
+          "servicedResidence",
+          "loft",
+          "castle",
+          "townhouse",
+          "other"
         ],
         "enumTitles": [
-          "Apartment",
+          "Apartment / flat",
           "House",
-          "Land",
-          "Parking",
+          "Land / plot",
+          "Parking / garage",
           "Building",
-          "Office"
+          "Office",
+          "Commercial premises",
+          "Shop",
+          "Business",
+          "Workshop",
+          "Space to fit out",
+          "Houseboat",
+          "Chalet / mobile home",
+          "Life annuity (viager)",
+          "Timeshare",
+          "Serviced residence",
+          "Loft",
+          "Castle / manor",
+          "Townhouse",
+          "Other"
         ],
         "type": "string"
       },
-      "title": "Property types (builder)",
+      "title": "Property types",
+      "type": "array"
+    },
+    "references": {
+      "description": "PAP ad references printed on the listing (for example G55/0942), one per line. Used with source PAP.fr in detail mode.",
+      "editor": "stringList",
+      "title": "PAP references",
       "type": "array"
     },
     "searchUrls": {
-      "description": "Paste one or more SeLoger search-result URLs (copy the address bar after choosing buy/rent, a place and any filters). The current /classified-search?..., /recherche/... and /immobilier/... shapes are all accepted. You can also paste listing URLs here.",
+      "description": "Paste result-page URLs from seloger.com, pap.fr, bienici.com, leboncoin.fr or paruvendu.fr. Filters already in the URL are kept; listing URLs pasted here are treated as direct listings when the source supports them.",
       "editor": "stringList",
       "prefill": [
         "https://www.seloger.com/immobilier/achat/immo-paris-75/"
       ],
-      "sectionCaption": "What to scrape",
       "title": "Search URLs",
       "type": "array"
     },
     "sort": {
       "default": "default",
-      "description": "Order of the returned rows. Default keeps SeLoger's order.",
+      "description": "Order of the returned rows. Sources that support server-side sorting use it; the rest are sorted after collection.",
       "editor": "select",
       "enum": [
         "default",
         "dateDesc",
         "priceAsc",
-        "priceDesc"
+        "priceDesc",
+        "surfaceAsc",
+        "surfaceDesc",
+        "pricePerMeterAsc",
+        "pricePerMeterDesc"
       ],
       "enumTitles": [
-        "SeLoger default",
+        "Site default / relevance",
         "Newest first",
         "Price: low to high",
-        "Price: high to low"
+        "Price: high to low",
+        "Surface: small to large",
+        "Surface: large to small",
+        "Price per m²: low to high",
+        "Price per m²: high to low"
       ],
       "title": "Result order",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which property site to read. Auto detects SeLoger, PAP.fr, Bien'ici, Leboncoin and ParuVendu from pasted URLs; with locations only it uses SeLoger.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "seloger",
+        "pap",
+        "bienici",
+        "leboncoin",
+        "paruvendu"
+      ],
+      "enumTitles": [
+        "Auto-detect from URLs",
+        "SeLoger",
+        "PAP.fr",
+        "Bien'ici",
+        "Leboncoin",
+        "ParuVendu"
+      ],
+      "prefill": "auto",
+      "sectionCaption": "What to scrape",
+      "sectionDescription": "Choose a site or let the actor detect it from pasted URLs. SeLoger is first when no site is chosen.",
+      "title": "Source site",
+      "type": "string"
+    },
+    "stateKey": {
+      "default": "pap-fr-seen-listings",
+      "description": "Key-value store key prefix used to remember listing IDs for Only new listings. Use a different key per search scope.",
+      "editor": "textfield",
+      "title": "Monitoring state key",
+      "type": "string"
+    },
     "transactionType": {
-      "description": "Used with Locations. Ignored when you only paste search URLs.",
+      "default": "buy",
+      "description": "Sale or rental listings. PAP's legacy sale value and its transaction field are mapped in code.",
       "editor": "select",
       "enum": [
         "buy",
@@ -203,11 +560,24 @@
         "Buy",
         "Rent"
       ],
-      "title": "Buy or rent (builder)",
+      "title": "Buy or rent",
       "type": "string"
+    },
+    "withPhoneOnly": {
+      "default": false,
+      "description": "Keep only listings whose page or agency card shows a phone number.",
+      "prefill": false,
+      "title": "Only listings showing a phone",
+      "type": "boolean"
+    },
+    "zoneIds": {
+      "description": "Optional advanced Bien'ici zone IDs to add as a separate search. Copy them from a bienici.com search URL.",
+      "editor": "stringList",
+      "title": "Bien'ici zone IDs",
+      "type": "array"
     }
   },
   "schemaVersion": 1,
-  "title": "SeLoger French Property Scraper",
+  "title": "French Property Scraper",
   "type": "object"
 }

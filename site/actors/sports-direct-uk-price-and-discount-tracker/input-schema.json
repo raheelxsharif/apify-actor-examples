@@ -1,5 +1,5 @@
 {
-  "description": "Search Sports Direct UK, browse a department, or fetch products from any Sports Direct URL.",
+  "description": "Search, browse or fetch products from Sports Direct UK, JD Sports UK, ASOS UK and Foot Locker UK - prices, discounts, per-size stock and change tracking. No login or cookies required.",
   "properties": {
     "brandKeyword": {
       "description": "Only emit products whose brand contains this text (case-insensitive), e.g. `nike`.",
@@ -8,13 +8,13 @@
       "type": "string"
     },
     "brands": {
-      "description": "Only include these brands, written as the site shows them (e.g. `Nike`, `adidas`, `Under Armour`). Leave empty for all brands.",
+      "description": "Only include these brands (e.g. `Nike`, `adidas`, `Under Armour`). Used by searches, category browses and browseByBrand. Leave empty for all brands.",
       "editor": "stringList",
       "title": "Brands",
       "type": "array"
     },
     "category": {
-      "description": "Department or curated category to browse.",
+      "description": "Department or category to browse (mode=browseByCategory). Plain values are Sports Direct categories; `jd:`, `asos:` and `fl:` prefixes select JD Sports, ASOS and Foot Locker categories. Gender scopes JD category and brand pages.",
       "editor": "select",
       "enum": [
         "mens",
@@ -46,7 +46,70 @@
         "gym-equipment",
         "accessories",
         "homeware",
-        "brands"
+        "brands",
+        "jd:footwear-all",
+        "jd:footwear-trainers",
+        "jd:footwear-classic-trainers",
+        "jd:footwear-running-shoes",
+        "jd:footwear-hi-tops",
+        "jd:footwear-boots-and-shoes",
+        "jd:footwear-canvas-and-plimsolls",
+        "jd:footwear-flip-flops-and-sandals",
+        "jd:footwear-football-boots",
+        "jd:footwear-trail-footwear",
+        "jd:footwear-training-footwear",
+        "jd:footwear-fitness-footwear",
+        "jd:footwear-latest",
+        "jd:footwear-sale",
+        "jd:clothing-all",
+        "jd:clothing-hoodies",
+        "jd:clothing-jackets",
+        "jd:clothing-tracksuits",
+        "jd:clothing-track-pants",
+        "jd:clothing-t-shirts",
+        "jd:clothing-shorts",
+        "jd:clothing-sweatshirts",
+        "jd:clothing-polo-shirts",
+        "jd:clothing-leggings",
+        "jd:clothing-tops",
+        "jd:clothing-latest",
+        "jd:clothing-sale",
+        "jd:accessories-all",
+        "jd:accessories-caps",
+        "jd:accessories-bags-and-gymsacks",
+        "jd:accessories-socks",
+        "jd:accessories-sale",
+        "jd:sale-all",
+        "asos:shoes",
+        "asos:trainers",
+        "asos:sale-shoes",
+        "asos:tops",
+        "asos:hoodies",
+        "asos:shorts",
+        "asos:leggings",
+        "asos:activewear",
+        "asos:sale-activewear",
+        "asos:sale-hoodies",
+        "asos:sale",
+        "asos:coats",
+        "asos:jumpers",
+        "asos:shirts",
+        "fl:men-shoes",
+        "fl:men-sneakers",
+        "fl:men-running",
+        "fl:men-basketball",
+        "fl:men-boots",
+        "fl:men-sandals",
+        "fl:men-clothing",
+        "fl:men-hoodies",
+        "fl:men-jackets",
+        "fl:men-pants",
+        "fl:men-shorts",
+        "fl:men-t-shirts",
+        "fl:women-shoes",
+        "fl:women-clothing",
+        "fl:kids-shoes",
+        "fl:kids-clothing"
       ],
       "enumTitles": [
         "Men",
@@ -78,7 +141,70 @@
         "Gym Equipment",
         "Accessories",
         "Homeware",
-        "Brands"
+        "Brands",
+        "JD Sports: Footwear: All",
+        "JD Sports: Footwear: Trainers",
+        "JD Sports: Footwear: Classic Trainers",
+        "JD Sports: Footwear: Running Shoes",
+        "JD Sports: Footwear: Hi-Tops",
+        "JD Sports: Footwear: Boots & Shoes",
+        "JD Sports: Footwear: Canvas & Plimsolls",
+        "JD Sports: Footwear: Flip-Flops & Sandals",
+        "JD Sports: Footwear: Football Boots",
+        "JD Sports: Footwear: Trail Footwear",
+        "JD Sports: Footwear: Training Footwear",
+        "JD Sports: Footwear: Fitness Footwear",
+        "JD Sports: Footwear: Latest",
+        "JD Sports: Footwear: Sale",
+        "JD Sports: Clothing: All",
+        "JD Sports: Clothing: Hoodies",
+        "JD Sports: Clothing: Jackets",
+        "JD Sports: Clothing: Tracksuits",
+        "JD Sports: Clothing: Track Pants",
+        "JD Sports: Clothing: T-Shirts",
+        "JD Sports: Clothing: Shorts",
+        "JD Sports: Clothing: Sweatshirts",
+        "JD Sports: Clothing: Polo Shirts",
+        "JD Sports: Clothing: Leggings",
+        "JD Sports: Clothing: Tops",
+        "JD Sports: Clothing: Latest",
+        "JD Sports: Clothing: Sale",
+        "JD Sports: Accessories: All",
+        "JD Sports: Accessories: Caps",
+        "JD Sports: Accessories: Bags & Gymsacks",
+        "JD Sports: Accessories: Socks",
+        "JD Sports: Accessories: Sale",
+        "JD Sports: All Sale",
+        "ASOS: Shoes, Boots & Trainers",
+        "ASOS: Trainers",
+        "ASOS: Sale Shoes",
+        "ASOS: Tops",
+        "ASOS: Hoodies & Sweatshirts",
+        "ASOS: Shorts",
+        "ASOS: Trousers & Leggings",
+        "ASOS: Sportswear",
+        "ASOS: Sale Activewear",
+        "ASOS: Sale Hoodies & Sweatshirts",
+        "ASOS: Sale",
+        "ASOS: Coats & Jackets",
+        "ASOS: Jumpers & Cardigans",
+        "ASOS: Shirts",
+        "Foot Locker: Men's Shoes",
+        "Foot Locker: Men's Sneakers",
+        "Foot Locker: Men's Running Shoes",
+        "Foot Locker: Men's Basketball Shoes",
+        "Foot Locker: Men's Boots",
+        "Foot Locker: Men's Sandals & Flip Flops",
+        "Foot Locker: Men's Clothing",
+        "Foot Locker: Men's Hoodies",
+        "Foot Locker: Men's Jackets",
+        "Foot Locker: Men's Pants",
+        "Foot Locker: Men's Shorts",
+        "Foot Locker: Men's T-Shirts",
+        "Foot Locker: Women's Shoes",
+        "Foot Locker: Women's Clothing",
+        "Foot Locker: Kids' Shoes",
+        "Foot Locker: Kids' Clothing"
       ],
       "title": "Department or category (mode=browseByCategory)",
       "type": "string"
@@ -91,7 +217,7 @@
       "type": "boolean"
     },
     "colours": {
-      "description": "Only include these colour groups (e.g. `Black`, `White`, `Navy`). Choose from the site's colour groups.",
+      "description": "Only include these colour groups (e.g. `Black`, `White`, `Navy`).",
       "editor": "stringList",
       "title": "Colours",
       "type": "array"
@@ -118,14 +244,14 @@
     },
     "fetchDetails": {
       "default": true,
-      "description": "Read each product's own record for per-size stock, quantities, prices and attributes. Turn off for a cheaper listing-only pull.",
+      "description": "Read per-size stock, quantities, prices and attributes from detail data. Sports Direct uses its product endpoint, ASOS and Foot Locker fetch product pages, JD Sports reads its index. Turn off for a cheaper listing-only pull.",
       "prefill": true,
       "title": "Fetch per-size stock",
       "type": "boolean"
     },
     "gender": {
       "default": "any",
-      "description": "Only include products for this group.",
+      "description": "Only include products for this group. Applies to all sources (Sports Direct, JD Sports, ASOS and Foot Locker where the site supports it).",
       "editor": "select",
       "enum": [
         "any",
@@ -150,7 +276,7 @@
     },
     "inStockOnly": {
       "default": true,
-      "description": "Only emit colourways the catalogue marks as available. Turn off to include hidden or out-of-stock colourways.",
+      "description": "Only emit colourways the source marks as available. Turn off to include out-of-stock colourways.",
       "prefill": true,
       "title": "In stock only",
       "type": "boolean"
@@ -181,7 +307,7 @@
       "type": "integer"
     },
     "minRating": {
-      "description": "Only emit products rated at least this many stars (1-5). Products with no rating are left out.",
+      "description": "Only emit products rated at least this many stars (0-5). Products with no rating are left out.",
       "maximum": 5,
       "minimum": 0,
       "title": "Min rating",
@@ -189,16 +315,18 @@
     },
     "mode": {
       "default": "search",
-      "description": "Search by keyword, browse a department, or paste product and listing URLs.",
+      "description": "Search by keyword, browse a category or brand, or paste product and listing URLs.",
       "editor": "select",
       "enum": [
         "search",
         "browseByCategory",
+        "browseByBrand",
         "byUrl"
       ],
       "enumTitles": [
         "Search products",
-        "Browse by department",
+        "Browse by category",
+        "Browse by brand",
         "Fetch products from URLs"
       ],
       "prefill": "search",
@@ -214,7 +342,7 @@
     },
     "pageNumber": {
       "default": 1,
-      "description": "First search-results page to read (100 products per page). Ignored by value sorts, which start from the first page.",
+      "description": "First results page to read (page size varies by source: 100 Sports Direct, 100 JD Sports, 48 ASOS). Ignored by sorts that start from page 1.",
       "maximum": 5000,
       "minimum": 1,
       "prefill": 1,
@@ -236,13 +364,13 @@
       "type": "integer"
     },
     "productTypes": {
-      "description": "Only include these product types, as the site names them (e.g. `Trainers`, `Hoodies and Sweatshirts`, `Football Boots`, `Socks`).",
+      "description": "Only include these product types, as the site names them (e.g. `Trainers`, `Hoodies`, `Football Boots`, `Socks`).",
       "editor": "stringList",
       "title": "Product types",
       "type": "array"
     },
     "proxyConfiguration": {
-      "description": "Optional Apify proxy. Only used lazily if Sports Direct blocks the direct request (403/429). Leave empty for the zero-cost default.",
+      "description": "Optional Apify proxy. Only used lazily if a source blocks the direct request (403/429). Leave empty for the zero-cost default.",
       "editor": "proxy",
       "prefill": {
         "useApifyProxy": false
@@ -254,7 +382,7 @@
       "default": [
         "adidas"
       ],
-      "description": "One or more keywords (mode=search), e.g. `adidas`, `running shoes`, `gym leggings`. Each query is searched separately.",
+      "description": "One or more keywords (mode=search), e.g. `adidas`, `air max`, `hoodie`. Each query is searched separately on the selected source.",
       "editor": "stringList",
       "prefill": [
         "adidas"
@@ -263,14 +391,14 @@
       "type": "array"
     },
     "sizes": {
-      "description": "Only include products with one of these sizes in the catalogue (e.g. `9`, `10.5`, `M`, `XL`).",
+      "description": "Only include products with one of these sizes (e.g. `9`, `10.5`, `M`, `UK 9`). Matched against per-size stock or catalogue sizes.",
       "editor": "stringList",
       "title": "Sizes",
       "type": "array"
     },
     "sortBy": {
       "default": "relevance",
-      "description": "Sort order. Price, discount, rating and newest sorts scan up to 5,000 matches before ordering.",
+      "description": "Sort order across the selected source. Sorts the source does not natively support are applied over the fetched window.",
       "editor": "select",
       "enum": [
         "relevance",
@@ -278,7 +406,9 @@
         "priceHighToLow",
         "discountDesc",
         "ratingDesc",
-        "newest"
+        "newest",
+        "nameAsc",
+        "nameDesc"
       ],
       "enumTitles": [
         "Relevance (site order)",
@@ -286,18 +416,42 @@
         "Price: high to low",
         "Biggest discount first",
         "Highest rated first",
-        "Newest first"
+        "Newest first",
+        "Name A to Z",
+        "Name Z to A"
       ],
       "prefill": "relevance",
       "title": "Sort results",
       "type": "string"
     },
+    "source": {
+      "default": "auto",
+      "description": "Which store to scrape. Auto uses Sports Direct for searches and categories, and detects the store from pasted URLs (Sports Direct, JD Sports, ASOS, Foot Locker).",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "sportsDirect",
+        "jdSports",
+        "asos",
+        "footLocker"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "Sports Direct UK",
+        "JD Sports UK",
+        "ASOS UK",
+        "Foot Locker UK"
+      ],
+      "prefill": "auto",
+      "title": "Source",
+      "type": "string"
+    },
     "startUrls": {
       "default": [],
-      "description": "Product pages, category or brand pages, search pages, or the sale page. Add `#colcode=...` to a product URL to fetch one colour.",
+      "description": "Product, search, category or brand links for mode=byUrl. Sports Direct, JD Sports, ASOS and Foot Locker URLs are detected by host; add `#colcode=...` to a Sports Direct product URL to fetch one colour.",
       "editor": "stringList",
       "prefill": [],
-      "title": "Sports Direct URLs (mode=byUrl)",
+      "title": "Product or listing URLs (mode=byUrl)",
       "type": "array"
     },
     "stateKey": {
@@ -311,6 +465,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Sports Direct UK Scraper Input",
+  "title": "UK Sportswear Price & Stock Tracker Input",
   "type": "object"
 }
