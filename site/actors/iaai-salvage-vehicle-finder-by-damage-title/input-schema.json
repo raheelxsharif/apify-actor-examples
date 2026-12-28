@@ -1,5 +1,5 @@
 {
-  "description": "Search or browse insurance/salvage vehicle auction listings from IAAI (iaai.com).",
+  "description": "Search salvage auctions and self-service junkyard donor inventory from IAAI, Copart, Row52 and Pull-A-Part/U-Pull-&-Pay (cookieless, no account or proxy setup needed).",
   "properties": {
     "acvMax": {
       "description": "Drop vehicles with a higher insurer-assessed actual cash value (ACV) than this.",
@@ -133,7 +133,7 @@
       "type": "string"
     },
     "branch": {
-      "description": "Specific IAAI auction branch (mode=byLocation, or as an extra filter in any mode). More granular than `state`.",
+      "description": "Specific IAAI auction branch (mode=byLocation or a filter on source=iaai).",
       "editor": "select",
       "enum": [
         "ACE - Carson",
@@ -750,7 +750,25 @@
         "Bio Hazard",
         "Front Window",
         "Structural",
-        "Under Carriage"
+        "Under Carriage",
+        "Biohazard/Chemical",
+        "Burn",
+        "Burn - Engine",
+        "Burn - Interior",
+        "Damage History",
+        "Frame Damage",
+        "Minor Dent/Scratches",
+        "Missing/Altered VIN",
+        "Normal Wear",
+        "Partial Repair",
+        "Rear End",
+        "Rejected Repair",
+        "Replaced VIN",
+        "Side",
+        "Stripped",
+        "Top/Roof",
+        "Vandalism",
+        "Water/Flood"
       ],
       "enumTitles": [
         "All Over",
@@ -802,20 +820,38 @@
         "Bio Hazard",
         "Front Window",
         "Structural",
-        "Under Carriage"
+        "Under Carriage",
+        "Biohazard/Chemical",
+        "Burn",
+        "Burn - Engine",
+        "Burn - Interior",
+        "Damage History",
+        "Frame Damage",
+        "Minor Dent/Scratches",
+        "Missing/Altered VIN",
+        "Normal Wear",
+        "Partial Repair",
+        "Rear End",
+        "Rejected Repair",
+        "Replaced VIN",
+        "Side",
+        "Stripped",
+        "Top/Roof",
+        "Vandalism",
+        "Water/Flood"
       ],
       "title": "Primary damage type",
       "type": "string"
     },
     "decodeVin": {
       "default": true,
-      "description": "Decode the public VIN prefix into make, model, model year, plant, body class, engine and drivetrain fields (one free NHTSA request per unique VIN).",
+      "description": "Decode the visible IAAI VIN prefix with NHTSA vPIC; Row52 already publishes full VINs, Copart masks them, and Pull-A-Part returns full VINs.",
       "prefill": false,
-      "title": "Decode VIN with NHTSA",
+      "title": "Decode VIN with NHTSA (IAAI)",
       "type": "boolean"
     },
     "distanceMiles": {
-      "description": "Keep listings within this many miles of `zipCode`. Requires `zipCode`.",
+      "description": "Radius for zipCode. Row52 uses it as its radius (clamped 10–500, default 50); IAAI sends its own radius parameter; Copart filters locally by yard coordinates after narrowing state.",
       "maximum": 5000,
       "minimum": 0,
       "title": "Distance (miles)",
@@ -934,16 +970,16 @@
     },
     "includeDetails": {
       "default": true,
-      "description": "Fetch each vehicle's detail record: title state/brand, keys, run & drive, branch address/GPS, auction lane, gallery, repair estimate, grade, and more (one extra request per vehicle).",
+      "description": "IAAI fetches each vehicle detail page; Pull-A-Part fetches vehicle spec/colour details; Row52/Copart records already carry list-level data (Copart search rows are rich).",
       "prefill": true,
-      "title": "Fetch full vehicle details",
+      "title": "Fetch full detail records when available",
       "type": "boolean"
     },
     "includeImages": {
       "default": true,
-      "description": "Add every public vehicle photo URL from the detail page (when details are enabled).",
+      "description": "IAAI adds every public detail-page photo; Copart includes full-size and thumbnail image URLs; Row52 returns its own photo fields.",
       "prefill": false,
-      "title": "Include full photo gallery",
+      "title": "Include images / full photo gallery",
       "type": "boolean"
     },
     "interiorColor": {
@@ -1061,7 +1097,7 @@
       "type": "string"
     },
     "make": {
-      "description": "Vehicle make, e.g. `Toyota`, `Ford`, `Honda` (mode=byMakeModel, or as an extra filter in any mode).",
+      "description": "Vehicle make, e.g. `Honda`, `Toyota`, `Ford`. Used by IAAI search/byMakeModel, Row52 search, Copart filters, and Pull-A-Part search (required for Pull-A-Part).",
       "editor": "textfield",
       "title": "Make",
       "type": "string"
@@ -1093,7 +1129,7 @@
     },
     "mode": {
       "default": "search",
-      "description": "What to fetch. Search accepts filters without a query when at least one filter is set.",
+      "description": "What to fetch. IAAI modes work on source=iaai (search accepts filters without a keyword when at least one filter is set); Row52 adds byVin/byYard/listYards; Copart and Pull-A-Part share search/byUrl/yard modes as documented for each input.",
       "editor": "select",
       "enum": [
         "search",
@@ -1101,7 +1137,10 @@
         "byDamageType",
         "byLocation",
         "byTitleType",
-        "byUrl"
+        "byUrl",
+        "byVin",
+        "byYard",
+        "listYards"
       ],
       "enumTitles": [
         "Search by keyword / VIN / stock #",
@@ -1109,14 +1148,17 @@
         "Browse by damage type",
         "Browse by location (state / branch)",
         "Filter by title type",
-        "Scrape specific vehicle URLs / IDs"
+        "Scrape specific vehicle URLs / IDs",
+        "Look up an exact VIN (Row52)",
+        "Browse one yard's inventory (Row52 / Pull-A-Part)",
+        "List yard locations (Row52 / Pull-A-Part)"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
     "model": {
-      "description": "Vehicle model, e.g. `Accord`, `Camry`, `F-150` (optional, narrows `make`).",
+      "description": "Vehicle model, e.g. `Accord`, `Camry`, `F-150` (optional, narrows make). Row52 and Pull-A-Part match substrings; Copart matches its model descriptor.",
       "editor": "textfield",
       "title": "Model",
       "type": "string"
@@ -1169,7 +1211,7 @@
     },
     "searchQuery": {
       "default": "Honda",
-      "description": "Free-text search — keyword, full/partial VIN, or stock number (mode=search). Leave empty to browse using filters; at least one filter is required.",
+      "description": "Free-text keyword, VIN or stock number. IAAI mode=search uses it directly; Copart and Pull-A-Part use it as search keyword when source=copart (Copart search) — other sources ignore it.",
       "editor": "textfield",
       "prefill": "Honda",
       "title": "Search query (keyword / VIN / stock #)",
@@ -1183,7 +1225,7 @@
     },
     "sort": {
       "default": "auctionDateAsc",
-      "description": "Order IAAI returns listings in.",
+      "description": "IAAI server-side sort order; for Copart the equivalent Solr field order is mapped automatically. Row52/Pull-A-Part use sortBy/sortOrder.",
       "editor": "select",
       "enum": [
         "auctionDateAsc",
@@ -1230,7 +1272,62 @@
         "Primary damage (Z–A)"
       ],
       "prefill": "auctionDateAsc",
-      "title": "Sort order",
+      "title": "Sort order (IAAI / Copart)",
+      "type": "string"
+    },
+    "sortBy": {
+      "description": "Field to sort by on Row52 and Pull-A-Part, and an optional override for Copart. IAAI uses `sort`.",
+      "editor": "select",
+      "enum": [
+        "dateAdded",
+        "year",
+        "make",
+        "model",
+        "yard"
+      ],
+      "enumTitles": [
+        "Date added / auction date",
+        "Vehicle year",
+        "Make",
+        "Model",
+        "Yard name"
+      ],
+      "title": "Sort by (Row52 / Pull-A-Part / Copart)",
+      "type": "string"
+    },
+    "sortOrder": {
+      "description": "Ascending or descending; defaults to descending for Row52 and Pull-A-Part.",
+      "editor": "select",
+      "enum": [
+        "asc",
+        "desc"
+      ],
+      "enumTitles": [
+        "Ascending",
+        "Descending"
+      ],
+      "title": "Sort direction (Row52 / Pull-A-Part / Copart)",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which site to query. `auto` (default) preserves existing IAAI behavior for IAAI modes and pasted IAAI URLs, and routes Row52-only modes (byVin/byYard/listYards) or Row52-only inputs to Row52. Pick an explicit source for Copart, Pull-A-Part or Row52 browsing.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "iaai",
+        "row52",
+        "copart",
+        "pullAPart"
+      ],
+      "enumTitles": [
+        "Auto-detect (IAAI default)",
+        "IAAI salvage auctions",
+        "Row52 junkyard inventory",
+        "Copart salvage auctions",
+        "Pull-A-Part / U-Pull-&-Pay junkyards"
+      ],
+      "title": "Site / data source",
       "type": "string"
     },
     "specialAuction": {
@@ -1274,7 +1371,7 @@
       "type": "string"
     },
     "state": {
-      "description": "US state or Canadian province where the vehicle is located (mode=byLocation, or as an extra filter in any mode).",
+      "description": "US state or Canadian province filter. Works on all sources: IAAI StateDesc facet, Row52 yard directory, Copart location_state, and Pull-A-Part yard state.",
       "editor": "select",
       "enum": [
         "AB",
@@ -1335,7 +1432,20 @@
         "Washington",
         "West Virginia",
         "Wisconsin",
-        "Wyoming"
+        "Wyoming",
+        "Alberta",
+        "British Columbia",
+        "Manitoba",
+        "New Brunswick",
+        "Newfoundland & Labrador",
+        "Northwest Territories",
+        "Nova Scotia",
+        "Nunavut",
+        "Ontario",
+        "Prince Edward Island",
+        "Quebec",
+        "Saskatchewan",
+        "Yukon"
       ],
       "enumTitles": [
         "AB",
@@ -1396,9 +1506,22 @@
         "Washington",
         "West Virginia",
         "Wisconsin",
-        "Wyoming"
+        "Wyoming",
+        "Alberta",
+        "British Columbia",
+        "Manitoba",
+        "New Brunswick",
+        "Newfoundland & Labrador",
+        "Northwest Territories",
+        "Nova Scotia",
+        "Nunavut",
+        "Ontario",
+        "Prince Edward Island",
+        "Quebec",
+        "Saskatchewan",
+        "Yukon"
       ],
-      "title": "Vehicle location — state/province",
+      "title": "Vehicle location — state / province",
       "type": "string"
     },
     "titleType": {
@@ -1456,7 +1579,22 @@
         "Recreational/ Miscellaneous",
         "Rental Vehicles",
         "SUVs",
-        "Vans"
+        "Vans",
+        "ATVs",
+        "Agriculture and Farm equipment",
+        "Boats",
+        "Bus",
+        "Construction equipment",
+        "Dirt Bikes",
+        "Heavy Duty Trucks",
+        "Industrial Equipment",
+        "Jet Skis",
+        "Medium Duty Box Trucks",
+        "Motorcycle",
+        "Pickup Trucks",
+        "RVs",
+        "Snowmobile",
+        "Trailers"
       ],
       "enumTitles": [
         "Automobiles",
@@ -1468,19 +1606,40 @@
         "Recreational/ Miscellaneous",
         "Rental Vehicles",
         "SUVs",
-        "Vans"
+        "Vans",
+        "ATVs",
+        "Agriculture and Farm equipment",
+        "Boats",
+        "Bus",
+        "Construction equipment",
+        "Dirt Bikes",
+        "Heavy Duty Trucks",
+        "Industrial Equipment",
+        "Jet Skis",
+        "Medium Duty Box Trucks",
+        "Motorcycle",
+        "Pickup Trucks",
+        "RVs",
+        "Snowmobile",
+        "Trailers"
       ],
       "title": "Vehicle type",
       "type": "string"
     },
     "vehicleUrls": {
-      "description": "IAAI vehicle-detail URLs (e.g. https://www.iaai.com/VehicleDetail/12345678~US), `lotId~tenant` values, or bare lot IDs (mode=byUrl). Duplicates are removed.",
+      "description": "Paste IAAI vehicle-detail URLs / lot IDs, Copart lot URLs / lot numbers, or Row52 vehicle URLs (mode=byUrl). The site is auto-detected from each URL; mixed hosts are grouped and deduplicated.",
       "editor": "stringList",
       "items": {
         "type": "string"
       },
       "title": "Vehicle detail URLs or lot IDs",
       "type": "array"
+    },
+    "vin": {
+      "description": "Full 17-character VIN for mode=byVin on Row52 (the assigned source that publishes full VINs without login). On IAAI mode=search it is used as an extra keyword; Copart masks VINs anonymously and Pull-A-Part has no VIN search endpoint.",
+      "editor": "textfield",
+      "title": "VIN (exact lookup)",
+      "type": "string"
     },
     "whoCanBuy": {
       "description": "Buyer-eligibility category for the listing (optional filter, any mode).",
@@ -1508,22 +1667,42 @@
       "title": "Who can buy",
       "type": "string"
     },
+    "yardId": {
+      "description": "Numeric yard ID for Row52 (location id) or Pull-A-Part (locationID). Use mode=listYards to discover IDs.",
+      "maximum": 999999,
+      "minimum": 1,
+      "title": "Yard ID (mode=byYard)",
+      "type": "integer"
+    },
+    "yardName": {
+      "description": "Case-insensitive yard or city filter for Row52 byYard/listYards, Pull-A-Part byYard/listYards, and Copart yard search (matches yard names such as `DALLAS`).",
+      "editor": "textfield",
+      "title": "Yard name / city contains",
+      "type": "string"
+    },
+    "year": {
+      "description": "Exact model year (e.g. 2015). Applies to IAAI, Row52, Copart and Pull-A-Part; takes priority over yearMin/yearMax on Row52 and Pull-A-Part.",
+      "maximum": 2100,
+      "minimum": 1900,
+      "title": "Exact model year",
+      "type": "integer"
+    },
     "yearMax": {
-      "description": "Drop vehicles built after this year.",
+      "description": "Drop vehicles built after this year (same shared semantics as yearMin).",
       "maximum": 2100,
       "minimum": 1900,
       "title": "Year (max)",
       "type": "integer"
     },
     "yearMin": {
-      "description": "Drop vehicles built before this year.",
+      "description": "Drop vehicles built before this year (IAAI local check; Row52/Copart server range; Pull-A-Part year list).",
       "maximum": 2100,
       "minimum": 1900,
       "title": "Year (min)",
       "type": "integer"
     },
     "zipCode": {
-      "description": "US ZIP or Canadian postal code used with `distanceMiles` to focus results around a location.",
+      "description": "US ZIP or Canadian postal code. Used with distanceMiles for IAAI, Row52 and Copart radius filtering, and for Pull-A-Part state resolution.",
       "editor": "textfield",
       "title": "ZIP / postal code",
       "type": "string"
@@ -1533,6 +1712,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "IAAI Salvage Vehicle Auctions Scraper Input",
+  "title": "IAAI, Copart, Row52 & Pull-A-Part Salvage Vehicle Finder Input",
   "type": "object"
 }

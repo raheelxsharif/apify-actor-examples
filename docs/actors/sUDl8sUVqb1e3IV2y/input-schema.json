@@ -1,5 +1,5 @@
 {
-  "description": "Search Hotfrog's US business directory by keyword and city, browse every business in a town, or paste Hotfrog search/company URLs. Optionally open each profile for full contact details, hours, reviews, photos and social links.",
+  "description": "Search Hotfrog business directories across 40 country markets by keyword and location, browse a whole location, or paste Hotfrog URLs.",
   "properties": {
     "includeDetails": {
       "default": true,
@@ -8,11 +8,14 @@
       "title": "Open every business profile",
       "type": "boolean"
     },
+    "keywordFilter": {
+      "description": "Keep only businesses whose name, description, address, city, state, categories or tags contain this text (case-insensitive).",
+      "editor": "textfield",
+      "title": "Keyword filter",
+      "type": "string"
+    },
     "locations": {
-      "default": [
-        "new-york"
-      ],
-      "description": "US cities, states or ZIP codes, e.g. new-york, Chicago, IL, texas, 10001. Use United States for nationwide results. Each location is searched with every query.",
+      "description": "Cities, regions, states or postal codes for the selected market, e.g. new-york, Chicago, IL, texas, 10001 or Mumbai, delhi. Defaults to new-york for the United States and each market's main city otherwise. Use the country name or code for nationwide results. Each location is searched with every query.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -20,8 +23,99 @@
       "prefill": [
         "new-york"
       ],
-      "title": "Locations (US city, state or ZIP)",
+      "title": "Locations (city, region or postal code)",
       "type": "array"
+    },
+    "market": {
+      "description": "Which Hotfrog country edition to search. Each market has its own listings and local languages; pasted URLs in the URLs mode follow their own country automatically.",
+      "editor": "select",
+      "enum": [
+        "us",
+        "in",
+        "ae",
+        "ar",
+        "at",
+        "au",
+        "br",
+        "ca",
+        "ch",
+        "cl",
+        "cn",
+        "co",
+        "de",
+        "dk",
+        "ec",
+        "es",
+        "fr",
+        "gb",
+        "hk",
+        "id",
+        "ie",
+        "it",
+        "jp",
+        "ke",
+        "mx",
+        "my",
+        "ng",
+        "nl",
+        "no",
+        "nz",
+        "pe",
+        "ph",
+        "pl",
+        "pt",
+        "sg",
+        "th",
+        "tw",
+        "ug",
+        "vn",
+        "za"
+      ],
+      "enumTitles": [
+        "United States (hotfrog.com)",
+        "India (hotfrog.in)",
+        "United Arab Emirates (hotfrog.ae)",
+        "Argentina (hotfrog.com.ar)",
+        "Austria (hotfrog.at)",
+        "Australia (hotfrog.com.au)",
+        "Brazil (hotfrog.com.br)",
+        "Canada (hotfrog.ca)",
+        "Switzerland (hotfrog.ch)",
+        "Chile (hotfrog.cl)",
+        "China (hotfrog.cn)",
+        "Colombia (hotfrog.com.co)",
+        "Germany (hotfrog.de)",
+        "Denmark (hotfrog.dk)",
+        "Ecuador (hotfrog.ec)",
+        "Spain (hotfrog.es)",
+        "France (hotfrog.fr)",
+        "United Kingdom (hotfrog.co.uk)",
+        "Hong Kong (hotfrog.hk)",
+        "Indonesia (hotfrog.co.id)",
+        "Ireland (hotfrog.ie)",
+        "Italy (hotfrog.it)",
+        "Japan (hotfrog.jp)",
+        "Kenya (hotfrog.co.ke)",
+        "Mexico (hotfrog.com.mx)",
+        "Malaysia (hotfrog.com.my)",
+        "Nigeria (hotfrog.com.ng)",
+        "Netherlands (hotfrog.nl)",
+        "Norway (hotfrog.no)",
+        "New Zealand (hotfrog.co.nz)",
+        "Peru (hotfrog.com.pe)",
+        "Philippines (hotfrog.ph)",
+        "Poland (hotfrog.pl)",
+        "Portugal (hotfrog.pt)",
+        "Singapore (hotfrog.sg)",
+        "Thailand (hotfrog.co.th)",
+        "Taiwan (hotfrog.com.tw)",
+        "Uganda (hotfrog.ug)",
+        "Vietnam (hotfrog.com.vn)",
+        "South Africa (hotfrog.co.za)"
+      ],
+      "prefill": "us",
+      "title": "Hotfrog country directory",
+      "type": "string"
     },
     "maxItems": {
       "default": 30,
@@ -64,11 +158,22 @@
       "title": "Only businesses with a phone",
       "type": "boolean"
     },
+    "onlyWithVerified": {
+      "default": false,
+      "description": "Keep only businesses showing Hotfrog's verified badge. This automatically opens profiles to check verification details.",
+      "prefill": false,
+      "title": "Only verified businesses",
+      "type": "boolean"
+    },
+    "onlyWithWebsite": {
+      "default": false,
+      "description": "Keep only businesses that publish a website URL. This automatically opens profiles when needed.",
+      "prefill": false,
+      "title": "Only businesses with a website",
+      "type": "boolean"
+    },
     "searchQueries": {
-      "default": [
-        "plumber"
-      ],
-      "description": "One or more business types or keywords, e.g. plumber, pizza restaurant, dentist, HVAC repair. Each query is searched in every location.",
+      "description": "One or more business types or keywords, e.g. plumber, pizza restaurant, dentist, HVAC repair. Each query is searched in every location for the selected market.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -81,7 +186,7 @@
     },
     "startUrls": {
       "default": [],
-      "description": "Hotfrog search-result or company-profile URLs. Used only in the 'Scrape Hotfrog search or company URLs' mode; when provided, search queries and locations are ignored.",
+      "description": "Hotfrog search-result or company-profile URLs from any supported country edition. Used only in the 'Scrape Hotfrog search or company URLs' mode; when provided, search queries and locations are ignored.",
       "editor": "stringList",
       "items": {
         "type": "string"
@@ -95,6 +200,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Hotfrog US Local Business Directory Lead Finder",
+  "title": "Hotfrog Business Directory Leads Input",
   "type": "object"
 }

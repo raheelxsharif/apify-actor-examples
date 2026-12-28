@@ -1,9 +1,26 @@
 {
-  "description": "Scrape used-car listings from Kavak marketplaces in Mexico, Brazil, Argentina and Chile. Browse by country and filters, search by keyword, or pass Kavak search and listing URLs; optionally fetch each listing's detail page.",
+  "description": "Scrape used-car and motorcycle listings from Kavak (Mexico, Brazil, Argentina, Chile), Webmotors (Brazil) and MercadoLibre Autos (six Latin American markets). Search by filters, read pasted URLs or export a Webmotors dealer stock, with optional detail enrichment.",
   "properties": {
+    "armored": {
+      "default": "any",
+      "description": "Armoured or not. Webmotors cars only; motorcycles ignore it.",
+      "editor": "select",
+      "enum": [
+        "any",
+        "yes",
+        "no"
+      ],
+      "enumTitles": [
+        "Any",
+        "Armoured only",
+        "Not armoured only"
+      ],
+      "title": "Armour (Webmotors cars)",
+      "type": "string"
+    },
     "bodyType": {
       "default": "",
-      "description": "Only listings with this body style. Values are Kavak's market-specific body slugs.",
+      "description": "Body style. Kavak and MercadoLibre use their own slugs; Webmotors uses car or motorcycle body styles. Options that do not apply to the selected source or vehicle type are ignored.",
       "editor": "select",
       "enum": [
         "",
@@ -22,7 +39,23 @@
         "suv",
         "targa",
         "van",
-        "wagon"
+        "wagon",
+        "hatch",
+        "buggy",
+        "moped",
+        "custom",
+        "electricStyle",
+        "sport",
+        "minicross",
+        "naked",
+        "offroad",
+        "quadricycle",
+        "supermotard",
+        "touring",
+        "trail",
+        "trial",
+        "tricycle",
+        "motoUtility"
       ],
       "enumTitles": [
         "Any body type",
@@ -41,14 +74,37 @@
         "Suv",
         "Targa",
         "Van",
-        "Wagon"
+        "Wagon",
+        "Hatchback (Webmotors)",
+        "Buggy (Webmotors)",
+        "Moped (motorcycle)",
+        "Custom (motorcycle)",
+        "Electric (motorcycle)",
+        "Sport (motorcycle)",
+        "Mini cross (motorcycle)",
+        "Naked (motorcycle)",
+        "Off-road (motorcycle)",
+        "Quadricycle (motorcycle)",
+        "Supermotard (motorcycle)",
+        "Touring (motorcycle)",
+        "Trail (motorcycle)",
+        "Trial (motorcycle)",
+        "Tricycle (motorcycle)",
+        "Utility (motorcycle)"
       ],
       "title": "Body type",
       "type": "string"
     },
+    "city": {
+      "default": "",
+      "description": "City inside the selected Brazilian state for Webmotors, for example São Paulo or Campinas. Requires state.",
+      "editor": "textfield",
+      "title": "City",
+      "type": "string"
+    },
     "color": {
       "default": "",
-      "description": "Only listings with this exterior color. Values are Kavak's market-specific color slugs.",
+      "description": "Exterior colour. Kavak uses Spanish/Portuguese colour slugs; Webmotors uses Portuguese colour names; MercadoLibre returns its own colour wording.",
       "editor": "select",
       "enum": [
         "",
@@ -75,7 +131,12 @@
         "preto",
         "rojo",
         "verde",
-        "vermelho"
+        "vermelho",
+        "bronze",
+        "indefinida",
+        "rosa",
+        "roxo",
+        "vinho"
       ],
       "enumTitles": [
         "Any color",
@@ -102,16 +163,39 @@
         "Preto",
         "Rojo",
         "Verde",
-        "Vermelho"
+        "Vermelho",
+        "Bronze",
+        "Undefined (Webmotors)",
+        "Pink",
+        "Purple",
+        "Burgundy"
       ],
       "title": "Exterior color",
+      "type": "string"
+    },
+    "condition": {
+      "default": "all",
+      "description": "Used, new or both (Webmotors and MercadoLibre).",
+      "editor": "select",
+      "enum": [
+        "all",
+        "used",
+        "new"
+      ],
+      "enumTitles": [
+        "Used and new",
+        "Used only",
+        "New only (0 km)"
+      ],
+      "prefill": "all",
+      "title": "Condition",
       "type": "string"
     },
     "countries": {
       "default": [
         "mx"
       ],
-      "description": "Kavak marketplaces to scrape (Mexico, Brazil, Argentina, Chile). Results are split fairly across the selected markets.",
+      "description": "Kavak marketplaces to scrape (Mexico, Brazil, Argentina, Chile). Results are split fairly across selected Kavak markets; kept for backward compatibility with Kavak inputs.",
       "editor": "select",
       "items": {
         "enum": [
@@ -136,9 +220,16 @@
       "type": "array",
       "uniqueItems": true
     },
+    "dealerId": {
+      "default": "",
+      "description": "Webmotors seller ID for mode=dealerStock, for example 3865832. Accepts a dealer URL containing the numeric ID.",
+      "editor": "textfield",
+      "title": "Dealer ID (Webmotors)",
+      "type": "string"
+    },
     "discounts": {
       "default": [],
-      "description": "Keep listings carrying at least one of these badges or promotions. Values vary by market.",
+      "description": "Kavak offer or discount badge keys to require; values vary by market.",
       "editor": "select",
       "items": {
         "enum": [
@@ -186,7 +277,7 @@
     },
     "fetchDetails": {
       "default": false,
-      "description": "Fetch each listing's detail page for VIN, full spec table, equipment, all photos, cash and financed prices, hub address and coordinates, imperfections and financing hints. Mexico search rows already receive feed enrichment when this is off; other markets need this for detail fields.",
+      "description": "Fetch each listing's detail data (VIN, specs, equipment, photos, FIPE comparison, seller or financing hints where the source provides them). Adds one request per listing; some sources already include much of this in search results.",
       "editor": "checkbox",
       "prefill": false,
       "sectionCaption": "Details and connection",
@@ -195,7 +286,7 @@
     },
     "fuelType": {
       "default": "",
-      "description": "Only listings with this fuel type. Values are Kavak's market-specific fuel slugs.",
+      "description": "Fuel filter. Kavak uses its market fuel slugs; Webmotors uses gasoline, ethanol, flex, diesel, electric, hybrid or GNV. An empty value means any fuel.",
       "editor": "select",
       "enum": [
         "",
@@ -208,7 +299,12 @@
         "gasolina_regular",
         "gnc",
         "hibrido",
-        "nafta"
+        "nafta",
+        "any",
+        "gasoline",
+        "ethanol",
+        "electric",
+        "hybrid"
       ],
       "enumTitles": [
         "Any fuel type",
@@ -221,14 +317,19 @@
         "Gasolina regular",
         "GNC",
         "Híbrido",
-        "Nafta"
+        "Nafta",
+        "Any fuel",
+        "Gasoline",
+        "Ethanol",
+        "Electric",
+        "Hybrid"
       ],
       "title": "Fuel type",
       "type": "string"
     },
     "hub": {
       "default": "",
-      "description": "Only listings at this Kavak hub, branch, partner or online location. Values are Kavak's market-specific location slugs.",
+      "description": "Kavak hub, branch, partner or online location slug such as hq_fashion_drive.",
       "editor": "select",
       "enum": [
         "",
@@ -384,14 +485,14 @@
       "type": "string"
     },
     "keyword": {
-      "description": "Optional free-text search term applied to every search URL (for example corolla).",
+      "description": "Optional free-text search term (for example corolla). Used by Kavak search URLs and by MercadoLibre Autos search.",
       "editor": "textfield",
       "title": "Keyword",
       "type": "string"
     },
     "make": {
       "default": "",
-      "description": "Only listings from this brand. Values are Kavak's brand slugs; brands vary by market.",
+      "description": "Brand slug or name. Kavak uses its brand slugs (for example toyota or mercedes_benz); Webmotors and MercadoLibre use the same brands by name. Use makeCustom for any brand outside the list.",
       "editor": "select",
       "enum": [
         "",
@@ -478,7 +579,28 @@
         "volkswagen",
         "volvo",
         "zeekr",
-        "zx_auto"
+        "zx_auto",
+        "yamaha",
+        "kawasaki",
+        "ducati",
+        "harley_davidson",
+        "ktm",
+        "triumph",
+        "royal_enfield",
+        "dafra",
+        "haojue",
+        "shineray",
+        "cfmoto",
+        "benelli",
+        "zontes",
+        "aprilia",
+        "piaggio",
+        "vespa",
+        "moto_guzzi",
+        "avelloz",
+        "um",
+        "voltz",
+        "watts"
       ],
       "enumTitles": [
         "Any make",
@@ -565,15 +687,69 @@
         "Volkswagen",
         "Volvo",
         "Zeekr",
-        "Zx Auto"
+        "Zx Auto",
+        "Yamaha",
+        "Kawasaki",
+        "Ducati",
+        "Harley-Davidson",
+        "KTM",
+        "Triumph",
+        "Royal Enfield",
+        "Dafra",
+        "Haojue",
+        "Shineray",
+        "CFMOTO",
+        "Benelli",
+        "Zontes",
+        "Aprilia",
+        "Piaggio",
+        "Vespa",
+        "Moto Guzzi",
+        "Avelloz",
+        "UM",
+        "Voltz",
+        "Watts"
       ],
       "sectionCaption": "Filters",
       "title": "Make",
       "type": "string"
     },
+    "makeCustom": {
+      "default": "",
+      "description": "Free-text brand name when the brand is not in the Make list, for example a niche brand or motorcycle make.",
+      "editor": "textfield",
+      "title": "Custom make",
+      "type": "string"
+    },
+    "market": {
+      "default": "auto",
+      "description": "Country site for MercadoLibre Autos. Auto uses the first selected country when it is one of the MercadoLibre markets.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "mx",
+        "br",
+        "ar",
+        "cl",
+        "co",
+        "uy"
+      ],
+      "enumTitles": [
+        "Auto (from countries)",
+        "Mexico (MLM)",
+        "Brazil (MLB)",
+        "Argentina (MLA)",
+        "Chile (MLC)",
+        "Colombia (MCO)",
+        "Uruguay (MLU)"
+      ],
+      "prefill": "auto",
+      "title": "MercadoLibre market",
+      "type": "string"
+    },
     "maxItems": {
       "default": 50,
-      "description": "Maximum number of listing records to return across all selected markets and URLs (1-20,000).",
+      "description": "Maximum number of listing records to return across all selected sources, markets and URLs (1-20,000).",
       "editor": "number",
       "maximum": 20000,
       "minimum": 1,
@@ -629,15 +805,35 @@
       "title": "Minimum price",
       "type": "integer"
     },
+    "mode": {
+      "default": "search",
+      "description": "What to read. search uses filters, byUrl reads pasted search or listing URLs, details reads pasted listing URLs, dealerStock exports one Webmotors dealer. Kavak always uses its start URLs.",
+      "editor": "select",
+      "enum": [
+        "search",
+        "byUrl",
+        "details",
+        "dealerStock"
+      ],
+      "enumTitles": [
+        "Search by filters",
+        "Read pasted URLs",
+        "Read pasted listing URLs",
+        "Export a dealer stock (Webmotors)"
+      ],
+      "prefill": "search",
+      "title": "Mode",
+      "type": "string"
+    },
     "model": {
-      "description": "Optional model filter (for example corolla or mazda_6). Spaces and accents are normalised to Kavak's slug.",
+      "description": "Model for the selected make, for example corolla or c4 cactus. Spaces and accents are normalised.",
       "editor": "textfield",
       "title": "Model",
       "type": "string"
     },
     "passengers": {
       "default": "",
-      "description": "Only listings with this seating capacity range.",
+      "description": "Kavak seating range: 2, 4,5, 6,7,8 or 9,10,11,12,13,14,15,16,17,18,19,20.",
       "editor": "select",
       "enum": [
         "",
@@ -658,7 +854,7 @@
     },
     "plateLastDigit": {
       "default": "",
-      "description": "Keep Brazil listings whose license plate ends with this digit.",
+      "description": "Kavak Brazil license-plate last digit (0–9).",
       "editor": "select",
       "enum": [
         "",
@@ -690,14 +886,14 @@
       "type": "string"
     },
     "proxyConfiguration": {
-      "description": "Optional Apify proxy. The actor works without a proxy; set this only if you want to route requests through your own proxy configuration.",
+      "description": "Optional Apify proxy for HTTP sources. The actor works without setting a proxy; leave empty for normal use.",
       "editor": "proxy",
       "title": "Proxy configuration",
       "type": "object"
     },
     "region": {
       "default": "",
-      "description": "Only listings in this city or region. Values are Kavak's market-specific region slugs.",
+      "description": "Kavak city or region slug such as monterrey or ciudad_de_mexico.",
       "editor": "select",
       "enum": [
         "",
@@ -762,7 +958,7 @@
     },
     "seller": {
       "default": "",
-      "description": "Only listings sold by Kavak or by an Ally partner. Kavak supports this filter in Mexico.",
+      "description": "Kavak seller type: kavak or ally (Mexico).",
       "editor": "select",
       "enum": [
         "",
@@ -777,9 +973,26 @@
       "title": "Seller",
       "type": "string"
     },
+    "sellerType": {
+      "default": "all",
+      "description": "Dealers and stores, private sellers, or both.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "dealer",
+        "private"
+      ],
+      "enumTitles": [
+        "All sellers",
+        "Dealers and stores",
+        "Private sellers"
+      ],
+      "title": "Seller type (Webmotors)",
+      "type": "string"
+    },
     "sortBy": {
       "default": "relevance",
-      "description": "Result ordering for search pages. Start URLs keep their own ordering when this is left as relevance.",
+      "description": "Result order. Kavak supports its own orders; Webmotors supports price, newest model year and lowest mileage; MercadoLibre supports lowest and highest price.",
       "editor": "select",
       "enum": [
         "relevance",
@@ -789,7 +1002,11 @@
         "higher_mileage",
         "recent",
         "older",
-        "lower_delivery_days"
+        "lower_delivery_days",
+        "priceAsc",
+        "priceDesc",
+        "yearDesc",
+        "mileageAsc"
       ],
       "enumTitles": [
         "Most relevant",
@@ -799,10 +1016,35 @@
         "Highest mileage",
         "Newest year",
         "Oldest year",
-        "Fewest delivery days"
+        "Fewest delivery days",
+        "Lowest price (Webmotors)",
+        "Highest price (Webmotors)",
+        "Newest model year (Webmotors)",
+        "Lowest mileage (Webmotors)"
       ],
       "sectionCaption": "Sorting and limits",
       "title": "Sort by",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which marketplace to read. Auto detects from pasted URLs and legacy source-specific fields; with no source hints it uses Kavak.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "kavak",
+        "webmotors",
+        "mercadolibre"
+      ],
+      "enumTitles": [
+        "Auto-detect",
+        "Kavak (Mexico, Brazil, Argentina, Chile)",
+        "Webmotors (Brazil cars and motorcycles)",
+        "MercadoLibre Autos (Mexico, Brazil, Argentina, Chile, Colombia, Uruguay)"
+      ],
+      "prefill": "auto",
+      "sectionCaption": "Source and mode",
+      "title": "Data source",
       "type": "string"
     },
     "startPage": {
@@ -816,14 +1058,81 @@
     },
     "startUrls": {
       "default": [],
-      "description": "Optional Kavak search or listing URLs. Search URLs keep their existing filters and also accept the filters below; listing URLs are always fetched with full detail data. When set, these replace the country browse pages.",
+      "description": "Optional search or listing URLs for Kavak, Webmotors or MercadoLibre. Kavak search URLs keep their filters and accept the filters below; listing URLs return full details. When empty, the selected source uses its normal search or browse pages. Legacy searchUrls and listingUrls keys are accepted.",
       "editor": "stringList",
       "title": "Start URLs",
       "type": "array"
     },
+    "state": {
+      "default": "",
+      "description": "Brazilian state for Webmotors search or dealer stock.",
+      "editor": "select",
+      "enum": [
+        "",
+        "AC",
+        "AL",
+        "AP",
+        "AM",
+        "BA",
+        "CE",
+        "DF",
+        "ES",
+        "GO",
+        "MA",
+        "MT",
+        "MS",
+        "MG",
+        "PA",
+        "PB",
+        "PR",
+        "PE",
+        "PI",
+        "RJ",
+        "RN",
+        "RS",
+        "RO",
+        "RR",
+        "SC",
+        "SP",
+        "SE",
+        "TO"
+      ],
+      "enumTitles": [
+        "Any state",
+        "Acre (AC)",
+        "Alagoas (AL)",
+        "Amapá (AP)",
+        "Amazonas (AM)",
+        "Bahia (BA)",
+        "Ceará (CE)",
+        "Distrito Federal (DF)",
+        "Espírito Santo (ES)",
+        "Goiás (GO)",
+        "Maranhão (MA)",
+        "Mato Grosso (MT)",
+        "Mato Grosso do Sul (MS)",
+        "Minas Gerais (MG)",
+        "Pará (PA)",
+        "Paraíba (PB)",
+        "Paraná (PR)",
+        "Pernambuco (PE)",
+        "Piauí (PI)",
+        "Rio de Janeiro (RJ)",
+        "Rio Grande do Norte (RN)",
+        "Rio Grande do Sul (RS)",
+        "Rondônia (RO)",
+        "Roraima (RR)",
+        "Santa Catarina (SC)",
+        "São Paulo (SP)",
+        "Sergipe (SE)",
+        "Tocantins (TO)"
+      ],
+      "title": "Brazilian state",
+      "type": "string"
+    },
     "status": {
       "default": "",
-      "description": "Only listings with this availability status. Values are Kavak's market-specific status slugs.",
+      "description": "Kavak availability status slug such as disponible or apartado.",
       "editor": "select",
       "enum": [
         "",
@@ -867,19 +1176,56 @@
     },
     "transmission": {
       "default": "",
-      "description": "Only listings with this transmission.",
+      "description": "Gearbox filter. Kavak uses automatico/manual; Webmotors uses its expanded car gearbox list; motorcycles ignore car-only gearbox filters.",
       "editor": "select",
       "enum": [
         "",
         "automatico",
-        "manual"
+        "manual",
+        "any",
+        "automatic",
+        "automaticSequential",
+        "automated",
+        "automatedDct",
+        "cvt",
+        "semiAutomatic"
       ],
       "enumTitles": [
         "Any transmission",
         "Automatic",
-        "Manual"
+        "Manual",
+        "Any transmission",
+        "Automatic (Webmotors/Kavak)",
+        "Automatic sequential",
+        "Automated",
+        "Automated DCT",
+        "CVT",
+        "Semi-automatic"
       ],
       "title": "Transmission",
+      "type": "string"
+    },
+    "vehicleType": {
+      "default": "car",
+      "description": "Cars or motorcycles. Webmotors supports both in Brazil; MercadoLibre supports motorcycles for market=br and cars in all six markets.",
+      "editor": "select",
+      "enum": [
+        "car",
+        "moto"
+      ],
+      "enumTitles": [
+        "Cars",
+        "Motorcycles"
+      ],
+      "prefill": "car",
+      "title": "Vehicle type",
+      "type": "string"
+    },
+    "version": {
+      "default": "",
+      "description": "Exact Webmotors version text, for example 1.8 XLI 16V FLEX 4P AUTOMATICO. Requires make and model (mode=search).",
+      "editor": "textfield",
+      "title": "Version (exact)",
       "type": "string"
     },
     "yearFrom": {

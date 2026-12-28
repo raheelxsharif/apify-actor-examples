@@ -6,9 +6,10 @@
         "component": "table",
         "properties": {}
       },
-      "title": "Brokers",
+      "title": "Brokers & advisers",
       "transformation": {
         "fields": [
+          "source",
           "fullName",
           "individualId",
           "firmName",
@@ -31,9 +32,11 @@
       "title": "Firms",
       "transformation": {
         "fields": [
+          "source",
           "firmName",
           "firmId",
           "bdSecNumber",
+          "iaSecNumber",
           "firmStatus",
           "firmState",
           "scope",
@@ -41,7 +44,30 @@
           "hasDisclosures",
           "disclosureCount",
           "branchesCount",
+          "fullReportUrl",
           "profileUrl"
+        ]
+      }
+    },
+    "nfaEntities": {
+      "display": {
+        "component": "table",
+        "properties": {}
+      },
+      "title": "NFA BASIC entities",
+      "transformation": {
+        "fields": [
+          "source",
+          "nfaId",
+          "entityType",
+          "name",
+          "firstName",
+          "lastName",
+          "membershipStatus",
+          "state",
+          "hasRegulatoryActions",
+          "regulatoryActionsCount",
+          "sourceUrl"
         ]
       }
     },
@@ -50,16 +76,19 @@
         "component": "table",
         "properties": {}
       },
-      "title": "Broker & firm records",
+      "title": "All disclosure records",
       "transformation": {
         "fields": [
+          "source",
           "fullName",
+          "name",
           "firmName",
           "recordType",
           "scope",
           "disclosureCount",
           "currentEmploymentCount",
-          "profileUrl"
+          "profileUrl",
+          "sourceUrl"
         ]
       }
     }

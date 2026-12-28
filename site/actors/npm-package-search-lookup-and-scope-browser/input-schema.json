@@ -1,10 +1,26 @@
 {
-  "description": "Search npm packages, look up exact names or URLs, browse organization scopes, and pull download history, version history, dependency details, and registry metadata.",
+  "description": "Search npm packages, look up names, scopes or URLs, pull versions and download history, and measure bundle sizes, resolved dependency graphs and security advisories from cookieless public sources.",
   "properties": {
     "authorUsername": {
       "description": "Keep packages whose npm author matches this username by adding the `author:<username>` search qualifier.",
       "editor": "textfield",
       "title": "Author username (mode=search, byScope)",
+      "type": "string"
+    },
+    "bundleSizeSource": {
+      "default": "bundlephobia",
+      "description": "Where bundle size is measured. `bundlephobia` gives minified and gzip size, dependency count and size breakdown, assets, and tree-shaking flags. `bundlejs` bundles with esbuild and gives minified and gzip size, install size and modules, with optional tree-shaking.",
+      "editor": "select",
+      "enumSuggestedValues": [
+        "bundlephobia",
+        "bundlejs"
+      ],
+      "enumTitles": [
+        "Bundlephobia (minified + gzip)",
+        "Bundle.js (bundled + install size)"
+      ],
+      "prefill": "bundlephobia",
+      "title": "Bundle size provider (mode=bundleSize)",
       "type": "string"
     },
     "downloadsEnd": {
@@ -131,6 +147,15 @@
       "title": "Maintainer username (mode=search, byScope)",
       "type": "string"
     },
+    "maxGzipBytes": {
+      "default": 0,
+      "description": "Keep bundle-size records whose gzipped size is at most this many bytes. Leave at 0 for no upper bound (mode=bundleSize).",
+      "maximum": 1000000000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Maximum gzip size (bytes)",
+      "type": "integer"
+    },
     "maxItems": {
       "default": 50,
       "description": "Hard cap on emitted records across the whole run.",
@@ -147,23 +172,60 @@
       "title": "Min downloads (last week)",
       "type": "integer"
     },
+    "minGzipBytes": {
+      "default": 0,
+      "description": "Keep bundle-size records whose gzipped size is at least this many bytes. Leave at 0 for no lower bound (mode=bundleSize).",
+      "maximum": 1000000000,
+      "minimum": 0,
+      "prefill": 0,
+      "title": "Minimum gzip size (bytes)",
+      "type": "integer"
+    },
+    "minSeverity": {
+      "default": "any",
+      "description": "Keep vulnerability advisories at or above this severity. `any` includes advisories with no severity label.",
+      "editor": "select",
+      "enumSuggestedValues": [
+        "any",
+        "low",
+        "moderate",
+        "high",
+        "critical"
+      ],
+      "enumTitles": [
+        "Any severity",
+        "Low and above",
+        "Moderate and above",
+        "High and above",
+        "Critical only"
+      ],
+      "prefill": "any",
+      "title": "Minimum severity (mode=vulnerabilities)",
+      "type": "string"
+    },
     "mode": {
       "default": "search",
-      "description": "What to fetch. `search` runs npm search queries with optional qualifiers; `lookup` fetches exact package names or npmjs.com URLs; `byScope` lists packages under an npm organization scope; `downloadHistory` emits one row per day of download counts; `versions` emits one row per published package version.",
+      "description": "What to fetch. `search` runs npm search queries with optional qualifiers; `lookup` fetches exact package names or npmjs.com URLs; `byScope` lists packages under an npm organization scope; `downloadHistory` emits one row per day of download counts; `versions` emits one row per published package version; `bundleSize` measures minified and gzip bundle size via Bundlephobia or Bundle.js; `dependencies` gets a resolved dependency graph plus provenance from deps.dev; `vulnerabilities` lists OSV security advisories for a package version.",
       "editor": "select",
-      "enum": [
+      "enumSuggestedValues": [
         "search",
         "lookup",
         "byScope",
         "downloadHistory",
-        "versions"
+        "versions",
+        "bundleSize",
+        "dependencies",
+        "vulnerabilities"
       ],
       "enumTitles": [
         "Search packages",
         "Lookup packages by name or URL",
         "List packages in a scope",
         "Daily download history",
-        "Version history"
+        "Version history",
+        "Bundle size and tree-shaking",
+        "Resolved dependency graph",
+        "Security vulnerabilities"
       ],
       "prefill": "search",
       "title": "Mode",
@@ -178,7 +240,7 @@
     },
     "packageNames": {
       "default": [],
-      "description": "Exact npm package names, scoped names like `@types/node`, npmjs.com package URLs, or `name@version` strings. The package name is normalized and the latest package metadata is returned.",
+      "description": "Exact npm package names, scoped names like `@types/node`, npmjs.com package URLs, or `name@version` strings. Used by lookup, versions, downloadHistory, bundleSize, dependencies, and vulnerabilities. The package name is normalized for registry modes; pinned versions are kept for bundleSize, dependencies, and vulnerabilities.",
       "editor": "stringList",
       "prefill": [],
       "title": "Package names or URLs (mode=lookup, versions, downloadHistory)",
@@ -247,6 +309,13 @@
       "title": "Sort results",
       "type": "string"
     },
+    "treeshake": {
+      "default": false,
+      "description": "When bundleSizeSource is bundlejs, request a tree-shaken build so unused exports are removed before measuring. Ignored for Bundlephobia.",
+      "prefill": false,
+      "title": "Tree-shake exports (mode=bundleSize, bundlejs)",
+      "type": "boolean"
+    },
     "versionFilter": {
       "default": "any",
       "description": "Keep any version, only stable packages/versions (`1.0.0` and newer), or only unstable/pre-1.0 packages/versions. Supported in package and version modes.",
@@ -270,6 +339,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "NPM Registry Scraper Input",
+  "title": "npm Registry & Package Sources Input",
   "type": "object"
 }

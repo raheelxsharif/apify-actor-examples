@@ -1,5 +1,5 @@
 {
-  "description": "Search restaurants on OpenTable or Resy, look up specific venues by URL or slug, fetch reviews and Resy availability. No login required for either source.",
+  "description": "Search and inspect restaurants across OpenTable, Resy, TheFork (12 European sites) and Restaurantji: discovery by city, cuisine, query or URL; menus, reviews and contact fields; and live availability where the source exposes it. No account or cookie is required.",
   "properties": {
     "autoEscalateOnBlock": {
       "default": true,
@@ -11,80 +11,27 @@
       "title": "Auto-escalate to Apify proxy on block",
       "type": "boolean"
     },
+    "availabilityDays": {
+      "default": 7,
+      "description": "How many upcoming days of bookable time intervals to include in TheFork details and availability records.",
+      "editor": "number",
+      "maximum": 30,
+      "minimum": 1,
+      "title": "Calendar days (TheFork)",
+      "type": "integer"
+    },
     "city": {
       "default": "New York",
-      "description": "City name. OpenTable resolves popular cities to a metroId; Resy resolves known markets to coordinates and falls back to its own venue search for other cities.",
+      "description": "City name. OpenTable resolves metros, Resy resolves curated cities or its own geocoder, TheFork resolves its city index, and Restaurantji matches its US/Canada city directory.",
       "editor": "textfield",
       "prefill": "New York",
       "sectionCaption": "Search Filters",
-      "sectionDescription": "Narrow the result set: city, cuisine, free-text query, country / price / rating filters.",
+      "sectionDescription": "Narrow results by city, cuisine, free-text query, price and rating. Scale differs by source: OpenTable/Resy/Restaurantji use 1-5, TheFork uses 1-10.",
       "title": "City (mode=search/byCuisine/byCity)",
       "type": "string"
     },
-    "country": {
-      "description": "Drop records whose address country is known and does not match. Use enrichDetailPages or byRestaurant for country-complete OpenTable records.",
-      "editor": "select",
-      "enum": [
-        "US",
-        "CA",
-        "GB",
-        "IE",
-        "FR",
-        "DE",
-        "IT",
-        "ES",
-        "PT",
-        "NL",
-        "AT",
-        "CH",
-        "BE",
-        "DK",
-        "SE",
-        "NO",
-        "FI",
-        "AU",
-        "NZ",
-        "JP",
-        "HK",
-        "SG",
-        "AE",
-        "MX",
-        "AR",
-        "BR"
-      ],
-      "enumTitles": [
-        "United States",
-        "Canada",
-        "United Kingdom",
-        "Ireland",
-        "France",
-        "Germany",
-        "Italy",
-        "Spain",
-        "Portugal",
-        "Netherlands",
-        "Austria",
-        "Switzerland",
-        "Belgium",
-        "Denmark",
-        "Sweden",
-        "Norway",
-        "Finland",
-        "Australia",
-        "New Zealand",
-        "Japan",
-        "Hong Kong",
-        "Singapore",
-        "United Arab Emirates",
-        "Mexico",
-        "Argentina",
-        "Brazil"
-      ],
-      "title": "Country filter (ISO 3166-1 alpha-2)",
-      "type": "string"
-    },
     "cuisine": {
-      "description": "Cuisine taxonomy. Supplied as a search term on both platforms.",
+      "description": "Cuisine taxonomy merged from OpenTable/Resy and TheFork. OpenTable/Resy use it as a search term; TheFork maps it to its cuisine tag id; Restaurantji uses its cuisine listing path.",
       "editor": "select",
       "enum": [
         "italian",
@@ -137,7 +84,47 @@
         "wine bar",
         "cocktail bar",
         "brunch",
-        "breakfast"
+        "breakfast",
+        "sushi-bar",
+        "pizzeria",
+        "seafood-restaurant",
+        "portuguese",
+        "belgian",
+        "alpine-cuisine",
+        "burger-joint",
+        "vegan-cuisine",
+        "organic",
+        "middle-eastern",
+        "tunisian",
+        "algerian",
+        "egyptian",
+        "african",
+        "senegalese",
+        "nigerian",
+        "colombian",
+        "cuban",
+        "creole",
+        "hawaiian",
+        "international",
+        "local",
+        "homemade",
+        "market-to-table",
+        "farm-to-table",
+        "gourmet",
+        "contemporary-cuisine",
+        "bistronomique",
+        "bouchon-lyonnais",
+        "alsatian",
+        "provencal",
+        "corsican",
+        "savoyard",
+        "creperie",
+        "tapas-bar",
+        "ramen-bar",
+        "dim-sum-house",
+        "hotpot",
+        "grill",
+        "street-food"
       ],
       "enumTitles": [
         "Italian",
@@ -190,9 +177,55 @@
         "Wine Bar",
         "Cocktail Bar",
         "Brunch",
-        "Breakfast"
+        "Breakfast",
+        "Sushi bar",
+        "Pizzeria",
+        "Seafood",
+        "Portuguese",
+        "Belgian",
+        "Alpine",
+        "Burger joint",
+        "Vegan",
+        "Organic",
+        "Middle Eastern",
+        "Tunisian",
+        "Algerian",
+        "Egyptian",
+        "African",
+        "Senegalese",
+        "Nigerian",
+        "Colombian",
+        "Cuban",
+        "Creole",
+        "Hawaiian",
+        "International",
+        "Local",
+        "Homemade",
+        "Market-to-table",
+        "Farm-to-table",
+        "Gourmet",
+        "Contemporary",
+        "Bistronomique",
+        "Lyonnaise",
+        "Alsatian",
+        "Provençal",
+        "Corsican",
+        "Savoyard",
+        "Creperie",
+        "Tapas bar",
+        "Ramen bar",
+        "Dim sum",
+        "Hotpot",
+        "Grill",
+        "Street food"
       ],
       "title": "Cuisine (mode=search/byCuisine)",
+      "type": "string"
+    },
+    "date": {
+      "description": "Date to check TheFork availability (search and availability modes). Defaults to today in availability mode; empty disables availability checks in search mode.",
+      "editor": "textfield",
+      "title": "TheFork booking date (YYYY-MM-DD)",
       "type": "string"
     },
     "dateTime": {
@@ -207,22 +240,30 @@
       "title": "Resy availability day (mode=byRestaurant on Resy)",
       "type": "string"
     },
-    "enrichDetailPages": {
+    "dealsOnly": {
       "default": false,
-      "description": "Fetch each search hit's detail record (OpenTable numeric profile page; Resy venue endpoint) for reviews, hours, contact, external ids and editorial content. Slower but much richer.",
+      "description": "Keep only TheFork restaurants showing a discount, Yums offer or other deal.",
       "editor": "checkbox",
       "prefill": false,
-      "title": "Enrich OpenTable search hits with detail pages",
+      "title": "Only restaurants with deals (TheFork)",
+      "type": "boolean"
+    },
+    "enrichDetailPages": {
+      "default": false,
+      "description": "Fetch each discovery result's detail record (OpenTable profile, Resy venue, TheFork detail page, Restaurantji restaurant page) for menus, hours, contact and extra fields. Slower but much richer.",
+      "editor": "checkbox",
+      "prefill": false,
+      "sectionCaption": "Enrichment & Caps",
+      "sectionDescription": "Optional per-record enrichment, advanced overrides, and the record cap.",
+      "title": "Enrich discovery results with detail pages",
       "type": "boolean"
     },
     "includeAvailability": {
       "default": false,
-      "description": "Resy only: add live reservation slots for the selected day and party size. Works in search, byCity, byCuisine, byRestaurant and byUrl mode; one extra request per venue.",
+      "description": "Resy: add live reservation slots for the day/party size in search and direct modes. TheFork: setting `date` enables availability checks in search mode; this flag additionally attaches availability on TheFork searches.",
       "editor": "checkbox",
       "prefill": false,
-      "sectionCaption": "Enrichment & Caps",
-      "sectionDescription": "Optional per-record enrichment, Resy api_key override, and the hard cap on emitted records.",
-      "title": "Include Resy availability (mode=byRestaurant on Resy)",
+      "title": "Include availability (Resy; TheFork date also triggers it)",
       "type": "boolean"
     },
     "latitude": {
@@ -239,11 +280,28 @@
     },
     "maxItems": {
       "default": 10,
-      "description": "Hard cap on emitted records. Searches page until this cap or source exhaustion (OpenTable 50/page, Resy 50/page).",
-      "maximum": 1000,
+      "description": "Hard cap on emitted records. OpenTable and Resy page 50 at a time (capped at 1,000); TheFork city pages list 25 and paginate; Restaurantji city listings expose up to 99 (cuisine listings 50).",
+      "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
       "title": "Max items",
+      "type": "integer"
+    },
+    "maxRating": {
+      "description": "Drop restaurants rated above this. OpenTable, Resy and Restaurantji use a 1-5 scale; TheFork uses a 1-10 scale.",
+      "editor": "number",
+      "maximum": 10,
+      "minimum": 0,
+      "title": "Maximum rating (1-5 or 1-10 scale)",
+      "type": "number"
+    },
+    "maxReviews": {
+      "default": 20,
+      "description": "Maximum guest reviews returned per restaurant in TheFork reviews mode.",
+      "editor": "number",
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Reviews per restaurant (TheFork)",
       "type": "integer"
     },
     "metroId": {
@@ -254,64 +312,99 @@
       "type": "integer"
     },
     "minRating": {
-      "description": "Drop restaurants with overall rating below this. 1-5 scale on both platforms.",
-      "maximum": 5,
-      "minimum": 1,
-      "title": "Minimum rating",
-      "type": "integer"
+      "description": "Drop restaurants rated below this. OpenTable, Resy and Restaurantji use a 1-5 scale; TheFork uses a 1-10 scale.",
+      "editor": "number",
+      "maximum": 10,
+      "minimum": 0,
+      "title": "Minimum rating (1-5 or 1-10 scale)",
+      "type": "number"
     },
     "mode": {
       "default": "search",
-      "description": "What to scrape: discovery by city/cuisine/query, or direct venue URLs/slugs.",
+      "description": "What to collect. search/byCity/byCuisine find restaurants; byRestaurant/byUrl fetch full venue details (TheFork details maps here); reviews fetches TheFork guest reviews; availability checks TheFork booking slots.",
       "editor": "select",
       "enum": [
         "search",
         "byRestaurant",
         "byCuisine",
         "byCity",
-        "byUrl"
+        "byUrl",
+        "reviews",
+        "availability"
       ],
       "enumTitles": [
         "Search (city + cuisine + filters)",
-        "By restaurant (slug, id, or detail URL)",
+        "By restaurant (URL, slug or id)",
         "By cuisine (cuisine taxonomy)",
-        "By city (browse a metro)",
-        "By URL (paste full restaurant URLs)"
+        "By city (browse a city)",
+        "By URL (paste restaurant URLs)",
+        "Guest reviews (TheFork)",
+        "Booking availability (TheFork)"
       ],
       "prefill": "search",
       "title": "Mode",
       "type": "string"
     },
+    "onlyAvailable": {
+      "default": false,
+      "description": "TheFork search/availability: keep only restaurants that can seat the party on the chosen date and time (defaults to today when no date is set).",
+      "editor": "checkbox",
+      "prefill": false,
+      "title": "Only restaurants with availability (TheFork)",
+      "type": "boolean"
+    },
     "partySize": {
       "default": 2,
-      "description": "Party size for OpenTable search (covers) and Resy availability lookups.",
-      "maximum": 12,
+      "description": "Party size for OpenTable covers, Resy availability and TheFork availability (TheFork supports up to 50; OpenTable/Resy are capped at 12).",
+      "maximum": 50,
       "minimum": 1,
       "prefill": 2,
       "sectionCaption": "Reservation / Availability",
-      "sectionDescription": "Optional reservation-time inputs. OpenTable uses dateTime; Resy uses day. Both default to ~14 days ahead.",
+      "sectionDescription": "Reservation date, time and party inputs. OpenTable uses dateTime; Resy uses day; TheFork uses date + time and availabilityDays.",
       "title": "Party size",
       "type": "integer"
     },
     "platform": {
       "default": "opentable",
-      "description": "Which restaurant platform to scrape: OpenTable, Resy, or both in one run.",
+      "description": "Which restaurant source to query: OpenTable, Resy, TheFork, Restaurantji, OpenTable+Resy together (both), or every source interleaved (all).",
       "editor": "select",
       "enum": [
         "opentable",
         "resy",
-        "both"
+        "thefork",
+        "restaurantji",
+        "both",
+        "all"
       ],
       "enumTitles": [
         "OpenTable (global directory)",
-        "Resy (curated US/UK fine dining)",
-        "Both (interleave OpenTable and Resy results)"
+        "Resy (US/UK/AU fine dining)",
+        "TheFork (12 European country sites)",
+        "Restaurantji (US/Canada directory with menus and reviews)",
+        "OpenTable + Resy (interleaved)",
+        "All four sources (interleaved)"
       ],
       "prefill": "opentable",
       "sectionCaption": "Platform & Mode",
-      "sectionDescription": "Pick the source and lookup style. Both interleaves OpenTable and Resy rows in one dataset.",
-      "title": "Platform",
+      "sectionDescription": "Pick a source (or combine sources), then choose what to collect: discovery by city/cuisine/query, direct venue lookups, guest reviews, or booking availability.",
+      "title": "Platform / Source",
       "type": "string"
+    },
+    "priceMax": {
+      "description": "Highest average price per person in the selected TheFork site currency. Applies to TheFork search and availability.",
+      "editor": "number",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Maximum average price (TheFork)",
+      "type": "number"
+    },
+    "priceMin": {
+      "description": "Lowest average price per person in the selected TheFork site currency. Applies to TheFork search and availability.",
+      "editor": "number",
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Minimum average price (TheFork)",
+      "type": "number"
     },
     "priceRange": {
       "description": "Filter by price band. $ = under $30, $$ = $30-50, $$$ = $50-75, $$$$ = $75+ (per platform's own bands).",
@@ -339,7 +432,7 @@
       "type": "array"
     },
     "query": {
-      "description": "Free-text query in addition to / instead of `cuisine`. Combined into a single search term.",
+      "description": "Free text combined with cuisine on OpenTable/Resy; on TheFork and Restaurantji it filters matching restaurant names and cuisines.",
       "editor": "textfield",
       "title": "Free-text search query (mode=search)",
       "type": "string"
@@ -351,21 +444,117 @@
       "title": "Resy api_key (advanced override)",
       "type": "string"
     },
+    "reviewLanguage": {
+      "default": "all",
+      "description": "Keep TheFork reviews written in this language; All languages returns every review.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "en",
+        "fr",
+        "de",
+        "it",
+        "es",
+        "nl",
+        "pt",
+        "sv",
+        "da",
+        "pl",
+        "tr",
+        "zh"
+      ],
+      "enumTitles": [
+        "All languages",
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Spanish",
+        "Dutch",
+        "Portuguese",
+        "Swedish",
+        "Danish",
+        "Polish",
+        "Turkish",
+        "Chinese"
+      ],
+      "title": "Review language (TheFork)",
+      "type": "string"
+    },
+    "reviewsSince": {
+      "description": "Keep TheFork reviews for meals on or after this date. Empty keeps all dates.",
+      "editor": "textfield",
+      "title": "Reviews since (TheFork, YYYY-MM-DD)",
+      "type": "string"
+    },
+    "searchLocations": {
+      "default": [],
+      "description": "One or more city names or TheFork / Restaurantji city URLs. Used as multiple locations by TheFork and Restaurantji; when city is blank it also seeds OpenTable and Resy.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Cities or city URLs (TheFork / Restaurantji)",
+      "type": "array"
+    },
+    "site": {
+      "default": "com",
+      "description": "TheFork market domain for language, prices and restaurant pages. Applies to platform=thefork; city ids are shared across all 12 sites.",
+      "editor": "select",
+      "enum": [
+        "com",
+        "co.uk",
+        "fr",
+        "de",
+        "at",
+        "ch",
+        "be",
+        "it",
+        "es",
+        "nl",
+        "pt",
+        "se"
+      ],
+      "enumTitles": [
+        "International (thefork.com)",
+        "United Kingdom (thefork.co.uk)",
+        "France (thefork.fr)",
+        "Germany (thefork.de)",
+        "Austria (thefork.at)",
+        "Switzerland (thefork.ch)",
+        "Belgium (thefork.be)",
+        "Italy (thefork.it)",
+        "Spain (thefork.es)",
+        "Netherlands (thefork.nl)",
+        "Portugal (thefork.pt)",
+        "Sweden (thefork.se)"
+      ],
+      "prefill": "com",
+      "title": "TheFork country site",
+      "type": "string"
+    },
+    "time": {
+      "default": "19:00",
+      "description": "24-hour time for TheFork availability checks. Used with `date`.",
+      "editor": "textfield",
+      "title": "TheFork booking time (HH:MM)",
+      "type": "string"
+    },
     "urls": {
       "default": [],
-      "description": "OpenTable URLs (`https://www.opentable.com/{slug}`), Resy URLs (`https://resy.com/cities/{city}/venues/{slug}`), or plain slugs. The actor parses both forms.",
+      "description": "OpenTable URLs/slugs/numeric ids, Resy URLs/slugs, TheFork URLs/numeric ids, or Restaurantji restaurant URLs. With platform=both/all, URLs are routed by host. Legacy key restaurantUrls is accepted as an alias.",
       "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
       "sectionCaption": "Direct URLs",
-      "sectionDescription": "Skip search and look up specific restaurants by URL or slug (one per row).",
-      "title": "Restaurant URLs or slugs (mode=byRestaurant/byUrl)",
+      "sectionDescription": "Skip discovery and look up specific venues by URL or id.",
+      "title": "Restaurant URLs, slugs or ids (mode=byRestaurant/byUrl)",
       "type": "array"
     }
   },
-  "required": [
-    "platform",
-    "mode"
-  ],
+  "required": [],
   "schemaVersion": 1,
-  "title": "OpenTable + Resy Scraper Input",
+  "title": "OpenTable, Resy, TheFork & Restaurantji Restaurant Search Input",
   "type": "object"
 }

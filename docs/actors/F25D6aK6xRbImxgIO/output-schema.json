@@ -1,26 +1,32 @@
 {
   "actorOutputSchemaVersion": 1,
-  "description": "FINRA BrokerCheck broker and firm records with registration status, employment history, exams, registered states and disclosure events.",
+  "description": "Broker, investment adviser, futures firm and commodity pool records from FINRA BrokerCheck, SEC IAPD and NFA BASIC with registration status, employment history, exams, ADV brochures/filings, disclosures and regulatory actions.",
   "properties": {
     "brokers": {
-      "description": "Broker view: name, CRD, registration scope, disclosures, exams and current employer.",
+      "description": "FINRA/IAPD individual view: name, CRD, registration scope, disclosures, exams, current employer and IA disclosure summary.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=brokers",
-      "title": "Broker view",
+      "title": "Broker / adviser view",
       "type": "string"
     },
     "firms": {
-      "description": "Firm view: name, CRD, SEC numbers, status, disclosures and branch count.",
+      "description": "FINRA/IAPD firm view: name, CRD, SEC numbers, status, disclosures, branch count, ADV brochure count and PDF flag.",
       "template": "{{links.apiDefaultDatasetUrl}}/items?view=firms",
       "title": "Firm view",
       "type": "string"
     },
+    "nfaEntities": {
+      "description": "NFA BASIC view: NFA/Pool ID, entity type, name, membership status, registration categories, state and regulatory actions.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=nfaEntities",
+      "title": "NFA BASIC entities",
+      "type": "string"
+    },
     "records": {
-      "description": "Dataset containing all scraped FINRA BrokerCheck broker and firm records.",
+      "description": "Dataset containing all scraped FINRA BrokerCheck, SEC IAPD and NFA BASIC records.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
-      "title": "BrokerCheck records",
+      "title": "All disclosure records",
       "type": "string"
     }
   },
-  "title": "FINRA BrokerCheck Broker & Firm Disclosure Lookup Output",
+  "title": "FINRA BrokerCheck, SEC IAPD & NFA BASIC Disclosure Lookup Output",
   "type": "object"
 }
