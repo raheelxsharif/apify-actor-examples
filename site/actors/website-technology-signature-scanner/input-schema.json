@@ -1,5 +1,5 @@
 {
-  "description": "Profile any list of domains or URLs: detect the CMS, frameworks, analytics, CDN, hosting, payments, e-commerce and other technologies a site runs, with evidence, plus DNS, TLS, RDAP, security-header, llms.txt, metadata and contact checks. Cookieless, no proxy required.",
+  "description": "Bulk-scan domains and URLs to detect 650+ website technologies such as CMS, frameworks, analytics, CDN, ecommerce, payments and hosting with evidence, plus DNS and email security, TLS, security headers, robots.txt AI-crawler rules, sitemap, security.txt, ads.txt, web manifest, HSTS preload, green hosting, metadata and contacts. Cookieless, no proxy required.",
   "properties": {
     "categoryFilter": {
       "default": [],
@@ -44,7 +44,21 @@
           "Comments",
           "SEO",
           "Media",
-          "Video"
+          "Video",
+          "AI",
+          "Authentication",
+          "Charting Library",
+          "Documentation",
+          "Image CDN",
+          "JavaScript Library",
+          "Maps",
+          "Personalization",
+          "Progressive Web App",
+          "Push Notifications",
+          "Rich Text Editor",
+          "Static Site Generator",
+          "Translation",
+          "Wallet"
         ],
         "enumTitles": [
           "CMS",
@@ -84,7 +98,21 @@
           "Comments",
           "SEO",
           "Media",
-          "Video"
+          "Video",
+          "AI",
+          "Authentication",
+          "Charting Library",
+          "Documentation",
+          "Image CDN",
+          "JavaScript Library",
+          "Maps",
+          "Personalization",
+          "Progressive Web App",
+          "Push Notifications",
+          "Rich Text Editor",
+          "Static Site Generator",
+          "Translation",
+          "Wallet"
         ],
         "type": "string"
       },
@@ -231,6 +259,20 @@
       "title": "DNS, email security and verification checks",
       "type": "boolean"
     },
+    "includeGreenHosting": {
+      "default": true,
+      "description": "Check the public Green Web Foundation database for whether the host runs on verified green hosting, plus the listed provider and partner flag.",
+      "prefill": false,
+      "title": "Green Web Foundation hosting check",
+      "type": "boolean"
+    },
+    "includeHstsPreload": {
+      "default": true,
+      "description": "Look up the domain in the public HSTS Preload List (hstspreload.org) for preload status, bulk flag and preloaded domain.",
+      "prefill": false,
+      "title": "HSTS Preload List status",
+      "type": "boolean"
+    },
     "includeLlmsTxt": {
       "default": true,
       "description": "Check whether the domain publishes an `/llms.txt` file and capture its title.",
@@ -257,6 +299,13 @@
       "description": "Read the HTTPS certificate: issuer, validity dates, days until expiry, protocol and cipher.",
       "prefill": true,
       "title": "TLS certificate check",
+      "type": "boolean"
+    },
+    "includeWebFiles": {
+      "default": true,
+      "description": "Read robots.txt (AI-crawler allow/block rules and sitemap links), sitemap.xml summary, /.well-known/security.txt, ads.txt authorized sellers and the web app manifest from the target's own domain. Adds web-file and policy fields; no extra credentials.",
+      "prefill": false,
+      "title": "Public web files (robots.txt, sitemap, security.txt, ads.txt, manifest)",
       "type": "boolean"
     },
     "maxPagesPerDomain": {
@@ -327,6 +376,6 @@
   },
   "required": [],
   "schemaVersion": 1,
-  "title": "Website Technology Signature Scanner",
+  "title": "Website Technology Stack Scanner: CMS, CDN & Analytics",
   "type": "object"
 }

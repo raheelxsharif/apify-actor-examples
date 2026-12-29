@@ -38,6 +38,10 @@
             "format": "text",
             "label": "Hosting"
           },
+          "source": {
+            "format": "text",
+            "label": "Source"
+          },
           "technologyCount": {
             "format": "number",
             "label": "Techs"
@@ -55,6 +59,7 @@
       "title": "Tech overview",
       "transformation": {
         "fields": [
+          "source",
           "domain",
           "url",
           "title",
@@ -169,13 +174,29 @@
             "format": "array",
             "label": "Senders"
           },
+          "greenHosting": {
+            "format": "boolean",
+            "label": "Green hosting"
+          },
           "hasLlmsTxt": {
             "format": "boolean",
             "label": "llms.txt"
           },
+          "hasSecurityTxt": {
+            "format": "boolean",
+            "label": "security.txt"
+          },
+          "hstsPreloadStatus": {
+            "format": "text",
+            "label": "HSTS preload"
+          },
           "nameServers": {
             "format": "array",
             "label": "Nameservers"
+          },
+          "robotsTxtFound": {
+            "format": "boolean",
+            "label": "robots.txt"
           },
           "spfRecord": {
             "format": "text",
@@ -199,7 +220,11 @@
           "dmarcPolicy",
           "emailSendingProviders",
           "domainVerifications",
-          "hasLlmsTxt"
+          "hasLlmsTxt",
+          "robotsTxtFound",
+          "hasSecurityTxt",
+          "hstsPreloadStatus",
+          "greenHosting"
         ]
       }
     }

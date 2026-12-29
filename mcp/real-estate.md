@@ -1,6 +1,6 @@
 # Real Estate sources over MCP
 
-6 Dataspryva Actors have real estate as their main topic and read 5 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
+7 Dataspryva Actors have real estate as their main topic and read 6 websites. The URLs below load them into Apify's hosted MCP server, ready for an assistant to call.
 
 [Back to the README](../README.md)
 
@@ -11,6 +11,7 @@
 | **MagicBricks** | [MagicBricks, SquareYards & PropTiger India Property Finder](https://apify.com/dataspryva/indian-property-listings-finder-by-city-and-bhk) | Returns source, title, price and 9 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/indian-property-listings-finder-by-city-and-bhk/) | `dataspryva/indian-property-listings-finder-by-city-and-bhk` |
 | **Numbeo** | [Numbeo Global Living-Cost Index and Price Explorer](https://apify.com/dataspryva/numbeo-global-living-cost-index-and-price-explorer) | Returns recordType, cityName, city and 10 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/numbeo-global-living-cost-index-and-price-explorer/) | `dataspryva/numbeo-global-living-cost-index-and-price-explorer` |
 | **SE** | [SE Asia Property Listings: PropertyGuru, Homedy, Mudah & HDB](https://apify.com/dataspryva/southeast-asia-property-listings-by-country) | Returns source, recordType, listingId and 18 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/southeast-asia-property-listings-by-country/) | `dataspryva/southeast-asia-property-listings-by-country` |
+| **SeLoger** | [SeLoger, PAP.fr & More French Property Listings with DPE](https://apify.com/dataspryva/seloger-listings-with-dpe-energy-class) | Returns source, id, title and 8 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/seloger-listings-with-dpe-energy-class/) | `dataspryva/seloger-listings-with-dpe-energy-class` |
 | **General-purpose tools** | [US Walkability, Transit & Bike Score Extractor](https://apify.com/dataspryva/us-walkability-transit-and-bike-score-extractor) | Returns address, locationType, city and 10 more fields. $0.99 per 1,000 results on the Free plan. [docs](https://raheelxsharif.github.io/apify-actor-examples/actors/us-walkability-transit-and-bike-score-extractor/) | `dataspryva/us-walkability-transit-and-bike-score-extractor` |
 
 ## Ready-made server URLs
@@ -18,7 +19,7 @@
 Every Actor on this page:
 
 ```text
-https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/us-walkability-transit-and-bike-score-extractor
+https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/seloger-listings-with-dpe-energy-class,dataspryva/us-walkability-transit-and-bike-score-extractor
 ```
 
 For a single Actor, put its tool name from the table after `https://mcp.apify.com?tools=`; for several, separate the names with commas.
@@ -32,7 +33,7 @@ In **Settings > Connectors**, select **Add custom connector**, enter the address
 ### Claude Code
 
 ```bash
-claude mcp add apify "https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/us-walkability-transit-and-bike-score-extractor" -t http
+claude mcp add apify "https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/seloger-listings-with-dpe-energy-class,dataspryva/us-walkability-transit-and-bike-score-extractor" -t http
 ```
 
 Claude Code opens the Apify sign-in page the first time it uses the server.
@@ -45,7 +46,7 @@ Add this to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project) and sign i
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/us-walkability-transit-and-bike-score-extractor"
+      "url": "https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/seloger-listings-with-dpe-energy-class,dataspryva/us-walkability-transit-and-bike-score-extractor"
     }
   }
 }
@@ -63,7 +64,7 @@ Where a client cannot complete the OAuth sign-in, an Apify API token sent as a h
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/us-walkability-transit-and-bike-score-extractor",
+      "url": "https://mcp.apify.com?tools=dataspryva/housinganywhere-rental-listing-and-price-scraper,dataspryva/daft-ie-irish-property-search-by-county-and-price,dataspryva/indian-property-listings-finder-by-city-and-bhk,dataspryva/numbeo-global-living-cost-index-and-price-explorer,dataspryva/southeast-asia-property-listings-by-country,dataspryva/seloger-listings-with-dpe-energy-class,dataspryva/us-walkability-transit-and-bike-score-extractor",
       "headers": {
         "Authorization": "Bearer <APIFY_TOKEN>"
       }

@@ -1,21 +1,21 @@
 {
-  "description": "Scrape dispensaries, live menu products, and deals from Weedmaps with licence numbers, weekly hours, contact data, pricing, and potency.",
+  "description": "Scrape Weedmaps and iHeartJane dispensaries, menus and deals plus Leafly, AllBud and SeedFinder cannabis strains with one input schema. No cookies or API keys required.",
   "properties": {
     "brandSlug": {
-      "description": "Only keep products from this brand (name or slug, e.g. \"Claybourne Co.\" or \"claybourne-co\"; products mode).",
+      "description": "Only keep products from this brand (name or slug, e.g. \"Claybourne Co.\" or \"claybourne-co\"; Weedmaps and iHeartJane products mode).",
       "editor": "textfield",
       "title": "Brand",
       "type": "string"
     },
     "citySlug": {
-      "description": "City name or slug to narrow the search (e.g. \"Los Angeles\", \"Los Angeles, CA\", \"denver\"). Leave empty for the whole state.",
+      "description": "City name or slug to narrow the search (e.g. \"Los Angeles\", \"Los Angeles, CA\", \"denver\"). Used by Weedmaps and iHeartJane.",
       "editor": "textfield",
       "title": "City",
       "type": "string"
     },
     "dispensaryType": {
       "default": "dispensary",
-      "description": "Filter by dispensary type (mode=dispensaries only).",
+      "description": "Filter by dispensary type (Weedmaps and iHeartJane dispensaries mode). iHeartJane has no doctor listings.",
       "editor": "select",
       "enum": [
         "dispensary",
@@ -33,49 +33,49 @@
     },
     "firstTimeOnly": {
       "default": false,
-      "description": "Only include deals marked for first-time customers (deals mode).",
+      "description": "Only include deals marked for first-time customers (deals mode; Weedmaps and iHeartJane).",
       "prefill": false,
       "title": "First-time-customer deals only",
       "type": "boolean"
     },
     "hasDelivery": {
       "default": false,
-      "description": "Only include dispensaries that offer delivery.",
+      "description": "Only include dispensaries/deals that offer delivery (Weedmaps and iHeartJane).",
       "prefill": false,
       "title": "Has delivery",
       "type": "boolean"
     },
     "hasPickup": {
       "default": false,
-      "description": "Only include dispensaries that offer pickup.",
+      "description": "Only include dispensaries/deals that offer pickup (Weedmaps and iHeartJane).",
       "prefill": false,
       "title": "Has pickup",
       "type": "boolean"
     },
     "includeDetails": {
       "default": true,
-      "description": "Fetch each dispensary’s full profile: licence numbers, website, weekly hours, socials, amenities and price range. Adds one request per returned dispensary.",
+      "description": "Fetch each item's full detail: Weedmaps licence/website/hours profile, iHeartJane store detail, and Leafly strain detail for trending results. Adds one request per returned item.",
       "prefill": true,
       "title": "Include licence & profile details",
       "type": "boolean"
     },
     "includeMenu": {
       "default": false,
-      "description": "For dispensaries mode, also output menu items for each returned dispensary as product records.",
+      "description": "For dispensaries mode, also output menu products for each returned dispensary/store (Weedmaps and iHeartJane).",
       "prefill": false,
       "title": "Attach menu products",
       "type": "boolean"
     },
     "isOpenNow": {
       "default": false,
-      "description": "Only include dispensaries currently open.",
+      "description": "Only include dispensaries currently open (Weedmaps and iHeartJane).",
       "prefill": false,
       "title": "Open now only",
       "type": "boolean"
     },
     "isVerified": {
       "default": false,
-      "description": "Only include listings with verified menus (mode=dispensaries).",
+      "description": "Only include listings with verified menus (Weedmaps dispensaries).",
       "prefill": false,
       "title": "Verified listings only",
       "type": "boolean"
@@ -88,7 +88,7 @@
       "type": "number"
     },
     "licenseType": {
-      "description": "Filter by license type (medical, recreational, or both).",
+      "description": "Filter by license type (medical, recreational, or both; Weedmaps and iHeartJane dispensaries/deals).",
       "editor": "select",
       "enum": [
         "recreational",
@@ -112,7 +112,7 @@
     },
     "maxItems": {
       "default": 20,
-      "description": "Maximum number of records to return (all record types count).",
+      "description": "Maximum number of records to return across all record types and sources (1-10000).",
       "maximum": 10000,
       "minimum": 1,
       "prefill": 3,
@@ -121,40 +121,60 @@
     },
     "maxMenuItemsPerDispensary": {
       "default": 20,
-      "description": "When includeMenu is on, cap how many menu items each dispensary contributes.",
+      "description": "When includeMenu is on, cap how many menu items each dispensary/store contributes.",
       "maximum": 500,
       "minimum": 1,
       "prefill": 5,
       "title": "Max products per dispensary",
       "type": "integer"
     },
+    "maxThc": {
+      "description": "Only include strain records (Leafly, AllBud, SeedFinder) with at most this THC percentage.",
+      "maximum": 35,
+      "minimum": 0,
+      "title": "Maximum THC %",
+      "type": "number"
+    },
     "minRating": {
-      "description": "Only include listings with rating >= this value (0-5).",
+      "description": "Only include listings/products/strains with rating >= this value (0-5). Product/dispensary records without a rating pass through; strain filters drop records without a rating.",
       "maximum": 5,
       "minimum": 0,
       "title": "Minimum rating",
       "type": "number"
     },
+    "minThc": {
+      "description": "Only include strain records (Leafly, AllBud, SeedFinder) with at least this THC percentage.",
+      "maximum": 35,
+      "minimum": 0,
+      "title": "Minimum THC %",
+      "type": "number"
+    },
     "mode": {
       "default": "dispensaries",
-      "description": "Choose dispensaries for licence/contact data, products for menu items with prices and potency, or deals for active promotions.",
+      "description": "What to scrape. Dispensaries/products/deals read Weedmaps by default or iHeartJane when source=iheartjane or iHeartJane URLs are given. Trending/bySlug/strainSearch read Leafly, AllBud and SeedFinder strain sources.",
       "editor": "select",
       "enum": [
         "dispensaries",
         "products",
-        "deals"
+        "deals",
+        "trending",
+        "bySlug",
+        "strainSearch"
       ],
       "enumTitles": [
-        "Dispensaries — listings with licences, hours, contact data and amenities",
-        "Products — menu items from dispensaries in the selected area",
-        "Deals — current dispensary deals and promotions"
+        "Dispensaries — store profiles, licences, hours and contact data",
+        "Products — live dispensary menu items with prices and potency",
+        "Deals — current dispensary promotions and specials",
+        "Trending strains — Leafly's current featured strains",
+        "Strains by slug or URL — Leafly, AllBud or SeedFinder",
+        "Strain search — AllBud or SeedFinder strains by keyword/type"
       ],
       "prefill": "dispensaries",
       "title": "Mode",
       "type": "string"
     },
     "productCategory": {
-      "description": "Filter products by category (mode=products only).",
+      "description": "Filter products by category (Weedmaps and iHeartJane products mode).",
       "editor": "select",
       "enum": [
         "flower",
@@ -193,23 +213,46 @@
       "type": "number"
     },
     "searchQuery": {
-      "description": "Free-text search for products (mode=products only). Example: \"blue dream\", \"gummies\".",
+      "description": "Free-text search: product name/brand/category (Weedmaps/iHeartJane products), store name (iHeartJane dispensaries), or strain name/keyword (AllBud/SeedFinder strainSearch; optional Leafly filter). Example: \"blue dream\".",
       "editor": "textfield",
-      "title": "Product search query",
+      "title": "Search query",
+      "type": "string"
+    },
+    "source": {
+      "default": "auto",
+      "description": "Which site to read. auto picks Weedmaps or iHeartJane for dispensary modes, Leafly for trending, AllBud for strainSearch, and detects the site from pasted URLs.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "weedmaps",
+        "leafly",
+        "iheartjane",
+        "allbud",
+        "seedfinder"
+      ],
+      "enumTitles": [
+        "Auto-detect (recommended)",
+        "Weedmaps — dispensaries, menus and deals",
+        "Leafly — cannabis strain profiles and trending strains",
+        "iHeartJane — dispensary stores, menus and specials",
+        "AllBud — cannabis strain database",
+        "SeedFinder — cannabis strains, breeders and genetics"
+      ],
+      "title": "Data source",
       "type": "string"
     },
     "startUrls": {
-      "description": "Scrape these exact dispensaries instead of a state/city search. Accepts Weedmaps dispensary, delivery or doctor URLs, menu URLs, slugs, or numeric Weedmaps IDs. In products mode these listings’ menus are scraped.",
+      "description": "Exact listings/stores/strains instead of a search. Accepts Weedmaps dispensary/delivery/doctor/menu URLs, slugs or numeric IDs; iHeartJane store URLs, IDs or slugs; and strain URLs from Leafly, AllBud or SeedFinder.",
       "editor": "stringList",
       "items": {
         "type": "string"
       },
-      "title": "Dispensary URLs or IDs",
+      "title": "URLs or IDs",
       "type": "array"
     },
     "stateSlug": {
       "default": "california",
-      "description": "US state or Canadian province to search in. Ignored when startUrls or latitude/longitude are set.",
+      "description": "US state or Canadian province to search in (Weedmaps and iHeartJane). Ignored when startUrls or latitude/longitude are set.",
       "editor": "select",
       "enum": [
         "california",
@@ -323,21 +366,41 @@
       "title": "State",
       "type": "string"
     },
+    "strainSlugs": {
+      "default": [],
+      "description": "Strain slugs or URLs for mode=bySlug: Leafly slugs (blue-dream), AllBud URLs/slugs, or SeedFinder URLs/slugs. Mixed sources run together.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "title": "Strain slugs or URLs",
+      "type": "array"
+    },
     "strainType": {
-      "description": "Filter products by cannabis strain type (mode=products only). Weedmaps only publishes Indica, Sativa and Hybrid genetics; the legacy CBD value returns no records.",
+      "default": "",
+      "description": "Filter by cannabis genetics (products on Weedmaps/iHeartJane; strains on Leafly/AllBud/SeedFinder). Leafly and AllBud also accept their legacy capitalized values. For Weedmaps products 'cbd' is a legacy option that returns no data.",
       "editor": "select",
       "enum": [
+        "",
         "indica",
         "sativa",
         "hybrid",
-        "cbd"
+        "cbd",
+        "Indica",
+        "Sativa",
+        "Hybrid"
       ],
       "enumTitles": [
+        "Any strain type",
         "Indica",
         "Sativa",
         "Hybrid",
-        "CBD (legacy — no Weedmaps data)"
+        "CBD (Weedmaps legacy — no data; filters CBD strains on strain sources)",
+        "Indica (legacy Leafly value)",
+        "Sativa (legacy Leafly value)",
+        "Hybrid (legacy Leafly value)"
       ],
+      "prefill": "",
       "title": "Strain type",
       "type": "string"
     }
@@ -346,6 +409,6 @@
     "mode"
   ],
   "schemaVersion": 1,
-  "title": "Weedmaps Scraper Input",
+  "title": "Cannabis Dispensary & Strain Data Input",
   "type": "object"
 }
