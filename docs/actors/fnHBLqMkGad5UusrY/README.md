@@ -29,7 +29,7 @@ Collect public Twitter / X media without an account, cookies or a browser. Paste
 
 ## How it works
 
-The actor reads X's public post data and the FxTwitter mirror, combines the fields each source is best at, and falls back to the X status page and oEmbed when a post looks missing. Videos and GIFs use X's direct CDN; if a direct file cannot be fetched, yt-dlp is tried as a last resort. Files are streamed to disk, checked for a sane size, stored in the run's key-value store and linked with a signed public URL. No request uses your cookies, login or API key.
+The actor reads public X post data from X's guest GraphQL endpoint, with the FxTwitter mirror as the next fallback, then legacy status pages, the retired public syndication endpoint (skipped once it refuses), and oEmbed as a final existence check. Profile scans walk the mirror's media pages, with X's profile widget as a fallback when the mirror is unavailable. Videos and GIFs use X's direct CDN; if a direct file cannot be fetched, yt-dlp is tried as a last resort. Files are streamed to disk, checked for a sane size, stored in the run's key-value store and linked with a signed public URL. No request uses your cookies, login or API key.
 
 ## Input
 
@@ -104,7 +104,7 @@ Every dataset row has `type`: `media file` for a collectible file, or `status` f
 | Video quality | `variantQuality`, `variantBitrate`, `availableQualities`, `qualityCount`, `isBestQuality` |
 | Audio | `audioFormat` |
 | Author | `uploaderUsername`, `uploaderName`, `uploaderVerified`, `uploaderAvatarUrl`, `uploaderFollowers` |
-| Post context | `tweetText`, `likeCount`, `retweetCount`, `replyCount`, `quoteCount`, `bookmarkCount`, `viewCount`, `engagementRate`, `hashtags`, `mentions`, `urls` |
+| Post context | `tweetText`, `likeCount`, `retweetCount`, `replyCount`, `quoteCount`, `bookmarkCount`, `viewCount`, `engagementRate`, `hashtags`, `mentions`, `urls`, `postedFrom` |
 | Source | `mediaSource` (`post`, `quoted post` or `poster image`) |
 | Profile | `profileId`, `profileFollowers`, `profileMediaCount` |
 | Run | `collectedAt` |
@@ -183,7 +183,8 @@ You pay the actor's per-result price shown on its Apify page plus normal Apify p
 ## Limitations
 
 - Public posts only: deleted posts, protected accounts and login-gated content are not accessible.
-- Profile scans cover the most recent media posts X exposes publicly, up to 1,000 posts per run; deeper history is not addressable and very large profiles can hit rate limits, so re-run later if a scan stops early.
+- Profile scans cover the most recent media posts X exposes publicly, up to 1,000 posts per run; deeper history is not addressable and very large profiles can hit rate limits, so re-run later if a scan stops early. If the public mirror is unavailable, the profile fallback only reaches the recent posts in X's profile widget (about 20).
+- X's legacy public tweet-result embeds now answer 403 and logged-out post pages no longer embed post data; the actor uses the current guest API format and falls back to the mirror instead. `postedFrom` is emitted only when a source exposes the posting app.
 - A single media file larger than 1 GB is rejected to keep memory bounded.
 - Some media is marked by X as not downloadable; those rows report `downloadStatus: "notDownloaded"` with an explanation.
 - Quote media depends on the quoted post still being public.

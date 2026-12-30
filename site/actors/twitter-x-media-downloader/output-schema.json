@@ -1,5 +1,6 @@
 {
   "actorOutputSchemaVersion": 1,
+  "description": "Media download records (video, photo, GIF, audio, poster) with download links, metadata and status rows, plus stored files.",
   "properties": {
     "files": {
       "description": "Key-value store holding the downloaded media files and their public links.",
@@ -8,7 +9,7 @@
       "type": "string"
     },
     "media": {
-      "description": "One row per downloaded video, photo, GIF, audio track or poster image, with media metadata and a public download link. Status rows explain deleted, protected or media-less posts.",
+      "description": "One row per downloaded video, photo, GIF, audio track or poster image, with post metadata, source label (postedFrom), available qualities and a public download link. Status rows explain deleted, protected or media-less posts.",
       "template": "{{links.apiDefaultDatasetUrl}}/items",
       "title": "Downloaded media",
       "type": "string"

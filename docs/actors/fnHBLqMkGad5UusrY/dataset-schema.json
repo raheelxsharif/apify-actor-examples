@@ -3,6 +3,11 @@
   "description": "One row per downloaded file, plus status rows for failures.",
   "fields": {
     "properties": {
+      "allowDownload": {
+        "description": "Whether X marks the media as downloadable.",
+        "title": "Download allowed",
+        "type": "boolean"
+      },
       "altText": {
         "description": "Image description X stores for the photo or video thumbnail.",
         "title": "Alt text",
@@ -17,10 +22,34 @@
         "title": "Audio format",
         "type": "string"
       },
+      "availableQualities": {
+        "description": "Every progressive MP4 quality available for the video or GIF, best first.",
+        "items": {
+          "type": "object"
+        },
+        "title": "Available qualities",
+        "type": "array"
+      },
+      "bookmarkCount": {
+        "description": "Number of bookmarks on the post.",
+        "title": "Bookmarks",
+        "type": "integer"
+      },
       "collectedAt": {
         "description": "UTC timestamp when the row was created.",
         "example": "2026-10-06T18:53:49+00:00",
         "title": "Data collected at",
+        "type": "string"
+      },
+      "contentType": {
+        "description": "MIME type of the stored media file.",
+        "example": "video/mp4",
+        "title": "Content type",
+        "type": "string"
+      },
+      "conversationId": {
+        "description": "X conversation/thread ID of the post.",
+        "title": "Conversation ID",
         "type": "string"
       },
       "downloadStatus": {
@@ -45,6 +74,11 @@
         "title": "Duration (seconds)",
         "type": "number"
       },
+      "engagementRate": {
+        "description": "Derived (likes + reposts + replies + quotes) / author followers * 100, omitted when author followers are unknown.",
+        "title": "Engagement rate (%)",
+        "type": "number"
+      },
       "fileSizeBytes": {
         "description": "Real size of the downloaded file.",
         "example": 3178943,
@@ -57,16 +91,69 @@
         "title": "File name",
         "type": "string"
       },
+      "focusRects": {
+        "description": "Photo crop focus rectangles supplied by X, when present.",
+        "items": {
+          "type": "object"
+        },
+        "title": "Focus rectangles",
+        "type": "array"
+      },
+      "hashtags": {
+        "description": "Hashtags found in the post.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Hashtags",
+        "type": "array"
+      },
       "height": {
         "description": "Media height in pixels.",
         "example": 1080,
         "title": "Height",
         "type": "integer"
       },
+      "inReplyToTweetId": {
+        "description": "ID of the post this post replies to, when applicable.",
+        "title": "In reply to",
+        "type": "string"
+      },
+      "isBestQuality": {
+        "description": "Whether the selected variant is the best available progressive MP4 quality.",
+        "title": "Is best quality",
+        "type": "boolean"
+      },
+      "isQuote": {
+        "description": "Whether the post quotes another post.",
+        "title": "Is quote",
+        "type": "boolean"
+      },
+      "isReply": {
+        "description": "Whether the post is a reply.",
+        "title": "Is reply",
+        "type": "boolean"
+      },
+      "isRetweet": {
+        "description": "Whether the post is a repost.",
+        "title": "Is repost",
+        "type": "boolean"
+      },
       "likeCount": {
         "description": "Number of likes on the post.",
         "title": "Likes",
         "type": "integer"
+      },
+      "mediaId": {
+        "description": "X numeric ID of the media attachment.",
+        "example": "2138296919491219456",
+        "title": "Media ID",
+        "type": "string"
+      },
+      "mediaKey": {
+        "description": "X media key when the source provides it.",
+        "example": "3_2138296919491219456",
+        "title": "Media key",
+        "type": "string"
       },
       "mediaSource": {
         "description": "post for the post's own media, quoted post for media inside a quoted post, poster image for a video thumbnail.",
@@ -100,15 +187,75 @@
         "title": "Original media URL",
         "type": "string"
       },
+      "mentions": {
+        "description": "X handles mentioned in the post.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Mentions",
+        "type": "array"
+      },
       "message": {
         "description": "Human-friendly status or failure message.",
         "title": "Message",
+        "type": "string"
+      },
+      "postedAt": {
+        "description": "UTC ISO 8601 timestamp when the post was published.",
+        "example": "2026-12-30T15:31:47+00:00",
+        "title": "Posted at",
+        "type": "string"
+      },
+      "postedFrom": {
+        "description": "Public source label X returns for the post (for example Twitter Web App), when available.",
+        "example": "Twitter Web App",
+        "title": "Posted from",
         "type": "string"
       },
       "posterImageUrl": {
         "description": "Poster image URL on video/GIF rows when includePosterImage is on, with the selected photo quality applied.",
         "title": "Poster image URL",
         "type": "string"
+      },
+      "profileFollowers": {
+        "description": "Follower count of the scanned profile.",
+        "title": "Profile followers",
+        "type": "integer"
+      },
+      "profileId": {
+        "description": "Numeric X profile ID when the row came from a profile scan.",
+        "title": "Profile ID",
+        "type": "string"
+      },
+      "profileMediaCount": {
+        "description": "Media post count of the scanned profile.",
+        "title": "Profile media count",
+        "type": "integer"
+      },
+      "qualityCount": {
+        "description": "Number of progressive MP4 qualities available.",
+        "title": "Quality count",
+        "type": "integer"
+      },
+      "quoteCount": {
+        "description": "Number of quote posts of the post.",
+        "title": "Quotes",
+        "type": "integer"
+      },
+      "quotedTweetId": {
+        "description": "ID of the quoted post, when applicable.",
+        "title": "Quoted post ID",
+        "type": "string"
+      },
+      "quotedTweetUrl": {
+        "description": "Canonical URL of the quoted post, when applicable.",
+        "title": "Quoted post URL",
+        "type": "string"
+      },
+      "replyCount": {
+        "description": "Number of replies on the post.",
+        "title": "Replies",
+        "type": "integer"
       },
       "retweetCount": {
         "description": "Number of reposts on the post.",
@@ -162,15 +309,54 @@
         "title": "Row type",
         "type": "string"
       },
+      "uploaderAvatarUrl": {
+        "description": "Profile image URL of the post author.",
+        "title": "Uploader avatar URL",
+        "type": "string"
+      },
+      "uploaderFollowers": {
+        "description": "Follower count of the post author.",
+        "title": "Uploader followers",
+        "type": "integer"
+      },
+      "uploaderName": {
+        "description": "Display name of the post author.",
+        "title": "Uploader name",
+        "type": "string"
+      },
       "uploaderUsername": {
         "description": "Handle of the account that posted the media.",
         "example": "NASA",
         "title": "Uploader",
         "type": "string"
       },
+      "uploaderVerified": {
+        "description": "Whether the post author is verified.",
+        "title": "Uploader verified",
+        "type": "boolean"
+      },
+      "urls": {
+        "description": "Links found in the post.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Links",
+        "type": "array"
+      },
       "username": {
         "description": "Username related to a status row.",
         "title": "Username",
+        "type": "string"
+      },
+      "variantBitrate": {
+        "description": "Bitrate of the selected video variant in bits per second.",
+        "title": "Selected bitrate",
+        "type": "integer"
+      },
+      "variantQuality": {
+        "description": "Quality label of the selected video variant (for example 1080p).",
+        "example": "1080p",
+        "title": "Selected quality",
         "type": "string"
       },
       "viewCount": {
@@ -284,6 +470,9 @@
           "mediaId": {
             "label": "Media ID"
           },
+          "mediaKey": {
+            "label": "Media key"
+          },
           "mediaType": {
             "label": "Type"
           },
@@ -299,6 +488,9 @@
             "format": "date",
             "label": "Posted at"
           },
+          "postedFrom": {
+            "label": "Posted from"
+          },
           "posterImageUrl": {
             "format": "image",
             "label": "Poster Image"
@@ -306,6 +498,9 @@
           "quoteCount": {
             "format": "number",
             "label": "Quotes"
+          },
+          "quotedTweetId": {
+            "label": "Quoted post ID"
           },
           "quotedTweetUrl": {
             "format": "link",
@@ -354,7 +549,10 @@
           "uploaderVerified",
           "quoteCount",
           "quotedTweetUrl",
-          "collectedAt"
+          "collectedAt",
+          "postedFrom",
+          "mediaKey",
+          "quotedTweetId"
         ]
       }
     }

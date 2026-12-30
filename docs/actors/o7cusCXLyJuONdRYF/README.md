@@ -138,14 +138,17 @@ A `status` row is emitted when an input cannot be collected (or when a body coul
 
 - **Raw article links cannot be resolved on their own.** X maps an article to its announcement post only for signed-in readers; for everyone else the article page is a sign-in wall. When you paste `x.com/i/article/<id>`, the actor returns an `articleLinkUnmapped` status row and tells you to paste the announcement post instead.
 - **An account's full article list is not available without signing in.** X's article tab is behind a login and article pages are not indexed by search engines, so paste the announcement links you need (or schedule the actor on the ones you care about).
-- **The body fallback is a public mirror.** X occasionally withholds an article payload for older posts; the actor then reads the same article from the public FxTwitter mirror and marks the row with `bodySource: "fxtwitter"` so you always know where the text came from. If every source fails, the row keeps its metadata and a `bodyUnavailable` status row is added.
+- **X's logged-out pages are client-rendered shells.** The actor uses X's public guest GraphQL operations (`ArticleByTweetId` for the body and `TweetResultByRestId` for the announcement post); the anonymous syndication CDN is retired (`403`) and no longer required.
+- **The body fallback is a public mirror.** X occasionally withholds an article payload for older posts or changes its internal format; the actor then reads the same article from the public FxTwitter mirror and marks the row with `bodySource: "fxtwitter"` so you always know where the text came from. If every source fails, the row keeps its metadata and a `bodyUnavailable` status row is added.
 - **Posts that X removed or editors replaced** can return their newest state only; deleted articles cannot be recovered cookielessly.
 
 ## FAQ
 
 **Does this actor return the full article text, or just the preview?**  The full text. X still serves the complete article payload to logged-out clients; the actor collects it as `bodyText`, `bodyMarkdown` and `contentBlocks`, and says `bodyAvailable: true`. The Markdown keeps headings, lists, quotes, links and images, and also renders embedded posts, code blocks and math. If X ever withholds a body, the actor says so via `bodyUnavailable` instead of guessing.
 
-**What is `bodySource`?**  Where the body came from. `x` means X's own public article payload; `fxtwitter` means the public FxTwitter mirror was used as a fallback because X's payload was unavailable at that moment.
+**What is `bodySource`?**  Where the body came from. `x` means X's own public guest GraphQL article payload; `fxtwitter` means the public FxTwitter mirror was used as a fallback because X's payload was unavailable at that moment.
+
+**Does the actor keep working when X changes its format?**  The actor follows X's current public guest GraphQL format (both the live `tweet_result_by_rest_id` envelope and the maintained-doc `tweetResult` envelope) and refreshes its operation ids automatically when X rotates them. If X withholds one source, it falls back to FxTwitter and records `bodySource`.
 
 **Which links can I paste?**  The announcement post — `https://x.com/<user>/status/<id>` — is the reliable input. Raw `https://x.com/i/article/<id>` links cannot be resolved cookielessly (X maps article IDs to posts only for signed-in readers), so when they cannot be resolved the actor returns an `articleLinkUnmapped` status row explaining what to paste instead.
 

@@ -4,7 +4,7 @@
 
 # X Community Activity & Member Finder
 
-Collect a public X Community's profile, rules, topic, creator, moderators, facepile and active post authors, together with its top and media posts. No login, cookies, API key or browser is needed: every request reads the same public pages and guest endpoints a logged-out visitor gets.
+Collect a public X Community's profile, rules, topic, creator, moderators, facepile and active post authors, together with its ranked and media posts. No login, cookies, API key or browser is needed: every request reads the same public guest endpoints and community timelines a logged-out visitor gets.
 
 ## What you get
 
@@ -13,8 +13,8 @@ Collect a public X Community's profile, rules, topic, creator, moderators, facep
 - **Creator and moderators:** the creator and the full moderator list X exposes on the public About tab, expanded with public profile details
 - **Facepile:** the publicly featured member previews and their image URLs
 - **Active members:** authors of the collected posts, added as member rows with role `active` — the cookieless substitute for a full member directory
-- **Top and media posts:** merge X's ranked community feed, the media grid and the guest community timelines, de-duplicated by post ID
-- **Full post detail:** text, timestamps, language, engagement counts, author snapshot, media, hashtags, mentions, links, quoted posts, polls and cards
+- **Ranked and media posts:** merge X's live ranked timeline query, media timeline query and guest community twins, de-duplicated by post ID
+- **Full post detail:** text, timestamps, language, view and engagement counts, author snapshot, media, hashtags, mentions, links, quoted posts, replied-to post context, polls and cards
 - **Filters and sorts:** `postSource` all/top/media, sort top/latest/most liked/most viewed, date range, minimum likes/views/replies/retweets, language and verified authors
 - **Honest output:** every row has a `type` (`community`, `post`, `member` or `status`); problems produce a `status` row instead of failing the run, and empty fields are omitted — the dataset never contains `null`, `""`, `[]` or `{}`
 
@@ -87,7 +87,7 @@ Collect a public X Community's profile, rules, topic, creator, moderators, facep
 
 ### Post row (`type: "post"`)
 
-`id`, `url`, `text`, `createdAt`, `language`, `replyCount`, `retweetCount`, `likeCount`, `quoteCount`, `bookmarkCount`, `viewCount`, `engagementRate`, `isReply`, `isQuote`, `isRetweet`, `isNoteTweet`, `conversationId`, `inReplyToTweetId`, `inReplyToUserId`, `inReplyToUsername`, `hashtags`, `mentions`, `urls`, `cashtags`, `media`, `quotedTweet`, `quotedTweetId`, `poll`, `card`, `possiblySensitive`, `author`, `communityId`, `communityName`, `feed`, `collectedAt`.
+`id`, `url`, `text`, `createdAt`, `language`, `replyCount`, `retweetCount`, `likeCount`, `quoteCount`, `bookmarkCount`, `viewCount`, `engagementRate`, `isReply`, `isQuote`, `isRetweet`, `isNoteTweet`, `conversationId`, `inReplyToTweetId`, `inReplyToUserId`, `inReplyToUsername`, `hashtags`, `mentions`, `urls`, `cashtags`, `media`, `quotedTweet`, `quotedTweetId`, `retweetedTweetId`, `poll`, `card`, `possiblySensitive`, `author`, `communityId`, `communityName`, `feed`, `collectedAt`.
 
 `feed` records which surface produced the row (`top` or `media`). `engagementRate` is `(likes + retweets + replies) / followers` as a percentage and appears only when the author's follower count is known.
 
@@ -121,7 +121,7 @@ Collect a public X Community's profile, rules, topic, creator, moderators, facep
 
 **Which members are included?**  The creator, the moderator list shown on the public About tab, the facepile and — when enabled — the authors of the collected posts. A full member directory needs login, so it is not offered.
 
-**Why are dates or counts missing on a few rows?**  Some media-grid rows only expose their date and counts through a second public guest timeline. The actor merges those twins automatically and still omits any value X genuinely does not publish.
+**Why are dates or counts missing on a few rows?**  X splits post fields across its ranked, media and legacy guest timelines, so the actor merges matching rows by post ID and fills gaps from a second public response. A value is omitted only when X does not publish it for that post.
 
 **Can I collect a private or NSFW community?**  Public communities work, including NSFW-flagged ones. Private, deleted or login-only communities return a `notFound`, `rateLimited` or `sourceChanged` status row.
 

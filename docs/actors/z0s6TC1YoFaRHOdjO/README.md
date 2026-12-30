@@ -4,15 +4,15 @@
 
 # X Broadcast Viewer History & Replay Link Scraper
 
-Collect public X broadcasts from a broadcast link, a bare broadcast ID, an announcement post, or a legacy Periscope link. Get the title, state, timing, viewer counts and viewer-history graph, an HLS playback link, a stable cover image, the broadcaster's public profile, and — when the broadcast has ended and its chat is public — the chat replay text. No X account, cookies, or API key required.
+Collect public X broadcasts from a broadcast link, a bare broadcast ID, an announcement post, or a legacy Periscope link. Get the title, state, timing, viewer counts (plus the viewer-history graph when X returns it), an HLS playback link, a stable cover image, the broadcaster's public profile, and — when the broadcast has ended and its chat is public — the chat replay text. No X account, cookies, or API key required.
 
 ## What this actor does
 
 - **One target list, many link forms:** `x.com/i/broadcasts/...`, `twitter.com/i/broadcasts/...`, bare IDs, post links that announce a broadcast, and legacy Periscope `/v/<id>` or `/<user>/<id>` links.
-- **Metadata and timing:** title, state, creation/start/end times, duration, dimensions, media key, language, tags, and the announcement post.
-- **Viewer statistics:** current/total counters, the viewer-history graph **when X exposes it**, and derived peak/average viewers. The graph is sample counts, not a fabricated timeline.
+- **Metadata and timing:** title, state, creation/start/end times, duration, dimensions, media key, language, tags, the announcement post, and any scheduled start/end times or pre-live slate image X publishes.
+- **Viewer statistics:** current/total counters and derived peak/average viewers whenever X publishes a viewer-history graph. X stopped returning `view_count_graph` in December 2026 (0 of 31 fresh probes), so this field is normally absent and the actor reports `viewerHistoryAvailable: false` instead of inventing points.
 - **Replay and playback:** an HLS playback URL and stream status. Live broadcasts return the live HLS URL; ended broadcasts return the replay URL.
-- **Public chat replay:** optional text messages from an ended, public chat. Live and private chats are not collected; join/heart events are ignored.
+- **Public chat replay:** optional text messages from an ended, public chat via X's current `live-chat` replay stream. Live and private chats are not collected; join/heart/control events are counted but not emitted. X's current stream omits display names and profile images, so chat rows carry the numeric `twitterId` and X's message id.
 - **Broadcaster profile:** followers, bio, location, account creation date, pinned posts, and verification details, with a compact fallback.
 - **Stable cover image:** the expiring X thumbnail is stored in the run's key-value store; the original X URL is kept beside it.
 - **Honest status rows:** invalid links, old `pscp.tv/w` share links, Spaces, deleted broadcasts, and rate limits each get a clear message instead of a silent failure.
@@ -32,8 +32,8 @@ Each row has a `type`:
 ### Broadcast fields
 
 - **Identity:** `id`, `url`, `title`, `state`, `status` (X's machine state when it publishes one)
-- **Timing:** `createdAt`, `updatedAt`, `startedAt`, `endedAt`, `durationSeconds`
-- **Viewers:** `viewersNow`, `viewersTotal`, `viewCountGraph[]`, `viewerHistoryAvailable`, `viewerGraphPoints`, `peakViewers`, `averageViewers`, `viewerTimelineSampled`
+- **Timing:** `createdAt`, `updatedAt`, `startedAt`, `endedAt`, `scheduledStartAt` (when X publishes one), `scheduledEndAt` (when X publishes one), `preLiveSlateUrl` (when X publishes one), `durationSeconds`
+- **Viewers:** `viewersNow`, `viewersTotal`, `viewCountGraph[]` (only when X returns a graph), `viewerHistoryAvailable`, `viewerGraphPoints`, `peakViewers`, `averageViewers`, `viewerTimelineSampled`
 - **Media:** `thumbnailUrl` (stable), `thumbnailUrlOriginal`, `width`, `height`, `mediaKey`, `cameraRotation`, `isHighLatency`
 - **Replay:** `replayAvailable`, `playbackKind` (`live` / `replay` / `upcoming`), `streamStatus`, `replayVideoUrl`, `replayVideoFormat`
 - **Chat:** `chatHistoryStatus`, `chatMessageCount`, `chatEventCount`, `chatHistoryTruncated`
@@ -46,7 +46,7 @@ Each row has a `type`:
 
 ### Chat message fields
 
-`broadcastId`, `broadcastUrl`, `title`, `messageId`, `username`, `displayName`, `text`, `timestamp`, `elapsedSeconds`, `profileImageUrl`, `twitterId`, `verified`, `participantIndex`, `collectedAt`.
+`broadcastId`, `broadcastUrl`, `title`, `messageId`, `twitterId`, `text`, `timestamp`, `elapsedSeconds`, `collectedAt`; `username`, `displayName`, `profileImageUrl`, `verified` and `participantIndex` are included only when X provides them (the current replay stream does not).
 
 ## Input
 
@@ -84,7 +84,7 @@ Each row has a `type`:
 
 ```json
 {
-  "broadcastIds": ["https://x.com/i/broadcasts/1BdGYEQPeDNGX"],
+  "broadcastIds": ["https://x.com/i/broadcasts/1PKqrNdYwZPGb"],
   "includeChatHistory": true,
   "maxChatMessages": 200
 }
@@ -118,13 +118,13 @@ Each row has a `type`:
 No. The actor reads publicly visible broadcast data and selects a working connection automatically. Just add one or more targets and run it.
 
 **What counts as an X broadcast?**
-X live video, the product that replaced Periscope. Its canonical link is `x.com/i/broadcasts/<id>`; `twitter.com` links redirect there. Legacy Periscope replay pages no longer exist, but their broadcast IDs can still resolve at x.com when the broadcast survives. If X returns an upcoming broadcast, the row reports the state X publishes and `playbackKind: "upcoming"`; X's guest payload does not expose reliable scheduled start times or pre-live slate URLs, so those fields are omitted rather than guessed.
+X live video, the product that replaced Periscope. Its canonical link is `x.com/i/broadcasts/<id>`; `twitter.com` links redirect there. Legacy Periscope replay pages no longer exist, but their broadcast IDs can still resolve at x.com when the broadcast survives. If X returns an upcoming broadcast, the row reports the state X publishes and `playbackKind: "upcoming"`. Current X payloads also expose scheduled start times and pre-live slate URLs, so `scheduledStartAt`, `scheduledEndAt` and `preLiveSlateUrl` are included when X publishes them and omitted otherwise.
 
-**Why is the viewer-history graph missing for some broadcasts?**
-X exposes `view_count_graph` for only a subset of broadcasts: 26 of 50 (52%) in our October 2026 sample, and rarely for older ones. The actor never invents points; when X has no graph it reports `viewerHistoryAvailable: false` and omits peak/average.
+**Why is the viewer-history graph missing?**
+As of 2026-12-30 X no longer returns `view_count_graph` from its broadcast APIs: 0 of 31 live broadcasts in a fresh probe included it, including broadcasts that had 600–10,799-point graphs in October 2026. The actor still parses a graph if X restores it, but otherwise reports `viewerHistoryAvailable: false` and omits peak/average. It never invents points.
 
 **Are the viewer timeline timestamps exact?**
-X returns viewer counts only, without per-point times. Timestamps are derived evenly from the broadcast's real start/end (or the collection time for a live broadcast) and flagged `timeEstimated: true`. `averageViewers` is the mean of X's sampled points.
+X returns viewer counts only, without per-point times. When a graph exists, timestamps are derived evenly from the broadcast's real start/end (or the collection time for a live broadcast) and flagged `timeEstimated: true`. `averageViewers` is the mean of X's sampled points. When X returns no graph no timeline rows are emitted.
 
 **What do `viewersTotal` and `viewersNow` mean?**
 They are X's own counters. `viewersTotal` is not a unique-viewer count, and on an ended broadcast `viewersNow` is the last concurrent count X reported, not a live figure.
@@ -133,7 +133,7 @@ They are X's own counters. `viewersTotal` is not a unique-viewer count, and on a
 No. `replayVideoUrl` is an HLS playback URL for a standard player or your own pipeline. For a live broadcast it is the live HLS URL (`playbackKind: "live"`); the replay appears after the broadcast ends. Some regional CDN edges return 403 unless the request carries `Referer: https://x.com/`; add that header if your player is refused.
 
 **Why is a replay or chat missing?**
-A deleted or non-public broadcast has no replay. A live broadcast has no replay yet. Chat replay is collected only after a broadcast ends, only for public chats, and only when X still serves the chat history; many chats contain only join/heart events, so `chatMessageCount` can be 0. History is read in pages of up to 1,000 events with a 50-page cap per broadcast; `maxChatMessages` caps text rows, and `chatHistoryTruncated` marks a capped result.
+A deleted or non-public broadcast has no replay. A live broadcast has no replay yet. Chat replay is collected only after a broadcast ends, only for public chats, and only when X still serves the chat history; many chats contain only join/heart events, so `chatMessageCount` can be 0 and some older chats now return an empty replay. History is read from X's NDJSON `live-chat` stream in pages of 100 events with a 100-page cap per broadcast; `maxChatMessages` caps text rows, and `chatHistoryTruncated` marks a capped result. The legacy Periscope chat endpoint now returns no replay endpoint and is kept only as a fallback.
 
 **Do legacy Periscope links work?**
 `/v/<id>` and `/<user>/<id>` links resolve by their trailing broadcast ID. Old `pscp.tv/w/...` share links are not broadcast IDs and return a `legacyShareLinkUnsupported` status row.

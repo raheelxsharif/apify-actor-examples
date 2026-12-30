@@ -35,13 +35,13 @@ Each run writes rows with a `type`:
 - **Audience:** `listenersLive`, `listenersReplay`, `replayAvailable`
 - **People:** `creator` (full public profile), `hostId`, `hostUsername`, `hostName`, `participants[]`, `participantCounts`
 - **Space settings:** `topics`, `topicIds`, `mentionedUserIds`, `isMuted`, `isLocked`, `isEmployeeOnly`, `disallowJoin`, `noIncognito`, `conversationControls`, `maxAdminCapacity`, `maxGuestSessions`, `narrowCastSpaceType`
-- **Replay:** `replayAudioUrl`, `replayAudioFileUrl`, `replayAudioFileBytes`, `replayAudioContentType`, `replayAudioDurationSeconds`
-- **Source:** `sourceTweetId`, `sourceTweetUrl` when you started from an announcement post
+- **Replay:** `replayAudioUrl`, `replayAudioFileUrl`, `replayAudioFileBytes`, `replayAudioContentType`, `replayAudioDurationSeconds`, `clippingAvailable`
+- **Source:** `sourceTweetId`, `sourceTweetUrl` when you started from an announcement post, plus `announcementTweetId` and `announcementTweetUrl` when X exposes the announcement card
 - `mediaKey`, `collectedAt`
 
 ### Participant row
 
-`spaceId`, `spaceUrl`, `spaceTitle`, `participantIndex`, `role`, `userId`, `username`, `name`, `bio`, `location`, `website`, `followers`, `following`, `postCount`, `profileImageUrl`, `bannerUrl`, `isBlueVerified`, `verified`, `verifiedType`, `periscopeUserId`, `isMutedByAdmin`, `isMutedByGuest`, `collectedAt`.
+`spaceId`, `spaceUrl`, `spaceTitle`, `participantIndex`, `role`, `userId`, `username`, `name`, `bio`, `location`, `website`, `followers`, `following`, `postCount`, `profileImageUrl`, `bannerUrl`, `isBlueVerified`, `verified`, `verifiedType`, `periscopeUserId`, `joinedAt`, `isMutedByAdmin`, `isMutedByGuest`, `collectedAt`.
 
 ### Transcript row
 
@@ -137,11 +137,11 @@ Replay audio with a transcript:
 
 ## How discovery works
 
-Spaces are discovered from public posts, not from a private search index. The actor reads recent matching posts through X's public guest surfaces and resolves each post's Space card. This keeps the actor cookieless. Consequences:
+Spaces are discovered through public, cookieless surfaces. Host discovery reads a host's recent public timeline and resolves Space cards on those posts. Keyword and hashtag discovery reads Google News' public index of X Space pages and resolves the Space ID behind each indexed page. Announcement-post links are resolved through X's guest GraphQL and a public mirror when needed.
 
-- Discovery looks at recent public posts, not the entire archive.
-- A Space with no public announcement post cannot be discovered by keyword or host. Paste its link or ID instead.
-- Guest search is the least reliable public surface; a query can return fewer posts at busy times. The actor retries and falls back to the host's own timeline.
+- Keyword discovery covers Spaces that Google News has indexed, not the entire archive.
+- Host discovery covers the host's recent public posts; an older announcement can fall outside the recent window. Paste its link or ID instead.
+- A Space with no public announcement post may still be found by keyword when its Space page is indexed.
 - X's signed-in Space search and topic browser are not available to guest callers. They are deliberately not faked.
 
 ## FAQ
@@ -167,7 +167,7 @@ Spaces are discovered from public posts, not from a private search index. The ac
 ## Limits
 
 - Public Spaces only; private, deleted or unavailable Spaces return a `status` row.
-- Keyword/hashtag/host discovery covers recent public posts, not the full archive.
+- Keyword/hashtag discovery covers the public Google News index, not the full archive. Host discovery covers recent public posts.
 - Signed-in Space search and the topic browser are not reachable without credentials and are not supported.
 - Replay audio and transcripts require a finished Space with replay enabled.
 - AI transcription is CPU-bound; on 1 GB the actor runs `tiny`/`base` and may downgrade a larger requested model.
